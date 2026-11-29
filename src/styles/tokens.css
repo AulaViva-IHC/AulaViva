@@ -55,6 +55,13 @@
   --foco: var(--indigo3);
 
   /* Tiempos del bucle perceptual */
-  --t-rapido: 80ms;
-  --t-medio: 200ms;
+  --t-instante: 40ms; /* pulsar */
+  --t-rapido: 80ms;   /* hover, color */
+  --t-medio: 200ms;   /* entrar o salir capas, cambio de estado */
+  --t-lento: 300ms;   /* máximo de cualquier movimiento */
+
+  /* Motion Spec (Act. 22): sin rebotes ni sobrepasos; la salida dura menos que la entrada */
+  --curva-entrada: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-salida: cubic-bezier(0.4, 0, 1, 1);
+  --curva-estandar: cubic-bezier(0.4, 0, 0.2, 1);
 }

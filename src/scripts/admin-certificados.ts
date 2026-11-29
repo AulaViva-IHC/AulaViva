@@ -103,6 +103,11 @@ function pintar(): void {
     ? tx('certificados.resultados', { n: visibles.length, total: certificados.length })
     : tx('certificados.cargados', { n: certificados.length });
   sinResultados.hidden = visibles.length > 0;
+  // Act. 23: el mensaje dice qué se buscó y qué hacer (revisar el código, buscar por nombre o limpiar).
+  const buscado = buscar.value.trim();
+  $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = buscado
+    ? tx('certificados.sinResultados', { q: buscado })
+    : tx('certificados.sinResultadosFiltro', { filtro: tx(`certificados.${filtro === 'anulado' ? 'anulados' : 'validos'}`) });
   $<HTMLElement>('.tabla-adm__envoltura', raiz).hidden = visibles.length === 0;
 }
 
@@ -325,7 +330,7 @@ anular.addEventListener('click', async () => {
   retroalimentar(anular, 'exito', mensaje);
   reemplazar(datos.certificado);
   await esperar(ESPERA_EXITO_MS);
-  cerrarModal('modal-anular');
+  await cerrarModal('modal-anular'); // Act. 23: espera la salida antes de mover el foco
   pintar();
   mostrarAvisoFlotante(mensaje);
   // El botón "Anular" de esa fila ya no existe: el foco va a su código (no se pierde)

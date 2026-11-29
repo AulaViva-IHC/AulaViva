@@ -133,10 +133,10 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
     -webkit-tap-highlight-color: transparent;
     box-shadow: var(--sombra-1);
     transition:
-      transform var(--t-rapido) ease-out,
-      box-shadow 120ms ease-out,
-      background-color 120ms ease-out,
-      color 120ms ease-out;
+      transform var(--t-rapido) var(--curva-estandar),
+      box-shadow var(--t-rapido) var(--curva-estandar),
+      background-color var(--t-rapido) var(--curva-estandar),
+      color var(--t-rapido) var(--curva-estandar);
   }
   .boton:hover {
     text-decoration: none;
@@ -170,7 +170,7 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
   .boton[data-estado='normal']:not(:disabled, [aria-disabled='true']):active {
     transform: scale(0.97);
     box-shadow: var(--sombra-1);
-    transition-duration: 40ms;
+    transition-duration: var(--t-instante);
   }
   .boton--principal[data-estado='normal']:active { background: var(--yellow-d); }
   .boton--secundario[data-estado='normal']:active { background: var(--mint-d); }
@@ -200,17 +200,19 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
     animation: micro-barra 1.6s ease-out forwards;
   }
 
-  /* 200 ms · listo: verde con check */
+  /* 200 ms · listo (Act. 23): cambio en su sitio, sin rebote ni pulso.
+     El fondo pasa a verde con la curva estándar y el check aparece con opacidad. */
   .boton[data-estado='exito'] {
     background: var(--grn-t);
     color: var(--grn);
     cursor: default;
-    animation:
-      exito-elastico 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      pulso 700ms ease-out;
+    transition:
+      background-color var(--t-medio) var(--curva-estandar),
+      color var(--t-medio) var(--curva-estandar);
   }
   .boton[data-estado='exito'] .boton__exito {
     visibility: visible;
+    animation: aparecer-en-sitio var(--t-medio) var(--curva-estandar);
   }
 
   /* 200 ms · error: sacudida corta (el mensaje va en el campo) */

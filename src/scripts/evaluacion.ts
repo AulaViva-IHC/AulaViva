@@ -358,8 +358,8 @@ function abrirModalEnvio(): void {
 abrirEnvio.addEventListener('click', abrirModalEnvio);
 abrirEnvioMovil.addEventListener('click', abrirModalEnvio);
 
-$<HTMLButtonElement>('[data-revisar]').addEventListener('click', () => {
-  cerrarModal('modal-enviar');
+$<HTMLButtonElement>('[data-revisar]').addEventListener('click', async () => {
+  await cerrarModal('modal-enviar'); // Act. 23: espera la salida antes de llevar el foco a la pregunta
   const primeraSinResponder = respuestas.findIndex((r) => r === null);
   irA(primeraSinResponder >= 0 ? primeraSinResponder : actual, true);
 });
@@ -395,6 +395,8 @@ enviar.addEventListener('click', async () => {
   }
   const texto = datos.mensaje ?? 'No pudimos enviar tu evaluación. Vuelve a intentarlo.';
   $<HTMLElement>('[data-envio-error-texto]').textContent = texto;
+  // Act. 23: si ya se había enviado (409), el aviso trae el enlace a su resultado.
+  $<HTMLElement>('[data-envio-error-resultado]').hidden = status !== 409;
   envioError.hidden = false;
   retroalimentar(enviar, 'error', texto);
 });

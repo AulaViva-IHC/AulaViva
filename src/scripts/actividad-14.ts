@@ -643,7 +643,7 @@ function iniciarPrueba(raiz: HTMLElement): void {
     sinGuardar = null;
     retroalimentar(confirmar, 'exito');
     await esperar(ESPERA_EXITO_MS);
-    cerrarModal('modal-borrar');
+    await cerrarModal('modal-borrar'); // Act. 23: espera la salida antes de mover el foco
     ponerEstado(confirmar, 'normal');
     pintarAcumulado(null);
     enfocar($<HTMLElement>('#acumulado-titulo'));

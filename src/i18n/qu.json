@@ -19,6 +19,7 @@
     "resultadosPara": "Maskasqayki:", "quitarBusqueda": "Maskayta qichuy",
     "vacioTitulo": "Kay akllasqakunawanqa manam yachaykuna kanchu", "vacioBusqueda": "Manam tarinchikchu yachaykunata kaypaq:",
     "vacioTexto": "Huk imayna yachaywan utaq huk patawan maskay, utaq akllasqakunata pichay llapan yachaykunata qawanaykipaq.",
+    "vacioBusquedaTexto": "Revisa cómo lo escribiste o prueba con una palabra más corta, como «Excel». «Limpiar filtros» vuelve a mostrar todos los cursos.",
     "limpiar": "Akllasqakunata pichay", "ningunoAnuncio": "Manam mayqan yachaypas tupanchu. Akllasqakunata pichayta atinki.",
     "filtrosQuitados": "Akllasqakuna pichasqañam. Llapan yachaykunam rikurichkan.",
     "errorTitulo": "Manam yachaykunata apamuyta atirqanchikchu", "errorAnuncio": "Manam yachaykunata apamuyta atirqanchikchu. «Yapamanta ruway» nisqata ñitiy.",
@@ -47,6 +48,7 @@
     "crearGratis": "Cuentayta yanqalla kamay", "irInicio": "Qallariyniyman riy"
   },
   "pie": { "escuela": "Ingeniería de Sistemas e Informática Yachay Wasi, UNAMBA. 2026", "privacidad": "Pakasqa willakuykunata waqaychay (29733 Kamachiy)", "terminos": "Kamachikuykuna", "verificar": "Yachay qillqata chiqanchay", "actualizado": "Musuqchasqa", "navegacion": "Paginapa chakin" },
+  "excepciones": { "cursoCerrado": { "titulo": "Kay yachayqa manañam qillqakuqkunata chaskinchu", "texto": "Quien ya estaba inscrito puede terminarlo; tú puedes elegir un curso parecido en el catálogo.", "accion": "Yachaykunata qaway" }, "evaluacionEnviada": "Esta evaluación ya se había enviado, quizá desde otra pestaña, y tu nota quedó guardada. Revísala en «Ver mi resultado».", "verResultado": "Ver mi resultado" },
   "admin": {
     "comun": {
       "panel": "Panel",
@@ -170,7 +172,7 @@
       "colCertificados": "Certificados",
       "colAcceso": "Último acceso",
       "resultados": "{n} de {total} estudiantes.",
-      "sinResultados": "Ningún estudiante coincide con «{q}».",
+      "sinResultados": "Ningún estudiante coincide con «{q}». Revisa cómo lo escribiste o busca por su correo; «Limpiar búsqueda» muestra a todos.",
       "vacioTitulo": "Aún no hay estudiantes",
       "vacioTexto": "Cuando alguien cree su cuenta y se inscriba en un curso aparecerá aquí.",
       "vacioAnuncio": "Aún no hay estudiantes.",
@@ -201,7 +203,8 @@
       "anularBoton": "Anular",
       "anularNombre": "Anular el certificado {codigo} de {estudiante}",
       "resultados": "{n} de {total} certificados.",
-      "sinResultados": "Ningún certificado coincide con la búsqueda.",
+      "sinResultados": "Ningún certificado coincide con «{q}». Revisa el código letra por letra o busca por el nombre del estudiante; «Limpiar búsqueda» muestra todos.",
+      "sinResultadosFiltro": "No hay certificados en «{filtro}». Pulsa «Limpiar búsqueda» para ver todos.",
       "modalTitulo": "Anular certificado",
       "modalTexto": "El certificado de {estudiante} en {curso} dejará de ser válido. Esta acción no se puede deshacer.",
       "motivoEtiqueta": "Motivo de la anulación",
@@ -231,6 +234,16 @@
       "vacioAccion": "Ver los cursos",
       "errorTitulo": "No pudimos cargar los certificados",
       "errorSigue": "Los certificados siguen sin cargar. Revisa tu conexión y vuelve a intentarlo."
+    },
+    "crear": {
+      "mediaAvisoUno": "A 1 clase le falta el video o los subtítulos, y sin ellos no podrás publicar el curso. Puedes completarla ahora o seguir y volver antes de publicar.",
+      "mediaAvisoVarias": "A {n} clases les falta el video o los subtítulos, y sin ellos no podrás publicar el curso. Puedes completarlas ahora o seguir y volver antes de publicar.",
+      "mediaIr": "Ir a la clase {codigo}",
+      "faltaVideo": "Falta el video de esta clase. Súbelo en MP4, WEBM o MOV.",
+      "faltaSubtitulos": "Faltan los subtítulos de esta clase: sin ellos, quien no oye bien no puede seguirla. Sube un archivo .vtt.",
+      "mediaPublicarUno": "El curso no se publicó: a 1 clase le falta el video o los subtítulos, y todos los videos los necesitan. Pulsa «Ir a la clase {codigo}» para completarla.",
+      "mediaPublicarVarias": "El curso no se publicó: a {n} clases les falta el video o los subtítulos, y todos los videos los necesitan. Pulsa «Ir a la clase {codigo}» para completarlas.",
+      "revisarCampos": "El curso aún no se publicó porque faltan datos en este paso. Te llevamos al primero, marcado en rojo."
     }
   }
 }

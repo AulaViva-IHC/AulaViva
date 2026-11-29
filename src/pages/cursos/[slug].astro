@@ -22,7 +22,8 @@ import PortadaCurso from '../../components/PortadaCurso.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
-import { cursoPorSlug, type Curso } from '../../lib/repositorio';
+import { aceptaInscripciones, cursoPorSlug, type Curso } from '../../lib/repositorio';
+import { traductor } from '../../i18n';
 import { CATEGORIAS, NIVELES } from '../../lib/validacion-curso';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
@@ -73,6 +74,9 @@ const propsMarco = usuario
   : { titulo, seccion: 'cursos' as const, simular, descripcion: curso?.descripcion };
 const Principal = usuario ? 'div' : 'main';
 const esEstudiante = usuario?.rol === 'estudiante';
+// Act. 23: curso deshabilitado → "Este curso ya no acepta inscripciones" (qué pasó, por qué y qué hacer).
+const t = traductor(Astro.locals.idioma, Astro.locals.estres);
+const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
 ---
 
 <Marco {...(propsMarco as any)}>
@@ -150,7 +154,22 @@ const esEstudiante = usuario?.rol === 'estudiante';
               <div class="inscripcion__cuerpo">
                 <h2 class="solo-lector" id="inscripcion-titulo">Inscripción en {curso.titulo}</h2>
 
-                {!usuario && (
+                {!usuario && cerrado && (
+                  <div class="inscripcion__accion">
+                    <div class="inscripcion__estado" data-inscripcion-cerrada>
+                      <div class="aviso aviso--advertencia">
+                        <Icono nombre="alerta" />
+                        <p class="inscripcion__cerrada-texto">
+                          <strong data-inscripcion-cerrada-titulo tabindex="-1">{t('excepciones.cursoCerrado.titulo')}</strong>
+                          <span>{t('excepciones.cursoCerrado.texto')}</span>
+                        </p>
+                      </div>
+                      <Boton variante="secundario" bloque href="/catalogo">{t('excepciones.cursoCerrado.accion')}</Boton>
+                    </div>
+                  </div>
+                )}
+
+                {!usuario && !cerrado && (
                   <div class="inscripcion__accion">
                     <BotonMultimodal
                       variante="principal"
@@ -197,6 +216,17 @@ const esEstudiante = usuario?.rol === 'estudiante';
                         <span data-inscripcion-mensaje-texto />
                       </p>
                     </div>
+
+                    <div class="inscripcion__estado" data-inscripcion-cerrada hidden>
+                    <div class="aviso aviso--advertencia">
+                      <Icono nombre="alerta" />
+                      <p class="inscripcion__cerrada-texto">
+                        <strong data-inscripcion-cerrada-titulo tabindex="-1">{t('excepciones.cursoCerrado.titulo')}</strong>
+                        <span>{t('excepciones.cursoCerrado.texto')}</span>
+                      </p>
+                    </div>
+                    <Boton variante="secundario" bloque href="/catalogo">{t('excepciones.cursoCerrado.accion')}</Boton>
+                  </div>
 
                     <div class="inscripcion__estado" data-inscripcion-inscrito hidden>
                       <p class="inscripcion__progreso">
@@ -517,6 +547,15 @@ const esEstudiante = usuario?.rol === 'estudiante';
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  /* Act. 23 · curso deshabilitado: título en negrita y la explicación debajo */
+  .inscripcion__cerrada-texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+  }
+  .inscripcion__cerrada-texto strong {
+    outline: none;
   }
   .inscripcion__estado[hidden],
   .inscripcion__esqueleto[hidden] {

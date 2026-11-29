@@ -5,11 +5,15 @@
 // · Paso 3: reglas sugeridas (14 / 3 intentos) y preguntas de opción múltiple, una abierta a la vez.
 // · Paso 4: resumen con "Editar", valores "Sugerido" y "Publicar curso" con el bucle perceptual.
 // · Guardar borrador en localStorage; quitar algo se puede deshacer.
+// · Act. 23: aviso temprano en el paso 2 si a alguna clase le falta el video o los subtítulos
+//   ("Ir a la clase" abre esa clase, marca el campo y le lleva el foco) y mensajes de publicar
+//   que dicen qué pasó, por qué importa y qué hacer (textos en i18n, rama admin.crear).
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
 import { limpiarError, mostrarError, type Control } from './campo';
 import { iniciales } from '../lib/validacion';
+import { tx } from './admin-util';
 import {
   CATEGORIAS,
   EVALUACION_SUGERIDA,
@@ -23,6 +27,7 @@ import {
   erroresPregunta,
   erroresPublicacion,
   preguntaCompleta,
+  primeraClaseSinMedia,
   revisarArchivo,
   type ClaseBorrador,
   type CursoBorrador,
@@ -464,7 +469,50 @@ function pintarCifras(): void {
   $<HTMLElement>('[data-cifra="modulos"]').textContent = String(curso.modulos.length);
   $<HTMLElement>('[data-cifra="clases"]').textContent = String(clases.length);
   $<HTMLElement>('[data-cifra="media"]').textContent = `${clases.length - clasesSinMedia(curso)} de ${clases.length}`;
+  pintarAvisoMedia();
 }
+
+// ─── Act. 23 · Clases sin video o subtítulos ───────────────────────
+// Se avisa ya en el paso 2 (naranja: no bloquea "Siguiente"); al publicar, el mismo dato es un error.
+const avisoMedia = $<HTMLElement>('[data-aviso-media]');
+const botonesIrClase = $$<HTMLButtonElement>('[data-ir-clase-sin-media]');
+
+/** "El curso no se publicó: a N clases les falta…" (paso 4). */
+function mensajeMediaPublicar(): string {
+  const n = clasesSinMedia(curso);
+  return tx(n === 1 ? 'crear.mediaPublicarUno' : 'crear.mediaPublicarVarias', { n, codigo: primeraClaseSinMedia(curso)?.codigo ?? '' });
+}
+
+function pintarAvisoMedia(): void {
+  const n = clasesSinMedia(curso);
+  const primera = primeraClaseSinMedia(curso);
+  avisoMedia.hidden = n === 0;
+  if (!primera) return;
+  const texto = tx(n === 1 ? 'crear.mediaAvisoUno' : 'crear.mediaAvisoVarias', { n });
+  const textoEl = $<HTMLElement>('[data-aviso-media-texto]');
+  // Solo se reescribe si cambió: así el lector no repite el aviso en cada tecla (la región es role="status").
+  if (textoEl.textContent !== texto) textoEl.textContent = texto;
+  for (const b of botonesIrClase) {
+    const ir = tx('crear.mediaIr', { codigo: primera.codigo });
+    if (b.textContent !== ir) b.textContent = ir;
+  }
+}
+
+/** Abre la primera clase incompleta, marca el campo que falta y le lleva el foco. */
+function irAClaseSinMedia(): void {
+  const primera = primeraClaseSinMedia(curso);
+  if (!primera) return;
+  if (paso !== 2) irA(2, false);
+  const modulo = curso.modulos[primera.i];
+  moduloAbierto = modulo.id;
+  claseAbierta = modulo.clases[primera.j].id;
+  pintarModulos();
+  const input = editorClase.querySelector<HTMLInputElement>(`[data-archivo="${primera.tipo}"]`);
+  if (!input) return;
+  mostrarError(input, tx(primera.tipo === 'video' ? 'crear.faltaVideo' : 'crear.faltaSubtitulos'));
+  input.focus();
+}
+for (const b of botonesIrClase) b.addEventListener('click', irAClaseSinMedia);
 
 // Abrir / cerrar, agregar y reordenar (delegación de eventos)
 listaModulos.addEventListener('click', (e) => {
@@ -1003,9 +1051,12 @@ function mostrarErroresDelPaso(n: number, errores: Errores): HTMLElement | null 
   // Paso 4
   for (const campo of ['instructor', 'requisitos', 'fechaPublicacion']) pintarError(porRuta(campo), errores[campo]);
   errorMedia.hidden = !errores.media;
-  if (errores.media) $<HTMLElement>('[data-error-media-texto]').textContent = errores.media;
+  if (errores.media) {
+    $<HTMLElement>('[data-error-media-texto]').textContent = mensajeMediaPublicar();
+    pintarAvisoMedia(); // pone "Ir a la clase X.Y" en el botón del aviso
+  }
   const primera = ['instructor', 'requisitos', 'fechaPublicacion'].find((r) => errores[r]);
-  return primera ? porRuta(primera) : errores.media ? $<HTMLElement>('[data-editar="2"]') : null;
+  return primera ? porRuta(primera) : errores.media ? errorMedia.querySelector<HTMLElement>('[data-ir-clase-sin-media]') : null;
 }
 
 function pintarErrorGeneral(ruta: string, mensaje: string | undefined): void {
@@ -1270,7 +1321,9 @@ async function publicar(): Promise<void> {
   const errores4 = erroresDelPaso(4);
   if (Object.keys(errores4).length) {
     const foco = mostrarErroresDelPaso(4, errores4);
-    retroalimentar(btnPublicar, 'error', errores4.media ?? 'Revisa los datos marcados en rojo antes de publicar.');
+    // Act. 23: antes "Revisa los datos marcados en rojo antes de publicar." (no decía qué pasó ni adónde ir).
+    const hayCampos = ['instructor', 'requisitos', 'fechaPublicacion'].some((k) => errores4[k]);
+    retroalimentar(btnPublicar, 'error', hayCampos ? tx('crear.revisarCampos') : mensajeMediaPublicar());
     foco?.focus();
     return;
   }

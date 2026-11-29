@@ -1,6 +1,7 @@
 // Reglas de "Crear curso" compartidas entre el navegador (validar cada paso) y el
 // servidor (POST /api/admin/cursos). Los números llegan como texto (valor de los campos).
 // Cada error se identifica con una ruta: "titulo", "modulos.0.clases.1.duracionMin"…
+import { t } from '../i18n';
 
 export type CategoriaId = 'tecnologia' | 'diseno' | 'negocios' | 'habilidades-blandas';
 export type NivelId = 'basico' | 'intermedio' | 'avanzado';
@@ -166,6 +167,16 @@ export function clasesSinMedia(c: CursoBorrador): number {
   return c.modulos.flatMap((m) => m.clases).filter((x) => !x.video || !x.subtitulos).length;
 }
 
+/** Act. 23: la primera clase a la que le falta el video (o, si lo tiene, los subtítulos). */
+export function primeraClaseSinMedia(c: CursoBorrador): { i: number; j: number; tipo: 'video' | 'subtitulos'; codigo: string } | null {
+  for (const [i, m] of c.modulos.entries()) {
+    for (const [j, x] of m.clases.entries()) {
+      if (!x.video || !x.subtitulos) return { i, j, tipo: x.video ? 'subtitulos' : 'video', codigo: `${i + 1}.${j + 1}` };
+    }
+  }
+  return null;
+}
+
 // ─── Paso 3 · Evaluación ───────────────────────────────────────────
 export function erroresPregunta(p: PreguntaBorrador, ruta: string): Errores {
   const e: Errores = {};
@@ -214,7 +225,9 @@ export function erroresPublicacion(c: CursoBorrador, hoy: string, instructores: 
   else if (c.fechaPublicacion < hoy) e.fechaPublicacion = 'La fecha no puede ser anterior a hoy.';
   const sinMedia = clasesSinMedia(c);
   if (sinMedia > 0) {
-    e.media = `${sinMedia === 1 ? 'A 1 clase le falta' : `A ${sinMedia} clases les falta`} el video o los subtítulos. Todos los videos deben tener subtítulos.`;
+    // Act. 23: qué pasó, por qué importa y qué hacer (antes: "… Todos los videos deben tener subtítulos.").
+    const clave = sinMedia === 1 ? 'admin.crear.mediaPublicarUno' : 'admin.crear.mediaPublicarVarias';
+    e.media = t('es', clave, { n: sinMedia, codigo: primeraClaseSinMedia(c)?.codigo ?? '' });
   }
   return e;
 }

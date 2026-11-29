@@ -167,7 +167,8 @@ function iniciar(raiz: HTMLElement): void {
       $<HTMLElement>('h2', vacio).textContent = filtros.q
         ? `${tx('catalogo.vacioBusqueda')} “${filtros.q}”`
         : tx('catalogo.vacioTitulo');
-      $<HTMLElement>('.vacio__texto', vacio).textContent = tx('catalogo.vacioTexto');
+      // Act. 23: si fue una búsqueda, el texto ayuda con lo escrito (no con categorías ni niveles).
+      $<HTMLElement>('.vacio__texto', vacio).textContent = tx(filtros.q ? 'catalogo.vacioBusquedaTexto' : 'catalogo.vacioTexto');
       if (anunciarCambio) anunciar(anuncio, tx('catalogo.ningunoAnuncio'));
       return;
     }

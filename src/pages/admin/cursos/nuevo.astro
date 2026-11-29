@@ -15,6 +15,10 @@ import Modal from '../../../components/Modal.astro';
 import Icono, { type NombreIcono } from '../../../components/Icono.astro';
 import { listarInstructores, ultimoInstructor } from '../../../lib/repositorio';
 import { CATEGORIAS, NIVELES, LIMITES, hoyEnLima, type CategoriaId } from '../../../lib/validacion-curso';
+import { textosAdmin } from '../_textos';
+
+// Act. 23: los mensajes de excepción de este flujo salen de i18n (rama admin.crear).
+const { textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estres);
 
 const instructores = await listarInstructores();
 const sugeridoInstructor = await ultimoInstructor();
@@ -120,6 +124,14 @@ const SUBIDAS = [
             <p class="secundario">Ordena los módulos y sus clases. Abre solo la clase que estás editando.</p>
           </div>
           <p class="error-grupo error-grupo--suelto" aria-live="polite" data-error-general="modulos"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
+          <!-- Act. 23 · Aviso temprano (naranja, no bloquea "Siguiente"): clases sin video o subtítulos -->
+          <div role="status" class="aviso-media-region">
+            <div class="aviso aviso--advertencia aviso-media" data-aviso-media hidden>
+              <Icono nombre="alerta" />
+              <p class="aviso-media__texto" data-aviso-media-texto></p>
+              <button type="button" class="enlace" data-ir-clase-sin-media></button>
+            </div>
+          </div>
           <ol class="modulos" aria-label="Módulos del curso" data-modulos></ol>
           <div>
             <Boton variante="secundario" data-agregar-modulo>
@@ -207,7 +219,11 @@ const SUBIDAS = [
             {instructores.map((nombre) => <option value={nombre} />)}
           </datalist>
 
-          <p class="aviso aviso--error" data-error-media hidden><Icono nombre="alerta" /><span data-error-media-texto></span></p>
+          <div class="aviso aviso--error aviso-media" data-error-media hidden>
+            <Icono nombre="alerta" />
+            <p class="aviso-media__texto" data-error-media-texto></p>
+            <button type="button" class="enlace" data-ir-clase-sin-media></button>
+          </div>
           <p class="aviso aviso--advertencia">
             <Icono nombre="alerta" />
             <span>Al publicar, el curso aparecerá en el catálogo. Si después tiene inscritos, no se podrá eliminar, solo deshabilitar.</span>
@@ -385,6 +401,7 @@ const SUBIDAS = [
   <template data-plantilla="icono-alerta"><Icono nombre="alerta" tamano={16} /></template>
   <template data-plantilla="icono-check"><Icono nombre="check" tamano={18} /></template>
   <template data-plantilla="badge-editando"><Badge tono="lila">Editando</Badge></template>
+  <script type="application/json" id="textos-admin" set:html={JSON.stringify(textosCliente('crear'))} />
 </Admin>
 
 <script>
@@ -990,7 +1007,20 @@ const SUBIDAS = [
     border-radius: 50%;
     background: var(--grn-t);
     color: var(--grn);
-    animation: exito-elastico 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: aparecer-en-sitio var(--t-medio) var(--curva-estandar); /* Act. 23: sin rebote */
+  }
+
+  /* Act. 23 · aviso de clases sin video o subtítulos (paso 2 naranja, paso 4 rojo) con "Ir a la clase" */
+  .aviso-media {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .aviso-media__texto {
+    flex: 1 1 28ch;
+  }
+  .aviso-media .enlace {
+    min-height: 40px;
+    padding: 0 var(--e2);
   }
 
   .aviso-borrador,

@@ -24,6 +24,7 @@ import Modal from '../../components/Modal.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
+import { traductor } from '../../i18n';
 
 const usuario = Astro.locals.usuario!;
 if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
@@ -32,6 +33,7 @@ const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const cursoId = Number(Astro.params.id) || 0;
+const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
 ---
 
 <App titulo="Evaluación final" activo="mis-cursos" simular={simular} barraContraste>
@@ -157,7 +159,10 @@ const cursoId = Number(Astro.params.id) || 0;
     <p data-envio-texto>Las preguntas sin responder cuentan como incorrectas. ¿Quieres enviar la evaluación de todos modos?</p>
     <p class="aviso aviso--error" role="alert" data-envio-error hidden>
       <Icono nombre="alerta" />
-      <span data-envio-error-texto></span>
+      <span class="envio-error__textos">
+        <span data-envio-error-texto></span>
+        <a class="enlace" href={`/resultado/${cursoId}`} data-envio-error-resultado hidden>{t('excepciones.verResultado')}</a>
+      </span>
     </p>
     <Fragment slot="acciones">
       <Boton variante="secundario" data-revisar>Revisar respuestas</Boton>
@@ -183,6 +188,16 @@ const cursoId = Number(Astro.params.id) || 0;
 </script>
 
 <style>
+  /* Act. 23 · aviso de envío: el mensaje y, si ya se envió, el enlace a Resultado debajo */
+  .envio-error__textos {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--e1);
+  }
+  .envio-error__textos .enlace[hidden] {
+    display: none;
+  }
   .evaluacion,
   .evaluacion__contenido {
     display: flex;

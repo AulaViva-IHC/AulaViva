@@ -6,7 +6,7 @@
 import es from '../../i18n/es.json';
 import { traductor, type Idioma, type Variables } from '../../i18n';
 
-type Rama = 'comun' | 'panel' | 'cursos' | 'usuarios' | 'certificados';
+type Rama = 'comun' | 'panel' | 'cursos' | 'usuarios' | 'certificados' | 'crear';
 
 export function textosAdmin(idioma: Idioma, estres = false) {
   const t = traductor(idioma, estres);

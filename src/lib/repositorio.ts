@@ -609,6 +609,11 @@ export async function avanceDeEstudiante(usuarioId: number): Promise<Avance[]> {
     .sort((a, b) => b.ultimoAcceso.getTime() - a.ultimoAcceso.getTime());
 }
 
+/** Act. 23: un curso deshabilitado ya no acepta inscripciones nuevas (los inscritos siguen). */
+export async function aceptaInscripciones(cursoId: number): Promise<boolean> {
+  return !memoria.cursosDeshabilitados.has(cursoId);
+}
+
 /** Avance en un curso, o null si no está inscrito. */
 export async function avanceEnCurso(usuarioId: number, cursoId: number): Promise<Avance | null> {
   const i = memoria.inscripciones.find((x) => x.usuarioId === usuarioId && x.cursoId === cursoId);
