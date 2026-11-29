@@ -581,6 +581,11 @@ function cursoPorId(id: number): Curso | undefined {
   return cursosVisibles().find((c) => c.id === id);
 }
 
+/** Act. 24: ¿existe un curso con este id? (si no, /evaluacion/[id] y /resultado/[id] muestran la 404). */
+export async function existeCurso(id: number): Promise<boolean> {
+  return cursoPorId(id) !== undefined;
+}
+
 function avanceDe(i: Inscripcion, curso: Curso): Avance {
   const clases = clasesDe(curso);
   const total = clases.length;

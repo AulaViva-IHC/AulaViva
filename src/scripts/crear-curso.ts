@@ -14,6 +14,7 @@ import { abrirModal, cerrarModal } from './modal';
 import { limpiarError, mostrarError, type Control } from './campo';
 import { iniciales } from '../lib/validacion';
 import { tx } from './admin-util';
+import { accionSinRed, quitarPendiente } from './conexion';
 import {
   CATEGORIAS,
   EVALUACION_SUGERIDA,
@@ -1291,13 +1292,13 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 // ═══ Publicar ═══════════════════════════════════════════════════════
-function mostrarAvisoRed(tipo: 'sin-conexion' | 'servidor'): void {
-  $<HTMLElement>('[data-aviso-red-titulo]').textContent =
-    tipo === 'sin-conexion' ? 'Sin conexión a internet' : 'No pudimos publicar el curso';
+// Act. 24: sin red, "Publicar el curso" queda pendiente en el aviso global (conexion.ts) y NO se reenvía
+// solo al volver la red: espera a "Reintentar lo pendiente" o a este botón. El borrador sigue en localStorage.
+// Este aviso queda para cuando el servidor no responde (o la sesión terminó).
+function mostrarAvisoRed(): void {
+  $<HTMLElement>('[data-aviso-red-titulo]').textContent = 'No pudimos publicar el curso';
   $<HTMLElement>('[data-aviso-red-detalle]').textContent =
-    tipo === 'sin-conexion'
-      ? 'El curso no se publicó. Tu trabajo sigue aquí; revisa tu conexión e inténtalo de nuevo.'
-      : 'El servicio no respondió. Tu trabajo sigue aquí; inténtalo en unos segundos.';
+    'El servicio no respondió. Tu trabajo sigue aquí; inténtalo en unos segundos.';
   avisoRed.hidden = false;
   avisoRed.classList.remove('anima-aparecer');
   void avisoRed.offsetWidth;
@@ -1342,7 +1343,7 @@ async function publicar(): Promise<void> {
     await completarCarga(inicio);
     if (respuesta.status === 401 || respuesta.status === 403) {
       retroalimentar(btnPublicar, 'error', ''); // el aviso se anuncia aparte
-      mostrarAvisoRed('servidor');
+      mostrarAvisoRed();
       $<HTMLElement>('[data-aviso-red-detalle]').textContent = 'Tu sesión terminó. Guarda el borrador e inicia sesión otra vez.';
       return;
     }
@@ -1358,6 +1359,7 @@ async function publicar(): Promise<void> {
       return;
     }
     if (!respuesta.ok) throw new Error('servidor');
+    quitarPendiente('publicar-curso');
 
     // Éxito: verde con check y luego la pantalla de "Curso publicado".
     publicado = true;
@@ -1390,8 +1392,12 @@ async function publicar(): Promise<void> {
     $<HTMLElement>('#publicado-titulo').focus();
   } catch (e) {
     await completarCarga(inicio);
-    retroalimentar(btnPublicar, 'error', ''); // mostrarAvisoRed anuncia qué pasó
-    mostrarAvisoRed((e as Error).message === 'sin-conexion' ? 'sin-conexion' : 'servidor');
+    if ((e as Error).message === 'sin-conexion') {
+      accionSinRed(btnPublicar, { id: 'publicar-curso', texto: 'Publicar el curso', reintentar: () => void publicar() });
+    } else {
+      retroalimentar(btnPublicar, 'error', ''); // mostrarAvisoRed anuncia qué pasó
+      mostrarAvisoRed();
+    }
   }
 }
 

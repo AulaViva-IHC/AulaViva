@@ -11,6 +11,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
+import { quitarPendiente, registrarPendiente, sinRed } from './conexion';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, guardarLocal, leerLocal, pedirJSON, plantilla, simulacion } from './util';
 
 interface Pregunta {
@@ -80,6 +81,52 @@ let interactuo = false;
 const pendientes = new Map<number, Promise<boolean>>();
 /** Respuesta que falló al guardarse (para "Volver a guardar"). */
 let fallida: { pregunta: number; opcion: number } | null = null;
+
+// ─── Act. 24 · Respuestas sin red ───────────────────────────────────
+// Las que no llegan al servidor quedan en este dispositivo (localStorage, por intento) y se vuelven a
+// guardar solas al volver la red (guardar una respuesta se puede deshacer: es seguro repetirlo).
+// Enviar la evaluación, en cambio, nunca se reenvía solo.
+const claveLocal = () => `aulaviva:evaluacion:${intento?.id ?? 0}`;
+function respuestasLocales(): Record<string, number> {
+  try {
+    return JSON.parse(leerLocal(claveLocal()) ?? '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+function anotarLocal(pregunta: number, opcion: number | null): void {
+  const m = respuestasLocales();
+  if (opcion === null) delete m[pregunta];
+  else m[pregunta] = opcion;
+  guardarLocal(claveLocal(), Object.keys(m).length ? JSON.stringify(m) : null);
+}
+/** Vuelve a guardar en el servidor lo que quedó en el dispositivo. true si ya no queda nada. */
+async function sincronizarLocales(): Promise<boolean> {
+  let todo = true;
+  for (const [p, o] of Object.entries(respuestasLocales())) {
+    if (!(await guardar(Number(p), o))) todo = false;
+  }
+  return todo;
+}
+function marcarPendienteGuardar(): void {
+  const n = Object.keys(respuestasLocales()).length;
+  if (!n) {
+    quitarPendiente('evaluacion-guardar');
+    return;
+  }
+  registrarPendiente({
+    id: 'evaluacion-guardar',
+    texto: n === 1 ? 'Guardar 1 respuesta de la evaluación' : `Guardar ${n} respuestas de la evaluación`,
+    automatico: true,
+    reintentar: () => sincronizarLocales(),
+  });
+}
+/** Reintentar "Enviar evaluación" solo cuando la persona lo pide: con el modal abierto envía; si no, lo abre. */
+function reintentarEnvio(): void {
+  const modal = document.getElementById('modal-enviar') as HTMLDialogElement | null;
+  if (modal?.open) enviar.click();
+  else abrirModalEnvio();
+}
 
 function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
   contenido.hidden = region !== 'contenido';
@@ -201,8 +248,13 @@ async function guardar(pregunta: number, opcion: number): Promise<boolean> {
     ok = false;
   }
   await completarCarga(inicio);
+  if (!ok && sinRed()) {
+    mensaje = 'Sin conexión: tu respuesta quedó guardada en este dispositivo y se enviará sola cuando vuelva la red. Puedes seguir respondiendo.';
+  }
   if (ok) {
     fallida = null;
+    anotarLocal(pregunta, null);
+    marcarPendienteGuardar();
     if (visible()) {
       estadoGuardado('guardada');
       guardadoError.hidden = true;
@@ -211,6 +263,8 @@ async function guardar(pregunta: number, opcion: number): Promise<boolean> {
     retroalimentar(null, 'exito-suave', `Respuesta ${LETRAS[opcion]} de la pregunta ${pregunta} guardada.`);
   } else {
     fallida = { pregunta, opcion };
+    anotarLocal(pregunta, opcion);
+    marcarPendienteGuardar();
     if (visible()) {
       guardado.replaceChildren();
       $<HTMLElement>('[data-guardado-error-texto]', guardadoError).textContent = mensaje;
@@ -241,7 +295,8 @@ opciones.addEventListener('change', (e) => {
 });
 
 $<HTMLButtonElement>('[data-reguardar]', form).addEventListener('click', () => {
-  if (fallida) void guardar(fallida.pregunta, fallida.opcion);
+  if (Object.keys(respuestasLocales()).length) void sincronizarLocales();
+  else if (fallida) void guardar(fallida.pregunta, fallida.opcion);
 });
 
 // ─── Navegación ─────────────────────────────────────────────────────
@@ -372,7 +427,16 @@ enviar.addEventListener('click', async () => {
   await Promise.all(pendientes.values()); // primero, lo que se estaba guardando
   let status = 0;
   let datos: { destino?: string; mensaje?: string } = {};
-  try {
+  let sinConexion = false;
+  // Act. 24: antes de enviar, las respuestas que quedaron en el dispositivo tienen que llegar al servidor
+  // (si no, contarían como sin responder).
+  const locales = Object.keys(respuestasLocales()).length;
+  if (locales && !(await sincronizarLocales())) {
+    sinConexion = sinRed();
+    datos.mensaje = sinConexion
+      ? 'No hay conexión: tu evaluación no se envió. Tus respuestas están guardadas en este dispositivo. Cuando vuelva la red, pulsa «Reintentar lo pendiente» o «Enviar».'
+      : 'Algunas respuestas aún no llegan al servidor, así que no enviamos tu evaluación. Vuelve a intentarlo en unos segundos.';
+  } else try {
     const r = await pedirJSON<typeof datos>(conSufijo('/api/evaluacion/enviar'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -381,13 +445,17 @@ enviar.addEventListener('click', async () => {
     status = r.respuesta.status;
     datos = r.datos;
   } catch (e) {
-    datos.mensaje =
-      (e as Error).message === 'sin-conexion'
-        ? 'No hay conexión: tu evaluación no se envió. Tus respuestas están guardadas; vuelve a intentarlo.'
-        : 'El servidor no respondió. Tus respuestas están guardadas; vuelve a intentarlo.';
+    sinConexion = (e as Error).message === 'sin-conexion';
+    datos.mensaje = sinConexion
+      ? 'No hay conexión: tu evaluación no se envió. Tus respuestas están guardadas. Cuando vuelva la red, pulsa «Reintentar lo pendiente» o «Enviar».'
+      : 'El servidor no respondió. Tus respuestas están guardadas; vuelve a intentarlo.';
   }
   await completarCarga(inicio);
+  // Enviar no se puede deshacer: queda pendiente y solo se reintenta cuando la persona lo pide.
+  if (sinConexion) registrarPendiente({ id: 'enviar-evaluacion', texto: 'Enviar la evaluación', reintentar: reintentarEnvio });
+  else quitarPendiente('enviar-evaluacion');
   if (status === 200 && datos.destino) {
+    guardarLocal(claveLocal(), null);
     retroalimentar(enviar, 'exito');
     await esperar(ESPERA_EXITO_MS);
     window.location.assign(datos.destino);
@@ -451,6 +519,11 @@ async function cargarRespuestas(reintento = false): Promise<boolean> {
     // Lo que ya respondió en esta sesión gana a lo guardado (es más nuevo).
     respuestas = datos.respuestas.map((r, i) => respuestas[i] ?? r);
     respuestasError.hidden = true;
+    // Act. 24: lo que quedó en el dispositivo sin red se vuelve a guardar (si ya hay conexión).
+    if (Object.keys(respuestasLocales()).length) {
+      marcarPendienteGuardar();
+      if (!sinRed()) void sincronizarLocales();
+    }
     // Retoma en la primera sin responder (solo si aún no empezó a responder: no se le mueve de pregunta).
     if (!reintento && !interactuo) {
       const primera = respuestas.findIndex((r) => r === null);
@@ -491,6 +564,10 @@ async function cargar(reintento = false): Promise<boolean> {
     }
     intento = datos.intento;
     respuestas = intento.preguntas.map(() => null);
+    // Act. 24: respuestas que quedaron en este dispositivo sin red (son las más nuevas).
+    for (const [p, o] of Object.entries(respuestasLocales())) {
+      if (Number(p) >= 1 && Number(p) <= respuestas.length) respuestas[Number(p) - 1] = o;
+    }
     $<HTMLElement>('[data-titulo-esqueleto]').remove();
     $<HTMLElement>('[data-curso-titulo]').textContent = intento.curso.titulo;
     $<HTMLElement>('[data-intento]').textContent = `Intento ${intento.numero} de ${intento.intentosMax}`;

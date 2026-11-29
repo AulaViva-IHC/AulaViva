@@ -8,6 +8,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { limpiarError, mostrarError } from './campo';
+import { accionSinRed, envioExitoso, quitarPendiente } from './conexion';
 import { $, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { codigoDesdeQR, LARGO_CODIGO, normalizarCodigo, validarCodigo } from '../lib/codigo';
 
@@ -137,6 +138,8 @@ async function verificar(codigo: string, disparador: HTMLElement): Promise<void>
       return;
     }
     if (!respuesta.ok) throw new Error('servidor');
+    quitarPendiente('verificar');
+    envioExitoso(form);
     const anuncio = pintar(datos);
     mostrar('veredicto');
     retroalimentar(disparador, datos.estado === 'valido' ? 'exito' : 'error', anuncio);
@@ -147,10 +150,20 @@ async function verificar(codigo: string, disparador: HTMLElement): Promise<void>
     }
     await esperar(ESPERA_EXITO_MS);
     ponerEstado(disparador, 'normal');
-  } catch {
+  } catch (e) {
     await completarCarga(inicio);
     mostrar('error');
-    retroalimentar(disparador, 'error', 'No pudimos verificar el código ahora. Revisa tu conexión y pulsa Reintentar.');
+    if ((e as Error).message === 'sin-conexion') {
+      // Act. 24: consultar es seguro de repetir → se reintenta sola cuando vuelve la red.
+      accionSinRed(disparador, {
+        id: 'verificar',
+        texto: `Verificar el código ${codigo}`,
+        automatico: true,
+        reintentar: () => reintentar.click(),
+      });
+    } else {
+      retroalimentar(disparador, 'error', 'No pudimos verificar el código ahora. El servicio no respondió; pulsa Reintentar en unos segundos.');
+    }
   } finally {
     resultado.setAttribute('aria-busy', 'false');
   }

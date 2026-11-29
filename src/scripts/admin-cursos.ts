@@ -2,6 +2,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
+import { accionSinRed, quitarPendiente, sinRed } from './conexion';
 import { limpiarError, mostrarError } from './campo';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla } from './util';
 import { confirmacionActiva, guardarEnUrl, iniciarResumen, sufijos, tx } from './admin-util';
@@ -263,6 +264,16 @@ deshabilitar.addEventListener('click', async () => {
   const inicio = performance.now();
   const r = await enviar(curso.id, 'deshabilitar');
   await completarCarga(inicio);
+  // Act. 24: sin red queda pendiente; solo se reintenta cuando la persona lo pide.
+  if (r.status === 0 && sinRed()) {
+    accionSinRed(deshabilitar, {
+      id: 'deshabilitar-curso',
+      texto: `Deshabilitar «${curso.titulo}»`,
+      reintentar: () => (document.getElementById('modal-deshabilitar') as HTMLDialogElement | null)?.open && deshabilitar.click(),
+    });
+    return;
+  }
+  quitarPendiente('deshabilitar-curso');
   if (!r.ok) {
     retroalimentar(deshabilitar, 'error', mensajeError(r.status));
     return;
@@ -305,7 +316,11 @@ palabra.addEventListener('blur', () => {
   if (palabra.value && palabra.value.trim() !== PALABRA) mostrarError(palabra, tx('cursos.eliminarNoCoincide'));
 });
 casilla.addEventListener('change', () => confirmacion.actualizar());
-$<HTMLDialogElement>('#modal-eliminar').addEventListener('close', () => confirmacion.reiniciar());
+$<HTMLDialogElement>('#modal-eliminar').addEventListener('close', () => {
+  confirmacion.reiniciar();
+  quitarPendiente('eliminar-curso'); // Act. 24: cerrar el modal descarta lo pendiente
+});
+document.getElementById('modal-deshabilitar')?.addEventListener('close', () => quitarPendiente('deshabilitar-curso'));
 
 eliminar.addEventListener('click', async () => {
   if (!actual || estaOcupado(eliminar)) return;
@@ -321,6 +336,18 @@ eliminar.addEventListener('click', async () => {
   const inicio = performance.now();
   const r = await enviar(curso.id, 'eliminar', palabra.value.trim());
   await completarCarga(inicio);
+  // Act. 24: sin red queda pendiente; al reintentar vuelve a pedir la espera de 3 s de la confirmación.
+  if (r.status === 0 && sinRed()) {
+    accionSinRed(eliminar, {
+      id: 'eliminar-curso',
+      texto: `Eliminar «${curso.titulo}»`,
+      reintentar: () => (document.getElementById('modal-eliminar') as HTMLDialogElement | null)?.open && eliminar.click(),
+    });
+    window.setTimeout(() => confirmacion.reiniciar(), 360);
+    window.setTimeout(() => confirmacion.actualizar(), 380);
+    return;
+  }
+  quitarPendiente('eliminar-curso');
   if (!r.ok) {
     retroalimentar(eliminar, 'error', mensajeError(r.status));
     window.setTimeout(() => confirmacion.reiniciar(), 360);

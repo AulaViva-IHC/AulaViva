@@ -3,7 +3,7 @@
 // El servidor arma el curso (encabezado, pestañas y temario). La tarjeta de inscripción
 // pide /api/inscripcion aparte para saber si ya estás inscrito:
 //   ideal    → todo cargó
-//   vacío    → el curso no existe o ya no está publicado: "Ver el catálogo" (404)
+//   vacío    → el curso no existe o ya no está publicado: la 404 común (Astro.rewrite('/404'), Act. 24)
 //   cargando → skeleton en la tarjeta de inscripción
 //   error    → el servidor no pudo leer el curso: qué pasó + "Reintentar" (503)
 //   parcial  → el curso se ve pero la inscripción no cargó: "Reconectar"
@@ -19,7 +19,6 @@ import Icono, { type NombreIcono } from '../../components/Icono.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Pestanas from '../../components/Pestanas.astro';
 import PortadaCurso from '../../components/PortadaCurso.astro';
-import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { aceptaInscripciones, cursoPorSlug, type Curso } from '../../lib/repositorio';
@@ -42,7 +41,8 @@ if (!fallo && simular !== 'vacio') {
   }
 }
 if (fallo) Astro.response.status = 503;
-else if (!curso) Astro.response.status = 404;
+// Act. 24: el curso no existe → la misma 404 de todo el sitio (estado 404 real, accesos según el rol).
+else if (!curso) return Astro.rewrite('/404');
 
 const titulo = curso?.titulo ?? (fallo ? 'Curso no disponible' : 'Curso no encontrado');
 const categoria = curso ? CATEGORIAS.find((c) => c.id === curso.categoria) : undefined;
@@ -94,24 +94,6 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
             texto="El servidor no respondió. Tu avance está guardado; vuelve a intentarlo en un momento."
             multimodal
           />
-        </Tarjeta>
-      )
-    }
-
-    {
-      !fallo && !curso && (
-        <Tarjeta class="detalle__estado">
-          <h1 class="solo-lector">Curso no encontrado</h1>
-          <EstadoVacio
-            titulo="No encontramos este curso"
-            texto="Puede que el enlace esté mal escrito o que el curso ya no esté publicado. En el catálogo están todos los cursos disponibles."
-            icono="buscar"
-          >
-            <Boton variante="principal" href="/catalogo" textoCargando="Abriendo catálogo…">
-              <Icono nombre="cuadricula" tamano={18} />
-              Ver el catálogo
-            </Boton>
-          </EstadoVacio>
         </Tarjeta>
       )
     }

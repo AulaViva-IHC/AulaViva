@@ -6,6 +6,14 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { abrirModal } from './modal';
+import { accionSinRed, quitarPendiente, sinRed } from './conexion';
+
+// Act. 24: si se cierra el modal, lo pendiente de ese modal se descarta (la persona canceló).
+const modalNombreAbierto = () => (document.getElementById('modal-nombre') as HTMLDialogElement | null)?.open === true;
+document.getElementById('modal-nombre')?.addEventListener('close', () => {
+  quitarPendiente('emitir-certificado');
+  quitarPendiente('corregir-nombre');
+});
 import { limpiarError, mostrarError } from './campo';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
 import { normalizarNombre, validarNombre } from '../lib/validacion';
@@ -257,9 +265,18 @@ vistaCorregir.addEventListener('submit', async (e) => {
     ok = r.respuesta.ok;
     datos = r.datos;
   } catch {
-    datos.mensaje = 'No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.';
+    datos.mensaje = 'No se pudo guardar. El servicio no respondió; vuelve a intentarlo en unos segundos.';
   }
   await completarCarga(inicio);
+  if (!ok && sinRed()) {
+    accionSinRed(guardarNombre, {
+      id: 'corregir-nombre',
+      texto: 'Guardar tu nombre',
+      reintentar: () => modalNombreAbierto() && guardarNombre.click(),
+    });
+    return;
+  }
+  quitarPendiente('corregir-nombre');
   if (!ok) {
     const texto = datos.mensaje ?? 'No se pudo guardar tu nombre.';
     mostrarError(inputNombre, texto, { sacudir: true });
@@ -291,9 +308,23 @@ emitir.addEventListener('click', async () => {
     status = r.respuesta.status;
     datos = r.datos;
   } catch {
-    datos.mensaje = 'No hay conexión: el certificado no se emitió. Vuelve a intentarlo.';
+    datos.mensaje = sinRed()
+      ? 'No hay conexión: el certificado no se emitió. Tu nota está guardada. Cuando vuelva la red, pulsa «Reintentar lo pendiente» o «Confirmar y emitir».'
+      : 'El servidor no respondió: el certificado no se emitió. Tu nota está guardada; vuelve a intentarlo en unos segundos.';
   }
   await completarCarga(inicio);
+  // Emitir no se puede deshacer: queda pendiente y solo se reintenta cuando la persona lo pide.
+  if (status === 0 && sinRed()) {
+    accionSinRed(emitir, {
+      id: 'emitir-certificado',
+      texto: 'Emitir tu certificado',
+      reintentar: () => (modalNombreAbierto() ? emitir.click() : obtener.click()),
+    });
+    $<HTMLElement>('[data-emitir-error-texto]').textContent = datos.mensaje ?? '';
+    emitirError.hidden = false;
+    return;
+  }
+  quitarPendiente('emitir-certificado');
   if (status === 201 && datos.destino) {
     retroalimentar(emitir, 'exito');
     await esperar(ESPERA_EXITO_MS);

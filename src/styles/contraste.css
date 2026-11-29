@@ -272,6 +272,10 @@
 /* Avisos: borde del color del estado */
 :root[data-contraste='alto'] .aviso--error { border-color: var(--red) !important; }
 :root[data-contraste='alto'] .aviso--advertencia { border-color: var(--org) !important; }
+/* Act. 24 · aviso de conexión: fondo blanco con borde inferior de 3 px del color del estado */
+:root[data-contraste='alto'] .conexion { background: var(--white) !important; border-bottom: 3px solid var(--org) !important; }
+:root[data-contraste='alto'] .conexion[data-estado='recuperada'] { border-bottom-color: var(--grn) !important; }
+:root[data-contraste='alto'] .conexion__boton { border: 2px solid var(--ink) !important; }
 /* Resultado de /verificar: región blanca con borde del estado; círculo sólido con icono blanco */
 :root[data-contraste='alto'] .veredicto {
   border-width: 3px !important;

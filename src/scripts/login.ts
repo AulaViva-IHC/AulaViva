@@ -4,6 +4,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { mostrarError, limpiarError, tieneError } from './campo';
+import { accionSinRed, avisarSinRed, envioExitoso, quitarPendiente, registrarPendiente } from './conexion';
 import { validarCorreo, validarPassword, iniciales } from '../lib/validacion';
 import {
   $,
@@ -117,23 +118,28 @@ function bloquearCampos(bloqueado: boolean): void {
   for (const el of [correo, password, verPassword, otroCorreo]) el.disabled = bloqueado;
 }
 
-function mostrarAvisoRed(tipo: 'sin-conexion' | 'servidor'): void {
-  $<HTMLElement>('[data-aviso-red-titulo]').textContent =
-    tipo === 'sin-conexion' ? 'Sin conexión a internet' : 'No pudimos conectar con AulaViva';
+// Act. 24: sin red ya no se usa este aviso; la acción queda pendiente en el aviso global (conexion.ts).
+// Este aviso queda para cuando el servidor no responde.
+function mostrarAvisoRed(): void {
+  $<HTMLElement>('[data-aviso-red-titulo]').textContent = 'No pudimos conectar con AulaViva';
   $<HTMLElement>('[data-aviso-red-detalle]').textContent =
-    tipo === 'sin-conexion'
-      ? 'Revisa tu wifi o tus datos móviles e inténtalo de nuevo.'
-      : 'El servicio no respondió. Espera unos segundos e inténtalo de nuevo.';
+    'El servicio no respondió. Tus datos siguen aquí; espera unos segundos e inténtalo de nuevo.';
   avisoRed.hidden = false;
   avisoRed.classList.remove('anima-aparecer');
   void avisoRed.offsetWidth;
   avisoRed.classList.add('anima-aparecer');
-  anunciar(
-    tipo === 'sin-conexion'
-      ? 'Sin conexión a internet. Revisa tu conexión y pulsa Reintentar.'
-      : 'No pudimos conectar con AulaViva. Pulsa Reintentar.',
-  );
+  anunciar('No pudimos conectar con AulaViva. Pulsa Reintentar.');
 }
+
+/** Pendiente del aviso global: vuelve a iniciar sesión solo cuando la persona lo pide. */
+const PENDIENTE_LOGIN = {
+  id: 'login',
+  texto: 'Iniciar sesión',
+  reintentar: () => {
+    if (!validarCorreo(correo.value) && !validarPassword(password.value)) void iniciarSesion();
+    else enfocar(validarCorreo(correo.value) ? correo : password);
+  },
+};
 
 function errorCredenciales(restantes?: number): void {
   const mensaje = document.createDocumentFragment();
@@ -220,10 +226,15 @@ async function iniciarSesion(): Promise<void> {
   } catch {
     await terminarCarga();
     bloquearCampos(false);
-    retroalimentar(enviar, 'error', ''); // el aviso de red ya se anuncia (assertive)
-    mostrarAvisoRed(navigator.onLine ? 'servidor' : 'sin-conexion');
+    if (navigator.onLine) {
+      retroalimentar(enviar, 'error', ''); // el aviso de red ya se anuncia (assertive)
+      mostrarAvisoRed();
+    } else {
+      accionSinRed(enviar, PENDIENTE_LOGIN);
+    }
     return;
   }
+  quitarPendiente('login');
 
   const datos = await respuesta.json().catch(() => ({}));
   await terminarCarga();
@@ -231,6 +242,7 @@ async function iniciarSesion(): Promise<void> {
   if (respuesta.ok) {
     // Visual + earcon + vibración + "Sesión iniciada" en el mismo instante.
     retroalimentar(enviar, 'exito');
+    envioExitoso(form);
     guardar(CLAVE_CORREO, correo.value.trim().toLowerCase());
     guardar(CLAVE_BLOQUEO, null);
     window.setTimeout(() => window.location.assign(datos.destino ?? '/inicio'), ESPERA_EXITO_MS);
@@ -252,7 +264,7 @@ async function iniciarSesion(): Promise<void> {
     campo.focus();
   } else {
     retroalimentar(enviar, 'error', '');
-    mostrarAvisoRed('servidor');
+    mostrarAvisoRed();
   }
 }
 
@@ -297,7 +309,8 @@ if (simular === 'cargando') {
   bloquearCampos(true);
 } else if (simular === 'error-red') {
   password.value = 'contraseña';
-  mostrarAvisoRed('sin-conexion');
+  registrarPendiente(PENDIENTE_LOGIN);
+  avisarSinRed();
 } else if (simular === 'error-credenciales') {
   errorCredenciales();
 } else if (simular === 'bloqueo') {

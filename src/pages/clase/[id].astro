@@ -3,7 +3,7 @@
 // El servidor arma la clase (video con subtítulos, materiales y navegación). El índice del curso
 // y el progreso se piden aparte (/api/indice):
 //   ideal    → todo cargó
-//   vacío    → no estás inscrito (o la clase no existe): "Ver el curso" / "Ir a Mis cursos"
+//   vacío    → no estás inscrito: "Ver el curso" (si la clase no existe: la 404 común, Act. 24)
 //   cargando → skeleton en el progreso y el índice
 //   error    → el servidor no pudo leer la clase: "Reintentar" (503)
 //   parcial  → el índice no cargó: "Reconectar"; el video y "Marcar como completada" siguen funcionando
@@ -42,7 +42,9 @@ if (!fallo) {
   }
 }
 if (fallo) Astro.response.status = 503;
-else if (!vista) Astro.response.status = 404;
+// Act. 24: la clase no existe → la misma 404 de todo el sitio. "No inscrito" sigue aquí (no es un 404).
+else if (!vista && !noInscrito) return Astro.rewrite('/404');
+else if (!vista) Astro.response.status = 403;
 const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
 ---
 
@@ -61,10 +63,9 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
   }
 
   {
-    !fallo && !vista && (
+    !fallo && !vista && noInscrito && (
       <Tarjeta>
-        <h1 class="solo-lector">{noInscrito ? 'Aún no estás inscrito' : 'Clase no encontrada'}</h1>
-        {noInscrito ? (
+        <h1 class="solo-lector">Aún no estás inscrito</h1>
           <EstadoVacio
             titulo={`Inscríbete en ${noInscrito.titulo} para ver esta clase`}
             texto="La inscripción es gratis. Al inscribirte verás las clases en orden y tu avance se guardará."
@@ -74,17 +75,6 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
               Ver el curso
             </Boton>
           </EstadoVacio>
-        ) : (
-          <EstadoVacio
-            titulo="No encontramos esta clase"
-            texto="Puede que el enlace esté mal escrito. En Mis cursos tienes el acceso a la última clase que viste."
-            icono="buscar"
-          >
-            <Boton variante="principal" href="/mis-cursos" textoCargando="Abriendo…">
-              Ir a Mis cursos
-            </Boton>
-          </EstadoVacio>
-        )}
       </Tarjeta>
     )
   }

@@ -229,10 +229,10 @@ const SUBIDAS = [
             <span>Al publicar, el curso aparecerá en el catálogo. Si después tiene inscritos, no se podrá eliminar, solo deshabilitar.</span>
           </p>
           <div class="aviso aviso--error aviso-red" data-aviso-red hidden>
-            <Icono nombre="sin-conexion" />
+            <Icono nombre="alerta" />
             <div class="aviso-red__texto">
-              <p class="aviso__titulo" data-aviso-red-titulo>Sin conexión a internet</p>
-              <p data-aviso-red-detalle>El curso no se publicó. Tu trabajo sigue aquí; inténtalo de nuevo.</p>
+              <p class="aviso__titulo" data-aviso-red-titulo>No pudimos publicar el curso</p>
+              <p data-aviso-red-detalle>El servicio no respondió. Tu trabajo sigue aquí; inténtalo en unos segundos.</p>
             </div>
             <Boton variante="secundario" data-reintentar textoCargando="Reintentando…">
               <Icono nombre="reintentar" tamano={18} />
