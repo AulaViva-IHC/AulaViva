@@ -113,7 +113,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estr
       </div>
 
       <div class="adm__sin-resultados" data-sin-resultados hidden>
-        <p>{ta('certificados.sinResultados')}</p>
+        <p data-sin-resultados-texto></p>
         <Boton variante="secundario" data-limpiar>
           <Icono nombre="cerrar" tamano={18} />
           {ta('comun.limpiarBusqueda')}

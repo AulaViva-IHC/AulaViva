@@ -250,7 +250,7 @@ for (const boton of $$<HTMLElement>('[data-cancelar-modal]')) {
   boton.addEventListener('click', () => {
     const dialogo = boton.closest<HTMLDialogElement>('dialog');
     if (!dialogo || dialogo.querySelector('[data-estado="cargando"], [data-estado="exito"]')) return;
-    dialogo.close();
+    void cerrarModal(dialogo.id); // Act. 23: con la animación de salida
     retroalimentar(boton, 'cancelacion', tx('cursos.cancelado'));
   });
 }
@@ -269,7 +269,7 @@ deshabilitar.addEventListener('click', async () => {
   }
   retroalimentar(deshabilitar, 'exito', tx('cursos.deshabilitadoAnuncio', { curso: curso.titulo }));
   await esperar(ESPERA_EXITO_MS);
-  cerrarModal('modal-deshabilitar');
+  await cerrarModal('modal-deshabilitar'); // Act. 23: espera la salida antes de mover el foco
   aplicar(curso.id, r.curso);
   pintar();
   enfocarFila(curso.id);
@@ -329,7 +329,7 @@ eliminar.addEventListener('click', async () => {
   }
   retroalimentar(eliminar, 'exito', tx('cursos.eliminadoAnuncio', { curso: curso.titulo }));
   await esperar(ESPERA_EXITO_MS);
-  cerrarModal('modal-eliminar');
+  await cerrarModal('modal-eliminar'); // Act. 23: espera la salida antes de mover el foco
   aplicar(curso.id, null);
   if (cursos.length === 0) mostrar('vacio');
   else pintar();

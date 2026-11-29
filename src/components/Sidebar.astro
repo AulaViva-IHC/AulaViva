@@ -177,7 +177,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
   }
   .lateral__item:active {
     transform: scale(0.97);
-    transition-duration: 40ms;
+    transition-duration: var(--t-instante);
   }
   .lateral__item[aria-current='page'] {
     background: var(--indigo2);
@@ -267,12 +267,60 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
     .lateral__abrir[aria-expanded='true'] :global(.icono-cerrar) {
       display: block;
     }
+    /* Act. 23 · El menú se despliega hacia abajo: la fila del cuerpo pasa de 0fr a 1fr.
+       Abre en 250 ms con la curva de entrada y se recoge en 180 ms con la de salida (más corta).
+       Cerrado queda con visibility: hidden (nadie llega a él con Tab ni lector de pantalla);
+       al cerrar, visibility cambia recién cuando termina de recogerse. */
+    .lateral {
+      display: grid;
+      grid-template-rows: auto 0fr;
+      transition: grid-template-rows 180ms var(--curva-salida);
+    }
+    .lateral:has([aria-expanded='true']) {
+      grid-template-rows: auto 1fr;
+      transition: grid-template-rows 250ms var(--curva-entrada);
+    }
     .lateral__cuerpo {
-      display: none;
-      margin-top: var(--e3);
+      overflow: hidden;
+      margin-top: 0;
+      padding-top: var(--e3);
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 180ms var(--curva-salida),
+        visibility 0s linear 180ms;
     }
     .lateral:has([aria-expanded='true']) .lateral__cuerpo {
-      display: flex;
+      visibility: visible;
+      opacity: 1;
+      transition:
+        opacity 250ms var(--curva-entrada),
+        visibility 0s;
+    }
+    /* Movimiento reducido y alto contraste: no se despliega, solo aparece o se desvanece */
+    :global(:root[data-contraste='alto']) .lateral {
+      transition: grid-template-rows 0s linear 180ms;
+    }
+    :global(:root[data-contraste='alto']) .lateral:has([aria-expanded='true']) {
+      transition: none;
+    }
+  }
+  @media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+    .lateral {
+      transition: grid-template-rows 0s linear 180ms !important;
+    }
+    .lateral:has([aria-expanded='true']) {
+      transition: none !important;
+    }
+    .lateral__cuerpo {
+      transition:
+        opacity 180ms linear,
+        visibility 0s linear 180ms !important;
+    }
+    .lateral:has([aria-expanded='true']) .lateral__cuerpo {
+      transition:
+        opacity 250ms linear,
+        visibility 0s !important;
     }
   }
 </style>

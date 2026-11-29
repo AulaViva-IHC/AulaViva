@@ -2,6 +2,7 @@
 //   cargando → skeleton del botón
 //   no inscrito → "Inscribirme gratis" (BotonMultimodal completo: Inscribiendo… → ¡Inscrito! → primera clase)
 //   inscrito → avance + "Continuar curso" a la última clase vista
+//   cerrado → el curso se deshabilitó (Act. 23): "Este curso ya no acepta inscripciones" + catálogo
 //   parcial → la inscripción no cargó: "No se pudo cargar esta parte" + "Reconectar"
 // Ningún envío doble: el botón queda ocupado desde que se pulsa hasta cambiar de página.
 import { ponerEstado, estaOcupado } from './boton';
@@ -9,7 +10,7 @@ import { procesar, retroalimentar } from './multimodal';
 import { $, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
 
 type Estado =
-  | { inscrito: false }
+  | { inscrito: false; cerrado?: boolean }
   | { inscrito: true; porcentaje: number; aprobado: boolean; continuar: { id: number; codigo: string; titulo: string } };
 
 const raiz = document.querySelector<HTMLElement>('[data-inscripcion]');
@@ -23,13 +24,15 @@ function iniciar(raiz: HTMLElement): void {
   const cargando = $<HTMLElement>('[data-inscripcion-cargando]', raiz);
   const nueva = $<HTMLElement>('[data-inscripcion-nueva]', raiz);
   const inscrito = $<HTMLElement>('[data-inscripcion-inscrito]', raiz);
+  const cerrada = $<HTMLElement>('[data-inscripcion-cerrada]', raiz);
   const error = $<HTMLElement>('[data-inscripcion-error]', raiz);
   const reconectar = $<HTMLElement>('[data-accion="reconectar"]', error);
   const inscribirme = $<HTMLButtonElement>('[data-inscribirme]', nueva);
   const mensaje = $<HTMLElement>('[data-inscripcion-mensaje]', nueva);
 
-  function mostrar(cual: 'cargando' | 'nueva' | 'inscrito' | 'error'): void {
+  function mostrar(cual: 'cargando' | 'nueva' | 'inscrito' | 'cerrada' | 'error'): void {
     cargando.hidden = cual !== 'cargando';
+    cerrada.hidden = cual !== 'cerrada';
     nueva.hidden = cual !== 'nueva';
     inscrito.hidden = cual !== 'inscrito';
     error.hidden = cual !== 'error';
@@ -67,7 +70,7 @@ function iniciar(raiz: HTMLElement): void {
         ponerEstado(reconectar, 'normal');
       }
       if (datos.inscrito) pintarInscrito(datos);
-      else mostrar('nueva');
+      else mostrar(datos.cerrado ? 'cerrada' : 'nueva');
       return true;
     } catch {
       await completarCarga(inicio);
@@ -83,7 +86,7 @@ function iniciar(raiz: HTMLElement): void {
     if (estaOcupado(reconectar)) return;
     procesar(reconectar);
     if (await cargar(true)) {
-      enfocar(nueva.hidden ? $<HTMLElement>('[data-continuar]', inscrito) : inscribirme);
+      enfocar(!cerrada.hidden ? $<HTMLElement>('[data-inscripcion-cerrada-titulo]', cerrada) : nueva.hidden ? $<HTMLElement>('[data-continuar]', inscrito) : inscribirme);
     }
   });
 
@@ -92,7 +95,7 @@ function iniciar(raiz: HTMLElement): void {
     procesar(inscribirme);
     mensaje.hidden = true;
     const inicio = performance.now();
-    let datos: { destino?: string; mensaje?: string } = {};
+    let datos: { destino?: string; mensaje?: string; error?: string } = {};
     let status = 0;
     try {
       const r = await pedirJSON<typeof datos>('/api/inscripcion', {
@@ -120,6 +123,16 @@ function iniciar(raiz: HTMLElement): void {
       retroalimentar(inscribirme, 'exito');
       await esperar(ESPERA_EXITO_MS);
       window.location.assign(datos.destino);
+      return;
+    }
+    if (status === 409 && datos.error === 'cerrado') {
+      // Act. 23: el curso se deshabilitó mientras la página estaba abierta. Se cambia la tarjeta
+      // por el aviso (qué pasó, por qué y qué hacer) y el foco va a su título.
+      retroalimentar(inscribirme, 'error', datos.mensaje);
+      await esperar(ESPERA_EXITO_MS);
+      ponerEstado(inscribirme, 'normal');
+      mostrar('cerrada');
+      enfocar($<HTMLElement>('[data-inscripcion-cerrada-titulo]', cerrada));
       return;
     }
     const texto = datos.mensaje ?? 'No pudimos inscribirte. Vuelve a intentarlo.';
