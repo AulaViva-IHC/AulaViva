@@ -76,19 +76,103 @@ export function cambiarIdioma(idioma: Idioma): void {
   document.dispatchEvent(new CustomEvent<Idioma>(EVENTO_IDIOMA, { detail: idioma }));
 }
 
-/** Grupo de botones con aria-pressed de CabeceraPublica.astro. */
+/**
+ * Menú desplegable de idioma de CabeceraPublica.astro (patrón "menu button" de WAI-ARIA):
+ * botón con aria-haspopup/aria-expanded y lista role="menu" con opciones role="menuitemradio" + aria-checked.
+ *   · Clic, Enter, Espacio o ↓ en el botón → abre y enfoca el idioma activo (↑ enfoca el último).
+ *   · ↑ / ↓ (circular), Inicio / Fin → mueven el foco; Enter / Espacio / clic → eligen.
+ *   · Esc, Tab o clic fuera → cierran; Esc y elegir devuelven el foco al botón.
+ * El clic + vibración al presionar los da la escucha global de multimodal.ts (también para menuitemradio);
+ * al elegir, el botón muestra la firma de Éxito (visual + earcon + vibración + aria-live).
+ */
 export function iniciarSelector(grupo: HTMLElement): void {
-  const opciones = [...grupo.querySelectorAll<HTMLButtonElement>('[data-idioma-opcion]')];
-  for (const boton of opciones) {
-    boton.addEventListener('click', async () => {
-      const elegido = boton.dataset.idiomaOpcion;
-      if (!esIdioma(elegido) || boton.getAttribute('aria-pressed') === 'true') return;
-      for (const b of opciones) b.setAttribute('aria-pressed', String(b === boton));
-      cambiarIdioma(elegido);
-      // "Idioma: Quechua" / "Idioma: Español"
-      retroalimentar(boton, 'exito', `${t(elegido, 'idioma.etiqueta')}: ${t(elegido, `idioma.${elegido}`)}`);
-      await esperar(ESPERA_EXITO_MS);
-      ponerEstado(boton, 'normal');
-    });
+  const boton = grupo.querySelector<HTMLButtonElement>('[data-idioma-boton]');
+  const menu = grupo.querySelector<HTMLElement>('[data-idioma-menu]');
+  const actual = grupo.querySelector<HTMLElement>('[data-idioma-actual]');
+  if (!boton || !menu) return;
+  const opciones = [...menu.querySelectorAll<HTMLElement>('[data-idioma-opcion]')];
+
+  const abierto = () => boton.getAttribute('aria-expanded') === 'true';
+  const enfocar = (i: number) => opciones[(i + opciones.length) % opciones.length]?.focus();
+  const indiceActivo = () => Math.max(0, opciones.findIndex((o) => o.getAttribute('aria-checked') === 'true'));
+
+  function abrir(enfoque: 'activo' | 'ultimo' = 'activo'): void {
+    menu!.hidden = false;
+    boton!.setAttribute('aria-expanded', 'true');
+    enfocar(enfoque === 'ultimo' ? opciones.length - 1 : indiceActivo());
   }
+  function cerrar(devolverFoco: boolean): void {
+    if (!abierto()) return;
+    menu!.hidden = true;
+    boton!.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) boton!.focus();
+  }
+
+  async function elegir(opcion: HTMLElement): Promise<void> {
+    const elegido = opcion.dataset.idiomaOpcion;
+    delete opcion.dataset.presion; // el foco vuelve al botón antes de soltar la tecla
+    cerrar(true);
+    if (!esIdioma(elegido) || opcion.getAttribute('aria-checked') === 'true') return;
+    for (const o of opciones) o.setAttribute('aria-checked', String(o === opcion));
+    if (actual) actual.textContent = t(elegido, `idioma.${elegido}`);
+    cambiarIdioma(elegido);
+    // "Idioma: Quechua" / "Idioma: Español"
+    retroalimentar(boton!, 'exito', `${t(elegido, 'idioma.etiqueta')}: ${t(elegido, `idioma.${elegido}`)}`);
+    await esperar(ESPERA_EXITO_MS);
+    ponerEstado(boton!, 'normal');
+  }
+
+  boton.addEventListener('click', () => (abierto() ? cerrar(true) : abrir()));
+  boton.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      abrir(e.key === 'ArrowUp' ? 'ultimo' : 'activo');
+    }
+  });
+
+  menu.addEventListener('keydown', (e) => {
+    const i = opciones.indexOf(document.activeElement as HTMLElement);
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        enfocar(i + 1);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        enfocar(i - 1);
+        break;
+      case 'Home':
+        e.preventDefault();
+        enfocar(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        enfocar(opciones.length - 1);
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        if (opciones[i]) void elegir(opciones[i]);
+        break;
+      case 'Escape':
+        e.preventDefault();
+        cerrar(true);
+        break;
+      case 'Tab':
+        // Tab sigue su camino natural desde el botón; el menú solo se cierra
+        cerrar(false);
+        break;
+    }
+  });
+  for (const opcion of opciones) {
+    opcion.addEventListener('click', () => void elegir(opcion));
+  }
+  // Clic o toque fuera del selector → cerrar (sin robar el foco a lo que se tocó)
+  document.addEventListener('pointerdown', (e) => {
+    if (abierto() && !grupo.contains(e.target as Node)) cerrar(false);
+  });
+  // Si el foco sale del selector por cualquier vía, el menú no queda abierto
+  grupo.addEventListener('focusout', (e) => {
+    if (abierto() && !grupo.contains(e.relatedTarget as Node | null)) cerrar(false);
+  });
 }

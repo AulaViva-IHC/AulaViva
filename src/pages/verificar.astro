@@ -4,7 +4,7 @@
 // Código de 10 caracteres con validación en vivo (mayúsculas, sin O, 0, I ni 1), "Escanear con la
 // cámara" (jsQR) y los 3 resultados: válido, no encontrado y anulado (CLAUDE.md §8).
 //   ideal    → resultado de un código (?codigo= lo verifica al abrir: así funciona el QR)
-//   vacío    → aún sin código: "Probar con un código de ejemplo"
+//   vacío    → aún sin código: dónde encontrarlo en el certificado (la acción es el propio campo)
 //   cargando → skeleton del resultado mientras verifica
 //   error    → no se pudo verificar (sin conexión): "Reintentar"
 //   parcial  → el lector de QR no cargó: "Reconectar"; escribir el código sigue funcionando
@@ -58,7 +58,7 @@ const propsMarco = usuario
     <div class="verificar__rejilla">
       <!-- Código -->
       <Tarjeta class="formulario">
-        <form class="formulario__form" novalidate data-form>
+        <form class="formulario__form" novalidate data-conservar="verificar" data-form>
           <div class="formulario__fila">
             <Campo
               id="codigo"
@@ -142,7 +142,6 @@ const propsMarco = usuario
           <p class="pista__titulo">Aún no verificas ningún código</p>
           <p class="pista__texto">El código está abajo a la derecha del certificado, junto al QR.</p>
         </div>
-        <Boton variante="secundario" data-ejemplo>Probar con un código de ejemplo</Boton>
       </div>
 
       <!-- Cargando -->

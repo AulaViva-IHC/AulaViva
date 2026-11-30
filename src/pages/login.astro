@@ -53,10 +53,10 @@ const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
     </div>
 
     <div class="aviso aviso--error aviso-red" data-aviso-red hidden>
-      <Icono nombre="sin-conexion" />
+      <Icono nombre="alerta" />
       <div class="aviso-red__texto">
-        <p class="aviso__titulo" data-aviso-red-titulo>Sin conexión a internet</p>
-        <p data-aviso-red-detalle>Revisa tu wifi o tus datos móviles e inténtalo de nuevo.</p>
+        <p class="aviso__titulo" data-aviso-red-titulo>No pudimos conectar con AulaViva</p>
+        <p data-aviso-red-detalle>El servicio no respondió. Tus datos siguen aquí; espera unos segundos e inténtalo de nuevo.</p>
       </div>
       <Boton variante="secundario" data-reintentar textoCargando="Reintentando…">
         <Icono nombre="reintentar" tamano={18} />
@@ -72,7 +72,7 @@ const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
       </div>
     </div>
 
-    <form class="acceso__form" novalidate data-form-login data-volver={volver}>
+    <form class="acceso__form" novalidate data-conservar="login" data-form-login data-volver={volver}>
       <Campo
         id="correo"
         name="correo"

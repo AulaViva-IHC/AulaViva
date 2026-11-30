@@ -1,0 +1,62 @@
+---
+// Act. 24 · 500 como recuperación guiada (Astro la muestra cuando una página falla en el servidor).
+// Qué pasó (no pudimos mostrar esta página), por qué importa (no es tu culpa; tus datos están guardados)
+// y qué hacer: "Reintentar" (comprueba antes si la página ya responde y recarga la MISMA dirección,
+// src/scripts/reintentar-pagina.ts) o un regreso seguro según el rol: Inicio, Panel o la portada.
+// Nunca muestra detalles técnicos: Astro le pasa `error` en las props y aquí no se usa.
+// Depende de lo mínimo (layout público con logo) porque algo ya falló: si el middleware no llegó
+// a leer la sesión, Astro.locals puede venir vacío y se ofrece la portada.
+import Publico from '../layouts/Publico.astro';
+import Tarjeta from '../components/Tarjeta.astro';
+import Boton from '../components/Boton.astro';
+import EstadoError from '../components/EstadoError.astro';
+import Icono from '../components/Icono.astro';
+import { traductor } from '../i18n';
+
+Astro.response.status = 500;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const usuario = Astro.locals.usuario ?? null;
+const t = traductor(Astro.locals.idioma ?? 'es', Astro.locals.estres ?? false);
+const regreso =
+  usuario?.rol === 'admin'
+    ? { href: '/admin', clave: 'error500.volverPanel' }
+    : usuario
+      ? { href: '/inicio', clave: 'error500.volverInicio' }
+      : { href: '/', clave: 'error500.volverPortada' };
+---
+
+<Publico titulo={t('error500.titulo')} claveTitulo="error500.titulo">
+  <main class="fallo" id="contenido" tabindex="-1">
+    <Tarjeta data-reintentar-pagina>
+      <h1 class="solo-lector" data-i18n="error500.titulo">{t('error500.titulo')}</h1>
+      <EstadoError i18n claveTitulo="error500.h1" claveTexto="error500.texto" icono="alerta" multimodal />
+      <div class="fallo__regreso">
+        <Boton variante="secundario" href={regreso.href} textoCargando={t('error500.abriendo')} claveCargando="error500.abriendo">
+          <Icono nombre="casa" tamano={18} />
+          <span data-i18n={regreso.clave}>{t(regreso.clave)}</span>
+        </Boton>
+      </div>
+    </Tarjeta>
+  </main>
+</Publico>
+
+<script>
+  import '../scripts/reintentar-pagina';
+</script>
+
+<style>
+  .fallo {
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: var(--e6) var(--e3);
+    outline: none;
+  }
+  .fallo__regreso {
+    display: flex;
+    justify-content: center;
+    padding: 0 var(--e3) var(--e5);
+    margin-top: calc(-1 * var(--e3));
+  }
+</style>

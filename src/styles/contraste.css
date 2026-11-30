@@ -47,8 +47,10 @@
 }
 
 /* ─── 2. Texto en negrita ─────────────────────────────────────────────────────────── */
+/* La cabecera pública queda fuera: su texto ya está en 700 (logo en 800) en los dos modos, así al activar
+   el modo ningún elemento cambia de ancho ni salta de línea. :where() no suma especificidad. */
 :root[data-contraste='alto'] body,
-:root[data-contraste='alto'] body * {
+:root[data-contraste='alto'] body *:where(:not(.cabecera-publica, .cabecera-publica *)) {
   font-weight: 700 !important;
 }
 :root[data-contraste='alto'] body {
@@ -72,7 +74,7 @@
 :root[data-contraste='alto'] :is(
     .boton, .modal, .senal, .buscador__panel, .buscador__control, .barra__campana, .campo__control,
     .obtenido, .en-progreso, .opcion, .num, .veredicto__circulo, .stepper__circulo, .paso__circulo,
-    .idioma__opcion, .filtro-categoria, .filtro-nivel, .categoria, .pestanas__pestana, .pestanas,
+    .idioma__boton, .filtro-categoria, .filtro-nivel, .categoria, .pestanas__pestana, .pestanas,
     .cabecera-publica__enlace, .pestanas, .marca, .certificado__firma, .certificado__sello, .muestra,
     .contraste, .atajos__interruptor
   ) {
@@ -103,7 +105,7 @@
 /* ─── 4. Borde sólido de 2 px en controles, chips, tarjetas y pestañas ───────────── */
 :root[data-contraste='alto'] :is(
     .boton, button:not(.enlace, .lateral__item, .ver-password, .lateral__abrir), .campo__control,
-    .buscador__control, .tarjeta, .badge, .idioma__opcion, .filtro-categoria, .filtro-nivel, .categoria,
+    .buscador__control, .tarjeta, .badge, .filtro-categoria, .filtro-nivel, .categoria,
     .pestanas__pestana, .pestana, .opcion, .num, .obtenido, .en-progreso, .curso, .barra__campana,
     .modal, .senal, .buscador__panel, .pista, .veredicto, .beneficio, .ciclo__paso, .paso-cert, .aviso,
     .inscripcion, .stepper__circulo, .mi-curso, .aviso-n, select, textarea,
@@ -142,7 +144,7 @@
 
 /* ─── 5. Seleccionado / actual: índigo sólido con texto blanco (además del check) ── */
 :root[data-contraste='alto'] :is(
-    .idioma__opcion[aria-pressed='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
+    .idioma__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
     .categoria[aria-pressed='true'], .obtenido[aria-pressed='true'], .pestanas__pestana[aria-selected='true'],
     .pestana[aria-current='page'], .opcion:has(input:checked), .contraste[aria-pressed='true'],
     .atajos__interruptor[aria-pressed='true']
@@ -152,7 +154,7 @@
   color: #ffffff !important;
 }
 :root[data-contraste='alto'] :is(
-    .idioma__opcion[aria-pressed='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
+    .idioma__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
     .categoria[aria-pressed='true'], .obtenido[aria-pressed='true'], .pestanas__pestana[aria-selected='true'],
     .pestana[aria-current='page'], .opcion:has(input:checked), .contraste[aria-pressed='true'],
     .atajos__interruptor[aria-pressed='true']
@@ -165,10 +167,40 @@
   color: #000000 !important;
 }
 /* Estado de éxito del selector de idioma: verde oscuro con check */
-:root[data-contraste='alto'] :is(.idioma__opcion, .contraste)[data-estado='exito'] {
+:root[data-contraste='alto'] :is(.idioma__boton, .contraste)[data-estado='exito'] {
   background: #ffffff !important;
   border-color: var(--grn) !important;
   color: var(--grn) !important;
+}
+/* ─── 5b. Cabecera pública: mide lo mismo en los dos modos ────────────────────────────
+   Sus controles no ganan borde real (ocuparía 2 px por lado y movería todo): el borde de 2 px se dibuja con
+   box-shadow inset, que no ocupa espacio. */
+:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta :is(.boton, .idioma__boton, .contraste, .cabecera-publica__login) {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 2px var(--ac-borde) !important;
+}
+:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta .contraste[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--indigo) !important;
+}
+:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta :is(.boton, .idioma__boton, .contraste)[data-estado='exito'] {
+  box-shadow: inset 0 0 0 2px var(--grn) !important;
+}
+:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta .boton[data-estado='error'] {
+  box-shadow: inset 0 0 0 2px var(--red) !important;
+}
+:root[data-contraste='alto'] .cabecera-publica__login:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Menú de idioma: panel blanco con borde (inset); opción elegida en índigo sólido (sección 5);
+   hover y foco se marcan con subrayado, porque el gris de fondo pasa a blanco en este modo */
+:root[data-contraste='alto'] .idioma__menu {
+  padding: 6px;
+  box-shadow: inset 0 0 0 2px var(--ac-borde) !important;
+}
+:root[data-contraste='alto'] .idioma__opcion:is(:hover, :focus) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 /* Página actual en la cabecera pública: subrayado grueso */
 :root[data-contraste='alto'] .cabecera-publica__enlace[aria-current='page'] {
@@ -242,6 +274,49 @@
   border-bottom: 2px solid #000000;
 }
 
+/* Ilustraciones decorativas (portada y panel de acceso): trazos y fondos sólidos, sin transparencias.
+   Los chips y el mini certificado van en blanco con texto negro (la regla de .oscuro los pondría en blanco). */
+:root[data-contraste='alto'] .monte {
+  fill: var(--indigo2);
+  stroke: #ffffff;
+}
+:root[data-contraste='alto'] :is(.ilustracion__ruta, .ruta__camino) {
+  stroke: #ffffff;
+}
+:root[data-contraste='alto'] .ilustracion__punto--lila {
+  fill: #ffffff;
+}
+:root[data-contraste='alto'] .heroe .ilustracion :is(.chip, .chip *, .mini-cert, .mini-cert *) {
+  color: #000000 !important;
+}
+:root[data-contraste='alto'] .heroe .ilustracion :is(.chip, .mini-cert) {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+:root[data-contraste='alto'] .heroe .ilustracion .chip--cert {
+  background: var(--yellow);
+}
+:root[data-contraste='alto'] .heroe .ilustracion .mini-cert__raya {
+  background: #000000;
+}
+:root[data-contraste='alto'] .heroe .ilustracion .mini-cert__cinta {
+  background: var(--yellow);
+}
+:root[data-contraste='alto'] .heroe .ilustracion .ilustracion__check {
+  background: #ffffff;
+  color: var(--indigo) !important;
+}
+:root[data-contraste='alto'] .ruta__hito {
+  fill: #ffffff;
+}
+:root[data-contraste='alto'] .ruta__check {
+  stroke: var(--indigo);
+}
+:root[data-contraste='alto'] .ruta__meta {
+  fill: var(--indigo);
+  stroke: #ffffff;
+}
+
 /* ─── 6. Foco de 3 px sólido (negro sobre claro, blanco sobre índigo) ─────────────── */
 :root[data-contraste='alto'] :focus-visible {
   outline: 3px solid var(--foco) !important;
@@ -272,6 +347,10 @@
 /* Avisos: borde del color del estado */
 :root[data-contraste='alto'] .aviso--error { border-color: var(--red) !important; }
 :root[data-contraste='alto'] .aviso--advertencia { border-color: var(--org) !important; }
+/* Act. 24 · aviso de conexión: fondo blanco con borde inferior de 3 px del color del estado */
+:root[data-contraste='alto'] .conexion { background: var(--white) !important; border-bottom: 3px solid var(--org) !important; }
+:root[data-contraste='alto'] .conexion[data-estado='recuperada'] { border-bottom-color: var(--grn) !important; }
+:root[data-contraste='alto'] .conexion__boton { border: 2px solid var(--ink) !important; }
 /* Resultado de /verificar: región blanca con borde del estado; círculo sólido con icono blanco */
 :root[data-contraste='alto'] .veredicto {
   border-width: 3px !important;
@@ -295,12 +374,12 @@
     outline: 3px solid Highlight !important;
     outline-offset: 2px !important;
   }
-  :is(.boton, .campo__control, .buscador__control, .tarjeta, .badge, .idioma__opcion, .filtro-categoria,
+  :is(.boton, .campo__control, .buscador__control, .tarjeta, .badge, .idioma__boton, .idioma__menu, .filtro-categoria,
       .filtro-nivel, .pestanas__pestana, .opcion, .num, .obtenido, .contraste, .atajos__interruptor) {
     border: 2px solid ButtonText !important;
   }
   /* Seleccionado: el color de selección del sistema (los anillos con sombra desaparecen aquí) */
-  :is(.idioma__opcion[aria-pressed='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
+  :is(.idioma__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
       .obtenido[aria-pressed='true'], .pestanas__pestana[aria-selected='true'], .opcion:has(input:checked),
       .num[aria-current='step'], .contraste[aria-pressed='true'], .atajos__interruptor[aria-pressed='true']) {
     outline: 3px solid Highlight;

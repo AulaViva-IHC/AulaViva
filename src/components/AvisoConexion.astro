@@ -1,0 +1,153 @@
+---
+// Act. 24 · Aviso global de conexión (en Publico.astro: público, acceso, estudiante y admin).
+// Sin red: qué pasó (sin conexión), por qué importa (lo que envíes queda pendiente) y qué hacer.
+// Con la red de vuelta: "Conexión recuperada" + "Reintentar lo pendiente" si hay acciones esperando.
+// Sticky arriba, en el flujo: no tapa contenido y el scroll-padding evita que oculte el foco (WCAG 2.4.11).
+// El anuncio al lector va por las regiones de RegionesVivas (assertive al perder, polite al volver);
+// por eso el aviso no es aria-live (se oiría dos veces).
+// Lógica: src/scripts/conexion.ts. Los textos se pintan aquí ya traducidos (data-i18n para el selector).
+import Icono from './Icono.astro';
+import { traductor } from '../i18n';
+
+const t = traductor(Astro.locals.idioma ?? 'es', Astro.locals.estres ?? false);
+const textos = [
+  'sinRedTitulo',
+  'sinRedTexto',
+  'recuperadaTitulo',
+  'recuperadaTexto',
+  'recuperadaPendientes',
+  'pendientes',
+  'reintentarPendiente',
+] as const;
+---
+
+<div class="conexion" data-conexion data-estado="sin-red" hidden>
+  <div class="conexion__caja">
+    <span class="conexion__icono conexion__icono--sin-red"><Icono nombre="sin-conexion" tamano={20} /></span>
+    <span class="conexion__icono conexion__icono--recuperada"><Icono nombre="check" tamano={20} /></span>
+    <div class="conexion__texto">
+      <p class="conexion__titulo" data-conexion-titulo>{t('conexion.sinRedTitulo')}</p>
+      <p data-conexion-detalle>{t('conexion.sinRedTexto')}</p>
+      <p class="conexion__pendiente" data-conexion-pendiente hidden></p>
+    </div>
+    <button type="button" class="conexion__boton" data-conexion-reintentar hidden>
+      <Icono nombre="reintentar" tamano={18} />
+      <span data-conexion-reintentar-texto>{t('conexion.reintentarPendiente')}</span>
+    </button>
+  </div>
+  <div hidden>
+    {textos.map((clave) => <span data-conexion-texto={clave} data-i18n={`conexion.${clave}`}>{t(`conexion.${clave}`)}</span>)}
+  </div>
+</div>
+
+<script>
+  import '../scripts/conexion';
+</script>
+
+<style>
+  .conexion {
+    position: sticky;
+    top: 0;
+    z-index: 70;
+    padding: var(--e1) var(--e3);
+    background: var(--org-t);
+    color: var(--org);
+    animation: conexion-entra var(--t-medio) var(--curva-entrada);
+  }
+  .conexion[data-estado='recuperada'] {
+    background: var(--grn-t);
+    color: var(--grn);
+  }
+  .conexion[hidden] {
+    display: none;
+  }
+  .conexion--sale {
+    animation: conexion-sale var(--t-medio) var(--curva-salida) forwards;
+  }
+  .conexion__caja {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e1) var(--e2);
+    max-width: 1200px;
+    margin: 0 auto;
+    font-size: var(--t-pequeno);
+    line-height: var(--lh-pequeno);
+  }
+  .conexion__icono {
+    display: none;
+    flex: none;
+  }
+  .conexion[data-estado='sin-red'] .conexion__icono--sin-red,
+  .conexion[data-estado='recuperada'] .conexion__icono--recuperada {
+    display: inline-flex;
+  }
+  .conexion__texto {
+    flex: 1;
+    min-width: min(100%, 240px);
+    color: var(--ink);
+  }
+  .conexion__titulo {
+    font-weight: 700;
+  }
+  .conexion[data-estado='sin-red'] .conexion__titulo {
+    color: var(--org);
+  }
+  .conexion[data-estado='recuperada'] .conexion__titulo {
+    color: var(--grn);
+  }
+  .conexion__pendiente {
+    font-weight: 600;
+  }
+  .conexion__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e1);
+    min-height: 44px;
+    min-width: fit-content;
+    padding: 0 var(--e3);
+    border: 0;
+    border-radius: var(--radio-control);
+    background: var(--yellow);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--t-rapido) ease-out,
+      transform var(--t-rapido) ease-out;
+  }
+  .conexion__boton[hidden] {
+    display: none;
+  }
+  .conexion__boton:hover {
+    transform: scale(1.02);
+  }
+  .conexion__boton:active {
+    transform: scale(0.97);
+    background: var(--yellow-d);
+  }
+  @keyframes conexion-entra {
+    from { opacity: 0; transform: translateY(-100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes conexion-sale {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .conexion,
+    .conexion--sale {
+      animation: none;
+    }
+    .conexion__boton,
+    .conexion__boton:hover,
+    .conexion__boton:active {
+      transform: none;
+    }
+  }
+  /* Que el aviso sticky no tape el elemento con foco (WCAG 2.4.11). */
+  :global(html:has(.conexion:not([hidden]))) {
+    scroll-padding-top: 96px;
+  }
+</style>

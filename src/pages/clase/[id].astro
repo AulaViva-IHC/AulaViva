@@ -1,9 +1,9 @@
 ---
 // Clase · referencias/pantallas/06-clase.png
-// El servidor arma la clase (video con subtítulos, materiales y navegación). El índice del curso
+// El servidor arma la clase (video embebido de YouTube con subtítulos, materiales y navegación). El índice del curso
 // y el progreso se piden aparte (/api/indice):
 //   ideal    → todo cargó
-//   vacío    → no estás inscrito (o la clase no existe): "Ver el curso" / "Ir a Mis cursos"
+//   vacío    → no estás inscrito: "Ver el curso" (si la clase no existe: la 404 común, Act. 24)
 //   cargando → skeleton en el progreso y el índice
 //   error    → el servidor no pudo leer la clase: "Reintentar" (503)
 //   parcial  → el índice no cargó: "Reconectar"; el video y "Marcar como completada" siguen funcionando
@@ -20,6 +20,7 @@ import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { claseParaEstudiante, type ClaseVista } from '../../lib/repositorio';
+import { urlEmbebida } from '../../lib/youtube';
 
 const usuario = Astro.locals.usuario!;
 if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
@@ -42,7 +43,9 @@ if (!fallo) {
   }
 }
 if (fallo) Astro.response.status = 503;
-else if (!vista) Astro.response.status = 404;
+// Act. 24: la clase no existe → la misma 404 de todo el sitio. "No inscrito" sigue aquí (no es un 404).
+else if (!vista && !noInscrito) return Astro.rewrite('/404');
+else if (!vista) Astro.response.status = 403;
 const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
 ---
 
@@ -61,10 +64,9 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
   }
 
   {
-    !fallo && !vista && (
+    !fallo && !vista && noInscrito && (
       <Tarjeta>
-        <h1 class="solo-lector">{noInscrito ? 'Aún no estás inscrito' : 'Clase no encontrada'}</h1>
-        {noInscrito ? (
+        <h1 class="solo-lector">Aún no estás inscrito</h1>
           <EstadoVacio
             titulo={`Inscríbete en ${noInscrito.titulo} para ver esta clase`}
             texto="La inscripción es gratis. Al inscribirte verás las clases en orden y tu avance se guardará."
@@ -74,17 +76,6 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
               Ver el curso
             </Boton>
           </EstadoVacio>
-        ) : (
-          <EstadoVacio
-            titulo="No encontramos esta clase"
-            texto="Puede que el enlace esté mal escrito. En Mis cursos tienes el acceso a la última clase que viste."
-            icono="buscar"
-          >
-            <Boton variante="principal" href="/mis-cursos" textoCargando="Abriendo…">
-              Ir a Mis cursos
-            </Boton>
-          </EstadoVacio>
-        )}
       </Tarjeta>
     )
   }
@@ -110,15 +101,18 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
           </nav>
 
           <div class="video">
-            <video controls preload="metadata" playsinline crossorigin="anonymous" aria-label={`Video de la clase ${vista.clase.codigo}: ${vista.clase.titulo}`}>
-              <source src={vista.video.src} type={vista.video.tipo} />
-              <track kind="captions" src={vista.video.subtitulos} srclang="es" label="Español" default />
-              Tu navegador no puede reproducir este video. Descarga la guía de la clase para seguirla.
-            </video>
+            <!-- YouTube sin cookies de seguimiento; cc_load_policy=1 + cc_lang_pref=es: subtítulos en español activados -->
+            <iframe
+              src={urlEmbebida(vista.video.youtubeId)}
+              title={`Video: ${vista.clase.titulo}`}
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
           </div>
           <p class="video__nota">
             <Icono nombre="subtitulos" tamano={18} />
-            Subtítulos en español activados. Puedes apagarlos con el botón de subtítulos del reproductor.
+            Subtítulos en español activados (los da YouTube). Puedes apagarlos con el botón de subtítulos del reproductor.
           </p>
 
           <header class="clase__encabezado">
@@ -278,19 +272,11 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
     background: var(--indigo);
     aspect-ratio: 16 / 9;
   }
-  .video video {
+  .video iframe {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    background: var(--indigo);
-  }
-  .video video::cue {
-    background: rgb(13 11 40 / 0.85);
-    color: #fff;
-    font-family: var(--fuente);
-    font-size: 1.125rem;
-    line-height: 1.5;
+    border: 0;
   }
   .video__nota {
     display: flex;

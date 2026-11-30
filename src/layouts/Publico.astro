@@ -9,6 +9,7 @@ import '../styles/animaciones.css';
 import '../styles/contraste.css';
 import Logo from '../components/Logo.astro';
 import RegionesVivas from '../components/RegionesVivas.astro';
+import AvisoConexion from '../components/AvisoConexion.astro';
 import CabeceraPublica, { type SeccionPublica } from '../components/CabeceraPublica.astro';
 import PiePublico from '../components/PiePublico.astro';
 import { traductor } from '../i18n';
@@ -78,6 +79,8 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : descripcion;
     </script>
   </head>
   <body data-simular={simular || undefined}>
+    <!-- Act. 24: aviso global de conexión (sin red / conexión recuperada), en todos los layouts. -->
+    <AvisoConexion />
     {seccion && <CabeceraPublica activo={seccion} />}
     {
       cabecera && !seccion && (

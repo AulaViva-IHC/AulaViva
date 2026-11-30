@@ -2,6 +2,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
+import { accionSinRed, quitarPendiente, sinRed } from './conexion';
 import { limpiarError, mostrarError } from './campo';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla } from './util';
 import { confirmacionActiva, guardarEnUrl, iniciarResumen, normalizar, sufijos, tx } from './admin-util';
@@ -314,6 +315,19 @@ anular.addEventListener('click', async () => {
     pintar();
     return;
   }
+  // Act. 24: anular no se puede deshacer. Sin red queda pendiente y solo se reintenta cuando la persona lo pide
+  // (vuelve a pulsar "Anular", con la espera de 3 s de siempre). Si cierra el modal, se descarta.
+  if (!respuesta && sinRed()) {
+    accionSinRed(anular, {
+      id: 'anular-certificado',
+      texto: `Anular el certificado ${codigo}`,
+      reintentar: () => (document.getElementById('modal-anular') as HTMLDialogElement | null)?.open && anular.click(),
+    });
+    window.setTimeout(() => confirmacion.reiniciar(), 360);
+    window.setTimeout(() => confirmacion.actualizar(), 380);
+    return;
+  }
+  quitarPendiente('anular-certificado');
   if (!respuesta?.ok || !datos.certificado) {
     retroalimentar(
       anular,
@@ -357,3 +371,6 @@ reintentar.addEventListener('click', async () => {
 
 iniciarResumen((r) => ({ validos: r.certificados.validos, anulados: r.certificados.anulados, inscripciones: r.inscripciones }));
 void cargar();
+
+// Act. 24: cerrar el modal descarta el "Anular" pendiente (la persona canceló).
+document.getElementById('modal-anular')?.addEventListener('close', () => quitarPendiente('anular-certificado'));

@@ -2,6 +2,7 @@
   "meta": { "titulo": "Cursos con certificado verificable", "saltar": "Saltar al contenido", "descripcion": "Cursos cortos con clases en video, subtítulos y un certificado con código y QR que cualquiera puede verificar.", "logo": "AulaViva, ir al inicio" },
   "idioma": { "etiqueta": "Idioma", "es": "Español", "qu": "Quechua" },
   "contraste": { "etiqueta": "Alto contraste", "activado": "Alto contraste activado", "desactivado": "Alto contraste desactivado" },
+  "ilustracion": { "modulo": "Módulo", "certificado": "Certificado", "aprobacion": "Certificado de aprobación", "nombre": "Tu nombre" },
   "nav": { "cursos": "Cursos", "comoFunciona": "Cómo funciona", "verificar": "Verificar certificado", "iniciarSesion": "Iniciar sesión", "crearCuenta": "Crear cuenta", "irInicio": "Ir a mi Inicio", "abriendo": "Abriendo…", "principal": "Principal" },
   "heroe": { "badge": "Curso destacado", "tituloRespaldo": "Aprende con cursos cortos y certifícate", "parcial": "El curso destacado aparecerá al reconectar; el catálogo de abajo funciona.", "verCurso": "Ver el curso", "verTodos": "Ver todos los cursos", "abriendoCurso": "Abriendo curso…", "bajando": "Bajando…", "cargado": "Curso destacado cargado.", "sigueSinCargar": "El curso destacado sigue sin cargar. Revisa tu conexión.", "region": "Curso destacado", "h1": "AulaViva: cursos virtuales con certificado verificable" },
   "beneficios": {
@@ -48,6 +49,9 @@
     "crearGratis": "Crear mi cuenta gratis", "irInicio": "Ir a mi Inicio"
   },
   "pie": { "escuela": "Escuela de Ingeniería de Sistemas e Informática, UNAMBA. 2026", "privacidad": "Política de privacidad (Ley N.° 29733)", "terminos": "Términos y condiciones", "verificar": "Verificar certificado", "actualizado": "Actualizado", "navegacion": "Pie de página" },
+  "conexion": { "sinRedTitulo": "Sin conexión a internet", "sinRedTexto": "Lo que estás haciendo se queda en esta página. Lo que envíes quedará pendiente y podrás reintentarlo cuando vuelva la red.", "recuperadaTitulo": "Conexión recuperada", "recuperadaTexto": "Ya puedes seguir. Volvimos a cargar lo que había fallado.", "recuperadaPendientes": "Lo pendiente no se envió solo: revísalo y pulsa «Reintentar lo pendiente» cuando quieras.", "pendientes": "Pendiente:", "reintentarPendiente": "Reintentar lo pendiente ({n})" },
+  "error404": { "titulo": "Página no encontrada", "h1": "Esta dirección no existe", "texto": "No encontramos ninguna página en esta dirección. Puede que el enlace esté mal escrito o que la página ya no exista. Tu cuenta y tu avance no se afectaron.", "ruta": "Dirección pedida:", "accesos": "Elige a dónde ir", "inicio": "Inicio", "misCursos": "Mis cursos", "catalogo": "Catálogo", "panel": "Panel", "cursos": "Cursos", "certificados": "Certificados", "verificar": "Verificar certificado", "iniciarSesion": "Iniciar sesión", "abriendo": "Abriendo…" },
+  "error500": { "titulo": "Algo falló", "h1": "No pudimos mostrar esta página", "texto": "Tuvimos un problema en nuestro servidor; no es por algo que hiciste. Tus datos y tu avance están guardados. Vuelve a intentarlo en unos segundos o regresa al inicio.", "volverInicio": "Volver a mi Inicio", "volverPanel": "Volver al Panel", "volverPortada": "Ir a la portada", "abriendo": "Abriendo…" },
   "excepciones": { "cursoCerrado": { "titulo": "Este curso ya no acepta inscripciones", "texto": "Quien ya estaba inscrito puede terminarlo; tú puedes elegir un curso parecido en el catálogo.", "accion": "Ver cursos en el catálogo" }, "evaluacionEnviada": "Esta evaluación ya se había enviado, quizá desde otra pestaña, y tu nota quedó guardada. Revísala en «Ver mi resultado».", "verResultado": "Ver mi resultado" },
   "admin": {
     "comun": {
@@ -236,13 +240,12 @@
       "errorSigue": "Los certificados siguen sin cargar. Revisa tu conexión y vuelve a intentarlo."
     },
     "crear": {
-      "mediaAvisoUno": "A 1 clase le falta el video o los subtítulos, y sin ellos no podrás publicar el curso. Puedes completarla ahora o seguir y volver antes de publicar.",
-      "mediaAvisoVarias": "A {n} clases les falta el video o los subtítulos, y sin ellos no podrás publicar el curso. Puedes completarlas ahora o seguir y volver antes de publicar.",
+      "mediaAvisoUno": "A 1 clase le falta el enlace de YouTube, y sin él no podrás publicar el curso. Puedes completarla ahora o seguir y volver antes de publicar.",
+      "mediaAvisoVarias": "A {n} clases les falta el enlace de YouTube, y sin él no podrás publicar el curso. Puedes completarlas ahora o seguir y volver antes de publicar.",
       "mediaIr": "Ir a la clase {codigo}",
-      "faltaVideo": "Falta el video de esta clase. Súbelo en MP4, WEBM o MOV.",
-      "faltaSubtitulos": "Faltan los subtítulos de esta clase: sin ellos, quien no oye bien no puede seguirla. Sube un archivo .vtt.",
-      "mediaPublicarUno": "El curso no se publicó: a 1 clase le falta el video o los subtítulos, y todos los videos los necesitan. Pulsa «Ir a la clase {codigo}» para completarla.",
-      "mediaPublicarVarias": "El curso no se publicó: a {n} clases les falta el video o los subtítulos, y todos los videos los necesitan. Pulsa «Ir a la clase {codigo}» para completarlas.",
+      "faltaVideo": "Falta el video de esta clase. Pega su enlace de YouTube (youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…).",
+      "mediaPublicarUno": "El curso no se publicó: a 1 clase le falta el enlace de YouTube, y todas las clases necesitan su video. Pulsa «Ir a la clase {codigo}» para completarla.",
+      "mediaPublicarVarias": "El curso no se publicó: a {n} clases les falta el enlace de YouTube, y todas las clases necesitan su video. Pulsa «Ir a la clase {codigo}» para completarlas.",
       "revisarCampos": "El curso aún no se publicó porque faltan datos en este paso. Te llevamos al primero, marcado en rojo."
     }
   }

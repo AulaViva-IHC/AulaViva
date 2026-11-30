@@ -2,6 +2,7 @@
 // servidor (POST /api/admin/cursos). Los números llegan como texto (valor de los campos).
 // Cada error se identifica con una ruta: "titulo", "modulos.0.clases.1.duracionMin"…
 import { t } from '../i18n';
+import { extraerIdYoutube } from './youtube';
 
 export type CategoriaId = 'tecnologia' | 'diseno' | 'negocios' | 'habilidades-blandas';
 export type NivelId = 'basico' | 'intermedio' | 'avanzado';
@@ -32,8 +33,6 @@ export const EVALUACION_SUGERIDA = { notaMinima: '14', intentos: '3', tiempoMin:
 
 export const ARCHIVOS = {
   imagen: { extensiones: ['jpg', 'jpeg', 'png'], maxMB: 5, texto: 'una imagen JPG o PNG' },
-  video: { extensiones: ['mp4', 'webm', 'mov'], maxMB: 2048, texto: 'un video MP4, WEBM o MOV' },
-  subtitulos: { extensiones: ['vtt'], maxMB: 5, texto: 'un archivo de subtítulos .vtt' },
   documento: { extensiones: ['pdf', 'docx', 'pptx'], maxMB: 50, texto: 'un PDF, DOCX o PPTX' },
 } as const;
 export type TipoArchivo = keyof typeof ARCHIVOS;
@@ -52,6 +51,9 @@ export const LIMITES = {
   opcion: 150,
   modulos: 20,
   clases: 30,
+  /** Por curso: el id de clase es curso × 100 + posición (db/00_schema.sql). */
+  clasesCurso: 99,
+  enlace: 300,
   preguntas: 50,
   instructor: 100,
   requisitos: 150,
@@ -63,8 +65,8 @@ export interface ClaseBorrador {
   id: string;
   titulo: string;
   duracionMin: string;
+  /** Enlace de YouTube tal como lo pegó el administrador (se guarda solo su ID de 11 caracteres). */
   video: string | null;
-  subtitulos: string | null;
   documento: string | null;
 }
 export interface ModuloBorrador {
@@ -140,10 +142,11 @@ export function erroresClase(clase: ClaseBorrador, ruta: string): Errores {
   else if (titulo.length > LIMITES.tituloClase) e[`${ruta}.titulo`] = `Usa como máximo ${LIMITES.tituloClase} caracteres.`;
   const duracion = revisarEntero(clase.duracionMin, LIMITES.duracion, 'la duración en minutos');
   if (duracion) e[`${ruta}.duracionMin`] = duracion;
-  for (const tipo of ['video', 'subtitulos', 'documento'] as const) {
-    const archivo = clase[tipo];
-    if (archivo && revisarArchivo(tipo, archivo)) e[`${ruta}.${tipo}`] = revisarArchivo(tipo, archivo)!;
+  const enlace = clase.video?.trim() ?? '';
+  if (enlace && (enlace.length > LIMITES.enlace || !extraerIdYoutube(enlace))) {
+    e[`${ruta}.video`] = 'Pega un enlace de YouTube válido: youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…';
   }
+  if (clase.documento && revisarArchivo('documento', clase.documento)) e[`${ruta}.documento`] = revisarArchivo('documento', clase.documento)!;
   return e;
 }
 
@@ -151,6 +154,8 @@ export function erroresContenido(c: CursoBorrador): Errores {
   const e: Errores = {};
   if (c.modulos.length === 0) e.modulos = 'Agrega al menos un módulo con una clase.';
   if (c.modulos.length > LIMITES.modulos) e.modulos = `Máximo ${LIMITES.modulos} módulos.`;
+  const totalClases = c.modulos.reduce((s, m) => s + m.clases.length, 0);
+  if (totalClases > LIMITES.clasesCurso) e.modulos = `Un curso puede tener como máximo ${LIMITES.clasesCurso} clases (tiene ${totalClases}).`;
   c.modulos.forEach((m, i) => {
     const titulo = m.titulo.trim();
     if (!titulo) e[`modulos.${i}.titulo`] = 'Escribe el título del módulo.';
@@ -162,16 +167,16 @@ export function erroresContenido(c: CursoBorrador): Errores {
   return e;
 }
 
-/** Clases a las que les falta el video o los subtítulos (se exigen para publicar). */
+/** Clases sin un enlace de YouTube válido (se exige para publicar; los subtítulos los da YouTube). */
 export function clasesSinMedia(c: CursoBorrador): number {
-  return c.modulos.flatMap((m) => m.clases).filter((x) => !x.video || !x.subtitulos).length;
+  return c.modulos.flatMap((m) => m.clases).filter((x) => !extraerIdYoutube(x.video)).length;
 }
 
-/** Act. 23: la primera clase a la que le falta el video (o, si lo tiene, los subtítulos). */
-export function primeraClaseSinMedia(c: CursoBorrador): { i: number; j: number; tipo: 'video' | 'subtitulos'; codigo: string } | null {
+/** Act. 23: la primera clase sin un enlace de YouTube válido. */
+export function primeraClaseSinMedia(c: CursoBorrador): { i: number; j: number; tipo: 'video'; codigo: string } | null {
   for (const [i, m] of c.modulos.entries()) {
     for (const [j, x] of m.clases.entries()) {
-      if (!x.video || !x.subtitulos) return { i, j, tipo: x.video ? 'subtitulos' : 'video', codigo: `${i + 1}.${j + 1}` };
+      if (!extraerIdYoutube(x.video)) return { i, j, tipo: 'video', codigo: `${i + 1}.${j + 1}` };
     }
   }
   return null;

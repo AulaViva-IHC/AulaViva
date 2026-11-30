@@ -17,12 +17,14 @@ const aJSON = (c: MiCurso) => ({
   icono: c.icono,
   ultimaClase: c.ultimaClase,
   hace: haceCuanto(c.ultimoAcceso),
-  // A dónde lleva el botón: repasar, rendir la evaluación (al 100 %) o la última clase vista.
+  // A dónde lleva el botón: repasar, rendir la evaluación (al 100 %, si el curso ya la tiene) o la última clase vista.
   accion: c.aprobado
     ? { texto: 'Repasar', href: `/clase/${c.ultimaClase.id}` }
-    : c.completadas >= c.total
+    : c.completadas >= c.total && c.tieneEvaluacion
       ? { texto: 'Rendir evaluación', href: `/evaluacion/${c.cursoId}` }
-      : { texto: 'Continuar', href: `/clase/${c.ultimaClase.id}` },
+      : c.completadas >= c.total
+        ? { texto: 'Repasar', href: `/clase/${c.ultimaClase.id}` }
+        : { texto: 'Continuar', href: `/clase/${c.ultimaClase.id}` },
 });
 
 export const GET: APIRoute = async ({ url, locals }) => {

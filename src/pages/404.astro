@@ -1,0 +1,162 @@
+---
+// Act. 24 · 404 como recuperación guiada.
+// Qué pasó (esta dirección no existe), por qué importa (tu cuenta y tu avance no se afectaron)
+// y qué hacer (accesos a las secciones principales según quién mira).
+//   estudiante → Inicio · Mis cursos · Catálogo        (con el menú lateral)
+//   admin      → Panel · Cursos · Certificados          (con el menú lateral)
+//   sin sesión → Inicio público · Catálogo · Verificar certificado · Iniciar sesión (cabecera pública)
+// Responde con estado 404 real. También la usan las rutas dinámicas que no encuentran lo pedido
+// (/cursos/[slug], /clase/[id], /evaluacion/[id], /resultado/[id]) con Astro.rewrite('/404'),
+// y /admin/cursos/<id>, que no existe como ruta.
+import App from '../layouts/App.astro';
+import Publico from '../layouts/Publico.astro';
+import Tarjeta from '../components/Tarjeta.astro';
+import Boton from '../components/Boton.astro';
+import Icono, { type NombreIcono } from '../components/Icono.astro';
+import { traductor } from '../i18n';
+
+Astro.response.status = 404;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const usuario = Astro.locals.usuario ?? null;
+const t = traductor(Astro.locals.idioma ?? 'es', Astro.locals.estres ?? false);
+// La ruta que la persona pidió (antes del rewrite a /404). Astro la escapa al pintarla.
+// El rewrite añade una barra final ("/cursos/x/"): se quita para mostrar lo que la persona escribió.
+const rutaCruda = (Astro.originPathname || Astro.url.pathname).replace(/(.)\/$/, '$1');
+let ruta = rutaCruda;
+try {
+  ruta = decodeURIComponent(rutaCruda);
+} catch {
+  /* dirección mal codificada (p. ej. %E0): se muestra tal cual */
+}
+
+type Acceso = { href: string; clave: string; icono: NombreIcono };
+const accesos: Acceso[] =
+  usuario?.rol === 'admin'
+    ? [
+        { href: '/admin', clave: 'error404.panel', icono: 'grafico' },
+        { href: '/admin/cursos', clave: 'error404.cursos', icono: 'libro' },
+        { href: '/admin/certificados', clave: 'error404.certificados', icono: 'medalla' },
+      ]
+    : usuario
+      ? [
+          { href: '/inicio', clave: 'error404.inicio', icono: 'casa' },
+          { href: '/mis-cursos', clave: 'error404.misCursos', icono: 'libro' },
+          { href: '/catalogo', clave: 'error404.catalogo', icono: 'cuadricula' },
+        ]
+      : [
+          { href: '/', clave: 'error404.inicio', icono: 'casa' },
+          { href: '/catalogo', clave: 'error404.catalogo', icono: 'cuadricula' },
+          { href: '/verificar', clave: 'error404.verificar', icono: 'escudo' },
+          { href: '/login', clave: 'error404.iniciarSesion', icono: 'usuario-mas' },
+        ];
+
+const titulo = t('error404.titulo');
+const Marco = usuario ? App : Publico;
+const propsMarco = usuario
+  ? { titulo, activo: '' }
+  : { titulo, activo: '', seccion: 'ninguna' as const, claveTitulo: 'error404.titulo' };
+const Principal = usuario ? 'div' : 'main';
+---
+
+<Marco {...propsMarco}>
+  <Principal class="no-encontrado" id={usuario ? undefined : 'contenido'} tabindex={usuario ? undefined : -1}>
+    <Tarjeta>
+      <div class="no-encontrado__caja">
+        <span class="no-encontrado__icono"><Icono nombre="buscar" tamano={28} /></span>
+        <h1 class="h1" data-i18n="error404.h1">{t('error404.h1')}</h1>
+        <p class="secundario no-encontrado__texto" data-i18n="error404.texto">{t('error404.texto')}</p>
+        <p class="no-encontrado__ruta">
+          <span data-i18n="error404.ruta">{t('error404.ruta')}</span>
+          <code translate="no">{ruta}</code>
+        </p>
+        <nav class="no-encontrado__nav" aria-labelledby="accesos-404">
+          <h2 class="solo-lector" id="accesos-404" data-i18n="error404.accesos">{t('error404.accesos')}</h2>
+          <ul class="no-encontrado__lista" role="list">
+            {
+              accesos.map((a, i) => (
+                <li>
+                  <Boton
+                    variante={i === 0 ? 'principal' : 'secundario'}
+                    href={a.href}
+                    textoCargando={t('error404.abriendo')}
+                    claveCargando="error404.abriendo"
+                  >
+                    <Icono nombre={a.icono} tamano={18} />
+                    <span data-i18n={a.clave}>{t(a.clave)}</span>
+                  </Boton>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </Tarjeta>
+  </Principal>
+</Marco>
+
+<style>
+  .no-encontrado {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  main.no-encontrado {
+    padding: var(--e6) var(--e3);
+  }
+  .no-encontrado__caja {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--e2);
+    padding: var(--e5) var(--e3);
+    text-align: center;
+  }
+  .no-encontrado__icono {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--e2);
+    border-radius: 50%;
+    background: var(--indigo-t);
+    color: var(--indigo3);
+  }
+  .no-encontrado__texto {
+    max-width: 52ch;
+  }
+  .no-encontrado__ruta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: var(--e1);
+    max-width: 100%;
+    color: var(--ink2);
+    font-size: var(--t-pequeno);
+    line-height: var(--lh-pequeno);
+  }
+  .no-encontrado__ruta code {
+    max-width: 100%;
+    padding: 2px var(--e1);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--t-pequeno);
+    overflow-wrap: anywhere;
+  }
+  .no-encontrado__lista {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--e2);
+    margin: var(--e3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .no-encontrado__lista :global(.boton) {
+    min-width: fit-content;
+  }
+</style>

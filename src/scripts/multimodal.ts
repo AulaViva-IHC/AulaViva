@@ -472,6 +472,7 @@ const PULSABLE = [
   '[role="tab"]',
   '[role="option"]',
   '[role="menuitem"]',
+  '[role="menuitemradio"]',
   '[data-multimodal]',
 ].join(',');
 

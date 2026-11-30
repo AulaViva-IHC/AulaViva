@@ -31,11 +31,8 @@ const ICONOS_CATEGORIA: Record<CategoriaId, NombreIcono> = {
   'habilidades-blandas': 'chat',
 };
 const PASOS = ['Datos generales', 'Contenido', 'Evaluación', 'Revisar y publicar'];
-const SUBIDAS = [
-  { tipo: 'video', etiqueta: 'Video', texto: 'Subir video', accept: '.mp4,.webm,.mov,video/*' },
-  { tipo: 'subtitulos', etiqueta: 'Subtítulos (.vtt)', texto: 'Subir subtítulos', accept: '.vtt,text/vtt' },
-  { tipo: 'documento', etiqueta: 'Documento', texto: 'Subir documento', accept: '.pdf,.docx,.pptx' },
-];
+// El video de cada clase es un enlace de YouTube (se guarda su ID de 11 caracteres; los subtítulos los da YouTube).
+const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: 'Subir documento', accept: '.pdf,.docx,.pptx' }];
 ---
 
 <Admin titulo="Crear curso" activo="cursos">
@@ -229,10 +226,10 @@ const SUBIDAS = [
             <span>Al publicar, el curso aparecerá en el catálogo. Si después tiene inscritos, no se podrá eliminar, solo deshabilitar.</span>
           </p>
           <div class="aviso aviso--error aviso-red" data-aviso-red hidden>
-            <Icono nombre="sin-conexion" />
+            <Icono nombre="alerta" />
             <div class="aviso-red__texto">
-              <p class="aviso__titulo" data-aviso-red-titulo>Sin conexión a internet</p>
-              <p data-aviso-red-detalle>El curso no se publicó. Tu trabajo sigue aquí; inténtalo de nuevo.</p>
+              <p class="aviso__titulo" data-aviso-red-titulo>No pudimos publicar el curso</p>
+              <p data-aviso-red-detalle>El servicio no respondió. Tu trabajo sigue aquí; inténtalo en unos segundos.</p>
             </div>
             <Boton variante="secundario" data-reintentar textoCargando="Reintentando…">
               <Icono nombre="reintentar" tamano={18} />
@@ -314,7 +311,19 @@ const SUBIDAS = [
             <Campo id="clase-titulo" etiqueta="Título de la clase" maxlength={LIMITES.tituloClase} placeholder="Ej.: ¿Qué es una interfaz?" data-editor-campo="titulo" />
             <Campo id="clase-duracion" type="number" inputmode="numeric" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta="Duración (min)" placeholder="12" data-editor-campo="duracionMin" />
           </div>
-          <div class="fila fila--3">
+          <div class="fila fila--clase">
+            <Campo
+              id="clase-video"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              etiqueta="Enlace de YouTube"
+              ayuda="youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…. Los subtítulos los da YouTube."
+              maxlength={LIMITES.enlace}
+              placeholder="https://www.youtube.com/watch?v=…"
+              data-editor-campo="video"
+            />
             {
               SUBIDAS.map((s) => (
                 <div class="grupo" data-campo>
@@ -376,7 +385,7 @@ const SUBIDAS = [
         <dl class="cifras">
           <div><dt>Módulos</dt><dd data-cifra="modulos">0</dd></div>
           <div><dt>Clases</dt><dd data-cifra="clases">0</dd></div>
-          <div><dt>Videos con subtítulos</dt><dd data-cifra="media">0 de 0</dd></div>
+          <div><dt>Clases con video</dt><dd data-cifra="media">0 de 0</dd></div>
         </dl>
       </Tarjeta>
 

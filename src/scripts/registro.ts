@@ -4,6 +4,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { mostrarError, limpiarError, sacudir, tieneError } from './campo';
+import { accionSinRed, avisarSinRed, envioExitoso, quitarPendiente, registrarPendiente } from './conexion';
 import {
   REQUISITOS_PASSWORD,
   enumerar,
@@ -197,19 +198,20 @@ function bloquearCampos(bloqueado: boolean): void {
   for (const el of [...campos, terminos, ...$$<HTMLButtonElement>('[data-ver]')]) el.disabled = bloqueado;
 }
 
-function mostrarAvisoRed(tipo: 'sin-conexion' | 'servidor'): void {
-  $<HTMLElement>('[data-aviso-red-titulo]').textContent =
-    tipo === 'sin-conexion' ? 'Sin conexión a internet' : 'No pudimos conectar con AulaViva';
+// Act. 24: sin red, la cuenta queda pendiente en el aviso global (conexion.ts); este aviso es para el servidor.
+function mostrarAvisoRed(): void {
+  $<HTMLElement>('[data-aviso-red-titulo]').textContent = 'No pudimos conectar con AulaViva';
   $<HTMLElement>('[data-aviso-red-detalle]').textContent =
-    tipo === 'sin-conexion'
-      ? 'Revisa tu wifi o tus datos móviles. Tus datos siguen aquí.'
-      : 'El servicio no respondió. Tus datos siguen aquí; inténtalo en unos segundos.';
+    'El servicio no respondió. Tus datos siguen aquí; inténtalo en unos segundos.';
   avisoRed.hidden = false;
   avisoRed.classList.remove('anima-aparecer');
   void avisoRed.offsetWidth;
   avisoRed.classList.add('anima-aparecer');
-  anunciar(tipo === 'sin-conexion' ? 'Sin conexión a internet. Pulsa Reintentar.' : 'No pudimos conectar. Pulsa Reintentar.');
+  anunciar('No pudimos conectar. Pulsa Reintentar.');
 }
+
+/** Crear la cuenta no se reenvía solo: espera a que la persona lo pida. */
+const PENDIENTE_REGISTRO = { id: 'registro', texto: 'Crear tu cuenta', reintentar: () => void crearCuenta() };
 
 let temporizador = 0;
 function iniciarLimite(segundos: number): void {
@@ -292,16 +294,23 @@ async function crearCuenta(): Promise<void> {
   } catch (e) {
     await completarCarga(inicio);
     bloquearCampos(false);
-    retroalimentar(enviar, 'error', ''); // el aviso de red ya se anuncia
-    actualizarBoton();
-    mostrarAvisoRed((e as Error).message === 'sin-conexion' ? 'sin-conexion' : 'servidor');
+    if ((e as Error).message === 'sin-conexion') {
+      accionSinRed(enviar, PENDIENTE_REGISTRO);
+      actualizarBoton();
+    } else {
+      retroalimentar(enviar, 'error', ''); // el aviso de red ya se anuncia
+      actualizarBoton();
+      mostrarAvisoRed();
+    }
     return;
   }
   await completarCarga(inicio);
+  quitarPendiente('registro');
 
   if (respuesta.ok) {
     // Visual + earcon + vibración + "Cuenta creada" en el mismo instante.
     retroalimentar(enviar, 'exito');
+    envioExitoso(form);
     guardarLocal(CLAVE_ULTIMO_CORREO, correo.value.trim().toLowerCase()); // el login lo recordará
     window.setTimeout(() => window.location.assign(datos.destino ?? '/inicio'), ESPERA_EXITO_MS);
     return;
@@ -333,7 +342,7 @@ async function crearCuenta(): Promise<void> {
       campo.focus();
     }
   } else {
-    mostrarAvisoRed('servidor');
+    mostrarAvisoRed();
   }
   actualizarBoton();
 }
@@ -377,7 +386,8 @@ if (simular === 'cargando') {
   procesar(enviar);
   bloquearCampos(true);
 } else if (simular === 'error-red') {
-  mostrarAvisoRed('sin-conexion');
+  registrarPendiente(PENDIENTE_REGISTRO);
+  avisarSinRed();
 } else {
   enfocar(nombre);
 }

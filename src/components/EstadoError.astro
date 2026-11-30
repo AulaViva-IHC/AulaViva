@@ -5,7 +5,7 @@
 // "secundario" cuando convive con la acción principal.
 // Act. 17: con la prop i18n los textos salen del diccionario (error.*) y cambian con el selector de idioma;
 // claveTitulo y claveTexto reemplazan las claves por defecto. Sin i18n, todo sigue en español.
-import Icono from './Icono.astro';
+import Icono, { type NombreIcono } from './Icono.astro';
 import Boton from './Boton.astro';
 import BotonMultimodal from './BotonMultimodal.astro';
 import { traductor } from '../i18n';
@@ -20,6 +20,8 @@ interface Props {
   i18n?: boolean;
   claveTitulo?: string;
   claveTexto?: string;
+  /** Act. 24: icono del estado (por defecto "sin-conexion"; la 500 usa "alerta"). */
+  icono?: NombreIcono;
   class?: string;
   hidden?: boolean;
   [atributo: `data-${string}`]: string | boolean | undefined;
@@ -32,6 +34,7 @@ const {
   i18n = false,
   claveTitulo,
   claveTexto,
+  icono = 'sin-conexion',
   class: clase,
   ...resto
 } = Astro.props;
@@ -47,7 +50,7 @@ const kBoton = (clave: string) => (i18n ? clave : undefined);
 ---
 
 <div class:list={['error', clase]} role="alert" {...resto}>
-  <span class="error__icono"><Icono nombre="sin-conexion" tamano={28} /></span>
+  <span class="error__icono"><Icono nombre={icono} tamano={28} /></span>
   <h2 class="h2" data-error-titulo data-i18n={kTitulo}>{titulo}</h2>
   <p class="secundario error__texto" data-error-texto data-i18n={kTexto}>{texto}</p>
   {

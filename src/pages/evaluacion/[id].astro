@@ -25,6 +25,7 @@ import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { traductor } from '../../i18n';
+import { existeCurso } from '../../lib/repositorio';
 
 const usuario = Astro.locals.usuario!;
 if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
@@ -33,6 +34,17 @@ const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const cursoId = Number(Astro.params.id) || 0;
+// Act. 24: si el curso no existe → la misma 404 de todo el sitio (no una pantalla vacía con estado 200).
+// Si el servidor falla al comprobarlo, la página sigue y el script muestra su propio error con "Reintentar".
+let cursoExiste = true;
+if (!simular) {
+  try {
+    cursoExiste = await existeCurso(cursoId);
+  } catch {
+    cursoExiste = true;
+  }
+}
+if (!cursoExiste) return Astro.rewrite('/404');
 const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
 ---
 

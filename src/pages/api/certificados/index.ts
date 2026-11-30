@@ -34,6 +34,12 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
     return json({ error: 'nombre', mensaje: 'Tu nombre cambió hace un momento. Revísalo y vuelve a confirmar.' }, 409);
   }
   const r = await emitirCertificado(usuario.id, Number(cuerpo?.curso), nombre);
+  if (r.estado === 'anulado') {
+    return json(
+      { error: 'anulado', mensaje: 'El certificado de este curso fue anulado. Escribe a soporte de AulaViva para revisar tu caso.' },
+      409,
+    );
+  }
   if (r.estado !== 'ok') {
     return json({ error: r.estado, mensaje: 'Aún no apruebas la evaluación de este curso: necesitas 14 de 20.' }, 403);
   }

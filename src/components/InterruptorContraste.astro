@@ -71,11 +71,14 @@ const k = (clave: string) => (i18n ? clave : undefined);
     color: var(--indigo3);
     box-shadow: inset 0 0 0 2px var(--indigo3);
   }
+  /* El check tiene su espacio reservado (visibility, no display): al activarlo el botón no cambia de ancho
+     y nada de la cabecera se mueve */
   .contraste__check {
-    display: none;
+    display: inline-grid;
+    visibility: hidden;
   }
   .contraste[aria-pressed='true'] .contraste__check {
-    display: inline-grid;
+    visibility: visible;
   }
   .contraste[data-estado='exito'] {
     background: var(--grn-t);
