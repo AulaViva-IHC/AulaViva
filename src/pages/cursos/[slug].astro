@@ -77,6 +77,10 @@ const esEstudiante = usuario?.rol === 'estudiante';
 // Act. 23: curso deshabilitado → "Este curso ya no acepta inscripciones" (qué pasó, por qué y qué hacer).
 const t = traductor(Astro.locals.idioma, Astro.locals.estres);
 const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
+// Descripción en quechua si el curso la tiene (db/03_cursos_quechua.sql); el título se queda en el original (lang="es").
+// Con el selector de idioma cambia al instante (data-texto-es / data-texto-qu, scripts/idioma.ts).
+const enQuechua = Astro.locals.idioma === 'qu' && !!curso?.qu;
+const descripcion = { texto: enQuechua ? curso!.qu!.descripcion : (curso?.descripcion ?? ''), lang: enQuechua ? 'qu' : 'es' };
 ---
 
 <Marco {...(propsMarco as any)}>
@@ -117,8 +121,8 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
               {curso.etiqueta === 'nuevo' && <Badge tono="nuevo">Nuevo</Badge>}
               <Badge tono="lila">Nivel {nivel}</Badge>
             </div>
-            <h1 class="detalle__titulo" id="curso-titulo">{curso.titulo}</h1>
-            <p class="detalle__bajada">{curso.descripcion}</p>
+            <h1 class="detalle__titulo" id="curso-titulo" lang="es">{curso.titulo}</h1>
+            <p class="detalle__bajada" lang={descripcion.lang} data-texto-es={curso.descripcion} data-texto-qu={curso.qu?.descripcion}>{descripcion.texto}</p>
             <ul class="hechos">
               {hechos.map((h) => (
                 <li>
@@ -289,7 +293,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
             />
 
             <div class="panel" id="panel-descripcion" role="tabpanel" aria-labelledby="pestana-descripcion" tabindex="0" hidden>
-              <p class="panel__texto">{curso.sobre}</p>
+              <p class="panel__texto" lang={descripcion.lang} data-texto-es={curso.sobre} data-texto-qu={curso.qu?.descripcion}>{descripcion.texto}</p>
               {curso.aprenderas.length > 0 && (
                 <>
                   <h2 class="panel__titulo">Aprenderás a</h2>
