@@ -1,6 +1,6 @@
 ---
 // Panel índigo de las pantallas de acceso (login y registro), referencia 03-iniciar-sesion:
-// logo, mensaje y la tarjeta "Esta semana" con su semáforo.
+// logo, mensaje, ruta ilustrada (decorativa, recuperada tras la Act. 18) y la tarjeta "Esta semana" con su semáforo.
 // "Esta semana" se carga aparte (src/scripts/esta-semana.ts): si falla, solo esa parte
 // muestra "No se pudo cargar esta parte" (estado parcial) y el formulario sigue funcionando.
 // En móvil (< 900 px) el panel se reduce a una franja con el logo.
@@ -28,6 +28,27 @@ const { titulo, texto, textoParcial } = Astro.props;
       <p class="panel__texto">{texto}</p>
     </div>
 
+    <!-- Ruta ilustrada (decorativa, recuperada tras la Act. 18): oculta para el lector y sin foco -->
+    <svg class="ruta" viewBox="0 0 840 200" aria-hidden="true" focusable="false">
+      <path
+        class="ruta__camino"
+        d="M30 172 C 110 160, 160 150, 210 136 S 320 98, 385 100 S 500 82, 560 70 S 680 58, 760 58"></path>
+      {
+        [
+          [30, 172],
+          [210, 136],
+          [385, 100],
+        ].map(([x, y]) => (
+          <g>
+            <circle class="ruta__hito" cx={x} cy={y} r="20" />
+            <path class="ruta__check" d={`M${x - 8} ${y} l5.5 5.5 L${x + 9} ${y - 7}`} />
+          </g>
+        ))
+      }
+      <circle class="ruta__actual" cx="560" cy="70" r="24"></circle>
+      <circle class="ruta__actual-centro" cx="560" cy="70" r="8"></circle>
+      <circle class="ruta__meta" cx="760" cy="58" r="20"></circle>
+    </svg>
   </div>
 
   <section class="semana" aria-labelledby="semana-titulo" aria-busy="true" data-semana>
@@ -101,6 +122,40 @@ const { titulo, texto, textoParcial } = Astro.props;
     font-size: 1.125rem;
     line-height: 1.75rem;
     color: rgb(255 255 255 / 0.8);
+  }
+  /* Ruta ilustrada (decorativa) */
+  .ruta {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+  }
+  .ruta__camino {
+    fill: none;
+    stroke: #bfe9e2;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0 16;
+  }
+  .ruta__hito {
+    fill: var(--indigo3);
+  }
+  .ruta__check {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ruta__actual {
+    fill: var(--yellow);
+  }
+  .ruta__actual-centro {
+    fill: var(--ink);
+  }
+  .ruta__meta {
+    fill: var(--indigo2);
+    stroke: var(--indigo3);
+    stroke-width: 3;
   }
   .semana {
     display: flex;

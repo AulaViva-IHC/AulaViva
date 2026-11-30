@@ -4,6 +4,9 @@
 // Sin sesión: "Iniciar sesión" (enlace) y "Crear cuenta" (secundario). Con sesión: "Ir a mi Inicio".
 // Act. 17: selector de idioma ("Idioma": Español / Quechua) antes de la cuenta; textos con data-i18n.
 // Act. 18: interruptor "Alto contraste" junto al selector de idioma.
+// El selector de idioma es un menú desplegable ("Idioma: Español ▾" → Español / Quechua, menuitemradio).
+// Al activar Alto contraste nada se mueve: los bordes se dibujan con box-shadow inset (contraste.css) y
+// el font-weight de la cabecera no cambia entre modos.
 import Logo from './Logo.astro';
 import Boton from './Boton.astro';
 import Icono from './Icono.astro';
@@ -47,19 +50,39 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     </ul>
   </nav>
   <div class="cabecera-publica__cuenta">
-    <div class="idioma" role="group" aria-labelledby="idioma-etiqueta" data-selector-idioma>
-      <!-- "Idioma" y los nombres "Español" / "Quechua" son iguales en los dos idiomas: no cambian con el selector -->
-      <span class="idioma__etiqueta" id="idioma-etiqueta" lang="es">{tBase(idioma, 'idioma.etiqueta')}</span>
-      <span class="idioma__opciones">
+    <!-- Menú desplegable de idioma: un botón "Idioma: Español ▾" y la lista Español / Quechua (menuitemradio).
+         "Idioma" y los nombres "Español" / "Quechua" son iguales en los dos idiomas: no cambian con el selector. -->
+    <div class="idioma" data-selector-idioma>
+      <button
+        type="button"
+        class="idioma__boton"
+        id="idioma-boton"
+        lang="es"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="idioma-menu"
+        data-idioma-boton
+      >
+        <span>{tBase(idioma, 'idioma.etiqueta')}: <span data-idioma-actual>{tBase(idioma, `idioma.${idioma}`)}</span></span>
+        <span class="idioma__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
+      </button>
+      <ul class="idioma__menu" id="idioma-menu" role="menu" aria-labelledby="idioma-boton" hidden data-idioma-menu>
         {
           IDIOMAS.map((i) => (
-            <button type="button" class="idioma__opcion" lang={i} aria-pressed={i === idioma ? 'true' : 'false'} data-idioma-opcion={i}>
+            <li
+              class="idioma__opcion"
+              role="menuitemradio"
+              tabindex="-1"
+              lang={i}
+              aria-checked={i === idioma ? 'true' : 'false'}
+              data-idioma-opcion={i}
+            >
               <span class="idioma__check" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
               {tBase(i, `idioma.${i}`)}
-            </button>
+            </li>
           ))
         }
-      </span>
+      </ul>
     </div>
     <InterruptorContraste i18n />
     {
@@ -115,7 +138,8 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     padding: 0 var(--e3);
     border-radius: var(--radio-control);
     color: var(--ink2);
-    font-weight: 600;
+    /* 700 en los dos modos: al activar Alto contraste el texto no cambia de ancho */
+    font-weight: 700;
     box-shadow: inset 0 -3px 0 transparent;
     transition:
       color var(--t-rapido) ease-out,
@@ -140,29 +164,11 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     gap: var(--e2);
   }
 
-  /* ─── Selector de idioma (Act. 17) ─────────────────── */
+  /* ─── Selector de idioma: menú desplegable ─────────── */
   .idioma {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e1) var(--e2);
+    position: relative;
   }
-  .idioma__etiqueta {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 600;
-  }
-  /* Región común: las dos opciones sobre el mismo fondo gris */
-  .idioma__opciones {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 2px;
-    border-radius: var(--radio-control);
-    background: var(--paper);
-  }
-  .idioma__opcion {
+  .idioma__boton {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -171,8 +177,8 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     padding: 0 12px;
     border: 0;
     border-radius: var(--radio-control);
-    background: transparent;
-    color: var(--ink2);
+    background: var(--paper);
+    color: var(--ink);
     font-size: var(--t-pequeno);
     line-height: var(--lh-pequeno);
     font-weight: 700;
@@ -180,34 +186,85 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     transition:
       background-color var(--t-rapido) ease-out,
       color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
-  .idioma__opcion:hover {
-    background: var(--white);
-    color: var(--ink);
+  .idioma__boton:hover,
+  .idioma__boton[aria-expanded='true'] {
+    background: var(--indigo-t);
   }
-  .idioma__opcion:active {
+  .idioma__boton:active {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
-  /* Elegido: fondo de selección + borde + check (nunca solo color) */
-  .idioma__opcion[aria-pressed='true'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
-    box-shadow: inset 0 0 0 2px var(--indigo3);
-  }
-  .idioma__check {
-    display: none;
-  }
-  .idioma__opcion[aria-pressed='true'] .idioma__check {
+  .idioma__flecha {
     display: inline-grid;
+    transition: transform var(--t-rapido) ease-out;
   }
-  /* Firma de Éxito al cambiar: verde con check */
-  .idioma__opcion[data-estado='exito'] {
+  .idioma__boton[aria-expanded='true'] .idioma__flecha {
+    transform: rotate(180deg);
+  }
+  /* Firma de Éxito al cambiar: verde con anillo (inset: no ocupa espacio) */
+  .idioma__boton[data-estado='exito'] {
     background: var(--grn-t);
     color: var(--grn);
     box-shadow: inset 0 0 0 2px var(--grn);
+  }
+  /* Lista: se despliega hacia abajo, alineada al borde derecho del botón y nunca más ancha que la pantalla */
+  .idioma__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 100%;
+    max-width: calc(100vw - 2 * var(--e3));
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border-radius: var(--radio-control);
+    background: var(--white);
+    box-shadow: var(--sombra-2), inset 0 0 0 1px var(--paper);
+  }
+  .idioma__menu[hidden] {
+    display: none;
+  }
+  .idioma__opcion {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radio-control);
+    color: var(--ink2);
+    font-size: var(--t-pequeno);
+    line-height: var(--lh-pequeno);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--t-rapido) ease-out,
+      color var(--t-rapido) ease-out;
+  }
+  .idioma__opcion:hover,
+  .idioma__opcion:focus {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .idioma__opcion:focus-visible {
+    outline-offset: -3px;
+  }
+  /* Elegido: fondo de selección + check (nunca solo color); el check tiene su espacio reservado */
+  .idioma__opcion[aria-checked='true'] {
+    background: var(--indigo-t);
+    color: var(--indigo3);
+  }
+  .idioma__check {
+    display: inline-grid;
+    visibility: hidden;
+  }
+  .idioma__opcion[aria-checked='true'] .idioma__check {
+    visibility: visible;
   }
   .cabecera-publica__login {
     color: var(--ink);
@@ -260,7 +317,8 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .idioma__opcion:active {
+    .idioma__boton:active,
+    .idioma__boton[aria-expanded='true'] .idioma__flecha {
       transform: none;
     }
   }
