@@ -114,13 +114,14 @@ function iniciar(raiz: HTMLElement): void {
     portada.style.setProperty('--portada', c.color);
     $<HTMLElement>('[data-portada-icono]', t).append(plantilla(`icono-${c.icono}`, raiz));
     if (c.etiqueta) $<HTMLElement>('[data-portada-etiqueta]', t).append(plantilla(`etiqueta-${c.etiqueta}`, raiz));
-    // Act. 17: título y resumen en quechua si el curso los tiene; si no, en español (con su lang).
-    const textos = idioma === 'qu' && c.qu ? { ...c.qu, lang: 'qu' } : { titulo: c.titulo, resumen: c.resumen, lang: 'es' };
+    // El título no se traduce (siempre el original, lang="es"); el resumen sale en quechua si el curso lo tiene.
+    const enQuechua = idioma === 'qu' && c.qu !== null;
     const titulo = $<HTMLElement>('[data-titulo]', t);
     const resumen = $<HTMLElement>('[data-resumen]', t);
-    titulo.textContent = textos.titulo;
-    resumen.textContent = textos.resumen;
-    titulo.lang = resumen.lang = textos.lang;
+    titulo.textContent = c.titulo;
+    titulo.lang = 'es';
+    resumen.textContent = enQuechua ? c.qu!.resumen : c.resumen;
+    resumen.lang = enQuechua ? 'qu' : 'es';
     $<HTMLElement>('[data-clases]', t).textContent = tx('catalogo.clases', { n: c.clases });
     $<HTMLElement>('[data-horas]', t).textContent = tx('catalogo.horas', { n: c.horas });
     $<HTMLElement>('[data-nivel]', t).textContent = tx(`catalogo.nivelesTarjeta.${c.nivel}`);
@@ -133,8 +134,8 @@ function iniciar(raiz: HTMLElement): void {
     ver.href = `/cursos/${c.slug}`;
     ver.dataset.slug = c.slug;
     const verTitulo = $<HTMLElement>('[data-ver-titulo]', t);
-    verTitulo.textContent = `: ${textos.titulo}`;
-    verTitulo.lang = textos.lang;
+    verTitulo.textContent = `: ${c.titulo}`;
+    verTitulo.lang = 'es';
     // Ley de Hick: solo la tarjeta destacada lleva la acción amarilla (y solo en /catalogo).
     if (destacadoPrincipal && c.etiqueta === 'destacado') ver.classList.replace('boton--secundario', 'boton--principal');
     pintarAvance(t, c.slug);

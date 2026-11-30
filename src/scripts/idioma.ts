@@ -6,6 +6,7 @@
 //        data-i18n="clave"                    → textContent (con data-i18n-n para {n})
 //        data-i18n-attr="aria-label:clave;title:otra" → atributos (aria-label, title, placeholder…)
 //        data-i18n-lang                       → atributo lang de esa región
+//        data-texto-es / data-texto-qu        → contenido de la base (descripción del curso) con su lang
 //        <time data-formato="fecha-hora">     → fecha y hora regionales
 //      también dentro de los <template>, para que lo que se pinte después ya salga traducido;
 //   3. actualiza <html lang>, document.title y la descripción (solo en páginas traducidas);
@@ -52,6 +53,13 @@ export function aplicarIdioma(idioma: Idioma, raiz: ParentNode = document): void
     }
   }
   for (const el of raiz.querySelectorAll<HTMLElement>('[data-i18n-lang]')) el.lang = idioma;
+  // Contenido de la base con versión en quechua (p. ej. la descripción del curso en el detalle):
+  // data-texto-es y data-texto-qu; si no hay versión en quechua, queda en español con lang="es".
+  for (const el of raiz.querySelectorAll<HTMLElement>('[data-texto-es]')) {
+    const enQuechua = idioma === 'qu' && !!el.dataset.textoQu;
+    el.textContent = (enQuechua ? el.dataset.textoQu : el.dataset.textoEs) ?? '';
+    el.lang = enQuechua ? 'qu' : 'es';
+  }
   for (const el of raiz.querySelectorAll<HTMLTimeElement>('time[data-formato="fecha-hora"]')) {
     el.textContent = formatearFechaHora(el.dateTime, idioma);
   }

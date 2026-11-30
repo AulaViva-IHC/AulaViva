@@ -2,13 +2,14 @@
 //   00_schema.sql               (BORRA la base si existe y crea todas las tablas)
 //   01_cursos_clases.sql        (30 cursos, sus módulos y sus clases con el ID de YouTube)
 //   02_usuarios_inscripciones.sql (cuentas de prueba, 1000 estudiantes, inscripciones y avance)
+//   03_cursos_quechua.sql       (columnas resumen_qu y descripcion_qu con el resumen y la descripción de los 30 cursos en quechua)
 // Lee la conexión de .env (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME). Node 22.18+ ejecuta este .ts directamente.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mysql, { type RowDataPacket } from 'mysql2/promise';
 
-const SCRIPTS = ['00_schema.sql', '01_cursos_clases.sql', '02_usuarios_inscripciones.sql'];
+const SCRIPTS = ['00_schema.sql', '01_cursos_clases.sql', '02_usuarios_inscripciones.sql', '03_cursos_quechua.sql'];
 const carpeta = dirname(fileURLToPath(import.meta.url));
 
 if (existsSync('.env')) process.loadEnvFile('.env');

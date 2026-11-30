@@ -19,15 +19,17 @@ interface Destacado {
 
 let destacado: Destacado | null = null;
 
-/** Título y bajada del curso en el idioma actual (con su lang, para el lector de pantalla). */
+/** Título y bajada del curso en el idioma actual (con su lang, para el lector de pantalla).
+    El título no se traduce: siempre el original con lang="es"; la bajada sale en quechua si el curso la tiene. */
 function pintarDestacado(idioma: Idioma): void {
   if (!destacado) return;
-  const textos = idioma === 'qu' && destacado.qu ? { ...destacado.qu, lang: 'qu' } : { ...destacado, lang: 'es' };
+  const enQuechua = idioma === 'qu' && destacado.qu !== null;
   const titulo = $<HTMLElement>('[data-destacado-titulo]', contenido);
   const descripcion = $<HTMLElement>('[data-destacado-descripcion]', contenido);
-  titulo.textContent = textos.titulo;
-  descripcion.textContent = textos.descripcion;
-  titulo.lang = descripcion.lang = textos.lang;
+  titulo.textContent = destacado.titulo;
+  titulo.lang = 'es';
+  descripcion.textContent = enQuechua ? destacado.qu!.descripcion : destacado.descripcion;
+  descripcion.lang = enQuechua ? 'qu' : 'es';
 }
 
 const raiz = $<HTMLElement>('[data-destacado]');
