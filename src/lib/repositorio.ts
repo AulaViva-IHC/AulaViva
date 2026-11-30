@@ -1,33 +1,34 @@
 // ÚNICO punto de acceso a los datos de AulaViva.
 //
-// Hoy: datos de prueba (usuarios-demo.ts y datos-demo.ts) y todo lo nuevo
-// (usuarios registrados, sesiones, intentos, cursos publicados, inscripciones y
-// avance) en memoria. Se pierde al reiniciar el servidor.
-// Mañana: estas mismas funciones harán consultas parametrizadas a MySQL.
-// El resto del proyecto no cambia, por eso todas son async aunque ahora
-// respondan al instante.
+// Todo vive en MySQL (base "aulaviva", tablas de db/00_schema.sql) y cada función hace consultas
+// parametrizadas (con "?", nunca texto pegado) por el pool de src/lib/db.ts.
+// Sin tabla todavía (quedan fuera de la base):
+//   · las tareas de la semana (src/lib/tareas.ts)
+//   · qué avisos de Notificaciones ya leyó cada estudiante (en memoria: se pierde al reiniciar).
 
 import { randomInt } from 'node:crypto';
-import { usuariosDemo, type Usuario, type Rol } from './usuarios-demo';
+import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { db } from './db';
+import { tareasEjemplo, tareasFijas } from './tareas';
 import { normalizarBusqueda } from './validacion';
-import {
-  catalogoDemo,
-  certificadosDemo,
-  estudiantesDemo,
-  inscripcionesDemo,
-  inscripcionesEstudiantesDemo,
-  instructoresDemo,
-  tareasDemo,
-  tareasEjemplo,
-  type Categoria,
-  type CursoDemo,
-  type EtiquetaCurso,
-  type IconoCurso,
-  type Nivel,
-} from './datos-demo';
 
-export type { Usuario, Rol } from './usuarios-demo';
-export type { Categoria, Nivel, EtiquetaCurso, IconoCurso } from './datos-demo';
+// ─── Tipos base ────────────────────────────────────────────────────
+
+export type Rol = 'estudiante' | 'admin';
+export type Categoria = 'tecnologia' | 'diseno' | 'negocios' | 'habilidades-blandas';
+export type Nivel = 'basico' | 'intermedio' | 'avanzado';
+export type EtiquetaCurso = 'destacado' | 'nuevo' | null;
+/** Icono de la portada del curso (Icono.astro). */
+export type IconoCurso = 'pluma' | 'codigo' | 'grafico' | 'red' | 'chat' | 'chispa';
+
+export interface Usuario {
+  id: number;
+  nombre: string;
+  correo: string;
+  passwordHash: string;
+  rol: Rol;
+  creadoEn: Date;
+}
 
 export interface Sesion {
   id: string; // hash del token de la cookie, nunca el token
@@ -49,8 +50,8 @@ export interface IntentoLogin {
 export interface ClaseNueva {
   titulo: string;
   duracionMin: number;
-  video: string | null; // por ahora solo el nombre del archivo
-  subtitulos: string | null;
+  /** ID del video de YouTube (11 caracteres), ya extraído del enlace. */
+  video: string;
   documento: string | null;
 }
 
@@ -87,7 +88,7 @@ export interface CursoPublicado extends CursoNuevo {
 }
 
 // ─── Tipos del catálogo ────────────────────────────────────────────
-// En MySQL: cursos + modulos + clases (+ categorias).
+// En MySQL: cursos + modulos + clases (+ categorias y evaluaciones).
 
 export interface Clase {
   id: number;
@@ -109,16 +110,16 @@ export interface Curso {
   titulo: string;
   resumen: string;
   descripcion: string;
-  /** Act. 17: título, resumen y descripción en quechua (null en los cursos del administrador). */
+  /** Act. 17: título, resumen y descripción en quechua (la base aún no los tiene: null). */
   qu: TextosQuechua | null;
   sobre: string;
   aprenderas: string[];
   categoria: Categoria;
   nivel: Nivel;
   horas: number;
-  /** Soles; 0 = gratis (DEMO, Act. 17). */
+  /** Soles; 0 = gratis. */
   precio: number;
-  /** Fecha ISO de inicio, o null si no tiene (DEMO, Act. 17). */
+  /** Fecha ISO de inicio, o null si no tiene (la base aún no la guarda). */
   inicio: string | null;
   etiqueta: EtiquetaCurso;
   color: string;
@@ -128,17 +129,19 @@ export interface Curso {
   modulos: Modulo[];
   totalClases: number;
   evaluacion: { notaMinima: number; intentos: number };
-  /** Con la respuesta correcta: NUNCA se envía al navegador (ver Pregunta). */
-  preguntas: PreguntaInterna[];
+  /** ¿El curso ya tiene evaluación final con preguntas? */
+  tieneEvaluacion: boolean;
 }
 
 /** Pregunta tal como la ve el estudiante (sin la respuesta correcta). */
 export interface Pregunta {
-  numero: number; // 1–5
+  numero: number;
   enunciado: string;
   opciones: string[]; // A–D
 }
 interface PreguntaInterna extends Pregunta {
+  id: number;
+  opcionIds: number[];
   correcta: number;
 }
 
@@ -209,6 +212,8 @@ export interface Avance {
   /** Aprobó la evaluación final: el curso pasa a "Completados". */
   aprobado: boolean;
   nota: number | null;
+  /** ¿El curso ya tiene evaluación final? (si no, al 100 % no se ofrece "Rendir evaluación"). */
+  tieneEvaluacion: boolean;
   ultimaClase: Clase;
   ultimoAcceso: Date;
 }
@@ -218,32 +223,6 @@ export interface MiCurso extends Avance {
   categoria: Categoria;
   color: string;
   icono: IconoCurso;
-}
-
-// ─── Memoria ───────────────────────────────────────────────────────
-
-/** En MySQL: inscripciones + progreso_clases (+ intentos_evaluacion para la nota). */
-interface Inscripcion {
-  usuarioId: number;
-  cursoId: number;
-  inscritoEn: Date;
-  completadas: Set<number>; // ids de clase
-  ultimaClaseId: number;
-  ultimoAcceso: Date;
-  nota: number | null;
-}
-
-/** En MySQL: intentos_evaluacion + respuestas. */
-interface IntentoEvaluacion {
-  id: number;
-  usuarioId: number;
-  cursoId: number;
-  numero: number; // 1, 2 o 3
-  respuestas: (number | null)[]; // índice de la opción elegida por pregunta
-  iniciadoEn: Date;
-  enviadoEn: Date | null;
-  correctas: number | null;
-  nota: number | null; // sobre 20
 }
 
 /** En MySQL: certificados. */
@@ -256,287 +235,233 @@ export interface Certificado {
   estado: 'valido' | 'anulado';
   motivo: string | null;
   anuladoEn: Date | null;
-  /** Fase 7: id del administrador que lo anuló (null en los de prueba). */
+  /** Fase 7: id del administrador que lo anuló. */
   anuladoPor?: number | null;
 }
 
-interface Memoria {
-  usuarios: Usuario[];
-  siguienteUsuario: number;
-  sesiones: Map<string, Sesion>;
-  intentos: IntentoLogin[];
-  siguienteIntento: number;
-  registrosRechazados: { ip: string; creadoEn: Date }[];
-  cursos: CursoPublicado[];
-  inscripciones: Inscripcion[];
-  intentosEvaluacion: IntentoEvaluacion[];
-  siguienteIntentoEvaluacion: number;
-  certificados: Certificado[];
-  /** Avisos leídos por usuario (ids de notificaciones). */
-  avisosLeidos: Map<number, Set<string>>;
-  /** Fase 7: cursos que el administrador sacó del catálogo (tienen inscritos: no se eliminan). */
-  cursosDeshabilitados: Set<number>;
-  /** Fase 7: cursos eliminados por el administrador (solo los que no tenían inscritos). */
-  cursosEliminados: Set<number>;
+// ─── Utilidades de consulta ────────────────────────────────────────
+
+type Fila = RowDataPacket & Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Valor = string | number | boolean | Date | null | (string | number)[];
+
+async function filas(sql: string, params: Valor[] = [], conexion: Pool | PoolConnection = db): Promise<Fila[]> {
+  const [resultado] = await conexion.query<Fila[]>(sql, params);
+  return resultado;
 }
+
+async function fila(sql: string, params: Valor[] = []): Promise<Fila | null> {
+  return (await filas(sql, params))[0] ?? null;
+}
+
+async function ejecutar(sql: string, params: Valor[] = [], conexion: Pool | PoolConnection = db): Promise<ResultSetHeader> {
+  const [resultado] = await conexion.query<ResultSetHeader>(sql, params);
+  return resultado;
+}
+
+/** Un curso es visible si ya llegó su fecha de publicación (aunque esté deshabilitado: los inscritos lo siguen viendo). */
+const VISIBLE = 'c.fecha_publicacion <= CURDATE()';
+/** En el catálogo, la portada y el buscador: visible y no deshabilitado (estado "borrador"). */
+const EN_CATALOGO = `${VISIBLE} AND c.estado = 'publicado'`;
+
+/** Nota mínima y número de preguntas de la evaluación del curso (14 y 3 intentos si aún no tiene). */
+const COLUMNAS_EVALUACION = `
+  COALESCE(e.nota_minima, 14) AS nota_minima,
+  COALESCE(e.intentos, 3) AS intentos_max,
+  (SELECT COUNT(*) FROM preguntas p WHERE p.evaluacion_id = e.id) AS preguntas`;
 
 const UN_DIA_MS = 24 * 60 * 60 * 1000;
-const UNA_HORA_MS = 60 * 60 * 1000;
-
-// ─── Catálogo de prueba ────────────────────────────────────────────
-
-/** Arma el curso completo con ids y códigos de clase (id = curso × 100 + posición). */
-function desdeDemo(c: CursoDemo): Curso {
-  let posicion = 0;
-  const modulos: Modulo[] = c.modulos.map((m, i) => ({
-    numero: i + 1,
-    titulo: m.titulo,
-    clases: m.clases.map(([titulo, duracionMin], j) => ({
-      id: c.id * 100 + ++posicion,
-      codigo: `${i + 1}.${j + 1}`,
-      titulo,
-      duracionMin,
-    })),
-  }));
-  return {
-    ...c,
-    aprenderas: [...c.aprenderas],
-    temas: [...c.temas],
-    instructor: { ...c.instructor },
-    modulos,
-    totalClases: posicion,
-    evaluacion: { notaMinima: 14, intentos: 3 },
-    preguntas: c.preguntas.map(([enunciado, opciones, correcta], i) => ({ numero: i + 1, enunciado, opciones: [...opciones], correcta })),
-  };
-}
-
-const CATALOGO: readonly Curso[] = catalogoDemo.map(desdeDemo);
-
-const COLOR_CATEGORIA: Record<Categoria, string> = {
-  tecnologia: '#1E5E9E',
-  diseno: '#2A2477',
-  negocios: '#22766A',
-  'habilidades-blandas': '#7A3A86',
-};
-const ICONO_CATEGORIA: Record<Categoria, IconoCurso> = {
-  tecnologia: 'codigo',
-  diseno: 'pluma',
-  negocios: 'grafico',
-  'habilidades-blandas': 'chat',
-};
-
-/** Un curso publicado por el administrador, con la misma forma que los del catálogo. */
-function desdePublicado(p: CursoPublicado): Curso {
-  let posicion = 0;
-  const modulos: Modulo[] = p.modulos.map((m, i) => ({
-    numero: i + 1,
-    titulo: m.titulo,
-    clases: m.clases.map((cl, j) => ({
-      id: p.id * 100 + ++posicion,
-      codigo: `${i + 1}.${j + 1}`,
-      titulo: cl.titulo,
-      duracionMin: cl.duracionMin,
-    })),
-  }));
-  const resumen = p.descripcion.length > 90 ? `${p.descripcion.slice(0, 87).trimEnd()}…` : p.descripcion;
-  return {
-    id: p.id,
-    slug: p.slug,
-    titulo: p.titulo,
-    resumen,
-    descripcion: p.descripcion,
-    sobre: p.requisitos && p.requisitos !== 'Ninguno' ? `${p.descripcion} Requisitos: ${p.requisitos}.` : p.descripcion,
-    aprenderas: [],
-    categoria: p.categoria,
-    nivel: p.nivel,
-    horas: p.horas,
-    qu: null, // ni traducción al quechua…
-    precio: 0, // …ni precio ni fecha de inicio: los cursos del administrador aún no los tienen
-    inicio: null,
-    etiqueta: 'nuevo',
-    color: COLOR_CATEGORIA[p.categoria],
-    icono: ICONO_CATEGORIA[p.categoria],
-    instructor: { nombre: p.instructor, rol: 'Instructor del curso', bio: '' },
-    temas: [],
-    modulos,
-    totalClases: posicion,
-    evaluacion: { notaMinima: p.evaluacion.notaMinima, intentos: p.evaluacion.intentos },
-    preguntas: p.evaluacion.preguntas.map((q, i) => ({ numero: i + 1, enunciado: q.enunciado, opciones: [...q.opciones], correcta: q.correcta })),
-  };
-}
-
-function clasesDe(curso: Curso): Clase[] {
-  return curso.modulos.flatMap((m) => m.clases);
-}
-
-// En desarrollo Vite recarga los módulos al guardar; guardar la memoria en
-// globalThis evita que se cierren todas las sesiones con cada cambio.
-// Cada campo se completa por separado por si la memoria viene de una versión anterior.
-const global = globalThis as typeof globalThis & { __aulavivaMemoria?: Partial<Memoria> };
-const parcial = (global.__aulavivaMemoria ??= {});
-parcial.usuarios ??= usuariosDemo.map((u) => ({ ...u }));
-parcial.siguienteUsuario ??= Math.max(...usuariosDemo.map((u) => u.id)) + 1;
-parcial.sesiones ??= new Map();
-parcial.intentos ??= [];
-parcial.siguienteIntento ??= 1;
-parcial.registrosRechazados ??= [];
-parcial.cursos ??= [];
-parcial.inscripciones ??= [...inscripcionesDemo, ...inscripcionesEstudiantesDemo].map((i): Inscripcion => {
-  const clases = clasesDe(CATALOGO.find((c) => c.id === i.cursoId)!);
-  const ahora = Date.now();
-  return {
-    usuarioId: i.usuarioId,
-    cursoId: i.cursoId,
-    inscritoEn: new Date(ahora - (i.haceHoras + 24 * 20) * UNA_HORA_MS),
-    completadas: new Set(clases.slice(0, i.completadas).map((c) => c.id)),
-    ultimaClaseId: (clases.find((c) => c.codigo === i.ultimaClase) ?? clases[0]).id,
-    ultimoAcceso: new Date(ahora - i.haceHoras * UNA_HORA_MS),
-    nota: i.nota,
-  };
-});
-// El aprobado de prueba (Comunicación) tiene su intento: 4 de 5 correctas = 16/20.
-parcial.intentosEvaluacion ??= parcial.inscripciones
-  .filter((i) => i.nota !== null)
-  .map((i, n): IntentoEvaluacion => {
-    const curso = CATALOGO.find((c) => c.id === i.cursoId)!;
-    const correctas = Math.round((i.nota! / 20) * curso.preguntas.length);
-    const enviado = new Date(i.ultimoAcceso.getTime() - UNA_HORA_MS);
-    return {
-      id: n + 1,
-      usuarioId: i.usuarioId,
-      cursoId: i.cursoId,
-      numero: 1,
-      respuestas: curso.preguntas.map((q, k) => (k < correctas ? q.correcta : (q.correcta + 1) % q.opciones.length)),
-      iniciadoEn: new Date(enviado.getTime() - 20 * 60 * 1000),
-      enviadoEn: enviado,
-      correctas,
-      nota: i.nota,
-    };
-  });
-parcial.siguienteIntentoEvaluacion ??= parcial.intentosEvaluacion.length + 1;
-parcial.certificados ??= certificadosDemo.map((c) => ({
-  codigo: c.codigo,
-  usuarioId: c.usuarioId,
-  cursoId: c.cursoId,
-  nombre: c.nombre,
-  emitidoEn: new Date(`${c.emitidoEn}T15:00:00Z`),
-  estado: c.anulado ? 'anulado' : 'valido',
-  motivo: c.anulado?.motivo ?? null,
-  anuladoEn: c.anulado ? new Date(`${c.anulado.en}T15:00:00Z`) : null,
-}));
-parcial.avisosLeidos ??= new Map();
-parcial.cursosDeshabilitados ??= new Set();
-parcial.cursosEliminados ??= new Set();
-const memoria = parcial as Memoria;
 
 // ─── Usuarios ──────────────────────────────────────────────────────
 
+function aUsuario(f: Fila): Usuario {
+  return { id: f.id, nombre: f.nombre, correo: f.correo, passwordHash: f.password_hash, rol: f.rol, creadoEn: f.creado_en };
+}
+
 export async function buscarUsuarioPorCorreo(correo: string): Promise<Usuario | null> {
-  return memoria.usuarios.find((u) => u.correo === correo) ?? null;
+  const f = await fila('SELECT id, nombre, correo, password_hash, rol, creado_en FROM usuarios WHERE correo = ?', [correo]);
+  return f && aUsuario(f);
 }
 
 export async function buscarUsuarioPorId(id: number): Promise<Usuario | null> {
-  return memoria.usuarios.find((u) => u.id === id) ?? null;
+  const f = await fila('SELECT id, nombre, correo, password_hash, rol, creado_en FROM usuarios WHERE id = ?', [id]);
+  return f && aUsuario(f);
 }
 
-/** Crea el usuario. Devuelve null si el correo ya existe (en MySQL: índice único). */
+/** Crea el usuario. Devuelve null si el correo ya existe (índice único de la tabla). */
 export async function crearUsuario(datos: {
   nombre: string;
   correo: string;
   passwordHash: string;
   rol: Rol;
 }): Promise<Usuario | null> {
-  if (memoria.usuarios.some((u) => u.correo === datos.correo)) return null;
-  const usuario: Usuario = { id: memoria.siguienteUsuario++, ...datos, creadoEn: new Date() };
-  memoria.usuarios.push(usuario);
-  return usuario;
+  try {
+    const r = await ejecutar('INSERT INTO usuarios (nombre, correo, password_hash, rol) VALUES (?, ?, ?, ?)', [
+      datos.nombre,
+      datos.correo,
+      datos.passwordHash,
+      datos.rol,
+    ]);
+    return buscarUsuarioPorId(r.insertId);
+  } catch (e) {
+    if ((e as { code?: string }).code === 'ER_DUP_ENTRY') return null;
+    throw e;
+  }
+}
+
+/** Corrige el nombre del usuario (así saldrá en los certificados que emita después). */
+export async function actualizarNombre(usuarioId: number, nombre: string): Promise<Usuario | null> {
+  await ejecutar('UPDATE usuarios SET nombre = ? WHERE id = ?', [nombre, usuarioId]);
+  return buscarUsuarioPorId(usuarioId);
 }
 
 // ─── Sesiones ──────────────────────────────────────────────────────
 
 export async function crearSesion(id: string, usuarioId: number, expiraEn: Date): Promise<void> {
-  memoria.sesiones.set(id, { id, usuarioId, expiraEn, creadoEn: new Date() });
+  // De paso se limpian las sesiones vencidas.
+  await ejecutar('DELETE FROM sesiones WHERE expira_en <= NOW()');
+  await ejecutar('INSERT INTO sesiones (id, usuario_id, expira_en) VALUES (?, ?, ?)', [id, usuarioId, expiraEn]);
 }
 
 /** Devuelve la sesión vigente y su usuario; borra la sesión si ya venció. */
-export async function buscarSesion(
-  id: string,
-): Promise<{ sesion: Sesion; usuario: Usuario } | null> {
-  const sesion = memoria.sesiones.get(id);
-  if (!sesion) return null;
-  if (sesion.expiraEn.getTime() <= Date.now()) {
-    memoria.sesiones.delete(id);
+export async function buscarSesion(id: string): Promise<{ sesion: Sesion; usuario: Usuario } | null> {
+  const f = await fila(
+    `SELECT s.id AS sesion_id, s.usuario_id, s.expira_en, s.creado_en AS sesion_creada,
+            u.id, u.nombre, u.correo, u.password_hash, u.rol, u.creado_en
+       FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id
+      WHERE s.id = ?`,
+    [id],
+  );
+  if (!f) return null;
+  const expiraEn: Date = f.expira_en;
+  if (expiraEn.getTime() <= Date.now()) {
+    await eliminarSesion(id);
     return null;
   }
-  const usuario = await buscarUsuarioPorId(sesion.usuarioId);
-  return usuario ? { sesion, usuario } : null;
+  return {
+    sesion: { id: f.sesion_id, usuarioId: f.usuario_id, expiraEn, creadoEn: f.sesion_creada },
+    usuario: aUsuario(f),
+  };
 }
 
 export async function eliminarSesion(id: string): Promise<void> {
-  memoria.sesiones.delete(id);
+  await ejecutar('DELETE FROM sesiones WHERE id = ?', [id]);
 }
 
 // ─── Intentos de login ─────────────────────────────────────────────
 
-export async function registrarIntento(datos: {
-  correo: string;
-  ip: string;
-  exito: boolean;
-}): Promise<void> {
-  const ahora = new Date();
-  memoria.intentos.push({ id: memoria.siguienteIntento++, ...datos, creadoEn: ahora });
-  // Solo hacen falta los últimos minutos; descartamos lo de más de un día.
-  const limite = ahora.getTime() - UN_DIA_MS;
-  if (memoria.intentos[0] && memoria.intentos[0].creadoEn.getTime() < limite) {
-    memoria.intentos = memoria.intentos.filter((i) => i.creadoEn.getTime() >= limite);
-  }
+export async function registrarIntento(datos: { correo: string; ip: string; exito: boolean }): Promise<void> {
+  await ejecutar('INSERT INTO intentos_login (correo, ip, exito, creado_en) VALUES (?, ?, ?, ?)', [
+    datos.correo,
+    datos.ip,
+    datos.exito,
+    new Date(),
+  ]);
 }
 
 /** Intentos de ese correo desde una fecha, del más antiguo al más reciente. */
 export async function intentosRecientes(correo: string, desde: Date): Promise<IntentoLogin[]> {
-  return memoria.intentos.filter(
-    (i) => i.correo === correo && i.creadoEn.getTime() >= desde.getTime(),
+  const lista = await filas(
+    'SELECT id, correo, ip, exito, creado_en FROM intentos_login WHERE correo = ? AND creado_en >= ? ORDER BY creado_en, id',
+    [correo, desde],
   );
+  return lista.map((f) => ({ id: f.id, correo: f.correo, ip: f.ip, exito: Boolean(f.exito), creadoEn: f.creado_en }));
 }
 
 // ─── Registros rechazados por correo existente (límite por IP) ─────
-// En MySQL: tabla intentos_registro (id, ip, creado_en).
 
 export async function registrarRegistroRechazado(ip: string): Promise<void> {
-  const ahora = new Date();
-  memoria.registrosRechazados.push({ ip, creadoEn: ahora });
-  const limite = ahora.getTime() - UN_DIA_MS;
-  memoria.registrosRechazados = memoria.registrosRechazados.filter((r) => r.creadoEn.getTime() >= limite);
+  await ejecutar('INSERT INTO intentos_registro (ip, creado_en) VALUES (?, ?)', [ip, new Date()]);
+  await ejecutar('DELETE FROM intentos_registro WHERE creado_en < ?', [new Date(Date.now() - UN_DIA_MS)]);
 }
 
 /** Fechas de los rechazos de esa IP desde una fecha, del más antiguo al más reciente. */
 export async function registrosRechazadosRecientes(ip: string, desde: Date): Promise<Date[]> {
-  return memoria.registrosRechazados
-    .filter((r) => r.ip === ip && r.creadoEn.getTime() >= desde.getTime())
-    .map((r) => r.creadoEn);
+  const lista = await filas('SELECT creado_en FROM intentos_registro WHERE ip = ? AND creado_en >= ? ORDER BY creado_en, id', [ip, desde]);
+  return lista.map((f) => f.creado_en as Date);
 }
 
 // ─── Catálogo ──────────────────────────────────────────────────────
 
-/** Cursos visibles: los de prueba y los publicados con fecha de hoy o anterior. */
-function cursosVisibles(): Curso[] {
-  const hoy = new Date().toISOString().slice(0, 10);
-  return [...CATALOGO, ...memoria.cursos.filter((c) => c.fechaPublicacion <= hoy).map(desdePublicado)].filter(
-    (c) => !memoria.cursosEliminados.has(c.id), // Fase 7
-  );
-}
+const aClase = (f: Fila): Clase => ({ id: f.id, codigo: f.codigo, titulo: f.titulo, duracionMin: f.duracion_min });
 
 /**
- * Fase 7: lo que se ofrece en el catálogo, la portada y el buscador. Un curso deshabilitado
- * sale de aquí, pero quien ya estaba inscrito lo sigue viendo (clases, evaluación, certificado).
+ * Arma los cursos completos (con módulos y clases) que cumplen la condición.
+ * 3 consultas: cursos, módulos y clases.
  */
-function cursosEnCatalogo(): Curso[] {
-  return cursosVisibles().filter((c) => !memoria.cursosDeshabilitados.has(c.id));
+async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Curso[]> {
+  const cursos = await filas(
+    `SELECT c.id, c.slug, c.titulo, c.resumen, c.descripcion, cat.slug AS categoria, c.nivel, c.horas, c.precio,
+            c.etiqueta, c.color, c.icono, c.instructor, ${COLUMNAS_EVALUACION}
+       FROM cursos c
+       JOIN categorias cat ON cat.id = c.categoria_id
+       LEFT JOIN evaluaciones e ON e.curso_id = c.id
+      WHERE ${condicion}
+      ORDER BY c.id`,
+    params,
+  );
+  if (cursos.length === 0) return [];
+  const ids = cursos.map((c) => c.id as number);
+  const modulos = await filas('SELECT id, curso_id, numero, titulo FROM modulos WHERE curso_id IN (?) ORDER BY curso_id, numero', [ids]);
+  const clases = await filas(
+    `SELECT cl.id, cl.modulo_id, cl.codigo, cl.titulo, cl.duracion_min
+       FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
+      WHERE m.curso_id IN (?)
+      ORDER BY m.curso_id, cl.posicion`,
+    [ids],
+  );
+  const clasesPorModulo = new Map<number, Clase[]>();
+  for (const cl of clases) {
+    const lista = clasesPorModulo.get(cl.modulo_id) ?? [];
+    lista.push(aClase(cl));
+    clasesPorModulo.set(cl.modulo_id, lista);
+  }
+  const modulosPorCurso = new Map<number, Modulo[]>();
+  for (const m of modulos) {
+    const lista = modulosPorCurso.get(m.curso_id) ?? [];
+    lista.push({ numero: m.numero, titulo: m.titulo, clases: clasesPorModulo.get(m.id) ?? [] });
+    modulosPorCurso.set(m.curso_id, lista);
+  }
+  return cursos.map((c): Curso => {
+    const mods = modulosPorCurso.get(c.id) ?? [];
+    const titulosModulos = mods.map((m) => m.titulo);
+    return {
+      id: c.id,
+      slug: c.slug,
+      titulo: c.titulo,
+      resumen: c.resumen,
+      descripcion: c.descripcion,
+      qu: null,
+      sobre: c.descripcion,
+      aprenderas: titulosModulos,
+      categoria: c.categoria,
+      nivel: c.nivel,
+      horas: c.horas,
+      precio: Number(c.precio),
+      inicio: null,
+      etiqueta: c.etiqueta ?? null,
+      color: c.color,
+      icono: c.icono,
+      instructor: { nombre: c.instructor, rol: 'Canal de YouTube', bio: '' },
+      temas: titulosModulos,
+      modulos: mods,
+      totalClases: mods.reduce((s, m) => s + m.clases.length, 0),
+      evaluacion: { notaMinima: c.nota_minima, intentos: c.intentos_max },
+      tieneEvaluacion: c.preguntas > 0,
+    };
+  });
+}
+
+async function cursoPorId(id: number): Promise<Curso | null> {
+  return (await cargarCursos(`c.id = ? AND ${VISIBLE}`, [id]))[0] ?? null;
+}
+
+function clasesDe(curso: Curso): Clase[] {
+  return curso.modulos.flatMap((m) => m.clases);
 }
 
 function aResumen(c: Curso): CursoResumen {
   const buscable = normalizarBusqueda(
-    // Act. 17: también se encuentra por su título y resumen en quechua.
+    // Act. 17: también se encontraría por su título y resumen en quechua (cuando la base los tenga).
     [c.titulo, c.resumen, c.qu?.titulo ?? '', c.qu?.resumen ?? '', ...c.temas, ...clasesDe(c).map((cl) => cl.titulo)].join(' · '),
   );
   return {
@@ -558,106 +483,114 @@ function aResumen(c: Curso): CursoResumen {
   };
 }
 
-/** Todos los cursos publicados: el destacado primero y luego del más antiguo al más nuevo. */
+/** Todos los cursos del catálogo: los destacados primero y luego del más antiguo al más nuevo. */
 export async function listarCursos(): Promise<CursoResumen[]> {
-  return cursosEnCatalogo()
-    .sort((a, b) => Number(b.etiqueta === 'destacado') - Number(a.etiqueta === 'destacado'))
+  const cursos = await cargarCursos(EN_CATALOGO);
+  return cursos
+    .sort((a, b) => Number(b.etiqueta === 'destacado') - Number(a.etiqueta === 'destacado') || a.id - b.id)
     .map(aResumen);
 }
 
 export async function cursoPorSlug(slug: string): Promise<Curso | null> {
-  return cursosVisibles().find((c) => c.slug === slug) ?? null;
+  return (await cargarCursos(`c.slug = ? AND ${VISIBLE}`, [slug]))[0] ?? null;
 }
 
-/** El curso de la portada pública. */
+/** El curso de la portada pública: el primer destacado (o el primero del catálogo). */
 export async function cursoDestacado(): Promise<Curso | null> {
-  const cursos = cursosEnCatalogo();
-  return cursos.find((c) => c.etiqueta === 'destacado') ?? cursos[0] ?? null;
-}
-
-// ─── Inscripciones y avance ────────────────────────────────────────
-
-function cursoPorId(id: number): Curso | undefined {
-  return cursosVisibles().find((c) => c.id === id);
+  const f = await fila(`SELECT c.id FROM cursos c WHERE ${EN_CATALOGO} ORDER BY c.etiqueta = 'destacado' DESC, c.id LIMIT 1`);
+  return f ? cursoPorId(f.id) : null;
 }
 
 /** Act. 24: ¿existe un curso con este id? (si no, /evaluacion/[id] y /resultado/[id] muestran la 404). */
 export async function existeCurso(id: number): Promise<boolean> {
-  return cursoPorId(id) !== undefined;
+  return (await fila(`SELECT 1 FROM cursos c WHERE c.id = ? AND ${VISIBLE}`, [id])) !== null;
 }
 
-function avanceDe(i: Inscripcion, curso: Curso): Avance {
-  const clases = clasesDe(curso);
-  const total = clases.length;
-  const completadas = clases.filter((c) => i.completadas.has(c.id)).length;
-  return {
-    cursoId: curso.id,
-    slug: curso.slug,
-    completadas,
-    total,
-    porcentaje: total ? Math.floor((completadas / total) * 100) : 0,
-    aprobado: i.nota !== null && i.nota >= curso.evaluacion.notaMinima,
-    nota: i.nota,
-    ultimaClase: clases.find((c) => c.id === i.ultimaClaseId) ?? clases[0],
-    ultimoAcceso: i.ultimoAcceso,
-  };
+// ─── Inscripciones y avance ────────────────────────────────────────
+
+/** Avance (y datos de la tarjeta) de las inscripciones del estudiante, del último abierto al más antiguo. */
+async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]> {
+  const lista = await filas(
+    `SELECT i.curso_id, c.slug, c.titulo, cat.slug AS categoria, c.color, c.icono,
+            COALESCE(i.ultimo_acceso, i.inscrito_en) AS ultimo_acceso,
+            (SELECT COUNT(*) FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = i.curso_id) AS total,
+            (SELECT COUNT(*) FROM progreso_clases p JOIN clases cl ON cl.id = p.clase_id JOIN modulos m ON m.id = cl.modulo_id
+              WHERE m.curso_id = i.curso_id AND p.usuario_id = i.usuario_id) AS completadas,
+            (SELECT MAX(ie.nota) FROM intentos_evaluacion ie
+              WHERE ie.usuario_id = i.usuario_id AND ie.curso_id = i.curso_id AND ie.enviado_en IS NOT NULL) AS nota,
+            ${COLUMNAS_EVALUACION},
+            uc.id, uc.codigo, uc.titulo AS clase_titulo, uc.duracion_min
+       FROM inscripciones i
+       JOIN cursos c ON c.id = i.curso_id
+       JOIN categorias cat ON cat.id = c.categoria_id
+       LEFT JOIN evaluaciones e ON e.curso_id = c.id
+       LEFT JOIN clases uc ON uc.id = COALESCE(i.ultima_clase_id,
+            (SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = i.curso_id ORDER BY cl.posicion LIMIT 1))
+      WHERE i.usuario_id = ? AND ${VISIBLE} ${cursoId === undefined ? '' : 'AND i.curso_id = ?'}
+      ORDER BY ultimo_acceso DESC, i.id DESC`,
+    cursoId === undefined ? [usuarioId] : [usuarioId, cursoId],
+  );
+  return lista
+    .filter((f) => f.id !== null) // curso sin clases: no hay nada que mostrar
+    .map((f): MiCurso => {
+      const nota = f.nota === null ? null : Number(f.nota);
+      return {
+        cursoId: f.curso_id,
+        slug: f.slug,
+        completadas: f.completadas,
+        total: f.total,
+        porcentaje: f.total ? Math.floor((f.completadas / f.total) * 100) : 0,
+        aprobado: nota !== null && nota >= f.nota_minima,
+        nota,
+        tieneEvaluacion: f.preguntas > 0,
+        ultimaClase: { id: f.id, codigo: f.codigo, titulo: f.clase_titulo, duracionMin: f.duracion_min },
+        ultimoAcceso: f.ultimo_acceso,
+        titulo: f.titulo,
+        categoria: f.categoria,
+        color: f.color,
+        icono: f.icono,
+      };
+    });
 }
 
 /** Avance del estudiante en cada curso inscrito, del último abierto al más antiguo. */
 export async function avanceDeEstudiante(usuarioId: number): Promise<Avance[]> {
-  return memoria.inscripciones
-    .filter((i) => i.usuarioId === usuarioId)
-    .flatMap((i) => {
-      const curso = cursoPorId(i.cursoId);
-      return curso ? [avanceDe(i, curso)] : [];
-    })
-    .sort((a, b) => b.ultimoAcceso.getTime() - a.ultimoAcceso.getTime());
+  return avancesDe(usuarioId);
 }
 
-/** Act. 23: un curso deshabilitado ya no acepta inscripciones nuevas (los inscritos siguen). */
+/** Act. 23: un curso deshabilitado (estado "borrador") ya no acepta inscripciones nuevas (los inscritos siguen). */
 export async function aceptaInscripciones(cursoId: number): Promise<boolean> {
-  return !memoria.cursosDeshabilitados.has(cursoId);
+  return (await fila(`SELECT 1 FROM cursos c WHERE c.id = ? AND ${EN_CATALOGO}`, [cursoId])) !== null;
 }
 
 /** Avance en un curso, o null si no está inscrito. */
 export async function avanceEnCurso(usuarioId: number, cursoId: number): Promise<Avance | null> {
-  const i = memoria.inscripciones.find((x) => x.usuarioId === usuarioId && x.cursoId === cursoId);
-  const curso = cursoPorId(cursoId);
-  return i && curso ? avanceDe(i, curso) : null;
+  return (await avancesDe(usuarioId, cursoId))[0] ?? null;
 }
 
 /**
- * Inscribe al estudiante (sin repetir: en MySQL, índice único usuario_id + curso_id).
+ * Inscribe al estudiante (sin repetir: índice único usuario_id + curso_id).
  * Devuelve el avance; la última clase "vista" es la primera del curso.
  */
 export async function inscribir(usuarioId: number, cursoId: number): Promise<Avance | null> {
-  const curso = cursoPorId(cursoId);
-  if (!curso || curso.totalClases === 0) return null;
-  let i = memoria.inscripciones.find((x) => x.usuarioId === usuarioId && x.cursoId === cursoId);
-  if (!i && memoria.cursosDeshabilitados.has(cursoId)) return null; // Fase 7: ya no acepta inscripciones
-  if (!i) {
-    const ahora = new Date();
-    i = {
-      usuarioId,
-      cursoId,
-      inscritoEn: ahora,
-      completadas: new Set(),
-      ultimaClaseId: clasesDe(curso)[0].id,
-      ultimoAcceso: ahora,
-      nota: null,
-    };
-    memoria.inscripciones.push(i);
-  }
-  return avanceDe(i, curso);
+  const ya = await avanceEnCurso(usuarioId, cursoId);
+  if (ya) return ya;
+  if (!(await aceptaInscripciones(cursoId))) return null; // Fase 7: ya no acepta inscripciones
+  const primera = await fila(
+    'SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = ? ORDER BY cl.posicion LIMIT 1',
+    [cursoId],
+  );
+  if (!primera) return null; // sin clases
+  await ejecutar(
+    'INSERT IGNORE INTO inscripciones (usuario_id, curso_id, ultima_clase_id, ultimo_acceso) VALUES (?, ?, ?, NOW())',
+    [usuarioId, cursoId, primera.id],
+  );
+  return avanceEnCurso(usuarioId, cursoId);
 }
 
 /** Mis cursos: en curso (sin aprobar) y completados (evaluación aprobada). */
 export async function misCursos(usuarioId: number): Promise<{ enCurso: MiCurso[]; completados: MiCurso[] }> {
-  const avances = await avanceDeEstudiante(usuarioId);
-  const lista: MiCurso[] = avances.map((a) => {
-    const curso = cursoPorId(a.cursoId)!;
-    return { ...a, titulo: curso.titulo, categoria: curso.categoria, color: curso.color, icono: curso.icono };
-  });
+  const lista = await avancesDe(usuarioId);
   return { enCurso: lista.filter((c) => !c.aprobado), completados: lista.filter((c) => c.aprobado) };
 }
 
@@ -668,16 +601,13 @@ export async function misCursos(usuarioId: number): Promise<{ enCurso: MiCurso[]
 export async function certificadoListo(
   usuarioId: number,
 ): Promise<{ curso: string; slug: string; cursoId: number; nota: number; codigo: string | null } | null> {
-  const aprobado = (await avanceDeEstudiante(usuarioId)).find((a) => a.aprobado);
+  const aprobado = (await avancesDe(usuarioId)).find((a) => a.aprobado);
   if (!aprobado) return null;
-  const cert = memoria.certificados.find((c) => c.usuarioId === usuarioId && c.cursoId === aprobado.cursoId && c.estado === 'valido');
-  return {
-    curso: cursoPorId(aprobado.cursoId)!.titulo,
-    slug: aprobado.slug,
-    cursoId: aprobado.cursoId,
-    nota: aprobado.nota!,
-    codigo: cert?.codigo ?? null,
-  };
+  const cert = await fila("SELECT codigo FROM certificados WHERE usuario_id = ? AND curso_id = ? AND estado = 'valido'", [
+    usuarioId,
+    aprobado.cursoId,
+  ]);
+  return { curso: aprobado.titulo, slug: aprobado.slug, cursoId: aprobado.cursoId, nota: aprobado.nota!, codigo: cert?.codigo ?? null };
 }
 
 // ─── Inicio del estudiante ─────────────────────────────────────────
@@ -686,17 +616,25 @@ const MAX_PASOS_RUTA = 6; // + "Evaluación" = 7 elementos (Ley de Miller)
 
 export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInicio> {
   // Solo los cursos que aún no aprueba (los aprobados están en "Completados").
-  const avances = (await avanceDeEstudiante(usuarioId)).filter((a) => !a.aprobado);
+  const avances = (await avancesDe(usuarioId)).filter((a) => !a.aprobado);
   if (avances.length === 0) return { continuar: null, certificado: null, otros: [] };
 
-  // Continúa: el curso que abrió por última vez.
+  // Continúa: el curso que abrió por última vez. La ruta: un paso por módulo.
   const actual = avances[0];
-  const cursoActual = cursoPorId(actual.cursoId)!;
-  const hechas = memoria.inscripciones.find((i) => i.usuarioId === usuarioId && i.cursoId === actual.cursoId)!.completadas;
+  const modulos = await filas(
+    `SELECT m.numero, COUNT(cl.id) AS total, COUNT(p.clase_id) AS hechas
+       FROM modulos m
+       JOIN clases cl ON cl.modulo_id = m.id
+       LEFT JOIN progreso_clases p ON p.clase_id = cl.id AND p.usuario_id = ?
+      WHERE m.curso_id = ?
+      GROUP BY m.id, m.numero
+      ORDER BY m.numero`,
+    [usuarioId, actual.cursoId],
+  );
   let enCursoMarcado = false;
-  let ruta: { nombre: string; estado: EstadoPaso }[] = cursoActual.modulos.map((m) => {
+  let ruta: { nombre: string; estado: EstadoPaso }[] = modulos.map((m) => {
     let estado: EstadoPaso = 'pendiente';
-    if (m.clases.every((c) => hechas.has(c.id))) estado = 'completado';
+    if (m.hechas >= m.total) estado = 'completado';
     else if (!enCursoMarcado) {
       estado = 'en-curso';
       enCursoMarcado = true;
@@ -709,7 +647,7 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
     const desde = Math.min(Math.max(0, i - 2), ruta.length - MAX_PASOS_RUTA);
     ruta = ruta.slice(desde, desde + MAX_PASOS_RUTA);
   }
-  const listo = actual.completadas >= actual.total;
+  const listo = actual.completadas >= actual.total && actual.tieneEvaluacion;
   ruta.push({ nombre: 'Evaluación', estado: listo ? 'en-curso' : 'bloqueada' });
 
   // Próximo certificado: el curso sin terminar más avanzado.
@@ -717,50 +655,43 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
 
   return {
     continuar: {
-      cursoId: cursoActual.id,
-      titulo: cursoActual.titulo,
+      cursoId: actual.cursoId,
+      titulo: actual.titulo,
       clase: { id: actual.ultimaClase.id, etiqueta: `Clase ${actual.ultimaClase.codigo}: ${actual.ultimaClase.titulo}` },
       ruta,
     },
     certificado: proximo
-      ? {
-          curso: cursoPorId(proximo.cursoId)!.titulo,
-          porcentaje: proximo.porcentaje,
-          completadas: proximo.completadas,
-          total: proximo.total,
-        }
+      ? { curso: proximo.titulo, porcentaje: proximo.porcentaje, completadas: proximo.completadas, total: proximo.total }
       : null,
-    otros: avances.slice(1, 5).map((a) => ({
-      titulo: cursoPorId(a.cursoId)!.titulo,
-      slug: a.slug,
-      porcentaje: a.porcentaje,
-    })),
+    otros: avances.slice(1, 5).map((a) => ({ titulo: a.titulo, slug: a.slug, porcentaje: a.porcentaje })),
   };
 }
 
-/** Entregas de los próximos 7 días. Sin usuario: ejemplo para el panel del login. */
+/** Entregas de los próximos 7 días (sin base de datos: src/lib/tareas.ts). Sin usuario: ejemplo para el panel del login. */
 export async function tareasDeLaSemana(usuarioId: number | null): Promise<Tarea[]> {
   if (usuarioId === null) return tareasEjemplo.map((t) => ({ ...t }));
-  return tareasDemo
-    .filter((t) => t.usuarioId === usuarioId && t.venceEnDias >= 0 && t.venceEnDias <= 7)
+  const suyas = tareasFijas.filter((t) => t.usuarioId === usuarioId && t.venceEnDias >= 0 && t.venceEnDias <= 7);
+  if (suyas.length === 0) return [];
+  const titulos = new Map(
+    (await filas('SELECT id, titulo FROM cursos WHERE id IN (?)', [suyas.map((t) => t.cursoId)])).map((f) => [f.id as number, f.titulo as string]),
+  );
+  return suyas
     .sort((a, b) => a.venceEnDias - b.venceEnDias)
-    .map((t) => ({ titulo: t.titulo, curso: cursoPorId(t.cursoId)?.titulo ?? '', venceEnDias: t.venceEnDias }));
+    .map((t) => ({ titulo: t.titulo, curso: titulos.get(t.cursoId) ?? '', venceEnDias: t.venceEnDias }));
 }
 
 // ─── Búsqueda ──────────────────────────────────────────────────────
 
-/** Hasta `limite` sugerencias: primero cursos, luego temas de los cursos publicados. */
+/** Hasta `limite` sugerencias: primero cursos, luego temas (módulos) de los cursos del catálogo. */
 export async function buscarSugerencias(texto: string, limite = 3): Promise<Sugerencia[]> {
   const q = normalizarBusqueda(texto.trim());
   if (q.length < 2) return [];
-  const visibles = cursosEnCatalogo();
-  const cursos = visibles
+  const cursos = (await filas(`SELECT c.titulo, c.slug FROM cursos c WHERE ${EN_CATALOGO} ORDER BY c.id`))
     .filter((c) => normalizarBusqueda(c.titulo).includes(q))
     .map((c): Sugerencia => ({ tipo: 'curso', texto: c.titulo, slug: c.slug }));
-  const temas = visibles
-    .flatMap((c) => c.temas)
-    .filter((t) => normalizarBusqueda(t).includes(q))
-    .map((t): Sugerencia => ({ tipo: 'tema', texto: t }));
+  const temas = (await filas(`SELECT m.titulo FROM modulos m JOIN cursos c ON c.id = m.curso_id WHERE ${EN_CATALOGO} ORDER BY c.id, m.numero`))
+    .filter((m) => normalizarBusqueda(m.titulo).includes(q))
+    .map((m): Sugerencia => ({ tipo: 'tema', texto: m.titulo }));
   // Sin repetir textos (dos cursos pueden llamarse igual).
   const vistos = new Set<string>();
   return [...cursos, ...temas]
@@ -770,36 +701,121 @@ export async function buscarSugerencias(texto: string, limite = 3): Promise<Suge
 
 // ─── Instructores y cursos ─────────────────────────────────────────
 
+/** Instructores (canales de YouTube) de los cursos que ya existen. */
 export async function listarInstructores(): Promise<string[]> {
-  return [...instructoresDemo];
+  return (await filas('SELECT DISTINCT instructor FROM cursos ORDER BY instructor')).map((f) => f.instructor as string);
 }
 
-/** El instructor del último curso publicado (valor sugerido). */
+/** El instructor del último curso publicado por un administrador (o del último curso cargado): valor sugerido. */
 export async function ultimoInstructor(): Promise<string> {
-  return memoria.cursos.at(-1)?.instructor ?? instructoresDemo[0];
+  const f = await fila('SELECT instructor FROM cursos ORDER BY creado_por IS NOT NULL DESC, id DESC LIMIT 1');
+  return f?.instructor ?? '';
 }
 
-function crearSlug(titulo: string): string {
+const COLOR_CATEGORIA: Record<Categoria, string> = {
+  tecnologia: '#1E5E9E',
+  diseno: '#2A2477',
+  negocios: '#22766A',
+  'habilidades-blandas': '#7A3A86',
+};
+const ICONO_CATEGORIA: Record<Categoria, IconoCurso> = {
+  tecnologia: 'codigo',
+  diseno: 'pluma',
+  negocios: 'grafico',
+  'habilidades-blandas': 'chat',
+};
+
+async function crearSlug(titulo: string, conexion: PoolConnection): Promise<string> {
   const base =
     normalizarBusqueda(titulo)
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 70) || 'curso';
-  const usados = new Set([...CATALOGO, ...memoria.cursos].map((c) => c.slug));
+  const usados = new Set(
+    (await filas('SELECT slug FROM cursos WHERE slug = ? OR slug LIKE ?', [base, `${base}-%`], conexion)).map((f) => f.slug as string),
+  );
   let slug = base;
   for (let n = 2; usados.has(slug); n++) slug = `${base}-${n}`;
   return slug;
 }
 
+/** Inserta el curso con sus módulos, clases (id = curso × 100 + posición) y evaluación, todo o nada. */
 export async function crearCurso(datos: CursoNuevo, creadoPor: number): Promise<CursoPublicado> {
-  const id = Math.max(0, ...CATALOGO.map((c) => c.id), ...memoria.cursos.map((c) => c.id)) + 1;
-  const curso: CursoPublicado = { ...datos, id, slug: crearSlug(datos.titulo), creadoPor, creadoEn: new Date() };
-  memoria.cursos.push(curso);
-  return curso;
+  const conexion = await db.getConnection();
+  try {
+    await conexion.beginTransaction();
+    const categoria = (await filas('SELECT id FROM categorias WHERE slug = ?', [datos.categoria], conexion))[0];
+    if (!categoria) throw new Error(`Categoría desconocida: ${datos.categoria}`);
+    const slug = await crearSlug(datos.titulo, conexion);
+    const resumen = datos.descripcion.length > 90 ? `${datos.descripcion.slice(0, 87).trimEnd()}…` : datos.descripcion;
+    const curso = await ejecutar(
+      `INSERT INTO cursos (slug, titulo, resumen, descripcion, categoria_id, nivel, horas, precio, etiqueta, color, icono,
+                           imagen, instructor, requisitos, estado, fecha_publicacion, creado_por)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'nuevo', ?, ?, ?, ?, ?, 'publicado', ?, ?)`,
+      [
+        slug,
+        datos.titulo,
+        resumen,
+        datos.descripcion,
+        categoria.id,
+        datos.nivel,
+        datos.horas,
+        COLOR_CATEGORIA[datos.categoria],
+        ICONO_CATEGORIA[datos.categoria],
+        datos.imagen,
+        datos.instructor,
+        datos.requisitos,
+        datos.fechaPublicacion,
+        creadoPor,
+      ],
+      conexion,
+    );
+    const cursoId = curso.insertId;
+    let posicion = 0;
+    for (const [i, m] of datos.modulos.entries()) {
+      const modulo = await ejecutar('INSERT INTO modulos (curso_id, numero, titulo) VALUES (?, ?, ?)', [cursoId, i + 1, m.titulo], conexion);
+      for (const [j, cl] of m.clases.entries()) {
+        posicion++;
+        await ejecutar(
+          `INSERT INTO clases (id, modulo_id, posicion, codigo, titulo, duracion_min, video_youtube_id, documento)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [cursoId * 100 + posicion, modulo.insertId, posicion, `${i + 1}.${j + 1}`, cl.titulo, cl.duracionMin, cl.video, cl.documento],
+          conexion,
+        );
+      }
+    }
+    const ev = datos.evaluacion;
+    const evaluacion = await ejecutar(
+      'INSERT INTO evaluaciones (curso_id, nota_minima, intentos, tiempo_min) VALUES (?, ?, ?, ?)',
+      [cursoId, ev.notaMinima, ev.intentos, ev.tiempoMin],
+      conexion,
+    );
+    for (const [i, p] of ev.preguntas.entries()) {
+      const pregunta = await ejecutar(
+        'INSERT INTO preguntas (evaluacion_id, numero, enunciado) VALUES (?, ?, ?)',
+        [evaluacion.insertId, i + 1, p.enunciado],
+        conexion,
+      );
+      for (const [k, texto] of p.opciones.entries()) {
+        await ejecutar(
+          'INSERT INTO opciones (pregunta_id, letra, texto, es_correcta) VALUES (?, ?, ?, ?)',
+          [pregunta.insertId, 'ABCD'[k], texto, k === p.correcta],
+          conexion,
+        );
+      }
+    }
+    await conexion.commit();
+    return { ...datos, id: cursoId, slug, creadoPor, creadoEn: new Date() };
+  } catch (e) {
+    await conexion.rollback();
+    throw e;
+  } finally {
+    conexion.release();
+  }
 }
 
 // ─── Clase ─────────────────────────────────────────────────────────
-// En MySQL: clases (+ materiales) y progreso_clases (usuario_id, clase_id, completada_en).
+// En MySQL: clases y progreso_clases (usuario_id, clase_id, completada_en).
 
 export interface Material {
   id: 'guia' | 'plantilla';
@@ -816,7 +832,8 @@ export interface ClaseVista {
   anterior: Clase | null;
   siguiente: Clase | null;
   completada: boolean;
-  video: { src: string; tipo: string; subtitulos: string };
+  /** El video se ve embebido desde YouTube (con sus subtítulos); no se descarga. */
+  video: { youtubeId: string };
   materiales: Material[];
 }
 
@@ -825,26 +842,46 @@ export interface IndiceCurso {
   completadas: number;
   total: number;
   porcentaje: number;
-  evaluacion: { habilitada: boolean; aprobada: boolean; intentosUsados: number; intentosMax: number };
+  /** `existe`: el curso ya tiene evaluación con preguntas (si no, nunca se habilita). */
+  evaluacion: { existe: boolean; habilitada: boolean; aprobada: boolean; intentosUsados: number; intentosMax: number };
 }
 
-// Descripciones escritas a mano; el resto usa una genérica.
-const DESCRIPCIONES: Record<number, string> = {
-  118: 'Cómo preparar tareas, observar sin intervenir y convertir lo que ves en mejoras concretas.',
-};
+interface ClaseHallada {
+  curso: Curso;
+  modulo: Modulo;
+  clase: Clase;
+  lista: Clase[];
+  youtubeId: string;
+}
 
-function buscarClase(claseId: number): { curso: Curso; modulo: Modulo; clase: Clase; lista: Clase[] } | null {
-  for (const curso of cursosVisibles()) {
-    for (const modulo of curso.modulos) {
-      const clase = modulo.clases.find((c) => c.id === claseId);
-      if (clase) return { curso, modulo, clase, lista: clasesDe(curso) };
-    }
+async function buscarClase(claseId: number): Promise<ClaseHallada | null> {
+  const f = await fila(
+    `SELECT m.curso_id, cl.video_youtube_id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id JOIN cursos c ON c.id = m.curso_id
+      WHERE cl.id = ? AND ${VISIBLE}`,
+    [claseId],
+  );
+  if (!f) return null;
+  const curso = await cursoPorId(f.curso_id);
+  if (!curso) return null;
+  for (const modulo of curso.modulos) {
+    const clase = modulo.clases.find((c) => c.id === claseId);
+    if (clase) return { curso, modulo, clase, lista: clasesDe(curso), youtubeId: f.video_youtube_id };
   }
   return null;
 }
 
-function inscripcionDe(usuarioId: number, cursoId: number): Inscripcion | undefined {
-  return memoria.inscripciones.find((i) => i.usuarioId === usuarioId && i.cursoId === cursoId);
+async function estaInscrito(usuarioId: number, cursoId: number): Promise<boolean> {
+  return (await fila('SELECT 1 FROM inscripciones WHERE usuario_id = ? AND curso_id = ?', [usuarioId, cursoId])) !== null;
+}
+
+/** Ids de las clases de ese curso que el estudiante ya completó. */
+async function completadasEn(usuarioId: number, cursoId: number): Promise<Set<number>> {
+  const lista = await filas(
+    `SELECT p.clase_id FROM progreso_clases p JOIN clases cl ON cl.id = p.clase_id JOIN modulos m ON m.id = cl.modulo_id
+      WHERE p.usuario_id = ? AND m.curso_id = ?`,
+    [usuarioId, cursoId],
+  );
+  return new Set(lista.map((f) => f.clase_id as number));
 }
 
 /**
@@ -859,13 +896,16 @@ export async function claseParaEstudiante(
   | { estado: 'no-encontrada' }
   | { estado: 'no-inscrito'; curso: { slug: string; titulo: string } }
 > {
-  const hallada = buscarClase(claseId);
+  const hallada = await buscarClase(claseId);
   if (!hallada) return { estado: 'no-encontrada' };
-  const { curso, modulo, clase, lista } = hallada;
-  const inscripcion = inscripcionDe(usuarioId, curso.id);
-  if (!inscripcion) return { estado: 'no-inscrito', curso: { slug: curso.slug, titulo: curso.titulo } };
-  inscripcion.ultimaClaseId = clase.id;
-  inscripcion.ultimoAcceso = new Date();
+  const { curso, modulo, clase, lista, youtubeId } = hallada;
+  if (!(await estaInscrito(usuarioId, curso.id))) return { estado: 'no-inscrito', curso: { slug: curso.slug, titulo: curso.titulo } };
+  await ejecutar('UPDATE inscripciones SET ultima_clase_id = ?, ultimo_acceso = NOW() WHERE usuario_id = ? AND curso_id = ?', [
+    clase.id,
+    usuarioId,
+    curso.id,
+  ]);
+  const completada = (await fila('SELECT 1 FROM progreso_clases WHERE usuario_id = ? AND clase_id = ?', [usuarioId, clase.id])) !== null;
   const i = lista.findIndex((c) => c.id === clase.id);
   return {
     estado: 'ok',
@@ -874,15 +914,12 @@ export async function claseParaEstudiante(
       modulo: { numero: modulo.numero, titulo: modulo.titulo },
       clase: {
         ...clase,
-        descripcion:
-          DESCRIPCIONES[clase.id] ??
-          `En esta clase de ${curso.titulo} verás «${clase.titulo}» con ejemplos cortos y un ejercicio para practicar.`,
+        descripcion: `Clase ${clase.codigo} de ${curso.titulo}, del módulo «${modulo.titulo}». Video de ${curso.instructor.nombre} en YouTube.`,
       },
       anterior: lista[i - 1] ?? null,
       siguiente: lista[i + 1] ?? null,
-      completada: inscripcion.completadas.has(clase.id),
-      // Un solo video de muestra (CC0) para todas las clases; ver public/videos/CREDITOS.md.
-      video: { src: '/videos/clase-demo.webm', tipo: 'video/webm', subtitulos: '/subtitulos/clase-demo.vtt' },
+      completada,
+      video: { youtubeId },
       materiales: [
         { id: 'guia', nombre: `Guía: ${clase.titulo}`, tipo: 'PDF', detalle: 'Para leer o imprimir', url: `/api/materiales/${clase.id}/guia` },
         { id: 'plantilla', nombre: 'Plantilla de práctica', tipo: 'TXT', detalle: 'Para completar', url: `/api/materiales/${clase.id}/plantilla` },
@@ -893,22 +930,25 @@ export async function claseParaEstudiante(
 
 /** Datos de una clase para sus materiales descargables. */
 export async function claseConCurso(claseId: number): Promise<{ curso: Curso; modulo: Modulo; clase: Clase } | null> {
-  const hallada = buscarClase(claseId);
+  const hallada = await buscarClase(claseId);
   return hallada && { curso: hallada.curso, modulo: hallada.modulo, clase: hallada.clase };
 }
 
-function intentosDe(usuarioId: number, cursoId: number): IntentoEvaluacion[] {
-  return memoria.intentosEvaluacion.filter((x) => x.usuarioId === usuarioId && x.cursoId === cursoId);
+/** Intentos enviados del estudiante en ese curso. */
+async function intentosEnviados(usuarioId: number, cursoId: number): Promise<number> {
+  const f = await fila(
+    'SELECT COUNT(*) AS n FROM intentos_evaluacion WHERE usuario_id = ? AND curso_id = ? AND enviado_en IS NOT NULL',
+    [usuarioId, cursoId],
+  );
+  return Number(f?.n ?? 0);
 }
 
 /** Índice del curso con lo que completó el estudiante (null si no está inscrito). */
 export async function indiceDelCurso(usuarioId: number, cursoId: number): Promise<IndiceCurso | null> {
-  const curso = cursoPorId(cursoId);
-  const inscripcion = inscripcionDe(usuarioId, cursoId);
-  if (!curso || !inscripcion) return null;
-  const hechas = inscripcion.completadas;
-  const avance = avanceDe(inscripcion, curso);
-  const enviados = intentosDe(usuarioId, cursoId).filter((x) => x.enviadoEn);
+  const curso = await cursoPorId(cursoId);
+  const avance = curso && (await avanceEnCurso(usuarioId, cursoId));
+  if (!curso || !avance) return null;
+  const hechas = await completadasEn(usuarioId, cursoId);
   return {
     modulos: curso.modulos.map((m) => ({
       numero: m.numero,
@@ -920,38 +960,46 @@ export async function indiceDelCurso(usuarioId: number, cursoId: number): Promis
     total: avance.total,
     porcentaje: avance.porcentaje,
     evaluacion: {
-      habilitada: avance.completadas >= avance.total,
+      existe: curso.tieneEvaluacion,
+      habilitada: curso.tieneEvaluacion && avance.completadas >= avance.total,
       aprobada: avance.aprobado,
-      intentosUsados: enviados.length,
+      intentosUsados: await intentosEnviados(usuarioId, cursoId),
       intentosMax: curso.evaluacion.intentos,
     },
   };
 }
 
-/** Marca la clase como completada (no se duplica). */
+/** Marca la clase como completada (no se duplica: clave primaria usuario + clase). */
 export async function marcarCompletada(
   usuarioId: number,
   claseId: number,
 ): Promise<{ estado: 'ok'; cursoId: number; indice: IndiceCurso; siguiente: Clase | null } | { estado: 'no-encontrada' | 'no-inscrito' }> {
-  const hallada = buscarClase(claseId);
+  const hallada = await buscarClase(claseId);
   if (!hallada) return { estado: 'no-encontrada' };
-  const inscripcion = inscripcionDe(usuarioId, hallada.curso.id);
-  if (!inscripcion) return { estado: 'no-inscrito' };
-  inscripcion.completadas.add(claseId);
-  inscripcion.ultimoAcceso = new Date();
+  const cursoId = hallada.curso.id;
+  if (!(await estaInscrito(usuarioId, cursoId))) return { estado: 'no-inscrito' };
+  await ejecutar('INSERT IGNORE INTO progreso_clases (usuario_id, clase_id) VALUES (?, ?)', [usuarioId, claseId]);
+  await ejecutar('UPDATE inscripciones SET ultimo_acceso = NOW() WHERE usuario_id = ? AND curso_id = ?', [usuarioId, cursoId]);
+  const hechas = await completadasEn(usuarioId, cursoId);
   const i = hallada.lista.findIndex((c) => c.id === claseId);
   // La siguiente sin completar (después de esta; si no hay, la primera pendiente).
   const siguiente =
-    hallada.lista.slice(i + 1).find((c) => !inscripcion.completadas.has(c.id)) ??
-    hallada.lista.find((c) => !inscripcion.completadas.has(c.id)) ??
-    null;
-  return { estado: 'ok', cursoId: hallada.curso.id, indice: (await indiceDelCurso(usuarioId, hallada.curso.id))!, siguiente };
+    hallada.lista.slice(i + 1).find((c) => !hechas.has(c.id)) ?? hallada.lista.find((c) => !hechas.has(c.id)) ?? null;
+  return { estado: 'ok', cursoId, indice: (await indiceDelCurso(usuarioId, cursoId))!, siguiente };
 }
 
 // ─── Evaluación ────────────────────────────────────────────────────
 // Reglas (CLAUDE.md §8): se habilita al 100 % de clases, nota mínima 14/20, 3 intentos, vale la mejor nota.
 
-export type EstadoEvaluacion = 'disponible' | 'no-encontrada' | 'no-inscrito' | 'bloqueada' | 'aprobada' | 'sin-intentos';
+export type EstadoEvaluacion =
+  | 'disponible'
+  | 'no-encontrada'
+  | 'no-inscrito'
+  | 'bloqueada'
+  | 'aprobada'
+  | 'sin-intentos'
+  /** El curso aún no tiene evaluación (sin preguntas cargadas). */
+  | 'sin-evaluacion';
 
 export interface IntentoAbierto {
   id: number;
@@ -973,19 +1021,44 @@ export interface ResumenEvaluacion {
   continuarClaseId: number | null;
 }
 
+/** Preguntas (con sus opciones en orden A–D y la correcta) de la evaluación del curso. */
+async function preguntasDe(cursoId: number): Promise<PreguntaInterna[]> {
+  const preguntas = await filas(
+    `SELECT p.id, p.numero, p.enunciado FROM preguntas p JOIN evaluaciones e ON e.id = p.evaluacion_id
+      WHERE e.curso_id = ? ORDER BY p.numero`,
+    [cursoId],
+  );
+  if (preguntas.length === 0) return [];
+  const opciones = await filas('SELECT id, pregunta_id, texto, es_correcta FROM opciones WHERE pregunta_id IN (?) ORDER BY pregunta_id, letra', [
+    preguntas.map((p) => p.id as number),
+  ]);
+  return preguntas.map((p) => {
+    const suyas = opciones.filter((o) => o.pregunta_id === p.id);
+    return {
+      id: p.id,
+      numero: p.numero,
+      enunciado: p.enunciado,
+      opciones: suyas.map((o) => o.texto as string),
+      opcionIds: suyas.map((o) => o.id as number),
+      correcta: suyas.findIndex((o) => Boolean(o.es_correcta)),
+    };
+  });
+}
+
 /** Si el estudiante puede rendir la evaluación y, si no, por qué. */
 export async function estadoEvaluacion(usuarioId: number, cursoId: number): Promise<ResumenEvaluacion> {
-  const curso = cursoPorId(cursoId);
+  const curso = await cursoPorId(cursoId);
   const vacio = { completadas: 0, total: 0, intentosUsados: 0, intentosMax: 3, continuarClaseId: null };
   if (!curso) return { estado: 'no-encontrada', curso: null, ...vacio };
   const datosCurso = { id: curso.id, slug: curso.slug, titulo: curso.titulo };
-  const inscripcion = inscripcionDe(usuarioId, cursoId);
-  if (!inscripcion) return { estado: 'no-inscrito', curso: datosCurso, ...vacio };
-  const avance = avanceDe(inscripcion, curso);
-  const usados = intentosDe(usuarioId, cursoId).filter((x) => x.enviadoEn).length;
-  const pendiente = clasesDe(curso).find((c) => !inscripcion.completadas.has(c.id));
+  const avance = await avanceEnCurso(usuarioId, cursoId);
+  if (!avance) return { estado: 'no-inscrito', curso: datosCurso, ...vacio };
+  const usados = await intentosEnviados(usuarioId, cursoId);
+  const hechas = await completadasEn(usuarioId, cursoId);
+  const pendiente = clasesDe(curso).find((c) => !hechas.has(c.id));
   let estado: EstadoEvaluacion = 'disponible';
   if (avance.aprobado) estado = 'aprobada';
+  else if (!curso.tieneEvaluacion) estado = 'sin-evaluacion';
   else if (avance.completadas < avance.total) estado = 'bloqueada';
   else if (usados >= curso.evaluacion.intentos) estado = 'sin-intentos';
   return {
@@ -999,6 +1072,17 @@ export async function estadoEvaluacion(usuarioId: number, cursoId: number): Prom
   };
 }
 
+/** Respuestas guardadas de un intento como índice de opción (0–3) por pregunta, o null si no respondió. */
+async function respuestasComoIndices(intentoId: number, preguntas: PreguntaInterna[]): Promise<(number | null)[]> {
+  const guardadas = await filas('SELECT pregunta_id, opcion_id FROM respuestas WHERE intento_id = ?', [intentoId]);
+  return preguntas.map((p) => {
+    const r = guardadas.find((g) => g.pregunta_id === p.id);
+    if (!r || r.opcion_id === null) return null;
+    const k = p.opcionIds.indexOf(r.opcion_id);
+    return k >= 0 ? k : null;
+  });
+}
+
 /** Retoma el intento sin enviar o abre uno nuevo (si puede rendir). */
 export async function abrirIntento(
   usuarioId: number,
@@ -1006,81 +1090,92 @@ export async function abrirIntento(
 ): Promise<{ resumen: ResumenEvaluacion; intento: IntentoAbierto | null }> {
   const resumen = await estadoEvaluacion(usuarioId, cursoId);
   if (resumen.estado !== 'disponible') return { resumen, intento: null };
-  const curso = cursoPorId(cursoId)!;
-  let intento = intentosDe(usuarioId, cursoId).find((x) => !x.enviadoEn);
-  if (!intento) {
-    intento = {
-      id: memoria.siguienteIntentoEvaluacion++,
+  const curso = (await cursoPorId(cursoId))!;
+  const preguntas = await preguntasDe(cursoId);
+  const buscarAbierto = () =>
+    fila('SELECT id, numero FROM intentos_evaluacion WHERE usuario_id = ? AND curso_id = ? AND enviado_en IS NULL ORDER BY numero DESC LIMIT 1', [
       usuarioId,
       cursoId,
-      numero: resumen.intentosUsados + 1,
-      respuestas: curso.preguntas.map(() => null),
-      iniciadoEn: new Date(),
-      enviadoEn: null,
-      correctas: null,
-      nota: null,
-    };
-    memoria.intentosEvaluacion.push(intento);
+    ]);
+  let abierto = await buscarAbierto();
+  if (!abierto) {
+    // INSERT IGNORE: si dos pestañas abren a la vez, el índice único (usuario, curso, número) evita el duplicado.
+    await ejecutar('INSERT IGNORE INTO intentos_evaluacion (usuario_id, curso_id, numero) VALUES (?, ?, ?)', [
+      usuarioId,
+      cursoId,
+      resumen.intentosUsados + 1,
+    ]);
+    abierto = await buscarAbierto();
+    if (!abierto) return { resumen: { ...resumen, estado: 'sin-intentos' }, intento: null };
   }
   return {
     resumen,
     intento: {
-      id: intento.id,
-      numero: intento.numero,
+      id: abierto.id,
+      numero: abierto.numero,
       intentosMax: curso.evaluacion.intentos,
       notaMinima: curso.evaluacion.notaMinima,
       curso: resumen.curso!,
-      preguntas: curso.preguntas.map(({ numero, enunciado, opciones }) => ({ numero, enunciado, opciones })),
-      respuestas: [...intento.respuestas],
+      preguntas: preguntas.map(({ numero, enunciado, opciones }) => ({ numero, enunciado, opciones })),
+      respuestas: await respuestasComoIndices(abierto.id, preguntas),
     },
   };
 }
 
-function intentoDe(usuarioId: number, intentoId: number): IntentoEvaluacion | undefined {
-  return memoria.intentosEvaluacion.find((x) => x.id === intentoId && x.usuarioId === usuarioId);
+/** El intento, solo si es de ese estudiante. */
+async function intentoDe(usuarioId: number, intentoId: number): Promise<Fila | null> {
+  return fila('SELECT id, curso_id, numero, enviado_en FROM intentos_evaluacion WHERE id = ? AND usuario_id = ?', [intentoId, usuarioId]);
 }
 
 /** Respuestas guardadas de un intento (para retomarlo). */
 export async function respuestasDeIntento(usuarioId: number, intentoId: number): Promise<(number | null)[] | null> {
-  const intento = intentoDe(usuarioId, intentoId);
-  return intento ? [...intento.respuestas] : null;
+  const intento = await intentoDe(usuarioId, intentoId);
+  if (!intento) return null;
+  return respuestasComoIndices(intento.id, await preguntasDe(intento.curso_id));
 }
 
-/** Autoguardado de una respuesta (pregunta 1–5, opción 0–3). */
+/** Autoguardado de una respuesta (pregunta 1–N, opción 0–3). */
 export async function guardarRespuesta(
   usuarioId: number,
   intentoId: number,
   pregunta: number,
   opcion: number,
 ): Promise<'ok' | 'no-encontrado' | 'enviado' | 'invalida'> {
-  const intento = intentoDe(usuarioId, intentoId);
+  const intento = await intentoDe(usuarioId, intentoId);
   if (!intento) return 'no-encontrado';
-  if (intento.enviadoEn) return 'enviado';
-  const curso = cursoPorId(intento.cursoId)!;
-  const q = curso.preguntas[pregunta - 1];
-  if (!q || !Number.isInteger(opcion) || opcion < 0 || opcion >= q.opciones.length) return 'invalida';
-  intento.respuestas[pregunta - 1] = opcion;
+  if (intento.enviado_en) return 'enviado';
+  const q = (await preguntasDe(intento.curso_id))[pregunta - 1];
+  if (!q || !Number.isInteger(opcion) || opcion < 0 || opcion >= q.opcionIds.length) return 'invalida';
+  const opcionId = q.opcionIds[opcion];
+  await ejecutar(
+    'INSERT INTO respuestas (intento_id, pregunta_id, opcion_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE opcion_id = ?',
+    [intento.id, q.id, opcionId, opcionId],
+  );
   return 'ok';
 }
 
-/** Envía el intento: calcula la nota (sin responder = incorrecta) y guarda la mejor nota. */
+/** Envía el intento: calcula la nota (sin responder = incorrecta). Vale la mejor nota de todos los intentos. */
 export async function enviarIntento(
   usuarioId: number,
   intentoId: number,
 ): Promise<{ estado: 'ok'; cursoId: number; nota: number; aprobado: boolean } | { estado: 'no-encontrado' | 'enviado' }> {
-  const intento = intentoDe(usuarioId, intentoId);
+  const intento = await intentoDe(usuarioId, intentoId);
   if (!intento) return { estado: 'no-encontrado' };
-  if (intento.enviadoEn) return { estado: 'enviado' };
-  const curso = cursoPorId(intento.cursoId)!;
-  const correctas = curso.preguntas.filter((q, i) => intento.respuestas[i] === q.correcta).length;
-  const nota = Math.round((correctas / curso.preguntas.length) * 20);
-  intento.correctas = correctas;
-  intento.nota = nota;
-  intento.enviadoEn = new Date();
-  const inscripcion = inscripcionDe(usuarioId, curso.id)!;
-  inscripcion.nota = Math.max(inscripcion.nota ?? 0, nota);
-  inscripcion.ultimoAcceso = new Date();
-  return { estado: 'ok', cursoId: curso.id, nota, aprobado: nota >= curso.evaluacion.notaMinima };
+  if (intento.enviado_en) return { estado: 'enviado' };
+  const cursoId: number = intento.curso_id;
+  const preguntas = await preguntasDe(cursoId);
+  const respuestas = await respuestasComoIndices(intento.id, preguntas);
+  const correctas = preguntas.filter((q, i) => respuestas[i] === q.correcta).length;
+  const nota = preguntas.length ? Math.round((correctas / preguntas.length) * 20) : 0;
+  // "enviado_en IS NULL": si llegan dos envíos a la vez, solo cuenta el primero.
+  const r = await ejecutar(
+    'UPDATE intentos_evaluacion SET enviado_en = NOW(), correctas = ?, nota = ? WHERE id = ? AND enviado_en IS NULL',
+    [correctas, nota, intento.id],
+  );
+  if (r.affectedRows === 0) return { estado: 'enviado' };
+  await ejecutar('UPDATE inscripciones SET ultimo_acceso = NOW() WHERE usuario_id = ? AND curso_id = ?', [usuarioId, cursoId]);
+  const curso = await cursoPorId(cursoId);
+  return { estado: 'ok', cursoId, nota, aprobado: nota >= (curso?.evaluacion.notaMinima ?? 14) };
 }
 
 export interface ResultadoEvaluacion {
@@ -1097,26 +1192,42 @@ export interface ResultadoEvaluacion {
 
 /** Resultado del último intento enviado (null si aún no rinde la evaluación). */
 export async function resultadoEvaluacion(usuarioId: number, cursoId: number): Promise<ResultadoEvaluacion | null> {
-  const curso = cursoPorId(cursoId);
-  const inscripcion = inscripcionDe(usuarioId, cursoId);
-  if (!curso || !inscripcion) return null;
-  const enviados = intentosDe(usuarioId, cursoId)
-    .filter((x) => x.enviadoEn)
-    .sort((a, b) => b.enviadoEn!.getTime() - a.enviadoEn!.getTime());
+  const curso = await cursoPorId(cursoId);
+  const avance = curso && (await avanceEnCurso(usuarioId, cursoId));
+  if (!curso || !avance) return null;
+  const enviados = await filas(
+    `SELECT numero, correctas, nota, enviado_en FROM intentos_evaluacion
+      WHERE usuario_id = ? AND curso_id = ? AND enviado_en IS NOT NULL ORDER BY enviado_en DESC, numero DESC`,
+    [usuarioId, cursoId],
+  );
   const ultimo = enviados[0];
   if (!ultimo) return null;
-  const mejorNota = Math.max(...enviados.map((x) => x.nota!));
-  const cert = memoria.certificados.find((c) => c.usuarioId === usuarioId && c.cursoId === cursoId && c.estado === 'valido');
+  const mejorNota = Math.max(...enviados.map((x) => Number(x.nota)));
+  const total = (await preguntasDe(cursoId)).length;
+  const cert = await fila("SELECT codigo FROM certificados WHERE usuario_id = ? AND curso_id = ? AND estado = 'valido'", [usuarioId, cursoId]);
   return {
     curso: { id: curso.id, slug: curso.slug, titulo: curso.titulo },
-    ultimo: { numero: ultimo.numero, correctas: ultimo.correctas!, total: curso.preguntas.length, nota: ultimo.nota!, enviadoEn: ultimo.enviadoEn! },
+    ultimo: { numero: ultimo.numero, correctas: ultimo.correctas, total, nota: Number(ultimo.nota), enviadoEn: ultimo.enviado_en },
     mejorNota,
     aprobado: mejorNota >= curso.evaluacion.notaMinima,
     notaMinima: curso.evaluacion.notaMinima,
     intentosUsados: enviados.length,
     intentosMax: curso.evaluacion.intentos,
-    porcentajeContenido: avanceDe(inscripcion, curso).porcentaje,
+    porcentajeContenido: avance.porcentaje,
     certificado: cert?.codigo ?? null,
+  };
+}
+
+/** Preguntas de un curso sin las respuestas correctas (solo para las demostraciones de /estados). */
+export async function preguntasPublicas(
+  cursoId: number,
+): Promise<{ curso: { id: number; slug: string; titulo: string }; preguntas: Pregunta[] } | null> {
+  const curso = await cursoPorId(cursoId);
+  const preguntas = curso ? await preguntasDe(cursoId) : [];
+  if (!curso || preguntas.length === 0) return null;
+  return {
+    curso: { id: curso.id, slug: curso.slug, titulo: curso.titulo },
+    preguntas: preguntas.map(({ numero, enunciado, opciones }) => ({ numero, enunciado, opciones })),
   };
 }
 
@@ -1125,11 +1236,11 @@ export async function resultadoEvaluacion(usuarioId: number, cursoId: number): P
 /** 10 caracteres en mayúsculas y números, sin O, 0, I ni 1 (CLAUDE.md §8). */
 export const ALFABETO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-function nuevoCodigo(): string {
+async function nuevoCodigo(): Promise<string> {
   let codigo = '';
   do {
     codigo = Array.from({ length: 10 }, () => ALFABETO_CODIGO[randomInt(ALFABETO_CODIGO.length)]).join('');
-  } while (memoria.certificados.some((c) => c.codigo === codigo));
+  } while (await fila('SELECT 1 FROM certificados WHERE codigo = ?', [codigo]));
   return codigo;
 }
 
@@ -1137,48 +1248,58 @@ export interface CertificadoVista extends Certificado {
   curso: { id: number; slug: string; titulo: string; horas: number; color: string; icono: IconoCurso };
 }
 
-function vistaCertificado(c: Certificado): CertificadoVista | null {
-  const curso = cursoPorId(c.cursoId);
-  return curso
-    ? { ...c, curso: { id: curso.id, slug: curso.slug, titulo: curso.titulo, horas: curso.horas, color: curso.color, icono: curso.icono } }
-    : null;
+const SELECT_CERTIFICADO = `
+  SELECT ce.codigo, ce.usuario_id, ce.curso_id, ce.nombre, ce.emitido_en, ce.estado, ce.motivo, ce.anulado_por, ce.anulado_en,
+         c.slug, c.titulo, c.horas, c.color, c.icono
+    FROM certificados ce JOIN cursos c ON c.id = ce.curso_id`;
+
+function aCertificadoVista(f: Fila): CertificadoVista {
+  return {
+    codigo: f.codigo,
+    usuarioId: f.usuario_id,
+    cursoId: f.curso_id,
+    nombre: f.nombre,
+    emitidoEn: f.emitido_en,
+    estado: f.estado,
+    motivo: f.motivo,
+    anuladoEn: f.anulado_en,
+    anuladoPor: f.anulado_por,
+    curso: { id: f.curso_id, slug: f.slug, titulo: f.titulo, horas: f.horas, color: f.color, icono: f.icono },
+  };
 }
 
-/** Emite el certificado con el nombre confirmado. Si ya hay uno válido, lo devuelve (no duplica). */
+/**
+ * Emite el certificado con el nombre confirmado. Si ya hay uno válido, lo devuelve (no duplica).
+ * 'anulado': el administrador anuló el de este curso y la base admite uno solo por estudiante y curso.
+ */
 export async function emitirCertificado(
   usuarioId: number,
   cursoId: number,
   nombre: string,
-): Promise<{ estado: 'ok'; certificado: CertificadoVista } | { estado: 'no-aprobado' }> {
-  const existente = memoria.certificados.find((c) => c.usuarioId === usuarioId && c.cursoId === cursoId && c.estado === 'valido');
-  if (existente) return { estado: 'ok', certificado: vistaCertificado(existente)! };
+): Promise<{ estado: 'ok'; certificado: CertificadoVista } | { estado: 'no-aprobado' | 'anulado' }> {
+  const buscar = () => fila(`${SELECT_CERTIFICADO} WHERE ce.usuario_id = ? AND ce.curso_id = ?`, [usuarioId, cursoId]);
+  const existente = await buscar();
+  if (existente) return existente.estado === 'valido' ? { estado: 'ok', certificado: aCertificadoVista(existente) } : { estado: 'anulado' };
   const avance = await avanceEnCurso(usuarioId, cursoId);
   if (!avance?.aprobado) return { estado: 'no-aprobado' };
-  const certificado: Certificado = {
-    codigo: nuevoCodigo(),
+  // INSERT IGNORE + índice único (usuario, curso): dos clics a la vez no emiten dos certificados.
+  await ejecutar('INSERT IGNORE INTO certificados (codigo, usuario_id, curso_id, nombre) VALUES (?, ?, ?, ?)', [
+    await nuevoCodigo(),
     usuarioId,
     cursoId,
     nombre,
-    emitidoEn: new Date(),
-    estado: 'valido',
-    motivo: null,
-    anuladoEn: null,
-  };
-  memoria.certificados.push(certificado);
-  return { estado: 'ok', certificado: vistaCertificado(certificado)! };
+  ]);
+  return { estado: 'ok', certificado: aCertificadoVista((await buscar())!) };
 }
 
 /** Certificados del estudiante, del más reciente al más antiguo. */
 export async function certificadosDe(usuarioId: number): Promise<CertificadoVista[]> {
-  return memoria.certificados
-    .filter((c) => c.usuarioId === usuarioId)
-    .sort((a, b) => b.emitidoEn.getTime() - a.emitidoEn.getTime())
-    .flatMap((c) => vistaCertificado(c) ?? []);
+  return (await filas(`${SELECT_CERTIFICADO} WHERE ce.usuario_id = ? ORDER BY ce.emitido_en DESC`, [usuarioId])).map(aCertificadoVista);
 }
 
 export async function certificadoPorCodigo(codigo: string): Promise<CertificadoVista | null> {
-  const c = memoria.certificados.find((x) => x.codigo === codigo);
-  return c ? vistaCertificado(c) : null;
+  const f = await fila(`${SELECT_CERTIFICADO} WHERE ce.codigo = ?`, [codigo]);
+  return f && aCertificadoVista(f);
 }
 
 /** Verificación pública: solo nombre, curso y fecha (CLAUDE.md §8). */
@@ -1193,16 +1314,9 @@ export async function verificarCertificado(
   return { estado: c.estado, codigo: c.codigo, nombre: c.nombre, curso: c.curso.titulo, emitidoEn: c.emitidoEn, anuladoEn: c.anuladoEn };
 }
 
-/** Corrige el nombre del usuario (así saldrá en los certificados que emita después). */
-export async function actualizarNombre(usuarioId: number, nombre: string): Promise<Usuario | null> {
-  const usuario = memoria.usuarios.find((u) => u.id === usuarioId);
-  if (!usuario) return null;
-  usuario.nombre = nombre;
-  return usuario;
-}
-
 // ─── Avisos (notificaciones) ───────────────────────────────────────
 // Las entregas que vencen salen de tareasDeLaSemana(); aquí, los avisos de cada curso.
+// Qué avisos leyó cada estudiante NO tiene tabla: queda en memoria (se pierde al reiniciar el servidor).
 
 export interface Aviso {
   id: string;
@@ -1214,36 +1328,45 @@ export interface Aviso {
   leido: boolean;
 }
 
+const global = globalThis as typeof globalThis & { __aulavivaAvisosLeidos?: Map<number, Set<string>> };
+const avisosLeidos = (global.__aulavivaAvisosLeidos ??= new Map());
+
 export async function avisosDe(usuarioId: number): Promise<Aviso[]> {
-  const leidos = memoria.avisosLeidos.get(usuarioId) ?? new Set<string>();
+  const leidos = avisosLeidos.get(usuarioId) ?? new Set<string>();
+  const certificados = new Map(
+    (await filas("SELECT codigo, curso_id, emitido_en FROM certificados WHERE usuario_id = ? AND estado = 'valido'", [usuarioId])).map((f) => [
+      f.curso_id as number,
+      f,
+    ]),
+  );
   const avisos: Omit<Aviso, 'leido'>[] = [];
-  for (const a of await avanceDeEstudiante(usuarioId)) {
-    const curso = cursoPorId(a.cursoId)!;
-    const cert = memoria.certificados.find((c) => c.usuarioId === usuarioId && c.cursoId === a.cursoId && c.estado === 'valido');
+  for (const a of await avancesDe(usuarioId)) {
+    const cert = certificados.get(a.cursoId);
     if (cert) {
       avisos.push({
         id: `cert-${cert.codigo}`,
         tipo: 'certificado',
-        titulo: `Tu certificado de ${curso.titulo} está listo`,
+        titulo: `Tu certificado de ${a.titulo} está listo`,
         texto: `Código ${cert.codigo}. Descárgalo en PDF o comparte su enlace.`,
         enlace: `/certificados?codigo=${cert.codigo}`,
-        fecha: cert.emitidoEn,
+        fecha: cert.emitido_en,
       });
     } else if (a.aprobado) {
       avisos.push({
         id: `aprobado-${a.cursoId}`,
         tipo: 'resultado',
-        titulo: `Aprobaste ${curso.titulo}`,
+        titulo: `Aprobaste ${a.titulo}`,
         texto: 'Confirma tu nombre para emitir tu certificado.',
         enlace: `/resultado/${a.cursoId}`,
         fecha: a.ultimoAcceso,
       });
-    } else if (a.completadas >= a.total) {
+    } else if (a.tieneEvaluacion && a.completadas >= a.total) {
+      const ev = await fila('SELECT nota_minima, intentos FROM evaluaciones WHERE curso_id = ?', [a.cursoId]);
       avisos.push({
         id: `evaluacion-${a.cursoId}`,
         tipo: 'evaluacion',
-        titulo: `Ya puedes rendir la evaluación de ${curso.titulo}`,
-        texto: `Completaste todas las clases. Tienes ${curso.evaluacion.intentos} intentos; apruebas con ${curso.evaluacion.notaMinima}/20.`,
+        titulo: `Ya puedes rendir la evaluación de ${a.titulo}`,
+        texto: `Completaste todas las clases. Tienes ${ev?.intentos ?? 3} intentos; apruebas con ${ev?.nota_minima ?? 14}/20.`,
         enlace: `/evaluacion/${a.cursoId}`,
         fecha: a.ultimoAcceso,
       });
@@ -1254,22 +1377,12 @@ export async function avisosDe(usuarioId: number): Promise<Aviso[]> {
 
 export async function marcarAvisosLeidos(usuarioId: number): Promise<void> {
   const ids = (await avisosDe(usuarioId)).map((a) => a.id);
-  memoria.avisosLeidos.set(usuarioId, new Set([...(memoria.avisosLeidos.get(usuarioId) ?? []), ...ids]));
-}
-
-/** Preguntas de un curso sin las respuestas correctas (solo para las demostraciones de /estados). */
-export async function preguntasPublicas(cursoId: number): Promise<{ curso: { id: number; slug: string; titulo: string }; preguntas: Pregunta[] } | null> {
-  const curso = cursoPorId(cursoId);
-  if (!curso) return null;
-  return {
-    curso: { id: curso.id, slug: curso.slug, titulo: curso.titulo },
-    preguntas: curso.preguntas.map(({ numero, enunciado, opciones }) => ({ numero, enunciado, opciones })),
-  };
+  avisosLeidos.set(usuarioId, new Set([...(avisosLeidos.get(usuarioId) ?? []), ...ids]));
 }
 
 // ─── Administrador (Fase 7) ────────────────────────────────────────
-// En MySQL: consultas de solo lectura sobre usuarios, cursos, inscripciones y certificados,
-// y UPDATE de certificados (estado, motivo, anulado_por, anulado_en) y de cursos (deshabilitado).
+// Deshabilitar un curso = estado "borrador" (sale del catálogo; los inscritos lo siguen viendo).
+// Eliminar = DELETE, solo si no tiene inscritos (CLAUDE.md §5.3).
 
 /** Motivos de anulación que ofrece el modal (admin-06). Queda registrado quién, cuándo y por qué. */
 export const MOTIVOS_ANULACION = [
@@ -1278,18 +1391,6 @@ export const MOTIVOS_ANULACION = [
   'Fraude o copia en la evaluación',
   'Solicitud del estudiante',
 ] as const;
-
-/** Todos los cursos que existen (también los programados y los deshabilitados), sin los eliminados. */
-function cursosDelAdmin(): { curso: Curso; publicado: CursoPublicado | null }[] {
-  return [
-    ...CATALOGO.map((curso) => ({ curso, publicado: null })),
-    ...memoria.cursos.map((p) => ({ curso: desdePublicado(p), publicado: p })),
-  ].filter(({ curso }) => !memoria.cursosEliminados.has(curso.id));
-}
-
-function cursoCualquiera(id: number): Curso | undefined {
-  return cursosDelAdmin().find(({ curso }) => curso.id === id)?.curso;
-}
 
 export interface CertificadoAdmin {
   codigo: string;
@@ -1303,22 +1404,29 @@ export interface CertificadoAdmin {
   anuladoPor: string | null;
 }
 
-function aCertificadoAdmin(c: Certificado): CertificadoAdmin {
+const SELECT_CERTIFICADO_ADMIN = `
+  SELECT ce.codigo, ce.nombre, c.titulo, ce.emitido_en, ce.estado, ce.motivo, ce.anulado_en,
+         CASE WHEN ce.anulado_por IS NULL THEN NULL ELSE COALESCE(a.nombre, 'Administrador') END AS anulado_por
+    FROM certificados ce
+    JOIN cursos c ON c.id = ce.curso_id
+    LEFT JOIN usuarios a ON a.id = ce.anulado_por`;
+
+function aCertificadoAdmin(f: Fila): CertificadoAdmin {
   return {
-    codigo: c.codigo,
-    estudiante: c.nombre,
-    curso: cursoCualquiera(c.cursoId)?.titulo ?? 'Curso eliminado',
-    emitidoEn: c.emitidoEn,
-    estado: c.estado,
-    motivo: c.motivo,
-    anuladoEn: c.anuladoEn,
-    anuladoPor: c.anuladoPor ? (memoria.usuarios.find((u) => u.id === c.anuladoPor)?.nombre ?? 'Administrador') : null,
+    codigo: f.codigo,
+    estudiante: f.nombre,
+    curso: f.titulo,
+    emitidoEn: f.emitido_en,
+    estado: f.estado,
+    motivo: f.motivo,
+    anuladoEn: f.anulado_en,
+    anuladoPor: f.anulado_por,
   };
 }
 
 /** Certificados emitidos, del más reciente al más antiguo (admin-05). */
 export async function listarCertificadosAdmin(): Promise<CertificadoAdmin[]> {
-  return [...memoria.certificados].sort((a, b) => b.emitidoEn.getTime() - a.emitidoEn.getTime()).map(aCertificadoAdmin);
+  return (await filas(`${SELECT_CERTIFICADO_ADMIN} ORDER BY ce.emitido_en DESC`)).map(aCertificadoAdmin);
 }
 
 /**
@@ -1331,12 +1439,24 @@ export async function anularCertificado(
   adminId: number,
   guardar = true,
 ): Promise<{ estado: 'ok'; certificado: CertificadoAdmin } | { estado: 'no-encontrado' } | { estado: 'ya-anulado'; certificado: CertificadoAdmin }> {
-  const c = memoria.certificados.find((x) => x.codigo === codigo);
-  if (!c) return { estado: 'no-encontrado' };
-  if (c.estado === 'anulado') return { estado: 'ya-anulado', certificado: aCertificadoAdmin(c) };
-  const anulado: Certificado = { ...c, estado: 'anulado', motivo, anuladoEn: new Date(), anuladoPor: adminId };
-  if (guardar) Object.assign(c, anulado);
-  return { estado: 'ok', certificado: aCertificadoAdmin(anulado) };
+  const buscar = () => fila(`${SELECT_CERTIFICADO_ADMIN} WHERE ce.codigo = ?`, [codigo]);
+  const actual = await buscar();
+  if (!actual) return { estado: 'no-encontrado' };
+  if (actual.estado === 'anulado') return { estado: 'ya-anulado', certificado: aCertificadoAdmin(actual) };
+  if (!guardar) {
+    const admin = await buscarUsuarioPorId(adminId);
+    return {
+      estado: 'ok',
+      certificado: { ...aCertificadoAdmin(actual), estado: 'anulado', motivo, anuladoEn: new Date(), anuladoPor: admin?.nombre ?? 'Administrador' },
+    };
+  }
+  const r = await ejecutar(
+    "UPDATE certificados SET estado = 'anulado', motivo = ?, anulado_por = ?, anulado_en = NOW() WHERE codigo = ? AND estado = 'valido'",
+    [motivo, adminId, codigo],
+  );
+  const despues = (await buscar())!;
+  if (r.affectedRows === 0) return { estado: 'ya-anulado', certificado: aCertificadoAdmin(despues) };
+  return { estado: 'ok', certificado: aCertificadoAdmin(despues) };
 }
 
 export type EstadoCursoAdmin = 'publicado' | 'programado' | 'deshabilitado';
@@ -1352,62 +1472,74 @@ export interface CursoAdmin {
   inscritos: number;
   certificados: number;
   estado: EstadoCursoAdmin;
-  /** AAAA-MM-DD de publicación (solo los del administrador; los del catálogo de prueba ya están publicados). */
+  /** AAAA-MM-DD de publicación (solo los creados por un administrador; los de la carga inicial ya están publicados). */
   fechaPublicacion: string | null;
   creadoPorAdmin: boolean;
 }
 
-function aCursoAdmin({ curso, publicado }: { curso: Curso; publicado: CursoPublicado | null }): CursoAdmin {
-  const hoy = new Date().toISOString().slice(0, 10);
-  const estado: EstadoCursoAdmin = memoria.cursosDeshabilitados.has(curso.id)
-    ? 'deshabilitado'
-    : publicado && publicado.fechaPublicacion > hoy
-      ? 'programado'
-      : 'publicado';
+const SELECT_CURSO_ADMIN = `
+  SELECT c.id, c.slug, c.titulo, cat.slug AS categoria, c.nivel, c.instructor, c.creado_por,
+         DATE_FORMAT(c.fecha_publicacion, '%Y-%m-%d') AS fecha,
+         CASE WHEN c.estado = 'borrador' THEN 'deshabilitado'
+              WHEN c.fecha_publicacion > CURDATE() THEN 'programado'
+              ELSE 'publicado' END AS estado_admin,
+         (SELECT COUNT(*) FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = c.id) AS total_clases,
+         (SELECT COUNT(*) FROM inscripciones i WHERE i.curso_id = c.id) AS inscritos,
+         (SELECT COUNT(*) FROM certificados ce WHERE ce.curso_id = c.id AND ce.estado = 'valido') AS certificados
+    FROM cursos c JOIN categorias cat ON cat.id = c.categoria_id`;
+
+function aCursoAdmin(f: Fila): CursoAdmin {
+  const creadoPorAdmin = f.creado_por !== null;
   return {
-    id: curso.id,
-    slug: curso.slug,
-    titulo: curso.titulo,
-    categoria: curso.categoria,
-    nivel: curso.nivel,
-    instructor: curso.instructor.nombre,
-    totalClases: curso.totalClases,
-    inscritos: memoria.inscripciones.filter((i) => i.cursoId === curso.id).length,
-    certificados: memoria.certificados.filter((c) => c.cursoId === curso.id && c.estado === 'valido').length,
-    estado,
-    fechaPublicacion: publicado?.fechaPublicacion ?? null,
-    creadoPorAdmin: publicado !== null,
+    id: f.id,
+    slug: f.slug,
+    titulo: f.titulo,
+    categoria: f.categoria,
+    nivel: f.nivel,
+    instructor: f.instructor,
+    totalClases: Number(f.total_clases),
+    inscritos: Number(f.inscritos),
+    certificados: Number(f.certificados),
+    estado: f.estado_admin,
+    fechaPublicacion: creadoPorAdmin ? f.fecha : null,
+    creadoPorAdmin,
   };
 }
 
-/** Lista de cursos del administrador: los más nuevos (del admin) primero. */
+/** Lista de cursos del administrador: los creados por un administrador primero, luego del más nuevo al más antiguo. */
 export async function listarCursosAdmin(): Promise<CursoAdmin[]> {
-  return cursosDelAdmin().map(aCursoAdmin).sort((a, b) => Number(b.creadoPorAdmin) - Number(a.creadoPorAdmin) || b.id - a.id);
+  return (await filas(`${SELECT_CURSO_ADMIN} ORDER BY c.creado_por IS NOT NULL DESC, c.id DESC`)).map(aCursoAdmin);
 }
 
 /**
  * Cambia el estado de un curso (CLAUDE.md §5.3: si tiene inscritos no se elimina, solo se deshabilita).
- *   deshabilitar → sale del catálogo; los inscritos lo siguen viendo
- *   habilitar    → vuelve al catálogo
- *   eliminar     → solo sin inscritos
+ *   deshabilitar → estado "borrador": sale del catálogo; los inscritos lo siguen viendo
+ *   habilitar    → estado "publicado": vuelve al catálogo
+ *   eliminar     → DELETE, solo sin inscritos
  */
 export async function cambiarEstadoCurso(
   id: number,
   accion: 'deshabilitar' | 'habilitar' | 'eliminar',
   guardar = true,
 ): Promise<{ estado: 'ok'; curso: CursoAdmin | null } | { estado: 'no-encontrado' } | { estado: 'tiene-inscritos'; inscritos: number }> {
-  const item = cursosDelAdmin().find(({ curso }) => curso.id === id);
-  if (!item) return { estado: 'no-encontrado' };
-  const actual = aCursoAdmin(item);
+  const buscar = async () => {
+    const f = await fila(`${SELECT_CURSO_ADMIN} WHERE c.id = ?`, [id]);
+    return f && aCursoAdmin(f);
+  };
+  const actual = await buscar();
+  if (!actual) return { estado: 'no-encontrado' };
   if (accion === 'eliminar') {
     if (actual.inscritos > 0) return { estado: 'tiene-inscritos', inscritos: actual.inscritos };
-    if (guardar) memoria.cursosEliminados.add(id);
+    if (guardar) {
+      // La condición se repite en el DELETE por si alguien se inscribió en este instante.
+      const r = await ejecutar('DELETE FROM cursos WHERE id = ? AND NOT EXISTS (SELECT 1 FROM inscripciones i WHERE i.curso_id = ?)', [id, id]);
+      if (r.affectedRows === 0) return { estado: 'tiene-inscritos', inscritos: (await buscar())?.inscritos ?? 1 };
+    }
     return { estado: 'ok', curso: null };
   }
   if (!guardar) return { estado: 'ok', curso: { ...actual, estado: accion === 'deshabilitar' ? 'deshabilitado' : 'publicado' } };
-  if (accion === 'deshabilitar') memoria.cursosDeshabilitados.add(id);
-  else memoria.cursosDeshabilitados.delete(id);
-  return { estado: 'ok', curso: aCursoAdmin(item) };
+  await ejecutar('UPDATE cursos SET estado = ? WHERE id = ?', [accion === 'deshabilitar' ? 'borrador' : 'publicado', id]);
+  return { estado: 'ok', curso: await buscar() };
 }
 
 export interface UsuarioAdmin {
@@ -1422,25 +1554,29 @@ export interface UsuarioAdmin {
   ultimoAcceso: Date | null;
 }
 
-/** Estudiantes (con cuenta y de prueba), del más reciente al más antiguo. Sin contraseñas. */
+/** Estudiantes, del más reciente al más antiguo. Sin contraseñas. */
 export async function listarEstudiantesAdmin(): Promise<UsuarioAdmin[]> {
-  const base = [
-    ...memoria.usuarios.filter((u) => u.rol === 'estudiante').map((u) => ({ id: u.id, nombre: u.nombre, correo: u.correo, registradoEn: u.creadoEn })),
-    ...estudiantesDemo.map((e) => ({ id: e.id, nombre: e.nombre, correo: e.correo, registradoEn: new Date(`${e.creadoEn}T15:00:00Z`) })),
-  ];
-  return base
-    .map((u): UsuarioAdmin => {
-      const suyas = memoria.inscripciones.filter((i) => i.usuarioId === u.id);
-      const accesos = suyas.map((i) => i.ultimoAcceso.getTime());
-      return {
-        ...u,
-        cursos: suyas.length,
-        aprobados: suyas.filter((i) => i.nota !== null).length,
-        certificados: memoria.certificados.filter((c) => c.usuarioId === u.id && c.estado === 'valido').length,
-        ultimoAcceso: accesos.length ? new Date(Math.max(...accesos)) : null,
-      };
-    })
-    .sort((a, b) => b.registradoEn.getTime() - a.registradoEn.getTime());
+  const lista = await filas(
+    `SELECT u.id, u.nombre, u.correo, u.creado_en,
+            (SELECT COUNT(*) FROM inscripciones i WHERE i.usuario_id = u.id) AS cursos,
+            (SELECT COUNT(DISTINCT ie.curso_id) FROM intentos_evaluacion ie LEFT JOIN evaluaciones e ON e.curso_id = ie.curso_id
+              WHERE ie.usuario_id = u.id AND ie.nota >= COALESCE(e.nota_minima, 14)) AS aprobados,
+            (SELECT COUNT(*) FROM certificados ce WHERE ce.usuario_id = u.id AND ce.estado = 'valido') AS certificados,
+            (SELECT MAX(COALESCE(i.ultimo_acceso, i.inscrito_en)) FROM inscripciones i WHERE i.usuario_id = u.id) AS ultimo
+       FROM usuarios u
+      WHERE u.rol = 'estudiante'
+      ORDER BY u.creado_en DESC, u.id DESC`,
+  );
+  return lista.map((f) => ({
+    id: f.id,
+    nombre: f.nombre,
+    correo: f.correo,
+    registradoEn: f.creado_en,
+    cursos: Number(f.cursos),
+    aprobados: Number(f.aprobados),
+    certificados: Number(f.certificados),
+    ultimoAcceso: f.ultimo ?? null,
+  }));
 }
 
 export interface ResumenAdmin {
@@ -1452,15 +1588,20 @@ export interface ResumenAdmin {
 
 /** Cifras del Panel (y de la franja de resumen de cada pantalla del administrador). */
 export async function resumenAdmin(): Promise<ResumenAdmin> {
-  const cursos = cursosDelAdmin().map(aCursoAdmin);
-  const contar = (e: EstadoCursoAdmin) => cursos.filter((c) => c.estado === e).length;
+  const f = (await fila(
+    `SELECT
+       (SELECT COUNT(*) FROM cursos c WHERE c.estado = 'publicado' AND c.fecha_publicacion <= CURDATE()) AS publicados,
+       (SELECT COUNT(*) FROM cursos c WHERE c.estado = 'publicado' AND c.fecha_publicacion > CURDATE()) AS programados,
+       (SELECT COUNT(*) FROM cursos c WHERE c.estado = 'borrador') AS deshabilitados,
+       (SELECT COUNT(*) FROM usuarios WHERE rol = 'estudiante') AS estudiantes,
+       (SELECT COUNT(*) FROM inscripciones) AS inscripciones,
+       (SELECT COUNT(*) FROM certificados WHERE estado = 'valido') AS validos,
+       (SELECT COUNT(*) FROM certificados WHERE estado = 'anulado') AS anulados`,
+  ))!;
   return {
-    cursos: { publicados: contar('publicado'), programados: contar('programado'), deshabilitados: contar('deshabilitado') },
-    estudiantes: (await listarEstudiantesAdmin()).length,
-    inscripciones: memoria.inscripciones.filter((i) => cursos.some((c) => c.id === i.cursoId)).length,
-    certificados: {
-      validos: memoria.certificados.filter((c) => c.estado === 'valido').length,
-      anulados: memoria.certificados.filter((c) => c.estado === 'anulado').length,
-    },
+    cursos: { publicados: Number(f.publicados), programados: Number(f.programados), deshabilitados: Number(f.deshabilitados) },
+    estudiantes: Number(f.estudiantes),
+    inscripciones: Number(f.inscripciones),
+    certificados: { validos: Number(f.validos), anulados: Number(f.anulados) },
   };
 }

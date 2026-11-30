@@ -1,6 +1,6 @@
 // GET /api/evaluacion?curso=ID  →  { estado, resumen, intento }
 //   estado "disponible": intento = { id, numero, intentosMax, notaMinima, curso, preguntas } (sin respuestas correctas)
-//   otro estado ("bloqueada", "sin-intentos", "aprobada", "no-inscrito", "no-encontrada"): intento = null
+//   otro estado ("bloqueada", "sin-intentos", "aprobada", "sin-evaluacion", "no-inscrito", "no-encontrada"): intento = null
 // Retoma el intento sin enviar o abre uno nuevo. Las respuestas guardadas se piden aparte
 // (/api/evaluacion/respuestas): si fallan, la pantalla queda en estado parcial.
 //

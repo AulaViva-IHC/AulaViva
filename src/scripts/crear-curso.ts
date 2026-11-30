@@ -5,7 +5,8 @@
 // · Paso 3: reglas sugeridas (14 / 3 intentos) y preguntas de opción múltiple, una abierta a la vez.
 // · Paso 4: resumen con "Editar", valores "Sugerido" y "Publicar curso" con el bucle perceptual.
 // · Guardar borrador en localStorage; quitar algo se puede deshacer.
-// · Act. 23: aviso temprano en el paso 2 si a alguna clase le falta el video o los subtítulos
+// · Paso 2: el video de cada clase es un enlace de YouTube (validado al salir del campo con src/lib/youtube.ts).
+// · Act. 23: aviso temprano en el paso 2 si a alguna clase le falta el enlace de YouTube
 //   ("Ir a la clase" abre esa clase, marca el campo y le lleva el foco) y mensajes de publicar
 //   que dicen qué pasó, por qué importa y qué hacer (textos en i18n, rama admin.crear).
 import { ponerEstado, estaOcupado } from './boton';
@@ -38,6 +39,7 @@ import {
   type PreguntaBorrador,
   type TipoArchivo,
 } from '../lib/validacion-curso';
+import { extraerIdYoutube } from '../lib/youtube';
 import { $, $$, anunciar as anunciarEn, CARGA_MINIMA_MS, completarCarga, esperar, pedirJSON, plantilla } from './util';
 
 // ─── Elementos ─────────────────────────────────────────────────────
@@ -88,7 +90,7 @@ let contador = 0;
 const nuevoId = (prefijo: string) => `${prefijo}${Date.now().toString(36)}${(contador++).toString(36)}`;
 
 // ─── Estado ────────────────────────────────────────────────────────
-const claseNueva = (): ClaseBorrador => ({ id: nuevoId('c'), titulo: '', duracionMin: '', video: null, subtitulos: null, documento: null });
+const claseNueva = (): ClaseBorrador => ({ id: nuevoId('c'), titulo: '', duracionMin: '', video: null, documento: null });
 const moduloNuevo = (): ModuloBorrador => ({ id: nuevoId('m'), titulo: '', clases: [claseNueva()] });
 const preguntaNueva = (): PreguntaBorrador => ({ id: nuevoId('p'), enunciado: '', opciones: ['', '', '', ''], correcta: null });
 
@@ -250,9 +252,9 @@ function resumenClase(clase: ClaseBorrador, ruta: string): { texto: string; erro
   }
   const partes: string[] = [];
   partes.push(clase.duracionMin ? `${clase.duracionMin} min` : 'sin duración');
-  if (clase.video && clase.subtitulos) partes.push('video y subtítulos listos');
-  else if (clase.video) partes.push('faltan subtítulos');
-  else partes.push('falta el video');
+  if (extraerIdYoutube(clase.video)) partes.push('video de YouTube listo');
+  else if (clase.video?.trim()) partes.push('revisa el enlace del video');
+  else partes.push('falta el enlace del video');
   return { texto: partes.join(' · '), error: false };
 }
 
@@ -393,6 +395,7 @@ function crearBotonSecundario(texto: string): HTMLButtonElement {
 const inModuloTitulo = $<HTMLInputElement>('#modulo-titulo');
 const inClaseTitulo = $<HTMLInputElement>('#clase-titulo');
 const inClaseDuracion = $<HTMLInputElement>('#clase-duracion');
+const inClaseVideo = $<HTMLInputElement>('#clase-video');
 const inClaseArchivos = $$<HTMLInputElement>('[data-editor-clase] [data-archivo]');
 
 function cargarEditorModulo(): void {
@@ -408,12 +411,14 @@ function cargarEditorClase(): void {
   const { clase, i, j } = encontrada;
   inClaseTitulo.value = clase.titulo;
   inClaseDuracion.value = clase.duracionMin;
+  inClaseVideo.value = clase.video ?? '';
   const errores = intentado.has(2) ? erroresClase(clase, 'c') : {};
   pintarError(inClaseTitulo, errores['c.titulo']);
   pintarError(inClaseDuracion, errores['c.duracionMin']);
+  // El enlace se marca si está mal escrito (siempre) o si falta después de intentar avanzar.
+  pintarError(inClaseVideo, clase.video?.trim() || intentado.has(2) ? erroresClase(clase, 'c')['c.video'] : undefined);
   for (const input of inClaseArchivos) {
-    const tipo = input.dataset.archivo as 'video' | 'subtitulos' | 'documento';
-    pintarSubida(input, clase[tipo]);
+    pintarSubida(input, clase.documento);
     limpiarError(input);
   }
   inClaseTitulo.setAttribute('aria-label', `Título de la clase ${i + 1}.${j + 1}`);
@@ -437,6 +442,7 @@ inModuloTitulo.addEventListener('blur', () => {
 for (const [input, campo] of [
   [inClaseTitulo, 'titulo'],
   [inClaseDuracion, 'duracionMin'],
+  [inClaseVideo, 'video'],
 ] as const) {
   input.addEventListener('input', () => {
     const encontrada = buscarClase(claseAbierta);
@@ -457,8 +463,7 @@ for (const input of inClaseArchivos) {
     const encontrada = buscarClase(claseAbierta);
     const nombre = leerArchivo(input);
     if (!encontrada || nombre === undefined) return;
-    const tipo = input.dataset.archivo as 'video' | 'subtitulos' | 'documento';
-    encontrada.clase[tipo] = nombre;
+    encontrada.clase.documento = nombre;
     pintarSubida(input, nombre);
     pintarCifras();
     marcarSucio();
@@ -473,7 +478,7 @@ function pintarCifras(): void {
   pintarAvisoMedia();
 }
 
-// ─── Act. 23 · Clases sin video o subtítulos ───────────────────────
+// ─── Act. 23 · Clases sin enlace de YouTube ────────────────────────
 // Se avisa ya en el paso 2 (naranja: no bloquea "Siguiente"); al publicar, el mismo dato es un error.
 const avisoMedia = $<HTMLElement>('[data-aviso-media]');
 const botonesIrClase = $$<HTMLButtonElement>('[data-ir-clase-sin-media]');
@@ -508,10 +513,8 @@ function irAClaseSinMedia(): void {
   moduloAbierto = modulo.id;
   claseAbierta = modulo.clases[primera.j].id;
   pintarModulos();
-  const input = editorClase.querySelector<HTMLInputElement>(`[data-archivo="${primera.tipo}"]`);
-  if (!input) return;
-  mostrarError(input, tx(primera.tipo === 'video' ? 'crear.faltaVideo' : 'crear.faltaSubtitulos'));
-  input.focus();
+  mostrarError(inClaseVideo, tx('crear.faltaVideo'));
+  inClaseVideo.focus();
 }
 for (const b of botonesIrClase) b.addEventListener('click', irAClaseSinMedia);
 
@@ -965,7 +968,7 @@ function pintarPaso4(): void {
     ok1 ? `${categoria} · ${nivel} · ${curso.horas} horas` : 'Faltan datos en este paso. Pulsa Editar para completarlos.',
     ok2
       ? `${curso.modulos.length} ${curso.modulos.length === 1 ? 'módulo' : 'módulos'} y ${clases} ${clases === 1 ? 'clase' : 'clases'}` +
-        (sinMedia ? ` · ${sinMedia} sin video o subtítulos` : ' con video')
+        (sinMedia ? ` · ${sinMedia} sin enlace de YouTube` : ' con video')
       : 'Faltan datos en este paso. Pulsa Editar para completarlos.',
     ok3
       ? `${ev.preguntas.length} ${ev.preguntas.length === 1 ? 'pregunta' : 'preguntas'} · nota mínima ${ev.notaMinima} · ${ev.intentos} intentos`

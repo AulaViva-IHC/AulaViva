@@ -489,6 +489,12 @@ function mostrarVacio(r: Resumen): void {
       'Ver mi resultado',
       `/resultado/${cursoId}`,
     ],
+    'sin-evaluacion': [
+      'Este curso aún no tiene evaluación',
+      `La evaluación final de ${curso} todavía no está lista. Mientras tanto, puedes seguir con las clases; tu avance queda guardado.`,
+      'Volver a las clases',
+      `/clase/${r.continuarClaseId}`,
+    ],
     aprobada: ['Ya aprobaste esta evaluación', `Aprobaste ${curso}. Vale tu mejor nota y tu certificado te espera.`, 'Ver mi resultado', `/resultado/${cursoId}`],
     'no-inscrito': ['Aún no estás inscrito en este curso', 'Inscríbete gratis para ver las clases y rendir la evaluación.', 'Ver el curso', `/cursos/${r.curso?.slug ?? ''}`],
     'no-encontrada': ['No encontramos esta evaluación', 'Puede que el enlace esté mal escrito. Vuelve a Mis cursos.', 'Ir a Mis cursos', '/mis-cursos'],

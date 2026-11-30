@@ -239,13 +239,12 @@
       "errorSigue": "Los certificados siguen sin cargar. Revisa tu conexión y vuelve a intentarlo."
     },
     "crear": {
-      "mediaAvisoUno": "A 1 clase le falta el video o los subtítulos, y sin ellos no podrás publicar el curso. Puedes completarla ahora o seguir y volver antes de publicar.",
-      "mediaAvisoVarias": "A {n} clases les falta el video o los subtítulos, y sin ellos no podrás publicar el curso. Puedes completarlas ahora o seguir y volver antes de publicar.",
+      "mediaAvisoUno": "A 1 clase le falta el enlace de YouTube, y sin él no podrás publicar el curso. Puedes completarla ahora o seguir y volver antes de publicar.",
+      "mediaAvisoVarias": "A {n} clases les falta el enlace de YouTube, y sin él no podrás publicar el curso. Puedes completarlas ahora o seguir y volver antes de publicar.",
       "mediaIr": "Ir a la clase {codigo}",
-      "faltaVideo": "Falta el video de esta clase. Súbelo en MP4, WEBM o MOV.",
-      "faltaSubtitulos": "Faltan los subtítulos de esta clase: sin ellos, quien no oye bien no puede seguirla. Sube un archivo .vtt.",
-      "mediaPublicarUno": "El curso no se publicó: a 1 clase le falta el video o los subtítulos, y todos los videos los necesitan. Pulsa «Ir a la clase {codigo}» para completarla.",
-      "mediaPublicarVarias": "El curso no se publicó: a {n} clases les falta el video o los subtítulos, y todos los videos los necesitan. Pulsa «Ir a la clase {codigo}» para completarlas.",
+      "faltaVideo": "Falta el video de esta clase. Pega su enlace de YouTube (youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…).",
+      "mediaPublicarUno": "El curso no se publicó: a 1 clase le falta el enlace de YouTube, y todas las clases necesitan su video. Pulsa «Ir a la clase {codigo}» para completarla.",
+      "mediaPublicarVarias": "El curso no se publicó: a {n} clases les falta el enlace de YouTube, y todas las clases necesitan su video. Pulsa «Ir a la clase {codigo}» para completarlas.",
       "revisarCampos": "El curso aún no se publicó porque faltan datos en este paso. Te llevamos al primero, marcado en rojo."
     }
   }

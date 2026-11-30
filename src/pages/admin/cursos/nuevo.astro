@@ -31,11 +31,8 @@ const ICONOS_CATEGORIA: Record<CategoriaId, NombreIcono> = {
   'habilidades-blandas': 'chat',
 };
 const PASOS = ['Datos generales', 'Contenido', 'Evaluación', 'Revisar y publicar'];
-const SUBIDAS = [
-  { tipo: 'video', etiqueta: 'Video', texto: 'Subir video', accept: '.mp4,.webm,.mov,video/*' },
-  { tipo: 'subtitulos', etiqueta: 'Subtítulos (.vtt)', texto: 'Subir subtítulos', accept: '.vtt,text/vtt' },
-  { tipo: 'documento', etiqueta: 'Documento', texto: 'Subir documento', accept: '.pdf,.docx,.pptx' },
-];
+// El video de cada clase es un enlace de YouTube (se guarda su ID de 11 caracteres; los subtítulos los da YouTube).
+const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: 'Subir documento', accept: '.pdf,.docx,.pptx' }];
 ---
 
 <Admin titulo="Crear curso" activo="cursos">
@@ -314,7 +311,19 @@ const SUBIDAS = [
             <Campo id="clase-titulo" etiqueta="Título de la clase" maxlength={LIMITES.tituloClase} placeholder="Ej.: ¿Qué es una interfaz?" data-editor-campo="titulo" />
             <Campo id="clase-duracion" type="number" inputmode="numeric" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta="Duración (min)" placeholder="12" data-editor-campo="duracionMin" />
           </div>
-          <div class="fila fila--3">
+          <div class="fila fila--clase">
+            <Campo
+              id="clase-video"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              etiqueta="Enlace de YouTube"
+              ayuda="youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…. Los subtítulos los da YouTube."
+              maxlength={LIMITES.enlace}
+              placeholder="https://www.youtube.com/watch?v=…"
+              data-editor-campo="video"
+            />
             {
               SUBIDAS.map((s) => (
                 <div class="grupo" data-campo>
@@ -376,7 +385,7 @@ const SUBIDAS = [
         <dl class="cifras">
           <div><dt>Módulos</dt><dd data-cifra="modulos">0</dd></div>
           <div><dt>Clases</dt><dd data-cifra="clases">0</dd></div>
-          <div><dt>Videos con subtítulos</dt><dd data-cifra="media">0 de 0</dd></div>
+          <div><dt>Clases con video</dt><dd data-cifra="media">0 de 0</dd></div>
         </dl>
       </Tarjeta>
 

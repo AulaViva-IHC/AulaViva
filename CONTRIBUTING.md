@@ -74,8 +74,13 @@ git switch estudiante
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
-3. Pide el `CLAUDE.md` (no está en git) y ponlo en la raíz del proyecto.
-4. Los usuarios de prueba están en `src/lib/usuarios-demo.ts`.
+3. Completa en `.env` los datos de tu MySQL 8 (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`; `DB_NAME=aulaviva`) y crea la base con los cursos y los usuarios de prueba:
+   ```bash
+   npm run db:setup
+   ```
+   Ejecuta en orden `db/00_schema.sql`, `db/01_cursos_clases.sql` y `db/02_usuarios_inscripciones.sql` (**borra la base `aulaviva` si ya existe**).
+4. Pide el `CLAUDE.md` (no está en git) y ponlo en la raíz del proyecto.
+5. Cuentas de prueba: `gbarreto@correo.com` / `Aulaviva2026!` (estudiante), `admin@aulaviva.pe` / `Admin2026!` (administrador) y los 1000 estudiantes generados (p. ej. `renzo.rojas@correo.com`) con `Estudiante2026!`.
 
 ## CLAUDE.md
 

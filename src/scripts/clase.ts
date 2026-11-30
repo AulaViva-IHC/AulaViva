@@ -20,7 +20,7 @@ interface Indice {
   completadas: number;
   total: number;
   porcentaje: number;
-  evaluacion: { habilitada: boolean; aprobada: boolean; intentosUsados: number; intentosMax: number };
+  evaluacion: { existe: boolean; habilitada: boolean; aprobada: boolean; intentosUsados: number; intentosMax: number };
 }
 
 const raiz = document.querySelector<HTMLElement>('[data-clase]');
@@ -73,7 +73,7 @@ function iniciar(raiz: HTMLElement): void {
   }
 
   function filaEvaluacion(i: Indice): HTMLElement {
-    const { habilitada, aprobada, intentosUsados, intentosMax } = i.evaluacion;
+    const { existe, habilitada, aprobada, intentosUsados, intentosMax } = i.evaluacion;
     const quedan = intentosMax - intentosUsados;
     const textos = crear('span');
     let el: HTMLElement;
@@ -94,7 +94,11 @@ function iniciar(raiz: HTMLElement): void {
       el = crear('div', 'evaluacion-i');
       textos.append(
         crear('span', 'evaluacion-i__titulo', 'Evaluación final'),
-        crear('span', 'evaluacion-i__texto', habilitada ? 'Usaste tus 3 intentos.' : 'Se habilita al completar el 100 %'),
+        crear(
+          'span',
+          'evaluacion-i__texto',
+          !existe ? 'Este curso aún no tiene evaluación.' : habilitada ? `Usaste tus ${intentosMax} intentos.` : 'Se habilita al completar el 100 %',
+        ),
       );
       el.append(plantilla('ic-candado', raiz), textos);
     }

@@ -179,14 +179,6 @@ reintentar.addEventListener('click', async () => {
   if (!vistas.veredicto.hidden) enfocar($<HTMLElement>('[data-veredicto-titulo]'));
 });
 
-$<HTMLButtonElement>('[data-ejemplo]', resultado).addEventListener('click', () => {
-  input.value = 'K7Q2M9XPD4';
-  actualizarCuenta();
-  limpiarError(input);
-  void verificar(input.value, boton);
-  input.focus();
-});
-
 // ─── Escáner QR (cámara + jsQR) ─────────────────────────────────────
 const visor = $<HTMLElement>('[data-visor]', raiz);
 const ilustracion = $<HTMLElement>('[data-ilustracion]', visor);

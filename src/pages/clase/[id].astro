@@ -1,6 +1,6 @@
 ---
 // Clase · referencias/pantallas/06-clase.png
-// El servidor arma la clase (video con subtítulos, materiales y navegación). El índice del curso
+// El servidor arma la clase (video embebido de YouTube con subtítulos, materiales y navegación). El índice del curso
 // y el progreso se piden aparte (/api/indice):
 //   ideal    → todo cargó
 //   vacío    → no estás inscrito: "Ver el curso" (si la clase no existe: la 404 común, Act. 24)
@@ -20,6 +20,7 @@ import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { claseParaEstudiante, type ClaseVista } from '../../lib/repositorio';
+import { urlEmbebida } from '../../lib/youtube';
 
 const usuario = Astro.locals.usuario!;
 if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
@@ -100,15 +101,18 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
           </nav>
 
           <div class="video">
-            <video controls preload="metadata" playsinline crossorigin="anonymous" aria-label={`Video de la clase ${vista.clase.codigo}: ${vista.clase.titulo}`}>
-              <source src={vista.video.src} type={vista.video.tipo} />
-              <track kind="captions" src={vista.video.subtitulos} srclang="es" label="Español" default />
-              Tu navegador no puede reproducir este video. Descarga la guía de la clase para seguirla.
-            </video>
+            <!-- YouTube sin cookies de seguimiento; cc_load_policy=1 + cc_lang_pref=es: subtítulos en español activados -->
+            <iframe
+              src={urlEmbebida(vista.video.youtubeId)}
+              title={`Video: ${vista.clase.titulo}`}
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
           </div>
           <p class="video__nota">
             <Icono nombre="subtitulos" tamano={18} />
-            Subtítulos en español activados. Puedes apagarlos con el botón de subtítulos del reproductor.
+            Subtítulos en español activados (los da YouTube). Puedes apagarlos con el botón de subtítulos del reproductor.
           </p>
 
           <header class="clase__encabezado">
@@ -268,19 +272,11 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
     background: var(--indigo);
     aspect-ratio: 16 / 9;
   }
-  .video video {
+  .video iframe {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    background: var(--indigo);
-  }
-  .video video::cue {
-    background: rgb(13 11 40 / 0.85);
-    color: #fff;
-    font-family: var(--fuente);
-    font-size: 1.125rem;
-    line-height: 1.5;
+    border: 0;
   }
   .video__nota {
     display: flex;

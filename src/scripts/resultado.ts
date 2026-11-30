@@ -174,13 +174,18 @@ async function cargar(reintento = false): Promise<boolean> {
     }
     if (!datos.resultado) {
       // Vacío: si la evaluación aún está bloqueada, la acción lleva a las clases.
-      if (datos.estado === 'bloqueada') {
-        const a = $<HTMLAnchorElement>('[data-vacio-accion]', vacio);
+      const a = $<HTMLAnchorElement>('[data-vacio-accion]', vacio);
+      if (datos.estado === 'bloqueada' || datos.estado === 'sin-evaluacion') {
         a.href = '/mis-cursos';
         a.querySelector('.boton__contenido')!.textContent = 'Continuar mis clases';
       }
+      if (datos.estado === 'sin-evaluacion') {
+        $<HTMLElement>('h2', vacio).textContent = 'Este curso aún no tiene evaluación';
+        $<HTMLElement>('.vacio__texto', vacio).textContent =
+          'Cuando la evaluación final esté lista podrás rendirla y aquí verás tu nota. Mientras tanto, sigue con las clases.';
+      }
       mostrar('vacio');
-      anunciar(anuncio, 'Aún no rindes esta evaluación.');
+      anunciar(anuncio, datos.estado === 'sin-evaluacion' ? 'Este curso aún no tiene evaluación.' : 'Aún no rindes esta evaluación.');
       return true;
     }
     resultado = datos.resultado;

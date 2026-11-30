@@ -16,6 +16,7 @@ import {
 } from '../../../lib/validacion-curso';
 import { json, leerCuerpo, simulacionDe } from '../../../lib/respuestas';
 import { formatearFecha } from '../../../i18n';
+import { extraerIdYoutube } from '../../../lib/youtube';
 import { soloAdmin } from './_admin';
 
 const txt = (v: unknown, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -45,8 +46,7 @@ function leerBorrador(entrada: unknown): CursoBorrador {
             id: `c${i}-${j}`,
             titulo: txt(cl.titulo),
             duracionMin: txt(cl.duracionMin, 10),
-            video: archivo(cl.video),
-            subtitulos: archivo(cl.subtitulos),
+            video: typeof cl.video === 'string' && cl.video.trim() ? cl.video.trim().slice(0, LIMITES.enlace + 1) : null,
             documento: archivo(cl.documento),
           };
         }),
@@ -97,8 +97,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       clases: m.clases.map((x) => ({
         titulo: x.titulo.trim(),
         duracionMin: Number(x.duracionMin),
-        video: x.video,
-        subtitulos: x.subtitulos,
+        video: extraerIdYoutube(x.video)!, // ya validado: todas las clases tienen un enlace válido
         documento: x.documento,
       })),
     })),
