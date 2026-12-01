@@ -290,24 +290,24 @@
 }
 
 /* Alto contraste (Act. 18): sin fondos pastel → las regiones se separan con borde de 2 px */
-:root[data-contraste='alto'] .tabla-adm__envoltura,
-:root[data-contraste='alto'] .adm__sin-resultados,
-:root[data-contraste='alto'] .casilla {
+:root[data-tema='contraste'] .tabla-adm__envoltura,
+:root[data-tema='contraste'] .adm__sin-resultados,
+:root[data-tema='contraste'] .casilla {
   border: 2px solid var(--ac-borde);
 }
-:root[data-contraste='alto'] .tabla-adm tbody :is(th, td) {
+:root[data-tema='contraste'] .tabla-adm tbody :is(th, td) {
   border-block: 2px solid var(--ac-borde);
 }
-:root[data-contraste='alto'] .tabla-adm tbody tr > :first-child {
+:root[data-tema='contraste'] .tabla-adm tbody tr > :first-child {
   border-left: 2px solid var(--ac-borde);
 }
-:root[data-contraste='alto'] .tabla-adm tbody tr > :last-child {
+:root[data-tema='contraste'] .tabla-adm tbody tr > :last-child {
   border-right: 2px solid var(--ac-borde);
 }
-:root[data-contraste='alto'] .tabla-adm tbody tr.fila--anulada > * {
+:root[data-tema='contraste'] .tabla-adm tbody tr.fila--anulada > * {
   border-color: var(--red);
 }
-:root[data-contraste='alto'] .aviso-flotante {
+:root[data-tema='contraste'] .aviso-flotante {
   border: 3px solid #ffffff;
   outline: 2px solid #000000;
 }

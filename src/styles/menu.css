@@ -1,0 +1,139 @@
+/* AulaViva · Menús desplegables de opciones (idioma y tema) · patrón "menu button" de WAI-ARIA
+   Lo usan MenuIdioma.astro y MenuTema.astro; la lógica está en src/scripts/menu-opciones.ts.
+   Botón "Idioma: Español ▾" / "Tema: Claro ▾" + lista role="menu" con opciones role="menuitemradio".
+   Al cambiar de opción nada se mueve: el check y el valor del botón tienen su espacio reservado. */
+
+.menu-op {
+  position: relative;
+}
+.menu-op__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: fit-content;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--t-pequeno);
+  line-height: var(--lh-pequeno);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-rapido) ease-out,
+    color var(--t-rapido) ease-out,
+    transform var(--t-rapido) ease-out;
+}
+.menu-op__boton:hover,
+.menu-op__boton[aria-expanded='true'] {
+  background: var(--indigo-t);
+}
+.menu-op__boton:active {
+  transform: scale(0.97);
+  transition-duration: 40ms;
+}
+/* Valor del botón ("Claro", "Oscuro", "Alto contraste"): todos los valores ocupan la misma celda y solo
+   se ve el activo, así el botón siempre mide lo que el más largo y la cabecera no se mueve al cambiar. */
+.menu-op__valores {
+  display: inline-grid;
+  text-align: start; /* el valor va pegado a "Tema:", el espacio sobrante queda a la derecha */
+}
+.menu-op__valores > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+/* El valor visible del menú de tema sale de <html data-tema> (CSS, sin esperar al script: sin parpadeo) */
+:root:not([data-tema]) [data-tema-valor='claro'],
+:root[data-tema='claro'] [data-tema-valor='claro'],
+:root[data-tema='oscuro'] [data-tema-valor='oscuro'],
+:root[data-tema='contraste'] [data-tema-valor='contraste'] {
+  visibility: visible;
+}
+.menu-op__flecha {
+  display: inline-grid;
+  transition: transform var(--t-rapido) ease-out;
+}
+.menu-op__boton[aria-expanded='true'] .menu-op__flecha {
+  transform: rotate(180deg);
+}
+/* Firma de Éxito al cambiar: verde con anillo (inset: no ocupa espacio) */
+.menu-op__boton[data-estado='exito'] {
+  background: var(--grn-t);
+  color: var(--grn);
+  box-shadow: inset 0 0 0 2px var(--grn);
+}
+/* Lista: hacia abajo, alineada al borde derecho del botón y nunca más ancha que la pantalla */
+.menu-op__lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100%;
+  max-width: calc(100vw - 2 * var(--e3));
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: var(--radio-control);
+  background: var(--white);
+  box-shadow: var(--sombra-2), inset 0 0 0 1px var(--borde-suave);
+}
+.menu-op__lista[hidden] {
+  display: none;
+}
+.menu-op__opcion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radio-control);
+  color: var(--ink2);
+  font-size: var(--t-pequeno);
+  line-height: var(--lh-pequeno);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-rapido) ease-out,
+    color var(--t-rapido) ease-out;
+}
+.menu-op__opcion:hover,
+.menu-op__opcion:focus {
+  background: var(--paper);
+  color: var(--ink);
+}
+.menu-op__opcion:focus-visible {
+  outline-offset: -3px;
+}
+/* Elegida: fondo de selección + check (nunca solo color); el check tiene su espacio reservado */
+.menu-op__opcion[aria-checked='true'] {
+  background: var(--indigo-t);
+  color: var(--indigo3);
+}
+.menu-op__check {
+  display: inline-grid;
+  visibility: hidden;
+}
+.menu-op__opcion[aria-checked='true'] .menu-op__check {
+  visibility: visible;
+}
+/* Grupo de menús (idioma + tema) en las barras que no son la cabecera pública */
+.menus-op {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--e2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-op__boton:active,
+  .menu-op__boton[aria-expanded='true'] .menu-op__flecha {
+    transform: none;
+  }
+}

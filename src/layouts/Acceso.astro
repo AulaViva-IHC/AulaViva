@@ -5,6 +5,7 @@
 // Aquí viven también los estilos de formulario que comparten ambas pantallas.
 import Publico from './Publico.astro';
 import PanelAcceso from '../components/PanelAcceso.astro';
+import MenuTema from '../components/MenuTema.astro';
 
 interface Props {
   titulo: string;
@@ -29,6 +30,8 @@ const sufijo = conservar.size ? `?${conservar}` : '';
     <PanelAcceso {...panel} />
 
     <main class="acceso__principal">
+      <!-- Arriba a la derecha: menú "Tema" -->
+      <div class="acceso__menus menus-op"><MenuTema /></div>
       <div class="acceso__columna">
         <slot name="antes" />
         <nav class="pestanas" aria-label="Acceso a tu cuenta">
@@ -49,11 +52,17 @@ const sufijo = conservar.size ? `?${conservar}` : '';
     min-height: 100dvh;
   }
   .acceso__principal {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: var(--e6) var(--e4);
     background: var(--white);
+  }
+  .acceso__menus {
+    position: absolute;
+    top: var(--e3);
+    right: var(--e4);
   }
   .acceso__columna {
     display: flex;
@@ -195,8 +204,16 @@ const sufijo = conservar.size ? `?${conservar}` : '';
       grid-template-rows: auto 1fr;
     }
     .acceso__principal {
-      align-items: flex-start;
-      padding: var(--e5) var(--e3) var(--e6);
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--e4);
+      padding: var(--e3) var(--e3) var(--e6);
+    }
+    /* Una columna: el menú "Tema" va en su propia fila arriba a la derecha (sin tapar las pestañas) */
+    .acceso__menus {
+      position: static;
+      align-self: flex-end;
     }
   }
 </style>

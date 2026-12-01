@@ -298,10 +298,10 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
         visibility 0s;
     }
     /* Movimiento reducido y alto contraste: no se despliega, solo aparece o se desvanece */
-    :global(:root[data-contraste='alto']) .lateral {
+    :global(:root[data-tema='contraste']) .lateral {
       transition: grid-template-rows 0s linear 180ms;
     }
-    :global(:root[data-contraste='alto']) .lateral:has([aria-expanded='true']) {
+    :global(:root[data-tema='contraste']) .lateral:has([aria-expanded='true']) {
       transition: none;
     }
   }

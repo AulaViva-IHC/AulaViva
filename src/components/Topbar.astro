@@ -2,9 +2,9 @@
 // Barra superior de las páginas con menú lateral: título (h1) y, a la derecha,
 // el buscador con sugerencias y búsquedas recientes (referencia 04b-inicio-buscador).
 // Ranuras: "migas" (ruta sobre el título), "bajada" (texto bajo el título) y "acciones" (a la derecha).
-// Act. 18: interruptor "Alto contraste" siempre a la derecha.
+// Menú "Tema" (Claro / Oscuro / Alto contraste) siempre a la derecha.
 import Icono from './Icono.astro';
-import InterruptorContraste from './InterruptorContraste.astro';
+import MenuTema from './MenuTema.astro';
 
 interface Props {
   titulo: string;
@@ -72,7 +72,7 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
       )
     }
     <slot name="acciones" />
-    <InterruptorContraste />
+    <MenuTema />
   </div>
 </header>
 
@@ -94,6 +94,7 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
     flex-direction: column;
     gap: var(--e2);
     min-width: 0;
+    font-weight: 400; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
   }
   .barra__titulo {
     font-size: 2.5rem;
@@ -250,8 +251,8 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
     min-height: 40px;
   }
 
-  /* Sobre el fondo gris de la app, el interruptor es blanco (como la campana) */
-  .barra__acciones :global(.contraste:not([aria-pressed='true'], [data-estado='exito'])) {
+  /* Sobre el fondo gris de la app, el botón del menú es blanco (como la campana) */
+  .barra__acciones :global(.menu-op__boton:not(:hover, [aria-expanded='true'], [data-estado='exito'])) {
     background: var(--white);
   }
   .barra__campana {

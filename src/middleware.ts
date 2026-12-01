@@ -4,6 +4,7 @@ import { usuarioDeCookie } from './lib/sesiones';
 import { destinoPorRol } from './lib/auth';
 import { buscarUsuarioPorId } from './lib/repositorio';
 import { COOKIE_IDIOMA, IDIOMA_POR_DEFECTO, esIdioma } from './i18n';
+import { COOKIE_TEMA, temaDeCookies } from './lib/tema';
 
 // Páginas que exigen sesión (las APIs privadas revisan la sesión por su cuenta y responden 401).
 const PRIVADAS = ['/inicio', '/mis-cursos', '/certificados', '/clase', '/evaluacion', '/resultado', '/notificaciones', '/actividad-14', '/actividad-16', '/admin'];
@@ -54,10 +55,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Prueba de estrés de traducciones (solo desarrollo): ?i18n=estres alarga cada texto un 35 %.
   context.locals.estres = import.meta.env.DEV && searchParams.get('i18n') === 'estres';
 
-  // Act. 18: alto contraste desde la cookie (la guarda el interruptor). Así el servidor pinta
-  // <html data-contraste> y no hay parpadeo. Sin cookie decide prefers-contrast (ver Publico.astro).
-  const contraste = context.cookies.get('contraste')?.value;
-  context.locals.contraste = contraste === 'alto' || contraste === 'normal' ? contraste : null;
+  // Tema (Claro / Oscuro / Alto contraste) desde la cookie que guarda el menú "Tema". Así el servidor pinta
+  // <html data-tema> y no hay parpadeo. Sin cookie decide el sistema (script en línea de Publico.astro).
+  context.locals.tema = temaDeCookies(context.cookies.get(COOKIE_TEMA)?.value, context.cookies.get('contraste')?.value);
 
   if (SOLO_SIN_SESION.includes(pathname) && usuario && !simulando) {
     return context.redirect(destinoPorRol(usuario));

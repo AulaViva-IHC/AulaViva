@@ -6,12 +6,14 @@ import '@fontsource-variable/inter';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/animaciones.css';
+import '../styles/menu.css';
 import '../styles/contraste.css';
 import Logo from '../components/Logo.astro';
 import RegionesVivas from '../components/RegionesVivas.astro';
 import AvisoConexion from '../components/AvisoConexion.astro';
 import CabeceraPublica, { type SeccionPublica } from '../components/CabeceraPublica.astro';
 import PiePublico from '../components/PiePublico.astro';
+import MenuTema from '../components/MenuTema.astro';
 import { traductor } from '../i18n';
 
 interface Props {
@@ -36,7 +38,7 @@ const {
   claveTitulo,
   claveDescripcion,
 } = Astro.props;
-const { idioma, estres, contraste } = Astro.locals;
+const { idioma, estres, tema } = Astro.locals;
 const tr = traductor(idioma, estres);
 // Solo las páginas traducidas (con claveTitulo) cambian <html lang>; el resto sigue en español
 // y la cabecera y el pie llevan su propio lang.
@@ -51,7 +53,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : descripcion;
   data-i18n-modo={estres ? 'estres' : undefined}
   data-i18n-titulo={claveTitulo}
   data-i18n-descripcion={claveDescripcion}
-  data-contraste={contraste ?? undefined}
+  data-tema={tema ?? undefined}
 >
   <head>
     <meta charset="utf-8" />
@@ -60,21 +62,24 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : descripcion;
     <meta name="theme-color" content="#1B1750" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{tituloFinal} · AulaViva</title>
-    <!-- Act. 18: sin cookie de contraste, la preferencia del sistema (prefers-contrast: more) activa el
-         alto contraste antes de pintar; si la cambia con la página abierta, se sigue. -->
+    <!-- Tema: sin cookie "tema", decide el sistema antes de pintar (sin parpadeo):
+         prefers-contrast: more → Alto contraste; prefers-color-scheme: dark → Oscuro; si no, Claro.
+         Si la preferencia cambia con la página abierta, se sigue hasta que la persona elija en el menú. -->
     <script is:inline>
       (function () {
         var html = document.documentElement;
-        if (html.dataset.contraste || !window.matchMedia) return;
-        var consulta = window.matchMedia('(prefers-contrast: more)');
+        if (html.dataset.tema || !window.matchMedia) return;
+        var contraste = window.matchMedia('(prefers-contrast: more)');
+        var oscuro = window.matchMedia('(prefers-color-scheme: dark)');
         var aplicar = function () {
-          if (html.dataset.contrasteElegido) return;
-          if (consulta.matches) html.dataset.contraste = 'alto';
-          else delete html.dataset.contraste;
-          document.dispatchEvent(new CustomEvent('contraste:cambio'));
+          if (html.dataset.temaElegido) return;
+          html.dataset.tema = contraste.matches ? 'contraste' : oscuro.matches ? 'oscuro' : 'claro';
+          document.dispatchEvent(new CustomEvent('tema:cambio'));
         };
         aplicar();
-        if (consulta.addEventListener) consulta.addEventListener('change', aplicar);
+        [contraste, oscuro].forEach(function (q) {
+          if (q.addEventListener) q.addEventListener('change', aplicar);
+        });
       })();
     </script>
   </head>
@@ -88,6 +93,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : descripcion;
           <Logo />
           <div class="cabecera__acciones">
             <slot name="cabecera" />
+            <MenuTema />
           </div>
         </header>
       )
@@ -107,6 +113,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : descripcion;
     min-height: 72px;
     padding: var(--e3) var(--e5);
     background: var(--white);
+    font-weight: 400; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
   }
   .cabecera__acciones {
     display: flex;

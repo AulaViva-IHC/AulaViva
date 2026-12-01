@@ -1,0 +1,61 @@
+---
+// Menú "Tema: Claro ▾" → Claro / Oscuro / Alto contraste (menuitemradio). Mismo diseño y teclado que el
+// menú de idioma (src/styles/menu.css + src/scripts/menu-opciones.ts). Reemplaza al interruptor
+// "Alto contraste" de la Act. 18: el alto contraste es ahora una opción de este menú, con todo lo que hacía.
+// Al elegir se aplica al instante (src/scripts/tema.ts), guarda la cookie tema=claro|oscuro|contraste
+// (1 año) y confirma con la firma de Éxito. Sin cookie decide el sistema (prefers-contrast / prefers-color-scheme).
+// Está en todas las cabeceras: CabeceraPublica, Topbar, la barra de App (Clase, Evaluación, Resultado),
+// la cabecera simple de Publico y las pantallas de acceso.
+import Icono from './Icono.astro';
+import { traductor } from '../i18n';
+import { TEMAS } from '../lib/tema';
+
+interface Props {
+  /** Textos en el idioma de la página (cambian con el selector de idioma). Sin él, en español. */
+  i18n?: boolean;
+  /** Prefijo de los id (por si hubiera dos menús en la misma página). */
+  id?: string;
+}
+const { i18n = false, id = 'tema' } = Astro.props;
+const { idioma, estres, tema } = Astro.locals;
+const t = traductor(i18n ? idioma : 'es', i18n && estres);
+const k = (clave: string) => (i18n ? clave : undefined);
+// Sin cookie el servidor no sabe qué eligió el sistema: marca "Claro" y tema.ts lo corrige al cargar
+// (el valor del botón lo pone menu.css desde <html data-tema>, sin parpadeo).
+const elegido = tema ?? 'claro';
+---
+
+<div class="menu-op" lang={i18n ? idioma : 'es'} data-i18n-lang={i18n ? '' : undefined} data-menu-op="tema">
+  <button
+    type="button"
+    class="menu-op__boton"
+    id={`${id}-boton`}
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls={`${id}-menu`}
+    data-menu-boton
+    data-etiqueta={t('tema.etiqueta')}
+    data-i18n-attr={i18n ? 'data-etiqueta:tema.etiqueta' : undefined}
+  >
+    <span><span data-i18n={k('tema.etiqueta')}>{t('tema.etiqueta')}</span>:</span>
+    <span class="menu-op__valores">
+      {TEMAS.map((v) => <span data-tema-valor={v} data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>)}
+    </span>
+    <span class="menu-op__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
+  </button>
+  <ul class="menu-op__lista" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>
+    {
+      TEMAS.map((v) => (
+        <li class="menu-op__opcion" role="menuitemradio" tabindex="-1" aria-checked={v === elegido ? 'true' : 'false'} data-menu-opcion={v}>
+          <span class="menu-op__check" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
+          <span data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { iniciarTema } from '../scripts/tema';
+  for (const grupo of document.querySelectorAll<HTMLElement>('[data-menu-op="tema"]')) iniciarTema(grupo);
+</script>

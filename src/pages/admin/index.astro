@@ -244,9 +244,9 @@ const CIFRAS = [
     color: var(--ink2);
     font-size: var(--t-pequeno);
   }
-  :global(:root[data-contraste='alto']) .cifra,
-  :global(:root[data-contraste='alto']) .ultimos__lista :global(.ultimo),
-  :global(:root[data-contraste='alto']) .ultimos__parcial {
+  :global(:root[data-tema='contraste']) .cifra,
+  :global(:root[data-tema='contraste']) .ultimos__lista :global(.ultimo),
+  :global(:root[data-tema='contraste']) .ultimos__parcial {
     border: 2px solid var(--ac-borde);
   }
   @media (prefers-reduced-motion: reduce) {

@@ -23,6 +23,7 @@
   --org: #9a3412;
   --grn-t: #dcfce7;
   --grn: #166534;
+  --borde-suave: #f4f4f8; /* contorno de 1 px de paneles flotantes (menús) */
 
   /* Tipografía: tamaño / alto de línea */
   --fuente: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
