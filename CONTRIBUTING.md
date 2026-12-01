@@ -78,8 +78,8 @@ git switch estudiante
    ```bash
    npm run db:setup
    ```
-   Ejecuta en orden `db/00_schema.sql`, `db/01_cursos_clases.sql`, `db/02_usuarios_inscripciones.sql` y `db/03_cursos_quechua.sql` (**borra la base `aulaviva` si ya existe**). El 03 agrega `resumen_qu` y `descripcion_qu` a `cursos`: el resumen y la descripción de los 30 cursos en quechua (el título no se traduce).
-   Si tu base ya existía y no quieres recrearla, ejecuta solo `db/03_cursos_quechua.sql` (en Workbench o con `mysql`).
+   Ejecuta en orden `db/00_schema.sql`, `db/01_cursos_clases.sql`, `db/02_usuarios_inscripciones.sql`, `db/03_cursos_quechua.sql` y `db/04_titulos_quechua.sql` (**borra la base `aulaviva` si ya existe**). El 03 agrega `resumen_qu` y `descripcion_qu` a `cursos`: el resumen y la descripción de los 30 cursos en quechua. El 04 agrega `titulo_qu`: el título de los 30 cursos en quechua (los nombres propios como Python, Figma, Excel o Git quedan igual).
+   Si tu base ya existía y no quieres recrearla, ejecuta solo los que te falten, en orden: `db/03_cursos_quechua.sql` y luego `db/04_titulos_quechua.sql` (en Workbench o con `mysql`).
 4. Pide el `CLAUDE.md` (no está en git) y ponlo en la raíz del proyecto.
 5. Cuentas de prueba: `gbarreto@correo.com` / `Aulaviva2026!` (estudiante), `admin@aulaviva.pe` / `Admin2026!` (administrador) y los 1000 estudiantes generados (p. ej. `renzo.rojas@correo.com`) con `Estudiante2026!`.
 

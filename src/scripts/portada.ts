@@ -14,22 +14,23 @@ interface Destacado {
   slug: string;
   titulo: string;
   descripcion: string;
-  qu: { titulo: string; descripcion: string } | null;
+  qu: { titulo: string | null; descripcion: string | null } | null;
 }
 
 let destacado: Destacado | null = null;
 
-/** Título y bajada del curso en el idioma actual (con su lang, para el lector de pantalla).
-    El título no se traduce: siempre el original con lang="es"; la bajada sale en quechua si el curso la tiene. */
+/** Pone en `el` el texto en quechua (lang="qu") si lo hay y el idioma es quechua; si no, el original (lang="es"). */
+function pintarTexto(el: HTMLElement, idioma: Idioma, es: string, qu: string | null | undefined): void {
+  const enQuechua = idioma === 'qu' && !!qu;
+  el.textContent = enQuechua ? qu! : es;
+  el.lang = enQuechua ? 'qu' : 'es';
+}
+
+/** Título y bajada del curso en el idioma actual (con su lang, para el lector de pantalla). */
 function pintarDestacado(idioma: Idioma): void {
   if (!destacado) return;
-  const enQuechua = idioma === 'qu' && destacado.qu !== null;
-  const titulo = $<HTMLElement>('[data-destacado-titulo]', contenido);
-  const descripcion = $<HTMLElement>('[data-destacado-descripcion]', contenido);
-  titulo.textContent = destacado.titulo;
-  titulo.lang = 'es';
-  descripcion.textContent = enQuechua ? destacado.qu!.descripcion : destacado.descripcion;
-  descripcion.lang = enQuechua ? 'qu' : 'es';
+  pintarTexto($<HTMLElement>('[data-destacado-titulo]', contenido), idioma, destacado.titulo, destacado.qu?.titulo);
+  pintarTexto($<HTMLElement>('[data-destacado-descripcion]', contenido), idioma, destacado.descripcion, destacado.qu?.descripcion);
 }
 
 const raiz = $<HTMLElement>('[data-destacado]');
