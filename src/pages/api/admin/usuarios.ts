@@ -1,7 +1,9 @@
-// GET /api/admin/usuarios  →  { usuarios: [{ id, nombre, correo, registrado, cursos, aprobados, certificados, ultimoAcceso }] }
-// Solo rol admin. Nunca devuelve contraseñas. En desarrollo: ?simular=vacio | error.
+// GET /api/admin/usuarios?q=&pagina=  →  { usuarios: [{ id, nombre, correo, registrado, cursos, aprobados, certificados,
+//   ultimoAcceso }], total, pagina, paginas, porPagina }
+// 20 por página (LIMIT/OFFSET en MySQL); q busca en el nombre o el correo, en el servidor. Una página fuera de rango
+// devuelve la última. Solo rol admin. Nunca devuelve contraseñas. En desarrollo: ?simular=vacio | error.
 import type { APIRoute } from 'astro';
-import { listarEstudiantesAdmin } from '../../../lib/repositorio';
+import { listarEstudiantesAdmin, POR_PAGINA_ADMIN } from '../../../lib/repositorio';
 import { formatearFecha } from '../../../i18n';
 import { haceCuanto, json, simulacionDe } from '../../../lib/respuestas';
 import { soloAdmin } from './_admin';
@@ -11,10 +13,16 @@ export const GET: APIRoute = async ({ url, locals }) => {
   if (sinPermiso) return sinPermiso;
   const simular = simulacionDe(url);
   if (simular === 'error') return json({ error: 'no-disponible' }, 503);
-  if (simular === 'vacio') return json({ usuarios: [] });
-  const usuarios = await listarEstudiantesAdmin();
+  if (simular === 'vacio') return json({ usuarios: [], total: 0, pagina: 1, paginas: 1, porPagina: POR_PAGINA_ADMIN });
+  const q = (url.searchParams.get('q') ?? '').slice(0, 80);
+  const pagina = Number(url.searchParams.get('pagina')) || 1;
+  const { items, total, pagina: actual, paginas, porPagina } = await listarEstudiantesAdmin({ q, pagina });
   return json({
-    usuarios: usuarios.map((u) => ({
+    total,
+    pagina: actual,
+    paginas,
+    porPagina,
+    usuarios: items.map((u) => ({
       id: u.id,
       nombre: u.nombre,
       correo: u.correo,

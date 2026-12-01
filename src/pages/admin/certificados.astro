@@ -4,9 +4,10 @@
 //   lista    → GET /api/admin/certificados (principal)
 //   resumen  → GET /api/admin/panel (secundaria: si falla, parcial y la lista sigue)
 // 5 estados (?simular= en desarrollo, ver /estados?p=admin-certificados):
-//   ideal    → tabla con buscador (código o estudiante) y filtro Todos / Válidos / Anulados
+//   ideal    → tabla con buscador (código, estudiante o curso) y filtro Todos / Válidos / Anulados, 20 por página:
+//              búsqueda, filtro y paginación en el servidor (?q=&estado=&pagina= en la URL)
 //   vacío    → aún no hay certificados: "Ver los cursos"
-//   cargando → skeleton de 5 filas
+//   cargando → skeleton de 5 filas (también al cambiar de página, buscar o filtrar)
 //   error    → no cargó la lista: "Reintentar"
 //   parcial  → la lista cargó, el resumen no: "Reconectar"
 // Anular (CLAUDE.md §5.3, confirmación activa): motivo + escribir el código + casilla + espera de 3 s
@@ -27,6 +28,7 @@ import Modal from '../../components/Modal.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import Resumen from './_Resumen.astro';
+import Paginacion from './_Paginacion.astro';
 import { MOTIVOS_ANULACION } from '../../lib/repositorio';
 import { textosAdmin } from './_textos';
 import './_admin.css';
@@ -66,7 +68,9 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estr
           type="search"
           autocomplete="off"
           spellcheck="false"
+          maxlength="80"
           class="adm__buscar"
+          sobreGris
           data-buscar
         >
           <Icono slot="antes" nombre="buscar" />
@@ -111,6 +115,8 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estr
           </tbody>
         </table>
       </div>
+
+      <Paginacion etiqueta={ta('certificados.paginas')} anterior={ta('comun.anterior')} siguiente={ta('comun.siguiente')} />
 
       <div class="adm__sin-resultados" data-sin-resultados hidden>
         <p data-sin-resultados-texto></p>

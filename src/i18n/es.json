@@ -78,7 +78,9 @@
       "confirmaCasilla": "Marca la casilla para confirmar.",
       "esperaSegundos": "{accion} en {n} s",
       "faltaParaHabilitar": "Para habilitar el botón: {falta}.",
-      "tablaDesplazable": "Desplázate a los lados para ver todas las columnas."
+      "tablaDesplazable": "Desplázate a los lados para ver todas las columnas.",
+      "anterior": "Anterior", "siguiente": "Siguiente", "paginaDe": "Página {pagina} de {paginas}",
+      "cargandoPagina": "Cargando la página {pagina}"
     },
     "panel": {
       "titulo": "Panel",
@@ -175,7 +177,7 @@
       "colAprobados": "Aprobados",
       "colCertificados": "Certificados",
       "colAcceso": "Último acceso",
-      "resultados": "{n} de {total} estudiantes.",
+      "resultados": "{n} estudiantes coinciden con «{q}».", "paginas": "Páginas de estudiantes",
       "sinResultados": "Ningún estudiante coincide con «{q}». Revisa cómo lo escribiste o busca por su correo; «Limpiar búsqueda» muestra a todos.",
       "vacioTitulo": "Aún no hay estudiantes",
       "vacioTexto": "Cuando alguien cree su cuenta y se inscriba en un curso aparecerá aquí.",
@@ -206,7 +208,7 @@
       "motivo": "Motivo: {motivo}",
       "anularBoton": "Anular",
       "anularNombre": "Anular el certificado {codigo} de {estudiante}",
-      "resultados": "{n} de {total} certificados.",
+      "resultados": "{n} certificados coinciden con la búsqueda.", "paginas": "Páginas de certificados",
       "sinResultados": "Ningún certificado coincide con «{q}». Revisa el código letra por letra o busca por el nombre del estudiante; «Limpiar búsqueda» muestra todos.",
       "sinResultadosFiltro": "No hay certificados en «{filtro}». Pulsa «Limpiar búsqueda» para ver todos.",
       "modalTitulo": "Anular certificado",

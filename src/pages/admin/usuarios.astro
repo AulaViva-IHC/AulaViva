@@ -4,9 +4,10 @@
 //   lista    → GET /api/admin/usuarios (principal)
 //   resumen  → GET /api/admin/panel (secundaria: si falla, parcial y la lista sigue)
 // 5 estados (?simular=, ver /estados?p=admin-usuarios):
-//   ideal    → tabla con buscador (nombre o correo)
+//   ideal    → tabla con buscador (nombre o correo), 20 por página: búsqueda y paginación en el servidor
+//              (?q=&pagina= en la URL; "Anterior / Siguiente", "Página X de Y" y el total)
 //   vacío    → aún no hay estudiantes: "Ver los cursos"
-//   cargando → skeleton de 5 filas
+//   cargando → skeleton de 5 filas (también al cambiar de página o buscar)
 //   error    → no cargó la lista: "Reintentar"
 //   parcial  → la lista cargó, el resumen no: "Reconectar"
 // Nunca se muestran contraseñas. Lógica del navegador: src/scripts/admin-usuarios.ts.
@@ -19,6 +20,7 @@ import Icono from '../../components/Icono.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import Resumen from './_Resumen.astro';
+import Paginacion from './_Paginacion.astro';
 import { textosAdmin } from './_textos';
 import './_admin.css';
 
@@ -51,7 +53,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estr
 
     <div class="adm" data-region="contenido">
       <div class="adm__herramientas">
-        <Campo id="buscar-usuario" etiqueta={ta('usuarios.buscar')} type="search" autocomplete="off" spellcheck="false" class="adm__buscar">
+        <Campo id="buscar-usuario" etiqueta={ta('usuarios.buscar')} type="search" autocomplete="off" spellcheck="false" maxlength="80" class="adm__buscar" sobreGris>
           <Icono slot="antes" nombre="buscar" />
         </Campo>
       </div>
@@ -82,6 +84,8 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estr
           </tbody>
         </table>
       </div>
+
+      <Paginacion etiqueta={ta('usuarios.paginas')} anterior={ta('comun.anterior')} siguiente={ta('comun.siguiente')} />
 
       <div class="adm__sin-resultados" data-sin-resultados hidden>
         <p data-sin-resultados-texto></p>

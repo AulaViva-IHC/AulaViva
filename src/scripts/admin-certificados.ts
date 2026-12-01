@@ -1,11 +1,24 @@
 // Certificados emitidos + Anular (ver el comentario de src/pages/admin/certificados.astro).
+// Búsqueda, filtro y paginación en el servidor: GET /api/admin/certificados?q=&estado=&pagina= (20 por página).
+// ?q=, ?estado= y ?pagina= quedan en la URL; atrás/adelante del navegador recorren las páginas.
+// Mientras llega una página, la tabla muestra filas skeleton.
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
 import { accionSinRed, quitarPendiente, sinRed } from './conexion';
 import { limpiarError, mostrarError } from './campo';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla } from './util';
-import { confirmacionActiva, guardarEnUrl, iniciarResumen, normalizar, sufijos, tx } from './admin-util';
+import {
+  confirmacionActiva,
+  escribirUrl,
+  filasSkeleton,
+  iniciarPaginacion,
+  iniciarResumen,
+  paginaDeUrl,
+  pintarPaginacion,
+  sufijos,
+  tx,
+} from './admin-util';
 
 interface Certificado {
   codigo: string;
@@ -16,7 +29,15 @@ interface Certificado {
   motivo: string | null;
   anulado: string | null;
 }
+interface Respuesta {
+  certificados: Certificado[];
+  total: number;
+  pagina: number;
+  paginas: number;
+  conteos: { todos: number; valido: number; anulado: number };
+}
 
+const COLUMNAS = 6;
 const { principal, simular } = sufijos();
 // Las escrituras en /estados no cambian nada (el servidor responde igual).
 const sufijoEscritura = simular ? '?simular=ideal' : '';
@@ -26,12 +47,14 @@ const contenido = $<HTMLElement>('[data-region="contenido"]', raiz);
 const vacio = $<HTMLElement>('[data-region="vacio"]', raiz);
 const error = $<HTMLElement>('[data-region="error"]', raiz);
 const reintentar = $<HTMLElement>('[data-accion="reintentar"]', error);
+const envoltura = $<HTMLElement>('.tabla-adm__envoltura', raiz);
 const filas = $<HTMLElement>('[data-filas]', raiz);
 const caption = $<HTMLElement>('[data-caption]', raiz);
 const buscar = $<HTMLInputElement>('#buscar-certificado', raiz);
 const chips = $$<HTMLButtonElement>('[data-filtro]', raiz);
 const sinResultados = $<HTMLElement>('[data-sin-resultados]', raiz);
 const limpiar = $<HTMLElement>('[data-limpiar]', raiz);
+const paginacion = $<HTMLElement>('[data-paginacion]', raiz);
 const anuncio = $<HTMLElement>('[data-anuncio]');
 const avisoFlotante = $<HTMLElement>('[data-aviso-flotante]');
 
@@ -47,11 +70,20 @@ const anular = $<HTMLButtonElement>('[data-anular]');
 const cancelar = $<HTMLElement>('[data-cancelar-anular]');
 const dialogo = $<HTMLDialogElement>('#modal-anular');
 
+/** Los certificados de la página que se ve. */
 let certificados: Certificado[] = [];
 let actual: Certificado | null = null;
-const params = new URLSearchParams(window.location.search);
-let filtro = ['valido', 'anulado'].includes(params.get('estado') ?? '') ? params.get('estado')! : '';
-buscar.value = params.get('q') ?? '';
+let pagina = paginaDeUrl();
+let pedidoActual = 0; // solo se pinta la respuesta del último pedido
+let primeraCarga = true;
+
+function leerFiltros(): void {
+  const params = new URLSearchParams(window.location.search);
+  filtro = ['valido', 'anulado'].includes(params.get('estado') ?? '') ? params.get('estado')! : '';
+  buscar.value = params.get('q') ?? '';
+}
+let filtro = '';
+leerFiltros();
 
 function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
   contenido.hidden = region !== 'contenido';
@@ -59,15 +91,10 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
   error.hidden = region !== 'error';
 }
 
-function coincideBusqueda(c: Certificado, q: string): boolean {
-  return !q || normalizar(`${c.codigo} ${c.estudiante} ${c.curso}`).includes(q);
-}
-
-function pintar(): void {
-  const q = normalizar(buscar.value);
-  const visibles = certificados.filter((c) => (!filtro || c.estado === filtro) && coincideBusqueda(c, q));
+function pintar(datos: Respuesta): void {
+  const q = buscar.value.trim();
   filas.replaceChildren(
-    ...visibles.map((c) => {
+    ...certificados.map((c) => {
       const f = plantilla('fila');
       const fila = $<HTMLTableRowElement>('tr', f);
       fila.dataset.codigoFila = c.codigo;
@@ -93,75 +120,97 @@ function pintar(): void {
       return f;
     }),
   );
-  // Contadores de los chips (se calculan con la búsqueda aplicada)
+  // Contadores de los chips: los calcula el servidor con la búsqueda aplicada
   for (const nodo of $$<HTMLElement>('[data-contar]', raiz)) {
-    const estado = nodo.dataset.contar;
-    nodo.textContent = String(certificados.filter((c) => (!estado || c.estado === estado) && coincideBusqueda(c, q)).length);
+    const estado = (nodo.dataset.contar || 'todos') as keyof Respuesta['conteos'];
+    nodo.textContent = String(datos.conteos[estado] ?? 0);
   }
   for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filtro === filtro));
-  const filtrando = Boolean(q || filtro);
-  caption.textContent = filtrando
-    ? tx('certificados.resultados', { n: visibles.length, total: certificados.length })
-    : tx('certificados.cargados', { n: certificados.length });
-  sinResultados.hidden = visibles.length > 0;
+  const cuenta = q || filtro ? tx('certificados.resultados', { n: datos.total }) : tx('certificados.cargados', { n: datos.total });
+  caption.textContent = datos.paginas > 1 ? `${cuenta} ${tx('comun.paginaDe', { pagina: datos.pagina, paginas: datos.paginas })}.` : cuenta;
+  pintarPaginacion(paginacion, datos, tx('certificados.cargados', { n: datos.total }).replace(/\.$/, ''));
+  sinResultados.hidden = datos.total > 0;
   // Act. 23: el mensaje dice qué se buscó y qué hacer (revisar el código, buscar por nombre o limpiar).
-  const buscado = buscar.value.trim();
-  $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = buscado
-    ? tx('certificados.sinResultados', { q: buscado })
+  $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = q
+    ? tx('certificados.sinResultados', { q })
     : tx('certificados.sinResultadosFiltro', { filtro: tx(`certificados.${filtro === 'anulado' ? 'anulados' : 'validos'}`) });
-  $<HTMLElement>('.tabla-adm__envoltura', raiz).hidden = visibles.length === 0;
+  envoltura.hidden = datos.total === 0;
 }
 
-async function cargar(reintento = false): Promise<boolean> {
+/** Pide la página `pagina` con la búsqueda y el filtro actuales. Devuelve true si cargó. */
+async function cargar({ reintento = false, silencioso = false } = {}): Promise<boolean> {
+  const id = ++pedidoActual;
   raiz.setAttribute('aria-busy', 'true');
+  paginacion.dataset.ocupado = '1';
+  if (!primeraCarga && !silencioso) filasSkeleton(filas, COLUMNAS);
   // Firma de Progreso (Act. 14): carga automática → gotas solo si tarda más de 1 s.
-  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: tx('certificados.cargando') });
+  const progreso =
+    reintento || silencioso
+      ? null
+      : iniciarProgreso(raiz, { automatico: true, texto: primeraCarga ? tx('certificados.cargando') : tx('comun.cargandoPagina', { pagina }) });
   if (simular === 'cargando') return new Promise(() => {});
+  const parametros = new URLSearchParams(principal.replace(/^\?/, ''));
+  if (buscar.value.trim()) parametros.set('q', buscar.value.trim());
+  if (filtro) parametros.set('estado', filtro);
+  if (pagina > 1) parametros.set('pagina', String(pagina));
   const inicio = performance.now();
   try {
-    const { respuesta, datos } = await pedirJSON<{ certificados: Certificado[] }>(`/api/admin/certificados${principal}`);
+    const { respuesta, datos } = await pedirJSON<Respuesta>(`/api/admin/certificados?${parametros}`);
+    if (id !== pedidoActual) return false;
     if (respuesta.status === 401 || respuesta.status === 403) {
       window.location.assign('/login?volver=/admin/certificados');
       return false;
     }
     if (!respuesta.ok) throw new Error('servidor');
-    await completarCarga(inicio);
+    if (!silencioso) await completarCarga(inicio);
+    if (id !== pedidoActual) return false;
     if (reintento) {
-      retroalimentar(reintentar, 'exito', tx('certificados.cargados', { n: datos.certificados.length }));
+      retroalimentar(reintentar, 'exito', tx('certificados.cargados', { n: datos.total }));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reintentar, 'normal');
     }
+    // El servidor ajusta una página fuera de rango (→ la última): la URL lo refleja
+    pagina = datos.pagina;
+    escribirUrl({ pagina });
     certificados = datos.certificados;
-    if (certificados.length === 0) {
+    if (datos.conteos.todos === 0 && !buscar.value.trim()) {
       mostrar('vacio');
       anunciar(anuncio, tx('certificados.vacioAnuncio'));
       return true;
     }
     mostrar('contenido');
-    pintar();
-    anunciar(anuncio, caption.textContent ?? '');
+    pintar(datos);
+    if (!silencioso) {
+      // El caption ya dice la página ("40 certificados. Página 2 de 2."): es lo que se anuncia
+      anunciar(anuncio, caption.textContent ?? '');
+    }
     return true;
   } catch {
+    if (id !== pedidoActual) return false;
     await completarCarga(inicio);
     mostrar('error');
     if (reintento) retroalimentar(reintentar, 'error', tx('certificados.errorSigue'));
     return false;
   } finally {
-    progreso?.detener();
-    raiz.setAttribute('aria-busy', 'false');
+    if (id === pedidoActual) {
+      progreso?.detener();
+      raiz.setAttribute('aria-busy', 'false');
+      delete paginacion.dataset.ocupado;
+      primeraCarga = false;
+    }
   }
 }
 
-// ─── Búsqueda y filtro (se guardan en la URL) ───────────────────────
+// ─── Búsqueda y filtro (en el servidor; vuelven a la página 1 y se guardan en la URL) ───
 
 let espera = 0;
 buscar.addEventListener('input', () => {
   window.clearTimeout(espera);
   espera = window.setTimeout(() => {
-    guardarEnUrl({ q: buscar.value.trim() });
-    pintar();
-    anunciar(anuncio, caption.textContent ?? '');
-  }, 200);
+    pagina = 1;
+    escribirUrl({ q: buscar.value.trim(), pagina });
+    void cargar();
+  }, 300);
 });
 buscar.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && buscar.value) {
@@ -173,21 +222,37 @@ buscar.addEventListener('keydown', (e) => {
 for (const chip of chips) {
   chip.addEventListener('click', () => {
     filtro = chip.dataset.filtro ?? '';
-    guardarEnUrl({ estado: filtro });
-    pintar();
-    anunciar(anuncio, caption.textContent ?? '');
+    for (const c of chips) c.setAttribute('aria-pressed', String(c === chip));
+    pagina = 1;
+    escribirUrl({ estado: filtro, pagina });
+    void cargar();
   });
 }
 
 function limpiarBusqueda(boton: HTMLElement | null): void {
+  window.clearTimeout(espera);
   buscar.value = '';
   filtro = '';
-  guardarEnUrl({ q: '', estado: '' });
-  pintar();
+  pagina = 1;
+  escribirUrl({ q: '', estado: '', pagina });
+  void cargar();
   retroalimentar(boton, 'cancelacion', tx('comun.busquedaQuitada'));
   buscar.focus();
 }
 limpiar.addEventListener('click', () => limpiarBusqueda(limpiar));
+
+// ─── Paginación: "Anterior" / "Siguiente" y atrás/adelante del navegador ───
+iniciarPaginacion(paginacion, (nueva) => {
+  pagina = nueva;
+  escribirUrl({ pagina }, true);
+  envoltura.scrollIntoView({ block: 'nearest' });
+  void cargar();
+});
+window.addEventListener('popstate', () => {
+  pagina = paginaDeUrl();
+  leerFiltros();
+  void cargar();
+});
 
 // ─── Anular (confirmación activa) ───────────────────────────────────
 
@@ -308,11 +373,10 @@ anular.addEventListener('click', async () => {
     return;
   }
   if (respuesta?.status === 409 && datos.certificado) {
-    reemplazar(datos.certificado);
     retroalimentar(anular, 'error', tx('certificados.yaAnulado'));
     await esperar(ESPERA_EXITO_MS);
     cerrarModal('modal-anular');
-    pintar();
+    await cargar({ silencioso: true });
     return;
   }
   // Act. 24: anular no se puede deshacer. Sin red queda pendiente y solo se reintenta cuando la persona lo pide
@@ -342,18 +406,14 @@ anular.addEventListener('click', async () => {
   // Éxito: verde con check + campanita + vibración + anuncio, en el mismo instante (§5.8)
   const mensaje = tx('certificados.anuladoAnuncio', { codigo });
   retroalimentar(anular, 'exito', mensaje);
-  reemplazar(datos.certificado);
   await esperar(ESPERA_EXITO_MS);
   await cerrarModal('modal-anular'); // Act. 23: espera la salida antes de mover el foco
-  pintar();
+  // La página se vuelve a pedir (sin skeleton): con el filtro "Válidos" la fila sale; contadores al día
+  await cargar({ silencioso: true });
   mostrarAvisoFlotante(mensaje);
-  // El botón "Anular" de esa fila ya no existe: el foco va a su código (no se pierde)
+  // El botón "Anular" de esa fila ya no existe: el foco va a su código, o al título si la fila salió del filtro
   enfocar(filas.querySelector<HTMLElement>(`[data-codigo-fila="${codigo}"] [data-codigo]`) ?? $<HTMLElement>('[data-titulo-pagina]'));
 });
-
-function reemplazar(nuevo: Certificado): void {
-  certificados = certificados.map((c) => (c.codigo === nuevo.codigo ? nuevo : c));
-}
 
 let ocultarAviso = 0;
 function mostrarAvisoFlotante(texto: string): void {
@@ -366,7 +426,7 @@ function mostrarAvisoFlotante(texto: string): void {
 reintentar.addEventListener('click', async () => {
   if (estaOcupado(reintentar)) return;
   procesar(reintentar);
-  if (await cargar(true)) enfocar($<HTMLElement>('[data-titulo-pagina]'));
+  if (await cargar({ reintento: true })) enfocar($<HTMLElement>('[data-titulo-pagina]'));
 });
 
 iniciarResumen((r) => ({ validos: r.certificados.validos, anulados: r.certificados.anulados, inscripciones: r.inscripciones }));

@@ -1434,9 +1434,37 @@ function aCertificadoAdmin(f: Fila): CertificadoAdmin {
   };
 }
 
-/** Certificados emitidos, del más reciente al más antiguo (admin-05). */
-export async function listarCertificadosAdmin(): Promise<CertificadoAdmin[]> {
-  return (await filas(`${SELECT_CERTIFICADO_ADMIN} ORDER BY ce.emitido_en DESC`)).map(aCertificadoAdmin);
+/** Los últimos `limite` certificados emitidos (Panel del administrador). */
+export async function ultimosCertificadosAdmin(limite: number): Promise<CertificadoAdmin[]> {
+  return (await filas(`${SELECT_CERTIFICADO_ADMIN} ORDER BY ce.emitido_en DESC, ce.codigo LIMIT ?`, [limite])).map(aCertificadoAdmin);
+}
+
+/**
+ * Certificados emitidos, del más reciente al más antiguo, de a 20 por página (admin-05).
+ * `q` busca en el código, el estudiante o el curso; `estado` filtra válidos o anulados; todo en el servidor.
+ * `conteos` da cuántos hay de cada estado con la búsqueda aplicada (los números de los chips del filtro).
+ */
+export async function listarCertificadosAdmin(
+  { q = '', estado = '', pagina = 1, porPagina = POR_PAGINA_ADMIN }: { q?: string; estado?: '' | 'valido' | 'anulado'; pagina?: number; porPagina?: number } = {},
+): Promise<PaginaAdmin<CertificadoAdmin> & { conteos: { todos: number; valido: number; anulado: number } }> {
+  const busqueda = q.trim();
+  const condBusqueda = busqueda ? '(ce.codigo LIKE ? OR ce.nombre LIKE ? OR c.titulo LIKE ?)' : '1 = 1';
+  const params: Valor[] = busqueda ? [patronLike(busqueda), patronLike(busqueda), patronLike(busqueda)] : [];
+  const c = await fila(
+    `SELECT COUNT(*) AS todos, COALESCE(SUM(ce.estado = 'valido'), 0) AS valido, COALESCE(SUM(ce.estado = 'anulado'), 0) AS anulado
+       FROM certificados ce JOIN cursos c ON c.id = ce.curso_id
+      WHERE ${condBusqueda}`,
+    params,
+  );
+  const conteos = { todos: Number(c?.todos ?? 0), valido: Number(c?.valido ?? 0), anulado: Number(c?.anulado ?? 0) };
+  const total = estado ? conteos[estado] : conteos.todos;
+  const rango = rangoPagina(total, pagina, porPagina);
+  const condicion = estado ? `${condBusqueda} AND ce.estado = ?` : condBusqueda;
+  const lista = await filas(
+    `${SELECT_CERTIFICADO_ADMIN} WHERE ${condicion} ORDER BY ce.emitido_en DESC, ce.codigo LIMIT ? OFFSET ?`,
+    [...params, ...(estado ? [estado] : []), porPagina, rango.offset],
+  );
+  return { items: lista.map(aCertificadoAdmin), total, pagina: rango.pagina, paginas: rango.paginas, porPagina, conteos };
 }
 
 /**
@@ -1564,8 +1592,45 @@ export interface UsuarioAdmin {
   ultimoAcceso: Date | null;
 }
 
-/** Estudiantes, del más reciente al más antiguo. Sin contraseñas. */
-export async function listarEstudiantesAdmin(): Promise<UsuarioAdmin[]> {
+// ─── Paginación del administrador (LIMIT/OFFSET en MySQL) ──────────
+
+/** Filas por página en las listas grandes del administrador (Usuarios y Certificados). */
+export const POR_PAGINA_ADMIN = 20;
+
+export interface PaginaAdmin<T> {
+  items: T[];
+  /** Total de filas que cumplen la búsqueda (y el filtro). */
+  total: number;
+  /** Página pedida, ajustada a 1…paginas. */
+  pagina: number;
+  paginas: number;
+  porPagina: number;
+}
+
+/** "%texto%" para LIKE, con %, _ y \ escapados (se buscan tal cual). La collation ai_ci ignora tildes y mayúsculas. */
+function patronLike(q: string): string {
+  return `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+}
+
+/** Ajusta la página a 1…paginas (una página fuera de rango muestra la última) y calcula el OFFSET. */
+function rangoPagina(total: number, pagina: number, porPagina: number) {
+  const paginas = Math.max(1, Math.ceil(total / porPagina));
+  const actual = Math.min(Math.max(1, Math.floor(pagina) || 1), paginas);
+  return { paginas, pagina: actual, offset: (actual - 1) * porPagina };
+}
+
+/**
+ * Estudiantes, del más reciente al más antiguo, de a 20 por página. Sin contraseñas.
+ * `q` busca en el nombre o el correo (en el servidor, combinada con la paginación).
+ */
+export async function listarEstudiantesAdmin(
+  { q = '', pagina = 1, porPagina = POR_PAGINA_ADMIN }: { q?: string; pagina?: number; porPagina?: number } = {},
+): Promise<PaginaAdmin<UsuarioAdmin>> {
+  const busqueda = q.trim();
+  const condicion = busqueda ? "u.rol = 'estudiante' AND (u.nombre LIKE ? OR u.correo LIKE ?)" : "u.rol = 'estudiante'";
+  const params: Valor[] = busqueda ? [patronLike(busqueda), patronLike(busqueda)] : [];
+  const total = Number((await fila(`SELECT COUNT(*) AS n FROM usuarios u WHERE ${condicion}`, params))?.n ?? 0);
+  const rango = rangoPagina(total, pagina, porPagina);
   const lista = await filas(
     `SELECT u.id, u.nombre, u.correo, u.creado_en,
             (SELECT COUNT(*) FROM inscripciones i WHERE i.usuario_id = u.id) AS cursos,
@@ -1574,10 +1639,12 @@ export async function listarEstudiantesAdmin(): Promise<UsuarioAdmin[]> {
             (SELECT COUNT(*) FROM certificados ce WHERE ce.usuario_id = u.id AND ce.estado = 'valido') AS certificados,
             (SELECT MAX(COALESCE(i.ultimo_acceso, i.inscrito_en)) FROM inscripciones i WHERE i.usuario_id = u.id) AS ultimo
        FROM usuarios u
-      WHERE u.rol = 'estudiante'
-      ORDER BY u.creado_en DESC, u.id DESC`,
+      WHERE ${condicion}
+      ORDER BY u.creado_en DESC, u.id DESC
+      LIMIT ? OFFSET ?`,
+    [...params, porPagina, rango.offset],
   );
-  return lista.map((f) => ({
+  const items = lista.map((f) => ({
     id: f.id,
     nombre: f.nombre,
     correo: f.correo,
@@ -1587,6 +1654,7 @@ export async function listarEstudiantesAdmin(): Promise<UsuarioAdmin[]> {
     certificados: Number(f.certificados),
     ultimoAcceso: f.ultimo ?? null,
   }));
+  return { items, total, pagina: rango.pagina, paginas: rango.paginas, porPagina };
 }
 
 export interface ResumenAdmin {
