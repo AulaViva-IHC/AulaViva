@@ -21,7 +21,7 @@ interface CursoResumen {
   titulo: string;
   resumen: string;
   /** Act. 17: título y resumen en quechua (null en los cursos del administrador). */
-  qu: { titulo: string; resumen: string } | null;
+  qu: { titulo: string | null; resumen: string | null } | null;
   categoria: string;
   nivel: 'basico' | 'intermedio' | 'avanzado';
   horas: number;
@@ -114,14 +114,13 @@ function iniciar(raiz: HTMLElement): void {
     portada.style.setProperty('--portada', c.color);
     $<HTMLElement>('[data-portada-icono]', t).append(plantilla(`icono-${c.icono}`, raiz));
     if (c.etiqueta) $<HTMLElement>('[data-portada-etiqueta]', t).append(plantilla(`etiqueta-${c.etiqueta}`, raiz));
-    // El título no se traduce (siempre el original, lang="es"); el resumen sale en quechua si el curso lo tiene.
-    const enQuechua = idioma === 'qu' && c.qu !== null;
-    const titulo = $<HTMLElement>('[data-titulo]', t);
-    const resumen = $<HTMLElement>('[data-resumen]', t);
-    titulo.textContent = c.titulo;
-    titulo.lang = 'es';
-    resumen.textContent = enQuechua ? c.qu!.resumen : c.resumen;
-    resumen.lang = enQuechua ? 'qu' : 'es';
+    // Título y resumen en quechua (lang="qu") si el curso los tiene; si falta alguno, el original con lang="es".
+    for (const [selector, es, qu] of [['[data-titulo]', c.titulo, c.qu?.titulo], ['[data-resumen]', c.resumen, c.qu?.resumen]] as const) {
+      const el = $<HTMLElement>(selector, t);
+      const enQuechua = idioma === 'qu' && !!qu;
+      el.textContent = enQuechua ? qu! : es;
+      el.lang = enQuechua ? 'qu' : 'es';
+    }
     $<HTMLElement>('[data-clases]', t).textContent = tx('catalogo.clases', { n: c.clases });
     $<HTMLElement>('[data-horas]', t).textContent = tx('catalogo.horas', { n: c.horas });
     $<HTMLElement>('[data-nivel]', t).textContent = tx(`catalogo.nivelesTarjeta.${c.nivel}`);

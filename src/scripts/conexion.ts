@@ -17,6 +17,7 @@
 // Formularios con data-conservar: mientras no hay red, sus campos se copian a sessionStorage y se restauran
 // al volver a la página (p. ej. si la persona tocó un enlace sin red). Nunca se guardan contraseñas, códigos
 // de confirmación (data-no-conservar / autocomplete="one-time-code") ni archivos. Se borran al enviar con éxito.
+import { EVENTO_IDIOMA } from './idioma';
 import { retroalimentar } from './multimodal';
 import { simulacion } from './util';
 
@@ -272,6 +273,10 @@ if (aviso && !aviso.dataset.listo) {
   aviso.dataset.listo = '1';
   window.addEventListener('offline', alPerderRed);
   window.addEventListener('online', alVolverRed);
+  // Cambio de idioma con el aviso a la vista: idioma.ts ya tradujo los textos ocultos; se vuelve a pintar.
+  document.addEventListener(EVENTO_IDIOMA, () => {
+    if (!aviso.hidden) pintar(aviso.dataset.estado === 'sin-red' ? 'sin-red' : 'recuperada');
+  });
   aviso.addEventListener('pointerenter', pausar);
   aviso.addEventListener('pointerleave', reanudar);
   aviso.addEventListener('focusin', pausar);

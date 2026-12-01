@@ -2,9 +2,9 @@
 // Cabecera pública (01-catalogo, 02-detalle, 10-verificar): logo, 3 enlaces y la cuenta.
 // Ley de Hick: aquí no hay botón amarillo; la acción principal es la de cada página.
 // Sin sesión: "Iniciar sesión" (enlace) y "Crear cuenta" (secundario). Con sesión: "Ir a mi Inicio".
-// Act. 17: selector de idioma ("Idioma": Español / Quechua) antes de la cuenta; textos con data-i18n.
+// Act. 17: selector de idioma antes de la cuenta; textos con data-i18n.
 // Act. 18: interruptor "Alto contraste" junto al selector de idioma.
-// El selector de idioma es un menú desplegable ("Idioma: Español ▾" → Español / Quechua, menuitemradio).
+// El selector de idioma es un menú desplegable ("Idioma: Español ▾" / "Simi: Runasimi ▾" → Español / Runasimi (quechua), menuitemradio).
 // Al activar Alto contraste nada se mueve: los bordes se dibujan con box-shadow inset (contraste.css) y
 // el font-weight de la cabecera no cambia entre modos.
 import Logo from './Logo.astro';
@@ -50,20 +50,20 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     </ul>
   </nav>
   <div class="cabecera-publica__cuenta">
-    <!-- Menú desplegable de idioma: un botón "Idioma: Español ▾" y la lista Español / Quechua (menuitemradio).
-         "Idioma" y los nombres "Español" / "Quechua" son iguales en los dos idiomas: no cambian con el selector. -->
+    <!-- Menú desplegable de idioma: el botón va en el idioma actual ("Idioma: Español" / "Simi: Runasimi") y
+         cada opción en su propia lengua ("Español" / "Runasimi (quechua)", con su lang): no cambian con el selector. -->
     <div class="idioma" data-selector-idioma>
       <button
         type="button"
         class="idioma__boton"
         id="idioma-boton"
-        lang="es"
+        lang={idioma}
         aria-haspopup="menu"
         aria-expanded="false"
         aria-controls="idioma-menu"
         data-idioma-boton
       >
-        <span>{tBase(idioma, 'idioma.etiqueta')}: <span data-idioma-actual>{tBase(idioma, `idioma.${idioma}`)}</span></span>
+        <span data-idioma-actual>{tBase(idioma, 'idioma.boton')}</span>
         <span class="idioma__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
       </button>
       <ul class="idioma__menu" id="idioma-menu" role="menu" aria-labelledby="idioma-boton" hidden data-idioma-menu>
@@ -78,7 +78,7 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
               data-idioma-opcion={i}
             >
               <span class="idioma__check" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
-              {tBase(i, `idioma.${i}`)}
+              {tBase(i, 'idioma.nombre')}
             </li>
           ))
         }

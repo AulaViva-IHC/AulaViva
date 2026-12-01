@@ -9,7 +9,9 @@
 import Icono from './Icono.astro';
 import { traductor } from '../i18n';
 
-const t = traductor(Astro.locals.idioma ?? 'es', Astro.locals.estres ?? false);
+// lang propio: el aviso sale también en las páginas que siguen en español.
+const idioma = Astro.locals.idioma ?? 'es';
+const t = traductor(idioma, Astro.locals.estres ?? false);
 const textos = [
   'sinRedTitulo',
   'sinRedTexto',
@@ -21,7 +23,7 @@ const textos = [
 ] as const;
 ---
 
-<div class="conexion" data-conexion data-estado="sin-red" hidden>
+<div class="conexion" lang={idioma} data-i18n-lang data-conexion data-estado="sin-red" hidden>
   <div class="conexion__caja">
     <span class="conexion__icono conexion__icono--sin-red"><Icono nombre="sin-conexion" tamano={20} /></span>
     <span class="conexion__icono conexion__icono--recuperada"><Icono nombre="check" tamano={20} /></span>

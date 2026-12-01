@@ -110,7 +110,7 @@ export interface Curso {
   titulo: string;
   resumen: string;
   descripcion: string;
-  /** Resumen y descripción en quechua (db/03_cursos_quechua.sql); el título se queda igual. null si el curso no los tiene. */
+  /** Título, resumen y descripción en quechua (db/03 y db/04). null si el curso no tiene ninguno. */
   qu: TextosQuechua | null;
   sobre: string;
   aprenderas: string[];
@@ -145,12 +145,13 @@ interface PreguntaInterna extends Pregunta {
   correcta: number;
 }
 
-/** Textos del curso en quechua. El título NO se traduce: es el original en los dos idiomas (lang="es").
+/** Textos del curso en quechua (titulo_qu, resumen_qu, descripcion_qu). El título sí se traduce; los nombres
+    propios (Python, Figma…) ya vienen igual en titulo_qu. Un campo en null → se muestra el original con lang="es".
     Los módulos y las clases siguen en español. */
 export interface TextosQuechua {
-  titulo: string;
-  resumen: string;
-  descripcion: string;
+  titulo: string | null;
+  resumen: string | null;
+  descripcion: string | null;
 }
 
 /** Lo que muestra una tarjeta del catálogo. */
@@ -159,8 +160,8 @@ export interface CursoResumen {
   slug: string;
   titulo: string;
   resumen: string;
-  /** Versión en quechua (título original + resumen en quechua), o null si no hay. */
-  qu: { titulo: string; resumen: string } | null;
+  /** Título y resumen en quechua (cada uno puede faltar), o null si no hay ninguno. */
+  qu: { titulo: string | null; resumen: string | null } | null;
   categoria: Categoria;
   nivel: Nivel;
   horas: number;
@@ -385,11 +386,11 @@ export async function registrosRechazadosRecientes(ip: string, desde: Date): Pro
 
 const aClase = (f: Fila): Clase => ({ id: f.id, codigo: f.codigo, titulo: f.titulo, duracionMin: f.duracion_min });
 
-/** Versión en quechua si el curso tiene resumen_qu y descripcion_qu; el título se queda en el original. */
+/** Versión en quechua: titulo_qu, resumen_qu y descripcion_qu (vacío → null). null si no tiene ninguno. */
 function textosQuechua(c: Fila): TextosQuechua | null {
-  const resumen = (c.resumen_qu as string | null)?.trim();
-  const descripcion = (c.descripcion_qu as string | null)?.trim();
-  return resumen && descripcion ? { titulo: c.titulo, resumen, descripcion } : null;
+  const texto = (v: unknown) => (v as string | null)?.trim() || null;
+  const qu = { titulo: texto(c.titulo_qu), resumen: texto(c.resumen_qu), descripcion: texto(c.descripcion_qu) };
+  return qu.titulo || qu.resumen || qu.descripcion ? qu : null;
 }
 
 /**
@@ -398,7 +399,7 @@ function textosQuechua(c: Fila): TextosQuechua | null {
  */
 async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Curso[]> {
   const cursos = await filas(
-    `SELECT c.id, c.slug, c.titulo, c.resumen, c.descripcion, c.resumen_qu, c.descripcion_qu,
+    `SELECT c.id, c.slug, c.titulo, c.titulo_qu, c.resumen, c.descripcion, c.resumen_qu, c.descripcion_qu,
             cat.slug AS categoria, c.nivel, c.horas, c.precio,
             c.etiqueta, c.color, c.icono, c.instructor, ${COLUMNAS_EVALUACION}
        FROM cursos c
@@ -470,7 +471,7 @@ function clasesDe(curso: Curso): Clase[] {
 
 function aResumen(c: Curso): CursoResumen {
   const buscable = normalizarBusqueda(
-    // También se encuentra por su resumen en quechua.
+    // También se encuentra por su título y resumen en quechua.
     [c.titulo, c.resumen, c.qu?.titulo ?? '', c.qu?.resumen ?? '', ...c.temas, ...clasesDe(c).map((cl) => cl.titulo)].join(' · '),
   );
   return {

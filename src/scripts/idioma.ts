@@ -122,10 +122,11 @@ export function iniciarSelector(grupo: HTMLElement): void {
     cerrar(true);
     if (!esIdioma(elegido) || opcion.getAttribute('aria-checked') === 'true') return;
     for (const o of opciones) o.setAttribute('aria-checked', String(o === opcion));
-    if (actual) actual.textContent = t(elegido, `idioma.${elegido}`);
+    // El botón pasa al idioma elegido: "Idioma: Español" / "Simi: Runasimi"
+    if (actual) actual.textContent = t(elegido, 'idioma.boton');
+    boton!.lang = elegido;
     cambiarIdioma(elegido);
-    // "Idioma: Quechua" / "Idioma: Español"
-    retroalimentar(boton!, 'exito', `${t(elegido, 'idioma.etiqueta')}: ${t(elegido, `idioma.${elegido}`)}`);
+    retroalimentar(boton!, 'exito', t(elegido, 'idioma.boton'));
     await esperar(ESPERA_EXITO_MS);
     ponerEstado(boton!, 'normal');
   }

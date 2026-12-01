@@ -119,7 +119,14 @@ const k = (clave: string) => (i18n ? clave : undefined);
   <!-- Vacío: ningún curso con estos filtros (el script pone el título y el texto en el idioma actual) -->
   <div class="catalogo__vacio" data-region="vacio" hidden>
     <EstadoVacio titulo={t('catalogo.vacioTitulo')} texto={t('catalogo.vacioTexto')} icono="buscar">
-      <Boton variante={destacadoPrincipal ? 'principal' : 'secundario'} data-limpiar>
+      <Boton
+        variante={destacadoPrincipal ? 'principal' : 'secundario'}
+        textoCargando={t('catalogo.limpiando')}
+        claveCargando={k('catalogo.limpiando')}
+        textoExito={t('catalogo.limpio')}
+        claveExito={k('catalogo.limpio')}
+        data-limpiar
+      >
         <Icono nombre="reintentar" tamano={18} />
         <span data-i18n={k('catalogo.limpiar')}>{t('catalogo.limpiar')}</span>
       </Boton>

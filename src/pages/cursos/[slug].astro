@@ -77,10 +77,14 @@ const esEstudiante = usuario?.rol === 'estudiante';
 // Act. 23: curso deshabilitado → "Este curso ya no acepta inscripciones" (qué pasó, por qué y qué hacer).
 const t = traductor(Astro.locals.idioma, Astro.locals.estres);
 const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
-// Descripción en quechua si el curso la tiene (db/03_cursos_quechua.sql); el título se queda en el original (lang="es").
+// Título y descripción en quechua si el curso los tiene (db/04_titulos_quechua.sql y db/03_cursos_quechua.sql);
+// si falta alguno, ese texto queda en el original con lang="es".
 // Con el selector de idioma cambia al instante (data-texto-es / data-texto-qu, scripts/idioma.ts).
-const enQuechua = Astro.locals.idioma === 'qu' && !!curso?.qu;
-const descripcion = { texto: enQuechua ? curso!.qu!.descripcion : (curso?.descripcion ?? ''), lang: enQuechua ? 'qu' : 'es' };
+const enQuechua = Astro.locals.idioma === 'qu';
+const textoEn = (es: string, qu: string | null | undefined) =>
+  enQuechua && qu ? { texto: qu, lang: 'qu' } : { texto: es, lang: 'es' };
+const tituloCurso = textoEn(curso?.titulo ?? '', curso?.qu?.titulo);
+const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
 ---
 
 <Marco {...(propsMarco as any)}>
@@ -113,7 +117,7 @@ const descripcion = { texto: enQuechua ? curso!.qu!.descripcion : (curso?.descri
               <ol class="migas">
                 <li><a href="/catalogo">Cursos</a></li>
                 <li><a href={`/catalogo?categoria=${curso.categoria}`}>{categoria?.texto}</a></li>
-                <li><span aria-current="page">{curso.titulo}</span></li>
+                <li><span aria-current="page" lang={tituloCurso.lang} data-texto-es={curso.titulo} data-texto-qu={curso.qu?.titulo}>{tituloCurso.texto}</span></li>
               </ol>
             </nav>
             <div class="detalle__etiquetas">
@@ -121,7 +125,7 @@ const descripcion = { texto: enQuechua ? curso!.qu!.descripcion : (curso?.descri
               {curso.etiqueta === 'nuevo' && <Badge tono="nuevo">Nuevo</Badge>}
               <Badge tono="lila">Nivel {nivel}</Badge>
             </div>
-            <h1 class="detalle__titulo" id="curso-titulo" lang="es">{curso.titulo}</h1>
+            <h1 class="detalle__titulo" id="curso-titulo" lang={tituloCurso.lang} data-texto-es={curso.titulo} data-texto-qu={curso.qu?.titulo}>{tituloCurso.texto}</h1>
             <p class="detalle__bajada" lang={descripcion.lang} data-texto-es={curso.descripcion} data-texto-qu={curso.qu?.descripcion}>{descripcion.texto}</p>
             <ul class="hechos">
               {hechos.map((h) => (
