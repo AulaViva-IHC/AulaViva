@@ -592,7 +592,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
     gap: var(--e2);
     min-height: var(--alto-control);
     padding: 0 12px;
-    border: 2px solid transparent;
+    border: 2px solid var(--borde-control);
     border-radius: var(--radio-control);
     background: var(--paper);
     color: var(--indigo3);
@@ -684,7 +684,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
   }
   .modulos :global(.alternar:hover),
   .preguntas :global(.alternar:hover) {
-    background: rgb(23 21 59 / 0.04);
+    background: var(--tinte-1);
   }
   .modulos :global(.alternar:active),
   .preguntas :global(.alternar:active) {
@@ -743,7 +743,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
     height: 40px;
     border-radius: var(--radio-control);
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
     font-weight: 800;
   }
   .modulos :global(.asa),
@@ -763,7 +763,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
   }
   .modulos :global(.asa:hover),
   .preguntas :global(.asa:hover) {
-    background: rgb(23 21 59 / 0.06);
+    background: var(--tinte-2);
     color: var(--ink);
   }
   .modulos :global(.asa:active) {
@@ -851,7 +851,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
     gap: 12px;
     min-height: 56px;
     padding: 0 var(--e3);
-    border: 2px solid transparent;
+    border: 2px solid var(--borde-control);
     border-radius: var(--radio-control);
     background: var(--white); /* dentro de la región gris */
     transition: background-color var(--t-rapido) ease-out;
@@ -1179,11 +1179,11 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
   }
   .lista-preguntas :global([data-estado='lista'] .cuadro) {
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .lista-preguntas :global([data-estado='editando'] .cuadro) {
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--tinta);
   }
   .lista-preguntas :global([data-estado='incompleta'] .cuadro) {
     background: var(--org-t);

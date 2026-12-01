@@ -69,7 +69,7 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
             <span data-vista-anulado-texto></span>
           </p>
           <figure class="certificado" data-certificado>
-            <div class="certificado__hoja">
+            <div class="certificado__hoja siempre-claro">
               <div class="certificado__cabeza">
                 <span class="certificado__logo">
                   <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -282,7 +282,7 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
     width: 56px;
     height: 56px;
     border-radius: var(--radio-control);
-    color: var(--white);
+    color: var(--blanco);
   }
   .lista :global(.obtenido__textos) {
     display: flex;
@@ -365,7 +365,7 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
     gap: 1.6cqw;
     padding: 5cqw 6cqw 4.5cqw;
     border-radius: 2px;
-    background: #fbfaf6; /* mismo papel que el PDF; Act. 18: sin la trama de cuadrícula */
+    background: var(--papel); /* mismo papel que el PDF; Act. 18: sin la trama de cuadrícula; siempre claro */
     color: var(--ink);
     text-align: center;
     overflow: hidden;
@@ -483,7 +483,7 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
     padding: 1cqw 6cqw;
     border-radius: var(--radio-control);
     background: var(--red);
-    color: var(--white);
+    color: var(--sobre-fuerte);
     font-size: max(1.25rem, 5cqw);
     font-weight: 800;
     letter-spacing: 0.1em;

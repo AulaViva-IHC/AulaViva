@@ -103,12 +103,12 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
           <circle class="ilustracion__punto ilustracion__punto--lila" cx="240" cy="150" r="8" />
           <circle class="ilustracion__punto ilustracion__punto--amarillo" cx="430" cy="140" r="4" />
         </svg>
-        <span class="chip chip--m1"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 1</span>
-        <span class="chip chip--m4"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 4</span>
-        <span class="chip chip--cert" data-i18n="ilustracion.certificado">{t('ilustracion.certificado')}</span>
+        <span class="chip chip--m1 siempre-claro"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 1</span>
+        <span class="chip chip--m4 siempre-claro"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 4</span>
+        <span class="chip chip--cert siempre-claro" data-i18n="ilustracion.certificado">{t('ilustracion.certificado')}</span>
         <span class="ilustracion__check"><Icono nombre="check" tamano={22} /></span>
         <!-- Genérico a propósito ("Tu nombre", sin código): no debe parecer un certificado real -->
-        <div class="mini-cert">
+        <div class="mini-cert siempre-claro">
           <span class="mini-cert__cinta"></span>
           <span class="mini-cert__ceja" data-i18n="ilustracion.aprobacion">{t('ilustracion.aprobacion')}</span>
           <span class="mini-cert__nombre" data-i18n="ilustracion.nombre">{t('ilustracion.nombre')}</span>
@@ -216,7 +216,7 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     min-height: 480px;
     padding: var(--e6) var(--e7) 104px;
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .heroe__texto {
     display: flex;
@@ -283,7 +283,7 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     stroke-width: 1.5;
   }
   .monte--atras {
-    fill: #221d63;
+    fill: var(--ilus-monte);
   }
   .ilustracion__ruta {
     fill: none;
@@ -293,7 +293,7 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     stroke-linecap: round;
   }
   .ilustracion__punto--amarillo { fill: var(--yellow); }
-  .ilustracion__punto--lila { fill: #d9ccf7; }
+  .ilustracion__punto--lila { fill: var(--ilus-lila); }
   /* Chips: ancho según el texto (sin ancho fijo) y hasta 2 líneas si no caben */
   .chip {
     position: absolute;
@@ -333,8 +333,8 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     width: 44%;
     padding: 18px 16px 14px;
     border-radius: 4px;
-    background: #fbfaf6;
-    color: var(--ink);
+    background: var(--papel);
+    color: var(--ink); /* .siempre-claro: tinta oscura en todos los temas */
     transform: rotate(-5deg);
   }
   .mini-cert__cinta {
@@ -359,7 +359,7 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
   .mini-cert__raya {
     height: 4px;
     border-radius: 2px;
-    background: #dcdbe8;
+    background: var(--papel-raya);
   }
   .mini-cert__raya--corta {
     width: 60%;
@@ -538,7 +538,7 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     height: 64px;
     border-radius: 50%;
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .paso-cert__texto {
     font-weight: 700;

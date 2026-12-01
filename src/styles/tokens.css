@@ -1,5 +1,10 @@
-/* AulaViva · Tokens del sistema de diseño (CLAUDE.md §4) */
-:root {
+/* AulaViva · Tokens del sistema de diseño (CLAUDE.md §4)
+   Temas (menú "Tema", <html data-tema>): Claro (este bloque), Oscuro (bloque [data-tema='oscuro'] de abajo)
+   y Alto contraste (src/styles/contraste.css). Los componentes solo usan tokens: ningún color suelto.
+   .siempre-claro vuelve a declarar los colores claros dentro de un elemento (mini certificado, chips de la
+   ilustración y vista previa del certificado): conservan fondo claro y texto oscuro en cualquier tema. */
+:root,
+.siempre-claro {
   /* Color */
   --ink: #17153b;
   --ink2: #4b4a63;
@@ -25,6 +30,32 @@
   --grn: #166534;
   --borde-suave: #f4f4f8; /* contorno de 1 px de paneles flotantes (menús) */
 
+  /* Fijos: no cambian con el tema */
+  --blanco: #ffffff; /* texto e iconos sobre las franjas índigo (.oscuro, .lateral) */
+  --tinta: #17153b;  /* texto sobre amarillo (botón principal, insignias) y sobre las piezas siempre claras */
+  --papel: #fbfaf6;      /* papel del certificado (el mismo del PDF) */
+  --papel-raya: #dcdbe8; /* rayas del mini certificado */
+  --ilus-monte: #221d63; /* monte del fondo de la ilustración (sobre la franja índigo) */
+  --ilus-lila: #d9ccf7;  /* punto lila de la ilustración */
+
+  /* Semánticos (cambian con el tema) */
+  --sobre-fuerte: #ffffff;      /* texto sobre rellenos fuertes: --red, --grn, --indigo3, --ink2 */
+  --indigo-texto: #1b1750;      /* texto índigo sobre lila o selección (números de módulo, etiqueta PDF) */
+  --borde-control: transparent; /* §5: campos con relleno y sin borde en claro; en oscuro, borde de 3:1 */
+  --borde-campo: #7f7d99;       /* campo sobre el fondo gris de la app (buscador del admin): 3,6:1 */
+  --sk-brillo: #e9e9f1;         /* brillo que recorre el skeleton */
+  --tinte-1: rgb(23 21 59 / 0.04); /* realce muy suave sobre superficie (hover de filas) */
+  --tinte-2: rgb(23 21 59 / 0.06);
+  /* Elevación (solo como respuesta a la interacción) */
+  --sombra-1: 0 1px 2px rgb(23 21 59 / 0.08);
+  --sombra-2: 0 4px 12px rgb(23 21 59 / 0.16);
+  /* Foco: anillo índigo de 4 px */
+  --anillo: 0 0 0 4px var(--indigo-t);
+  --foco: var(--indigo3);
+  color-scheme: light;
+}
+
+:root {
   /* Tipografía: tamaño / alto de línea */
   --fuente: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --t-display: 3.5rem;   --lh-display: 4rem;     /* 56/64 */
@@ -48,13 +79,7 @@
   --radio-control: 6px;
   --radio-tarjeta: 8px;
 
-  /* Elevación (solo como respuesta a la interacción) */
-  --sombra-1: 0 1px 2px rgb(23 21 59 / 0.08);
-  --sombra-2: 0 4px 12px rgb(23 21 59 / 0.16);
 
-  /* Foco: anillo índigo de 4 px */
-  --anillo: 0 0 0 4px var(--indigo-t);
-  --foco: var(--indigo3);
 
   /* Tiempos del bucle perceptual */
   --t-instante: 40ms; /* pulsar */
@@ -66,4 +91,45 @@
   --curva-entrada: cubic-bezier(0.2, 0.8, 0.2, 1);
   --curva-salida: cubic-bezier(0.4, 0, 1, 1);
   --curva-estandar: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Tema oscuro ─────────────────────────────────────────────────────────────────────
+   Contrastes medidos (WCAG 2.2 AA): texto ≥ 4,5:1 y bordes de controles y foco ≥ 3:1.
+     ink #eceaf8 · 15,8:1 sobre el fondo y 14,1:1 sobre superficie; ink2 #c4c2dc · 9,6:1; ink3 #a19fbd · 6,5:1
+     acento #a9a3ff · 7,5:1 sobre superficie y 5,9:1 sobre la selección; estados ≥ 9:1 sobre su región
+     borde de campo #7a77a3 · 4,0:1 sobre superficie y 4,5:1 sobre el fondo
+   El botón amarillo conserva el texto oscuro (--tinta, 12:1) y las franjas índigo el texto blanco (14:1). */
+:root[data-tema='oscuro'] {
+  --ink: #eceaf8;
+  --ink2: #c4c2dc;
+  --ink3: #a19fbd;
+  --paper: #100f26;   /* fondo */
+  --white: #1b1a3a;   /* superficies y tarjetas */
+  --indigo: #1a1749;  /* franjas y barra lateral */
+  --indigo2: #2a2477;
+  --indigo3: #a9a3ff; /* acento, enlaces y selección */
+  --indigo-t: #2b2862; /* fondo de selección y hover */
+  --yellow-t: #3a3214;
+  --mint: #1d3b39;
+  --mint-d: #24504c;
+  --lila: #332d66;
+  --red-t: #3b1a24;
+  --red: #ffb4b4;
+  --org-t: #3a2614;
+  --org: #ffc58a;
+  --grn-t: #123321;
+  --grn: #8ee6a8;
+  --borde-suave: #2c2a55;
+  --sobre-fuerte: #17153b;
+  --indigo-texto: #d4d0ff;
+  --borde-control: #7a77a3;
+  --borde-campo: #7a77a3;
+  --sk-brillo: #26244d;
+  --tinte-1: rgb(255 255 255 / 0.04);
+  --tinte-2: rgb(255 255 255 / 0.07);
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sombra-2: 0 4px 12px rgb(0 0 0 / 0.5);
+  --anillo: 0 0 0 4px var(--indigo-t);
+  --foco: var(--indigo3);
+  color-scheme: dark;
 }

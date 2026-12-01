@@ -16,7 +16,8 @@
    componente (igual que una hoja de estilo de usuario). */
 
 /* ─── 1. Tokens: pasteles → blanco; textos y estados ≥ 7:1 ─────────────────────────── */
-:root[data-tema='contraste'] {
+:root[data-tema='contraste'],
+:root[data-tema='contraste'] .siempre-claro {
   --ink: #000000;      /* 21:1 sobre blanco */
   --ink2: #1b1750;     /* 16,3:1 */
   --ink3: #1b1750;

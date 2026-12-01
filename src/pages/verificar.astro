@@ -102,11 +102,11 @@ const propsMarco = usuario
           <div class="escaner__ilustracion" data-ilustracion aria-hidden="true">
             <svg viewBox="0 0 21 21" class="escaner__qr" focusable="false">
               <path
-                fill="#17153B"
+                class="qr__modulo"
                 d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM8 0h1v2H8zM10 1h2v1h-2zM9 3h3v1H9zM8 5h2v2H8zM11 5h1v3h-1zM8 8h5v1H8zM14 8h2v1h-2zM17 8h4v1h-4zM0 8h2v1H0zM3 8h3v1H3zM1 10h3v1H1zM5 9h2v3H5zM8 10h1v3H8zM10 10h3v1h-3zM14 10h1v2h-1zM16 10h3v1h-3zM20 10h1v3h-1zM10 12h2v2h-2zM13 13h3v1h-3zM17 12h2v2h-2zM8 14h1v3H8zM10 15h3v1h-3zM14 15h1v2h-1zM16 15h2v2h-2zM19 15h2v1h-2zM9 18h2v3H9zM12 17h2v2h-2zM15 18h3v1h-3zM19 18h2v3h-2zM12 20h3v1h-3zM16 20h2v1h-2z"
               ></path>
-              <path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path>
-              <path fill="#17153B" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"></path>
+              <path class="qr__hueco" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path>
+              <path class="qr__modulo" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"></path>
             </svg>
           </div>
           <video class="escaner__video" playsinline muted data-video hidden aria-label="Vista de la cámara"></video>
@@ -199,7 +199,7 @@ const propsMarco = usuario
     gap: var(--e3);
     padding: var(--e6) var(--e4) 128px;
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
     text-align: center;
   }
   .heroe__titulo {
@@ -319,6 +319,13 @@ const propsMarco = usuario
     height: 100%;
     shape-rendering: crispEdges;
   }
+  /* QR decorativo con tokens: tinta sobre superficie en claro; en oscuro se invierte (módulos claros) */
+  .qr__modulo {
+    fill: var(--ink);
+  }
+  .qr__hueco {
+    fill: var(--white);
+  }
   .escaner__video {
     width: 184px;
     height: 184px;
@@ -415,7 +422,7 @@ const propsMarco = usuario
     border-radius: 50%;
     background: var(--grn);
     box-shadow: 0 0 0 14px rgb(22 101 52 / 0.18);
-    color: var(--white);
+    color: var(--sobre-fuerte);
   }
   .veredicto__cuerpo {
     display: flex;

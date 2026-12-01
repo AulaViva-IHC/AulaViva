@@ -63,7 +63,7 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--paper) 30%, #e9e9f1 50%, var(--paper) 70%);
+  background: linear-gradient(90deg, var(--paper) 30%, var(--sk-brillo) 50%, var(--paper) 70%);
   background-size: 300% 100%;
   animation: brillo 1.4s ease-in-out infinite;
 }
