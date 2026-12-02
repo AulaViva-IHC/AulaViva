@@ -66,10 +66,25 @@ export function aplicarIdioma(idioma: Idioma, raiz: ParentNode = document): void
   }
 }
 
+/**
+ * ¿Esta página puede cambiar al idioma `idioma` sin recargar? Solo las marcadas por completo con data-i18n
+ * (las que pasan claveTitulo a Publico: portada, 404, 500) y, si es quechua, solo las que tienen quechua.
+ * Las demás se recargan: el servidor ya las pinta en el idioma nuevo (cookie) y no queda nada a medias.
+ */
+function cambiaEnVivo(idioma: Idioma): boolean {
+  const html = document.documentElement;
+  return Boolean(html.dataset.i18nTitulo) && (idioma !== 'qu' || html.dataset.quechua !== undefined);
+}
+
 export function cambiarIdioma(idioma: Idioma): void {
   const html = document.documentElement;
   html.dataset.idioma = idioma;
   document.cookie = `${COOKIE_IDIOMA}=${idioma}; Max-Age=${UN_ANO_S}; Path=/; SameSite=Lax`;
+  if (!cambiaEnVivo(idioma)) {
+    window.location.reload();
+    return;
+  }
+  html.dataset.idiomaUi = idioma;
 
   aplicarIdioma(idioma);
   for (const plantilla of document.querySelectorAll('template')) aplicarIdioma(idioma, plantilla.content);
@@ -97,6 +112,7 @@ export function iniciarSelector(grupo: HTMLElement): void {
     if (actual) actual.textContent = t(elegido, 'idioma.boton');
     boton.lang = elegido;
     cambiarIdioma(elegido);
+    if (!cambiaEnVivo(elegido)) return; // la página se recarga ya traducida
     retroalimentar(boton, 'exito', t(elegido, 'idioma.boton'));
     await esperar(ESPERA_EXITO_MS);
     ponerEstado(boton, 'normal');

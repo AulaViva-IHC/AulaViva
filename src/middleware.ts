@@ -3,8 +3,9 @@ import { defineMiddleware } from 'astro:middleware';
 import { usuarioDeCookie } from './lib/sesiones';
 import { destinoPorRol } from './lib/auth';
 import { buscarUsuarioPorId } from './lib/repositorio';
-import { COOKIE_IDIOMA, IDIOMA_POR_DEFECTO, esIdioma } from './i18n';
+import { COOKIE_IDIOMA, IDIOMA_POR_DEFECTO, esIdioma, idiomaDeInterfaz } from './i18n';
 import { COOKIE_TEMA, temaDeCookies } from './lib/tema';
+import { conContexto } from './lib/contexto';
 
 // Páginas que exigen sesión (las APIs privadas revisan la sesión por su cuenta y responden 401).
 const PRIVADAS = ['/inicio', '/mis-cursos', '/certificados', '/clase', '/evaluacion', '/resultado', '/notificaciones', '/actividad-14', '/actividad-16', '/admin'];
@@ -52,8 +53,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Así el servidor pinta la página ya traducida y no hay parpadeo al cargar.
   const idioma = context.cookies.get(COOKIE_IDIOMA)?.value;
   context.locals.idioma = esIdioma(idioma) ? idioma : IDIOMA_POR_DEFECTO;
+  // Idioma de la interfaz de esta pantalla: el inglés en toda la app; el quechua solo donde hay traducción
+  // (en las demás pantallas la interfaz sale en español y los datos de los cursos siguen en quechua).
+  context.locals.idiomaUI = idiomaDeInterfaz(context.locals.idioma, pathname);
   // Prueba de estrés de traducciones (solo desarrollo): ?i18n=estres alarga cada texto un 35 %.
   context.locals.estres = import.meta.env.DEV && searchParams.get('i18n') === 'estres';
+  // El repositorio lee el idioma de este contexto (títulos de cursos y avisos ya localizados; lib/contexto.ts).
+  const contexto = { idioma: context.locals.idioma, idiomaUI: context.locals.idiomaUI };
 
   // Tema (Claro / Oscuro / Alto contraste) desde la cookie que guarda el menú "Tema". Así el servidor pinta
   // <html data-tema> y no hay parpadeo. Sin cookie decide el sistema (script en línea de Publico.astro).
@@ -71,11 +77,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (empiezaCon(pathname, '/admin') && usuario.rol !== 'admin') {
       return context.redirect('/inicio');
     }
-    const respuesta = await next();
+    const respuesta = await conContexto(contexto, () => next());
     // Las páginas privadas no deben quedar en la caché del navegador.
     respuesta.headers.set('Cache-Control', 'no-store');
     return respuesta;
   }
 
-  return next();
+  return conContexto(contexto, () => next());
 });

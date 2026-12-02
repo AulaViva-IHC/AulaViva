@@ -4,8 +4,9 @@
 // Solo para estudiantes inscritos en el curso de la clase.
 import type { APIRoute } from 'astro';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { avanceEnCurso, claseConCurso } from '../../../../lib/repositorio';
+import { avanceEnCurso, claseConCurso, tituloDeCurso } from '../../../../lib/repositorio';
 import { json } from '../../../../lib/respuestas';
+import { LOCALE, t } from '../../../../i18n';
 
 const INDIGO = rgb(0x1b / 255, 0x17 / 255, 0x50 / 255);
 const TINTA = rgb(0x17 / 255, 0x15 / 255, 0x3b / 255);
@@ -33,31 +34,34 @@ export const GET: APIRoute = async ({ params, locals }) => {
   const datos = await claseConCurso(Number(params.clase));
   if (!datos || !(await avanceEnCurso(usuario.id, datos.curso.id))) return json({ error: 'no-encontrado' }, 404);
   const { curso, modulo, clase } = datos;
-  const archivo = `${curso.slug}-clase-${clase.codigo.replace('.', '-')}`;
+  const idioma = locals.idiomaUI;
+  const tr = (clave: string, v?: Record<string, string | number>) => t(idioma, clave, v);
+  const tituloCurso = tituloDeCurso(curso).titulo;
+  const archivo = `${curso.slug}-${tr('materiales.archivoClase')}-${clase.codigo.replace('.', '-')}`;
 
   if (params.tipo === 'plantilla') {
     const texto = [
-      `AulaViva · ${curso.titulo}`,
-      `Módulo ${modulo.numero}, clase ${clase.codigo}: ${clase.titulo}`,
+      `AulaViva · ${tituloCurso}`,
+      tr('materiales.moduloClaseTitulo', { modulo: modulo.numero, codigo: clase.codigo, titulo: clase.titulo }),
       '',
-      'PLANTILLA DE PRÁCTICA',
+      tr('materiales.plantillaTitulo'),
       '',
-      '1. ¿Qué quiero lograr con esta práctica?',
+      tr('materiales.p1'),
       '   ______________________________________________',
-      '2. Pasos que seguí:',
+      tr('materiales.p2'),
       '   a) ____________________________________________',
       '   b) ____________________________________________',
       '   c) ____________________________________________',
-      '3. ¿Qué me costó y cómo lo resolví?',
+      tr('materiales.p3'),
       '   ______________________________________________',
-      '4. Una idea para aplicarlo en mi proyecto:',
+      tr('materiales.p4'),
       '   ______________________________________________',
       '',
     ].join('\r\n');
     return new Response('﻿' + texto, {
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${archivo}-plantilla.txt"`,
+        'Content-Disposition': `attachment; filename="${archivo}-${tr('materiales.archivoPlantilla')}.txt"`,
         'Cache-Control': 'private, max-age=300',
       },
     });
@@ -66,30 +70,24 @@ export const GET: APIRoute = async ({ params, locals }) => {
   if (params.tipo !== 'guia') return json({ error: 'no-encontrado' }, 404);
 
   const pdf = await PDFDocument.create();
-  pdf.setTitle(seguro(`Guía: ${clase.titulo}`));
+  pdf.setTitle(seguro(tr('materiales.guia', { clase: clase.titulo })));
   pdf.setAuthor('AulaViva');
-  pdf.setLanguage('es-PE');
+  pdf.setLanguage(LOCALE[idioma]);
   const pagina = pdf.addPage([595, 842]); // A4
   const negrita = await pdf.embedFont(StandardFonts.HelveticaBold);
   const normal = await pdf.embedFont(StandardFonts.Helvetica);
   pagina.drawRectangle({ x: 0, y: 762, width: 595, height: 80, color: INDIGO });
   pagina.drawText('AulaViva', { x: 48, y: 792, size: 22, font: negrita, color: rgb(1, 1, 1) });
-  pagina.drawText(seguro(curso.titulo), { x: 48, y: 772, size: 11, font: normal, color: rgb(1, 1, 1) });
-  pagina.drawText(seguro(`Módulo ${modulo.numero}, clase ${clase.codigo}`), { x: 48, y: 712, size: 12, font: normal, color: GRIS });
+  pagina.drawText(seguro(tituloCurso), { x: 48, y: 772, size: 11, font: normal, color: rgb(1, 1, 1) });
+  pagina.drawText(seguro(tr('materiales.moduloClase', { modulo: modulo.numero, codigo: clase.codigo })), { x: 48, y: 712, size: 12, font: normal, color: GRIS });
   let y = 684;
   for (const l of partirLineas(seguro(clase.titulo), 40)) {
     pagina.drawText(l, { x: 48, y, size: 24, font: negrita, color: TINTA });
     y -= 30;
   }
   y -= 10;
-  const puntos = [
-    'Mira el video completo con subtítulos; puedes pausarlo cuando quieras.',
-    'Anota las dos ideas que te parezcan más útiles.',
-    'Resuelve la plantilla de práctica de esta clase.',
-    'Marca la clase como completada para guardar tu avance.',
-    'Cuando completes el 100 % de las clases se habilita la evaluación final (nota mínima 14/20, 3 intentos).',
-  ];
-  pagina.drawText('Cómo aprovechar esta clase', { x: 48, y, size: 14, font: negrita, color: TINTA });
+  const puntos = [1, 2, 3, 4, 5].map((n) => tr(`materiales.puntos.${n}`));
+  pagina.drawText(seguro(tr('materiales.aprovechar')), { x: 48, y, size: 14, font: negrita, color: TINTA });
   y -= 26;
   puntos.forEach((p, i) => {
     for (const [k, l] of partirLineas(seguro(p), 80).entries()) {
@@ -98,12 +96,12 @@ export const GET: APIRoute = async ({ params, locals }) => {
     }
     y -= 6;
   });
-  pagina.drawText('Material de muestra del proyecto AulaViva (UNAMBA, 2026).', { x: 48, y: 48, size: 9, font: normal, color: GRIS });
+  pagina.drawText(seguro(tr('materiales.pie')), { x: 48, y: 48, size: 9, font: normal, color: GRIS });
   const bytes = await pdf.save();
   return new Response(bytes as unknown as BodyInit, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="${archivo}-guia.pdf"`,
+      'Content-Disposition': `attachment; filename="${archivo}-${tr('materiales.archivoGuia')}.pdf"`,
       'Cache-Control': 'private, max-age=300',
     },
   });

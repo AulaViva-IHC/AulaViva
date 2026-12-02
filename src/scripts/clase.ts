@@ -7,6 +7,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
+import { tx } from './textos';
 
 interface ClaseIndice {
   id: number;
@@ -57,8 +58,14 @@ function iniciar(raiz: HTMLElement): void {
   };
 
   // ─── Pintar progreso e índice ─────────────────────────────────────
+  /** Módulos y clases son contenido en español: lang="es" si la interfaz no lo es. */
+  const conLangEs = (el: HTMLElement) => {
+    if (document.documentElement.lang !== 'es') el.lang = 'es';
+    return el;
+  };
+
   function pintarProgreso(i: Indice): void {
-    $<HTMLElement>('[data-progreso-texto]', progreso).textContent = `${i.completadas} de ${i.total} clases, ${i.porcentaje} %`;
+    $<HTMLElement>('[data-progreso-texto]', progreso).textContent = tx('clase.progresoTexto', { completadas: i.completadas, total: i.total, porcentaje: i.porcentaje });
     const barra = $<HTMLElement>('[data-progreso-barra]', progreso);
     void barra.offsetWidth;
     barra.style.width = `${i.porcentaje}%`;
@@ -80,24 +87,24 @@ function iniciar(raiz: HTMLElement): void {
     if (aprobada) {
       el = crear('a', 'evaluacion-i');
       (el as HTMLAnchorElement).href = `/resultado/${cursoId}`;
-      textos.append(crear('span', 'evaluacion-i__titulo', 'Evaluación final'), crear('span', 'evaluacion-i__texto', 'Aprobada. Ver tu resultado y certificado.'));
+      textos.append(crear('span', 'evaluacion-i__titulo', tx('clase.evaluacionFinal')), crear('span', 'evaluacion-i__texto', tx('clase.evaluacionAprobada')));
       el.append(marca('hecha'), textos);
     } else if (habilitada && quedan > 0) {
       el = crear('a', 'evaluacion-i');
       (el as HTMLAnchorElement).href = `/evaluacion/${cursoId}`;
       textos.append(
-        crear('span', 'evaluacion-i__titulo', 'Evaluación final'),
-        crear('span', 'evaluacion-i__texto', `Habilitada: te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`}.`),
+        crear('span', 'evaluacion-i__titulo', tx('clase.evaluacionFinal')),
+        crear('span', 'evaluacion-i__texto', quedan === 1 ? tx('clase.quedaUno') : tx('clase.quedan', { n: quedan })),
       );
       el.append(plantilla('ic-portapapeles', raiz), textos);
     } else {
       el = crear('div', 'evaluacion-i');
       textos.append(
-        crear('span', 'evaluacion-i__titulo', 'Evaluación final'),
+        crear('span', 'evaluacion-i__titulo', tx('clase.evaluacionFinal')),
         crear(
           'span',
           'evaluacion-i__texto',
-          !existe ? 'Este curso aún no tiene evaluación.' : habilitada ? `Usaste tus ${intentosMax} intentos.` : 'Se habilita al completar el 100 %',
+          !existe ? tx('clase.sinEvaluacion') : habilitada ? tx('clase.usaste', { n: intentosMax }) : tx('clase.seHabilita'),
         ),
       );
       el.append(plantilla('ic-candado', raiz), textos);
@@ -107,7 +114,7 @@ function iniciar(raiz: HTMLElement): void {
 
   function pintarIndice(i: Indice): void {
     ultimoIndice = i;
-    $<HTMLElement>('[data-indice-resumen]', indice).textContent = `${i.completadas} de ${i.total} clases completadas`;
+    $<HTMLElement>('[data-indice-resumen]', indice).textContent = tx('clase.completadas', { completadas: i.completadas, total: i.total });
     const abiertos = new Set(
       [...lista.querySelectorAll<HTMLDetailsElement>('details[open]')].map((d) => d.dataset.modulo),
     );
@@ -121,8 +128,8 @@ function iniciar(raiz: HTMLElement): void {
         const resumen = crear('summary', 'modulo-i__resumen');
         resumen.append(
           marca(m.completado ? 'hecha' : 'pendiente'),
-          crear('span', 'clase-i__titulo', `Módulo ${m.numero}: ${m.titulo}`),
-          m.completado ? crear('span', 'modulo-i__estado', 'Completado') : plantilla('ic-chevron', raiz),
+          conLangEs(crear('span', 'clase-i__titulo', `${tx('clase.moduloTitulo', { n: m.numero })}${m.titulo}`)),
+          m.completado ? crear('span', 'modulo-i__estado', tx('clase.completado')) : plantilla('ic-chevron', raiz),
         );
         const ol = crear('ol', 'modulo-i__clases');
         for (const c of m.clases) {
@@ -132,10 +139,10 @@ function iniciar(raiz: HTMLElement): void {
           if (actual) a.setAttribute('aria-current', 'page');
           a.append(
             marca(c.completada ? 'hecha' : actual ? 'actual' : 'pendiente'),
-            crear('span', 'clase-i__titulo', `${c.codigo} ${c.titulo}`),
+            conLangEs(crear('span', 'clase-i__titulo', `${c.codigo} ${c.titulo}`)),
             crear('span', 'clase-i__min', `${c.duracionMin} min`),
           );
-          const estado = crear('span', 'solo-lector', c.completada ? ', completada' : actual ? ', clase actual' : ', pendiente');
+          const estado = crear('span', 'solo-lector', c.completada ? tx('clase.estadoCompletada') : actual ? tx('clase.estadoActual') : tx('clase.estadoPendiente'));
           a.append(estado);
           const li = crear('li');
           li.append(a);
@@ -165,7 +172,7 @@ function iniciar(raiz: HTMLElement): void {
       if (!respuesta.ok) throw new Error('servidor');
       await completarCarga(inicio);
       if (reintento) {
-        retroalimentar(reconectar, 'exito', 'El índice del curso se cargó.');
+        retroalimentar(reconectar, 'exito', tx('clase.indiceCargado'));
         await esperar(ESPERA_EXITO_MS);
         ponerEstado(reconectar, 'normal');
       }
@@ -179,9 +186,9 @@ function iniciar(raiz: HTMLElement): void {
       lista.hidden = true;
       error.hidden = false;
       indice.setAttribute('aria-busy', 'false');
-      $<HTMLElement>('[data-progreso-texto]', progreso).textContent = 'No disponible';
+      $<HTMLElement>('[data-progreso-texto]', progreso).textContent = tx('clase.noDisponibleCorto');
       progreso.setAttribute('aria-busy', 'false');
-      if (reintento) retroalimentar(reconectar, 'error', 'El índice sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.');
+      if (reintento) retroalimentar(reconectar, 'error', tx('clase.indiceSigue'));
       return false;
     }
   }
@@ -199,21 +206,21 @@ function iniciar(raiz: HTMLElement): void {
     const texto = $<HTMLElement>('[data-seguir-texto]', seguir);
     if (i?.evaluacion.aprobada) {
       seguir.href = `/resultado/${cursoId}`;
-      texto.textContent = 'Ver mi resultado';
+      texto.textContent = tx('clase.verResultado');
     } else if (i?.evaluacion.habilitada) {
       seguir.href = `/evaluacion/${cursoId}`;
-      texto.textContent = 'Ir a la evaluación';
+      texto.textContent = tx('clase.irEvaluacion');
     } else if (siguienteApi) {
       seguir.href = `/clase/${siguienteApi.id}`;
       texto.textContent = `Siguiente: ${siguienteApi.codigo}`;
-      seguir.setAttribute('aria-label', `Siguiente clase: ${siguienteApi.codigo} ${siguienteApi.titulo}`);
+      seguir.setAttribute('aria-label', tx('clase.siguienteEtiqueta', { clase: `${siguienteApi.codigo} ${siguienteApi.titulo}` }));
     } else if (raiz.dataset.siguiente) {
       seguir.href = `/clase/${raiz.dataset.siguiente}`;
-      texto.textContent = 'Siguiente clase';
-      seguir.setAttribute('aria-label', `Siguiente clase: ${raiz.dataset.siguienteTexto}`);
+      texto.textContent = tx('clase.siguiente');
+      seguir.setAttribute('aria-label', tx('clase.siguienteEtiqueta', { clase: raiz.dataset.siguienteTexto ?? '' }));
     } else {
       seguir.href = '/mis-cursos';
-      texto.textContent = 'Volver a Mis cursos';
+      texto.textContent = tx('clase.volverMisCursos');
     }
     completarCaja.hidden = true;
     seguirCaja.hidden = false;
@@ -238,8 +245,8 @@ function iniciar(raiz: HTMLElement): void {
     } catch (e) {
       datos.mensaje =
         (e as Error).message === 'sin-conexion'
-          ? 'No hay conexión: tu avance no se guardó. Revisa tu red y vuelve a pulsar “Marcar como completada”.'
-          : 'El servidor no respondió y tu avance no se guardó. Vuelve a intentarlo en un momento.';
+          ? tx('clase.sinRed')
+          : tx('clase.servidor');
     }
     await completarCarga(inicio);
 
@@ -249,7 +256,7 @@ function iniciar(raiz: HTMLElement): void {
       retroalimentar(
         completar,
         'exito',
-        fin ? '¡Completaste todas las clases! La evaluación final ya está habilitada.' : `Clase completada. Llevas ${i.porcentaje} % del curso.`,
+        fin ? tx('clase.todas') : tx('clase.llevas', { n: i.porcentaje }),
       );
       raiz.dataset.completada = '';
       pintarProgreso(i);
@@ -261,9 +268,9 @@ function iniciar(raiz: HTMLElement): void {
       return;
     }
     if (status === 401) {
-      datos.mensaje = datos.mensaje ?? 'Tu sesión terminó. Vuelve a iniciar sesión.';
+      datos.mensaje = datos.mensaje ?? tx('clase.sesion');
     }
-    const texto = datos.mensaje ?? 'No pudimos guardar tu avance. Vuelve a intentarlo.';
+    const texto = datos.mensaje ?? tx('clase.noGuardado');
     $<HTMLElement>('[data-completar-error-texto]', errorCompletar).textContent = texto;
     errorCompletar.hidden = false;
     retroalimentar(completar, 'error', texto);
@@ -277,5 +284,5 @@ function iniciar(raiz: HTMLElement): void {
 
   // Sin esperar al índice: el estado inicial del botón sale de lo que sabe el servidor.
   prepararSiguiente(ultimoIndice, raiz.dataset.completada !== undefined, null);
-  void cargar().then((ok) => ok && anunciar(anuncio, 'Índice del curso cargado.'));
+  void cargar().then((ok) => ok && anunciar(anuncio, tx('clase.indiceListo')));
 }

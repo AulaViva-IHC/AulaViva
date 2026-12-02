@@ -21,7 +21,7 @@ interface Props {
   class?: string;
 }
 const { color, icono, etiqueta = null, tamano = 'normal', i18n = false, class: clase } = Astro.props;
-const t = traductor(i18n ? Astro.locals.idioma : 'es', i18n && Astro.locals.estres);
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const k = (clave: string) => (i18n ? clave : undefined);
 ---
 

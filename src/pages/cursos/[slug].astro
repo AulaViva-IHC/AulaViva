@@ -23,7 +23,6 @@ import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { aceptaInscripciones, cursoPorSlug, type Curso } from '../../lib/repositorio';
 import { traductor } from '../../i18n';
-import { CATEGORIAS, NIVELES } from '../../lib/validacion-curso';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
@@ -44,47 +43,51 @@ if (fallo) Astro.response.status = 503;
 // Act. 24: el curso no existe → la misma 404 de todo el sitio (estado 404 real, accesos según el rol).
 else if (!curso) return Astro.rewrite('/404');
 
-const titulo = curso?.titulo ?? (fallo ? 'Curso no disponible' : 'Curso no encontrado');
-const categoria = curso ? CATEGORIAS.find((c) => c.id === curso.categoria) : undefined;
-const nivel = curso ? NIVELES.find((n) => n.id === curso.nivel)?.texto.toLowerCase() : '';
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+// Título y descripción en el idioma elegido si la base los tiene (titulo_qu / titulo_en…); si falta alguno,
+// el original con lang="es". Módulos y clases son contenido en español: llevan lang="es" si la interfaz no lo es.
+const idiomaCursos = Astro.locals.idioma;
+const traduccion = curso ? (idiomaCursos === 'qu' ? curso.qu : idiomaCursos === 'en' ? curso.en : null) : null;
+const textoEn = (es: string, otro: string | null | undefined) => (otro ? { texto: otro, lang: idiomaCursos } : { texto: es, lang: 'es' });
+const tituloCurso = textoEn(curso?.titulo ?? '', traduccion?.titulo);
+const descripcion = textoEn(curso?.descripcion ?? '', traduccion?.descripcion);
+const langEs = Astro.locals.idiomaUI === 'es' ? undefined : 'es';
+const titulo = curso ? tituloCurso.texto : fallo ? t('detalle.noDisponible') : t('detalle.noEncontrado');
 const iniciales = (nombre: string) =>
   nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');
 
 const hechos: { icono: NombreIcono; texto: string }[] = curso
   ? [
-      { icono: 'reloj', texto: `${curso.horas} horas académicas` },
-      { icono: 'libro', texto: `${curso.modulos.length} ${curso.modulos.length === 1 ? 'módulo' : 'módulos'}, ${curso.totalClases} clases` },
-      { icono: 'subtitulos', texto: 'Videos con subtítulos' },
-      { icono: 'medalla', texto: 'Certificado con QR' },
+      { icono: 'reloj', texto: t('detalle.horas', { n: curso.horas }) },
+      {
+        icono: 'libro',
+        texto:
+          curso.modulos.length === 1
+            ? t('detalle.moduloClases', { clases: curso.totalClases })
+            : t('detalle.modulosClases', { modulos: curso.modulos.length, clases: curso.totalClases }),
+      },
+      { icono: 'subtitulos', texto: t('detalle.subtitulos') },
+      { icono: 'medalla', texto: t('detalle.certificadoQr') },
     ]
   : [];
 
 const incluye = curso
   ? [
-      `${curso.totalClases} clases en video con subtítulos`,
-      'Documentos para descargar',
-      `Evaluación final con ${curso.evaluacion.intentos} intentos`,
-      'Certificado con código único y QR',
+      t('detalle.incluyeClases', { n: curso.totalClases }),
+      t('detalle.incluyeDocumentos'),
+      t('detalle.incluyeEvaluacion', { n: curso.evaluacion.intentos }),
+      t('detalle.incluyeCertificado'),
     ]
   : [];
 
 const Marco = usuario ? App : Publico;
 const propsMarco = usuario
   ? { titulo, activo: 'catalogo', simular }
-  : { titulo, seccion: 'cursos' as const, simular, descripcion: curso?.descripcion };
+  : { titulo, seccion: 'cursos' as const, simular, descripcion: curso ? descripcion.texto : undefined };
 const Principal = usuario ? 'div' : 'main';
 const esEstudiante = usuario?.rol === 'estudiante';
 // Act. 23: curso deshabilitado → "Este curso ya no acepta inscripciones" (qué pasó, por qué y qué hacer).
-const t = traductor(Astro.locals.idioma, Astro.locals.estres);
 const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
-// Título y descripción en quechua si el curso los tiene (db/04_titulos_quechua.sql y db/03_cursos_quechua.sql);
-// si falta alguno, ese texto queda en el original con lang="es".
-// Con el selector de idioma cambia al instante (data-texto-es / data-texto-qu, scripts/idioma.ts).
-const enQuechua = Astro.locals.idioma === 'qu';
-const textoEn = (es: string, qu: string | null | undefined) =>
-  enQuechua && qu ? { texto: qu, lang: 'qu' } : { texto: es, lang: 'es' };
-const tituloCurso = textoEn(curso?.titulo ?? '', curso?.qu?.titulo);
-const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
 ---
 
 <Marco {...(propsMarco as any)}>
@@ -96,10 +99,10 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
     {
       fallo && (
         <Tarjeta class="detalle__estado" data-reintentar-pagina>
-          <h1 class="solo-lector">Curso no disponible</h1>
+          <h1 class="solo-lector">{t('detalle.noDisponible')}</h1>
           <EstadoError
-            titulo="No pudimos cargar este curso"
-            texto="El servidor no respondió. Tu avance está guardado; vuelve a intentarlo en un momento."
+            titulo={t('detalle.errorTitulo')}
+            texto={t('detalle.errorTexto')}
             multimodal
           />
         </Tarjeta>
@@ -113,20 +116,20 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
 
           {/* ─── Encabezado ─── */}
           <section class="detalle__heroe oscuro" aria-labelledby="curso-titulo">
-            <nav aria-label="Ruta de navegación">
+            <nav aria-label={t('detalle.migas')}>
               <ol class="migas">
-                <li><a href="/catalogo">Cursos</a></li>
-                <li><a href={`/catalogo?categoria=${curso.categoria}`}>{categoria?.texto}</a></li>
-                <li><span aria-current="page" lang={tituloCurso.lang} data-texto-es={curso.titulo} data-texto-qu={curso.qu?.titulo}>{tituloCurso.texto}</span></li>
+                <li><a href="/catalogo">{t('detalle.cursos')}</a></li>
+                <li><a href={`/catalogo?categoria=${curso.categoria}`}>{t(`catalogo.categorias.${curso.categoria}`)}</a></li>
+                <li><span aria-current="page" lang={tituloCurso.lang}>{tituloCurso.texto}</span></li>
               </ol>
             </nav>
             <div class="detalle__etiquetas">
-              {curso.etiqueta === 'destacado' && <Badge tono="destacado">Destacado</Badge>}
-              {curso.etiqueta === 'nuevo' && <Badge tono="nuevo">Nuevo</Badge>}
-              <Badge tono="lila">Nivel {nivel}</Badge>
+              {curso.etiqueta === 'destacado' && <Badge tono="destacado">{t('catalogo.destacado')}</Badge>}
+              {curso.etiqueta === 'nuevo' && <Badge tono="nuevo">{t('catalogo.nuevo')}</Badge>}
+              <Badge tono="lila">{t(`catalogo.nivelesTarjeta.${curso.nivel}`)}</Badge>
             </div>
-            <h1 class="detalle__titulo" id="curso-titulo" lang={tituloCurso.lang} data-texto-es={curso.titulo} data-texto-qu={curso.qu?.titulo}>{tituloCurso.texto}</h1>
-            <p class="detalle__bajada" lang={descripcion.lang} data-texto-es={curso.descripcion} data-texto-qu={curso.qu?.descripcion}>{descripcion.texto}</p>
+            <h1 class="detalle__titulo" id="curso-titulo" lang={tituloCurso.lang}>{tituloCurso.texto}</h1>
+            <p class="detalle__bajada" lang={descripcion.lang}>{descripcion.texto}</p>
             <ul class="hechos">
               {hechos.map((h) => (
                 <li>
@@ -138,11 +141,11 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
           </section>
 
           {/* ─── Columna lateral: inscripción y cómo apruebas ─── */}
-          <aside class="detalle__lateral" aria-label="Inscripción">
+          <aside class="detalle__lateral" aria-label={t('detalle.inscripcion')}>
             <section class="inscripcion" aria-labelledby="inscripcion-titulo">
               <PortadaCurso color={curso.color} icono={curso.icono} tamano="grande" />
               <div class="inscripcion__cuerpo">
-                <h2 class="solo-lector" id="inscripcion-titulo">Inscripción en {curso.titulo}</h2>
+                <h2 class="solo-lector" id="inscripcion-titulo">{t('detalle.inscripcionEn', { curso: tituloCurso.texto })}</h2>
 
                 {!usuario && cerrado && (
                   <div class="inscripcion__accion">
@@ -166,18 +169,18 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
                       bloque
                       href={`/login?curso=${curso.slug}`}
                       modo="toque"
-                      textoCargando="Abriendo…"
+                      textoCargando={t('comun.abriendo')}
                     >
                       Inscribirme gratis
                     </BotonMultimodal>
-                    <p class="inscripcion__nota">Te pediremos iniciar sesión y volverás a este curso.</p>
+                    <p class="inscripcion__nota">{t('detalle.pediremos')}</p>
                   </div>
                 )}
 
                 {usuario && !esEstudiante && (
                   <p class="aviso aviso--info">
                     <Icono nombre="info" />
-                    <span>Estás viendo el curso como administrador. Las cuentas de administrador no se inscriben.</span>
+                    <span>{t('detalle.comoAdmin')}</span>
                   </p>
                 )}
 
@@ -193,14 +196,14 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
                         variante="principal"
                         bloque
                         modo="completo"
-                        textoCargando="Inscribiendo…"
+                        textoCargando={t('detalle.inscribiendo')}
                         textoExito="¡Inscrito!"
-                        anuncioExito="Te inscribiste. Abriendo la primera clase."
+                        anuncioExito={t('detalle.inscrito')}
                         data-inscribirme
                       >
                         Inscribirme gratis
                       </BotonMultimodal>
-                      <p class="inscripcion__nota" data-inscripcion-nota>Es gratis. Empiezas por la clase 1.1.</p>
+                      <p class="inscripcion__nota" data-inscripcion-nota>{t('detalle.esGratis')}</p>
                       <p class="aviso aviso--error" role="alert" data-inscripcion-mensaje hidden>
                         <Icono nombre="alerta" />
                         <span data-inscripcion-mensaje-texto />
@@ -220,21 +223,21 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
 
                     <div class="inscripcion__estado" data-inscripcion-inscrito hidden>
                       <p class="inscripcion__progreso">
-                        <span data-inscripcion-estado>Ya estás inscrito</span>
+                        <span data-inscripcion-estado>{t('detalle.yaInscrito')}</span>
                         <span data-inscripcion-porcentaje />
                       </p>
                       <div class="progreso" aria-hidden="true">
                         <span class="progreso__avance" data-inscripcion-barra />
                       </div>
-                      <BotonMultimodal variante="principal" bloque href="#" modo="toque" textoCargando="Abriendo clase…" data-continuar>
+                      <BotonMultimodal variante="principal" bloque href="#" modo="toque" textoCargando={t('detalle.abriendoClase')} data-continuar>
                         <Icono nombre="play" tamano={18} />
-                        <span data-continuar-texto>Continuar curso</span>
+                        <span data-continuar-texto>{t('detalle.continuar')}</span>
                       </BotonMultimodal>
                       <p class="inscripcion__nota" data-continuar-clase />
                     </div>
 
                     <EstadoParcial
-                      texto="El curso se ve completo; tu inscripción aparecerá al reconectar."
+                      texto={t('detalle.parcial')}
                       multimodal
                       data-inscripcion-error
                       hidden
@@ -243,7 +246,7 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
                 )}
 
                 <div class="inscripcion__bloque">
-                  <h3 class="inscripcion__subtitulo">Este curso incluye</h3>
+                  <h3 class="inscripcion__subtitulo">{t('detalle.incluye')}</h3>
                   <ul class="incluye">
                     {incluye.map((t) => (
                       <li>
@@ -265,19 +268,19 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
             </section>
 
             <section class="aprobar" aria-labelledby="aprobar-titulo">
-              <h2 class="aprobar__titulo" id="aprobar-titulo">Cómo apruebas</h2>
+              <h2 class="aprobar__titulo" id="aprobar-titulo">{t('detalle.comoApruebas')}</h2>
               <ul class="aprobar__lista">
                 <li class="regla regla--menta">
                   <span class="regla__cifra">100 %</span>
-                  <span>Completa todas las clases para habilitar la evaluación.</span>
+                  <span>{t('detalle.regla100')}</span>
                 </li>
                 <li class="regla regla--lila">
                   <span class="regla__cifra">{curso.evaluacion.notaMinima}/20</span>
-                  <span>Es la nota mínima. Vale tu mejor intento.</span>
+                  <span>{t('detalle.reglaNota')}</span>
                 </li>
                 <li class="regla regla--amarilla">
                   <span class="regla__cifra">{curso.evaluacion.intentos}</span>
-                  <span>Intentos para rendir la evaluación final.</span>
+                  <span>{t('detalle.reglaIntentos')}</span>
                 </li>
               </ul>
             </section>
@@ -286,22 +289,22 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
           {/* ─── Pestañas ─── */}
           <div class="detalle__principal">
             <Pestanas
-              etiqueta="Información del curso"
+              etiqueta={t('detalle.informacion')}
               activa="temario"
               pestanas={[
-                { id: 'descripcion', texto: 'Descripción' },
-                { id: 'temario', texto: 'Temario' },
-                { id: 'instructor', texto: 'Instructor' },
-                { id: 'como-apruebas', texto: 'Cómo apruebas' },
+                { id: 'descripcion', texto: t('detalle.pestanas.descripcion') },
+                { id: 'temario', texto: t('detalle.pestanas.temario') },
+                { id: 'instructor', texto: t('detalle.pestanas.instructor') },
+                { id: 'como-apruebas', texto: t('detalle.pestanas.comoApruebas') },
               ]}
             />
 
             <div class="panel" id="panel-descripcion" role="tabpanel" aria-labelledby="pestana-descripcion" tabindex="0" hidden>
-              <p class="panel__texto" lang={descripcion.lang} data-texto-es={curso.sobre} data-texto-qu={curso.qu?.descripcion}>{descripcion.texto}</p>
+              <p class="panel__texto" lang={descripcion.lang}>{descripcion.texto}</p>
               {curso.aprenderas.length > 0 && (
                 <>
-                  <h2 class="panel__titulo">Aprenderás a</h2>
-                  <ul class="incluye">
+                  <h2 class="panel__titulo">{t('detalle.aprenderas')}</h2>
+                  <ul class="incluye" lang={langEs}>
                     {curso.aprenderas.map((t) => (
                       <li>
                         <Icono nombre="check" tamano={20} />
@@ -314,7 +317,7 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
             </div>
 
             <div class="panel" id="panel-temario" role="tabpanel" aria-labelledby="pestana-temario" tabindex="0">
-              <p class="secundario">Los módulos se desbloquean en orden.</p>
+              <p class="secundario">{t('detalle.desbloquean')}</p>
               <div class="temario">
                 {curso.modulos.map((m, i) => (
                   <details class="modulo" open={i === 0}>
@@ -322,10 +325,10 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
                       <span class="modulo__numero" aria-hidden="true">{m.numero}</span>
                       <span class="modulo__textos">
                         <span class="modulo__titulo">
-                          <span class="solo-lector">Módulo {m.numero}: </span>
-                          {m.titulo}
+                          <span class="solo-lector">{t('detalle.modulo', { n: m.numero })}</span>
+                          <span lang={langEs}>{m.titulo}</span>
                         </span>
-                        <span class="modulo__cuenta">{m.clases.length} {m.clases.length === 1 ? 'clase' : 'clases'}</span>
+                        <span class="modulo__cuenta">{t(m.clases.length === 1 ? 'detalle.clase' : 'detalle.clases', { n: m.clases.length })}</span>
                       </span>
                       <Icono nombre="chevron" tamano={22} class="modulo__flecha" />
                     </summary>
@@ -334,8 +337,8 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
                         <li class="clase-fila">
                           <Icono nombre="play" tamano={14} class="clase-fila__icono" />
                           <span class="clase-fila__codigo">{c.codigo}</span>
-                          <span class="clase-fila__titulo">{c.titulo}</span>
-                          <span class="clase-fila__duracion">{c.duracionMin} min</span>
+                          <span class="clase-fila__titulo" lang={langEs}>{c.titulo}</span>
+                          <span class="clase-fila__duracion">{t('detalle.min', { n: c.duracionMin })}</span>
                         </li>
                       ))}
                     </ol>
@@ -357,11 +360,11 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
 
             <div class="panel" id="panel-como-apruebas" role="tabpanel" aria-labelledby="pestana-como-apruebas" tabindex="0" hidden>
               <ol class="pasos-aprobar">
-                <li>Completa el 100 % de las clases: así se habilita la evaluación final.</li>
-                <li>Rinde la evaluación: necesitas {curso.evaluacion.notaMinima} de 20. Vale tu mejor intento.</li>
-                <li>Tienes {curso.evaluacion.intentos} intentos. Tus respuestas se guardan solas mientras avanzas.</li>
-                <li>Confirma tu nombre: así saldrá en el certificado y no se puede cambiar después.</li>
-                <li>Descarga tu certificado con código único y QR. Cualquiera puede verificarlo.</li>
+                <li>{t('detalle.paso1')}</li>
+                <li>{t('detalle.paso2', { nota: curso.evaluacion.notaMinima })}</li>
+                <li>{t('detalle.paso3', { n: curso.evaluacion.intentos })}</li>
+                <li>{t('detalle.paso4')}</li>
+                <li>{t('detalle.paso5')}</li>
               </ol>
             </div>
           </div>

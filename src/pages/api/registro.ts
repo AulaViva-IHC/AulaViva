@@ -24,15 +24,16 @@ import {
   validarPasswordNueva,
 } from '../../lib/validacion';
 import { ipDe, json, leerCuerpo, texto } from '../../lib/respuestas';
+import { t } from '../../i18n';
 
 const MAX_RECHAZOS = 5;
 const VENTANA_MS = 15 * 60 * 1000;
 
-const MENSAJE_EXISTE = 'Ese correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.';
 
-export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
+export const POST: APIRoute = async ({ request, cookies, clientAddress, locals }) => {
+  const MENSAJE_EXISTE = t(locals.idiomaUI, 'registro.existeServidor');
   const cuerpo = await leerCuerpo(request);
-  if (!cuerpo) return json({ error: 'validacion', mensaje: 'La solicitud no es válida.' }, 400);
+  if (!cuerpo) return json({ error: 'validacion', mensaje: t(locals.idiomaUI, 'comun.solicitudInvalida') }, 400);
 
   const nombre = texto(cuerpo.nombre);
   const correo = texto(cuerpo.correo);
@@ -40,11 +41,11 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   const confirmacion = texto(cuerpo.confirmacion);
 
   const errores: [string, string | null][] = [
-    ['nombre', validarNombre(nombre)],
-    ['correo', validarCorreo(correo)],
-    ['password', validarPasswordNueva(password)],
-    ['confirmacion', validarConfirmacion(password, confirmacion)],
-    ['terminos', cuerpo.terminos === true ? null : 'Marca la casilla para aceptar los términos.'],
+    ['nombre', validarNombre(nombre, locals.idiomaUI)],
+    ['correo', validarCorreo(correo, locals.idiomaUI)],
+    ['password', validarPasswordNueva(password, locals.idiomaUI)],
+    ['confirmacion', validarConfirmacion(password, confirmacion, locals.idiomaUI)],
+    ['terminos', cuerpo.terminos === true ? null : t(locals.idiomaUI, 'validacion.terminos')],
   ];
   const primero = errores.find(([, error]) => error);
   if (primero) return json({ error: 'validacion', campo: primero[0], mensaje: primero[1] }, 422);

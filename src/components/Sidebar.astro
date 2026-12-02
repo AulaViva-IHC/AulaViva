@@ -5,6 +5,7 @@
 import Logo from './Logo.astro';
 import Icono, { type NombreIcono } from './Icono.astro';
 import { iniciales } from '../lib/validacion';
+import { traductor } from '../i18n';
 
 export type Menu = 'estudiante' | 'admin';
 
@@ -15,39 +16,40 @@ interface Props {
 }
 
 const { menu, activo, usuario } = Astro.props;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
 const MENUS: Record<Menu, { id: string; texto: string; href: string; icono: NombreIcono }[]> = {
   estudiante: [
-    { id: 'inicio', texto: 'Inicio', href: '/inicio', icono: 'casa' },
-    { id: 'mis-cursos', texto: 'Mis cursos', href: '/mis-cursos', icono: 'libro' },
-    { id: 'catalogo', texto: 'Catálogo', href: '/catalogo', icono: 'cuadricula' },
-    { id: 'certificados', texto: 'Mis certificados', href: '/certificados', icono: 'medalla' },
-    { id: 'verificar', texto: 'Verificar certificado', href: '/verificar', icono: 'escudo' },
+    { id: 'inicio', texto: t('app.items.inicio'), href: '/inicio', icono: 'casa' },
+    { id: 'mis-cursos', texto: t('app.items.misCursos'), href: '/mis-cursos', icono: 'libro' },
+    { id: 'catalogo', texto: t('app.items.catalogo'), href: '/catalogo', icono: 'cuadricula' },
+    { id: 'certificados', texto: t('app.items.certificados'), href: '/certificados', icono: 'medalla' },
+    { id: 'verificar', texto: t('app.items.verificar'), href: '/verificar', icono: 'escudo' },
   ],
   admin: [
-    { id: 'panel', texto: 'Panel', href: '/admin', icono: 'cuadricula' },
-    { id: 'cursos', texto: 'Cursos', href: '/admin/cursos', icono: 'libro' },
-    { id: 'usuarios', texto: 'Usuarios', href: '/admin/usuarios', icono: 'usuarios' },
-    { id: 'certificados', texto: 'Certificados', href: '/admin/certificados', icono: 'medalla' },
+    { id: 'panel', texto: t('app.items.panel'), href: '/admin', icono: 'cuadricula' },
+    { id: 'cursos', texto: t('app.items.cursos'), href: '/admin/cursos', icono: 'libro' },
+    { id: 'usuarios', texto: t('app.items.usuarios'), href: '/admin/usuarios', icono: 'usuarios' },
+    { id: 'certificados', texto: t('app.items.certificadosAdmin'), href: '/admin/certificados', icono: 'medalla' },
   ],
 };
 const items = MENUS[menu];
-const subtitulo = menu === 'admin' ? 'Panel de AulaViva' : 'Estudiante';
+const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
 const inicio = menu === 'admin' ? '/admin' : '/inicio';
 ---
 
-<aside class="lateral oscuro" aria-label="Menú principal" data-lateral>
+<aside class="lateral oscuro" aria-label={t('app.menuPrincipal')} data-lateral data-texto-cerrando={t('app.cerrandoSesion')}>
   <div class="lateral__franja">
     <Logo tono="claro" href={inicio} />
     <button type="button" class="lateral__abrir" aria-expanded="false" aria-controls="menu-lateral" data-abrir-menu>
       <Icono nombre="menu" class="icono-abrir" />
       <Icono nombre="cerrar" class="icono-cerrar" />
-      <span>Menú</span>
+      <span>{t('app.menu')}</span>
     </button>
   </div>
 
   <div class="lateral__cuerpo" id="menu-lateral">
-    <nav aria-label="Secciones">
+    <nav aria-label={t('app.secciones')}>
       <ul class="lateral__lista">
         {
           items.map((item) => (
@@ -66,7 +68,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
       <form method="post" action="/api/logout" data-salir>
         <button type="submit" class="lateral__item lateral__salir" data-estado="normal">
           <Icono nombre="salir" tamano={22} />
-          <span data-texto-salir>Cerrar sesión</span>
+          <span data-texto-salir>{t('app.cerrarSesion')}</span>
           <span class="girador" aria-hidden="true"></span>
         </button>
       </form>
@@ -105,7 +107,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
       }
       boton.dataset.estado = 'cargando';
       boton.setAttribute('aria-busy', 'true');
-      form.querySelector('[data-texto-salir]')!.textContent = 'Cerrando sesión…';
+      form.querySelector('[data-texto-salir]')!.textContent = lateral.dataset.textoCerrando ?? '';
     });
   }
 </script>

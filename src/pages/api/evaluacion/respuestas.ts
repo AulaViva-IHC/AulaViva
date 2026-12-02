@@ -8,6 +8,7 @@
 import type { APIRoute } from 'astro';
 import { guardarRespuesta, respuestasDeIntento } from '../../../lib/repositorio';
 import { json, leerCuerpo, simulacionDe } from '../../../lib/respuestas';
+import { t } from '../../../i18n';
 
 export const GET: APIRoute = async ({ url, locals }) => {
   const usuario = locals.usuario;
@@ -22,20 +23,20 @@ export const GET: APIRoute = async ({ url, locals }) => {
 };
 
 const MENSAJES = {
-  'no-encontrado': ['No encontramos tu intento. Recarga la página para retomarlo.', 404],
-  enviado: ['Esta evaluación ya se envió; ya no se pueden cambiar las respuestas.', 409],
-  invalida: ['Esa opción no es válida. Elige una de las opciones A, B, C o D.', 422],
+  'no-encontrado': ['api.intentoNoEncontradoRetomar', 404],
+  enviado: ['api.evaluacionEnviada', 409],
+  invalida: ['api.opcionInvalida', 422],
 } as const;
 
 export const PUT: APIRoute = async ({ request, url, locals }) => {
   const usuario = locals.usuario;
   if (!usuario || usuario.rol !== 'estudiante') {
-    return json({ error: 'sin-sesion', mensaje: 'Tu sesión terminó. Inicia sesión otra vez; tus respuestas anteriores están guardadas.' }, 401);
+    return json({ error: 'sin-sesion', mensaje: t(locals.idiomaUI, 'api.sesionRespuestas') }, 401);
   }
   const cuerpo = await leerCuerpo(request);
   if (simulacionDe(url) && Number(cuerpo?.intento) === 0) return json({ ok: true });
   const r = await guardarRespuesta(usuario.id, Number(cuerpo?.intento), Number(cuerpo?.pregunta), Number(cuerpo?.opcion));
   if (r === 'ok') return json({ ok: true });
-  const [mensaje, status] = MENSAJES[r];
-  return json({ error: r, mensaje }, status);
+  const [clave, status] = MENSAJES[r];
+  return json({ error: r, mensaje: t(locals.idiomaUI, clave) }, status);
 };

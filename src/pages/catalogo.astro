@@ -7,28 +7,31 @@ import App from '../layouts/App.astro';
 import Publico from '../layouts/Publico.astro';
 import Topbar from '../components/Topbar.astro';
 import CatalogoCursos from '../components/CatalogoCursos.astro';
+import { traductor } from '../i18n';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const usuario = Astro.locals.usuario;
-const BAJADA = 'Elige un curso e inscríbete gratis.';
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const BAJADA = t('catalogoPagina.bajada');
+const TITULO = t('catalogoPagina.titulo');
 ---
 
 {
   usuario ? (
-    <App titulo="Catálogo" activo="catalogo" simular={simular}>
-      <Topbar titulo="Catálogo" buscador notificaciones>
+    <App titulo={TITULO} activo="catalogo" simular={simular}>
+      <Topbar titulo={TITULO} buscador notificaciones>
         <Fragment slot="bajada">{BAJADA}</Fragment>
       </Topbar>
       <CatalogoCursos conSesion={usuario.rol === 'estudiante'} destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} />
-      <span class="solo-lector" id="titulo-catalogo">Cursos del catálogo</span>
+      <span class="solo-lector" id="titulo-catalogo">{t('catalogoPagina.cursos')}</span>
     </App>
   ) : (
-    <Publico titulo="Catálogo" seccion="cursos" simular={simular}>
+    <Publico titulo={TITULO} seccion="cursos" simular={simular}>
       <main id="contenido" tabindex="-1" class="catalogo-publico">
         <header class="catalogo-publico__encabezado">
-          <h1 class="catalogo-publico__titulo" id="titulo-catalogo">Catálogo</h1>
+          <h1 class="catalogo-publico__titulo" id="titulo-catalogo">{TITULO}</h1>
           <p class="catalogo-publico__bajada">{BAJADA}</p>
         </header>
         <CatalogoCursos destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} />

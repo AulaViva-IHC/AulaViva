@@ -5,7 +5,9 @@
 // Aquí viven también los estilos de formulario que comparten ambas pantallas.
 import Publico from './Publico.astro';
 import PanelAcceso from '../components/PanelAcceso.astro';
+import MenuIdioma from '../components/MenuIdioma.astro';
 import MenuTema from '../components/MenuTema.astro';
+import { traductor } from '../i18n';
 
 interface Props {
   titulo: string;
@@ -23,6 +25,7 @@ for (const clave of ['volver', 'curso']) {
   if (valor) conservar.set(clave, valor);
 }
 const sufijo = conservar.size ? `?${conservar}` : '';
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <Publico titulo={titulo} cabecera={false} simular={simular}>
@@ -30,13 +33,13 @@ const sufijo = conservar.size ? `?${conservar}` : '';
     <PanelAcceso {...panel} />
 
     <main class="acceso__principal">
-      <!-- Arriba a la derecha: menú "Tema" -->
-      <div class="acceso__menus menus-op"><MenuTema /></div>
+      <!-- Arriba a la derecha: menús de idioma y "Tema" -->
+      <div class="acceso__menus menus-op"><MenuIdioma /><MenuTema /></div>
       <div class="acceso__columna">
         <slot name="antes" />
-        <nav class="pestanas" aria-label="Acceso a tu cuenta">
-          <a class="pestana" href={`/login${sufijo}`} aria-current={pestana === 'login' ? 'page' : undefined}>Iniciar sesión</a>
-          <a class="pestana" href={`/registro${sufijo}`} aria-current={pestana === 'registro' ? 'page' : undefined}>Crear cuenta</a>
+        <nav class="pestanas" aria-label={t('acceso.navegacion')}>
+          <a class="pestana" href={`/login${sufijo}`} aria-current={pestana === 'login' ? 'page' : undefined}>{t('nav.iniciarSesion')}</a>
+          <a class="pestana" href={`/registro${sufijo}`} aria-current={pestana === 'registro' ? 'page' : undefined}>{t('nav.crearCuenta')}</a>
         </nav>
         <slot />
       </div>

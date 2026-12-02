@@ -29,7 +29,7 @@ const {
   class: clase,
   ...resto
 } = Astro.props;
-const t = traductor(i18n ? Astro.locals.idioma : 'es', i18n && Astro.locals.estres);
+const t = traductor(Astro.locals.idiomaUI ?? 'es', Astro.locals.estres ?? false);
 const kTexto = i18n ? (claveTexto ?? (textoPropio ? undefined : 'parcial.texto')) : undefined;
 const texto = kTexto ? t(kTexto) : (textoPropio ?? t('parcial.texto'));
 const k = (clave: string) => (i18n ? clave : undefined);

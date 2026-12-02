@@ -10,6 +10,7 @@
 // cerrarModal() devuelve una promesa: quien mueva el foco después debe esperarla (await),
 // porque mientras el diálogo sigue abierto el resto de la página está inerte.
 import { retroalimentar } from './multimodal';
+import { tx } from './textos';
 
 const origen = new WeakMap<HTMLDialogElement, HTMLElement | null>();
 const saliendo = new WeakMap<HTMLDialogElement, Promise<void>>();
@@ -82,7 +83,7 @@ export function iniciarModales(): void {
       if (e.target !== dialogo || saliendo.has(dialogo)) return;
       if (dialogo.querySelector('[data-estado="cargando"], [data-estado="exito"]')) return;
       void cerrarConSalida(dialogo);
-      retroalimentar(null, 'cancelacion', 'Ventana cerrada sin cambios.');
+      retroalimentar(null, 'cancelacion', tx('comun.ventanaCerrada'));
     });
     // Esc tampoco cierra mientras se envía (ningún envío queda a medias sin aviso).
     // Si se puede cerrar, se frena el cierre de golpe del navegador y se cierra con la salida.
@@ -90,7 +91,7 @@ export function iniciarModales(): void {
       e.preventDefault();
       if (saliendo.has(dialogo) || dialogo.querySelector('[data-estado="cargando"], [data-estado="exito"]')) return;
       void cerrarConSalida(dialogo);
-      retroalimentar(null, 'cancelacion', 'Ventana cerrada sin cambios.');
+      retroalimentar(null, 'cancelacion', tx('comun.ventanaCerrada'));
     });
   }
 }

@@ -5,6 +5,7 @@
 import { estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { completarCarga, ESPERA_EXITO_MS, esperar } from './util';
+import { tx } from './textos';
 
 for (const contenedor of document.querySelectorAll<HTMLElement>('[data-reintentar-pagina]')) {
   const boton = contenedor.querySelector<HTMLElement>('[data-accion="reintentar"]');
@@ -21,11 +22,11 @@ for (const contenedor of document.querySelectorAll<HTMLElement>('[data-reintenta
     }
     await completarCarga(inicio);
     if (ok) {
-      retroalimentar(boton, 'exito', 'La página ya responde. Cargando…');
+      retroalimentar(boton, 'exito', tx('comun.paginaResponde'));
       await esperar(ESPERA_EXITO_MS);
       window.location.reload();
     } else {
-      retroalimentar(boton, 'error', 'La página sigue sin responder. Revisa tu conexión y vuelve a intentarlo.');
+      retroalimentar(boton, 'error', tx('comun.paginaNoResponde'));
     }
   });
 }

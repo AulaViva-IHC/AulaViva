@@ -20,6 +20,7 @@ import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { existeCurso } from '../../lib/repositorio';
+import { traductor } from '../../i18n';
 
 const usuario = Astro.locals.usuario!;
 if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
@@ -42,9 +43,10 @@ if (!cursoExiste) return Astro.rewrite('/404');
 
 const RADIO = 96;
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<App titulo="Resultado" activo="mis-cursos" simular={simular} barraTema>
+<App titulo={t('resultado.titulo')} activo="mis-cursos" simular={simular} barraTema>
   <div class="resultado" data-resultado data-curso={cursoId} aria-busy="true">
     <!-- Ideal (con skeleton) -->
     <Tarjeta class="resultado__tarjeta" data-region="contenido">
@@ -52,7 +54,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         <span class="skeleton sk sk--ceja" aria-hidden="true"></span>
       </p>
 
-      <div class="anillo" role="img" data-anillo aria-label="Cargando tu nota">
+      <div class="anillo" role="img" data-anillo aria-label={t('resultado.cargandoNota')}>
         <svg viewBox="0 0 220 220" aria-hidden="true" focusable="false">
           <circle cx="110" cy="110" r={RADIO} class="anillo__fondo"></circle>
           <circle
@@ -67,13 +69,13 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         </svg>
         <span class="anillo__texto" aria-hidden="true">
           <span class="anillo__nota"><span data-nota>–</span><span class="anillo__sobre">/20</span></span>
-          <span class="anillo__etiqueta">Tu nota</span>
+          <span class="anillo__etiqueta">{t('resultado.tuNota')}</span>
         </span>
       </div>
 
       <div class="resultado__veredicto" data-veredicto hidden>
-        <span data-badge-aprobado hidden><Badge tono="verde">Aprobado</Badge></span>
-        <span data-badge-desaprobado hidden><Badge tono="rojo">Desaprobado</Badge></span>
+        <span data-badge-aprobado hidden><Badge tono="verde">{t('resultado.aprobado')}</Badge></span>
+        <span data-badge-desaprobado hidden><Badge tono="rojo">{t('resultado.desaprobado')}</Badge></span>
       </div>
 
       <h1 class="resultado__titulo" tabindex="-1" data-titulo-pagina>
@@ -83,42 +85,42 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
       <p class="resultado__texto" data-texto></p>
 
       <dl class="cifras">
-        <div class="cifra"><dt>Respuestas correctas</dt><dd data-cifra="correctas"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>Mejor nota</dt><dd data-cifra="mejor"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>Intentos usados</dt><dd data-cifra="intentos"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>Contenido</dt><dd data-cifra="contenido"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
+        <div class="cifra"><dt>{t('resultado.correctas')}</dt><dd data-cifra="correctas"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
+        <div class="cifra"><dt>{t('resultado.mejor')}</dt><dd data-cifra="mejor"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
+        <div class="cifra"><dt>{t('resultado.intentos')}</dt><dd data-cifra="intentos"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
+        <div class="cifra"><dt>{t('resultado.contenido')}</dt><dd data-cifra="contenido"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
       </dl>
 
       <!-- Acciones: dependen del certificado (se pide aparte → parcial) -->
       <div class="acciones" data-acciones>
-        <Boton variante="secundario" href="/mis-cursos" textoCargando="Abriendo…" data-volver>Volver a Mis cursos</Boton>
+        <Boton variante="secundario" href="/mis-cursos" data-volver>{t('resultado.volver')}</Boton>
         <span class="skeleton sk sk--boton" aria-hidden="true" data-accion-cargando></span>
         <span data-accion-certificado hidden>
           <BotonMultimodal variante="principal" modo="toque" data-obtener>
             <Icono nombre="medalla" tamano={20} />
-            Obtener certificado
+            {t('resultado.obtener')}
           </BotonMultimodal>
         </span>
         <span data-accion-enlace hidden>
-          <BotonMultimodal variante="principal" href="#" modo="toque" textoCargando="Abriendo…" data-accion-principal>
+          <BotonMultimodal variante="principal" href="#" modo="toque" data-accion-principal>
             <span data-accion-principal-texto></span>
           </BotonMultimodal>
         </span>
       </div>
       <div class="acciones__parcial" data-cert-error hidden>
-        <EstadoParcial texto="Tu nota está guardada; el botón de tu certificado aparecerá al reconectar." multimodal />
+        <EstadoParcial texto={t('resultado.certParcial')} multimodal />
       </div>
     </Tarjeta>
 
     <!-- Vacío: aún no rinde -->
     <Tarjeta data-region="vacio" hidden>
       <EstadoVacio
-        titulo="Aún no rindes esta evaluación"
-        texto="Cuando la envíes, aquí verás tu nota, tus intentos y, si apruebas, el botón para obtener tu certificado."
+        titulo={t('resultado.vacioTitulo')}
+        texto={t('resultado.vacioTexto')}
         icono="portapapeles"
       >
-        <Boton variante="principal" href={`/evaluacion/${cursoId}`} textoCargando="Abriendo…" data-vacio-accion>
-          Ir a la evaluación
+        <Boton variante="principal" href={`/evaluacion/${cursoId}`} data-vacio-accion>
+          {t('resultado.irEvaluacion')}
         </Boton>
       </EstadoVacio>
     </Tarjeta>
@@ -126,8 +128,8 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     <!-- Error -->
     <Tarjeta data-region="error" hidden>
       <EstadoError
-        titulo="No pudimos cargar tu resultado"
-        texto="Tu nota está guardada. Revisa tu conexión y vuelve a intentarlo."
+        titulo={t('resultado.errorTitulo')}
+        texto={t('resultado.errorTexto')}
         multimodal
       />
     </Tarjeta>
@@ -135,48 +137,48 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
   <p class="solo-lector" aria-live="polite" data-anuncio-resultado></p>
 
   <!-- Modal "Confirma tu nombre" (modal-confirmar-nombre.png) -->
-  <Modal id="modal-nombre" titulo="Confirma tu nombre">
+  <Modal id="modal-nombre" titulo={t('resultado.confirmaNombre')} data-titulo-confirmar={t('resultado.confirmaNombre')} data-titulo-corregir={t('resultado.corrigeNombre')}>
     <div class="confirmar" data-vista="confirmar">
-      <p>Tu certificado saldrá con este nombre:</p>
+      <p>{t('resultado.saldra')}</p>
       <p class="nombre-cert oscuro" data-nombre-cert></p>
       <p class="aviso aviso--advertencia">
         <Icono nombre="alerta" />
-        <span>Una vez emitido, el certificado no se puede cambiar. Si tu nombre tiene un error, corrígelo primero.</span>
+        <span>{t('resultado.unaVez')}</span>
       </p>
       <p class="aviso aviso--error" role="alert" data-emitir-error hidden>
         <Icono nombre="alerta" />
         <span data-emitir-error-texto></span>
       </p>
       <div class="modal-acciones">
-        <Boton variante="secundario" data-corregir>Corregir mi nombre</Boton>
+        <Boton variante="secundario" data-corregir>{t('resultado.corregir')}</Boton>
         <BotonMultimodal
           variante="principal"
           modo="completo"
-          textoCargando="Emitiendo…"
-          textoExito="¡Emitido!"
-          anuncioExito="Certificado emitido. Abriendo Mis certificados."
+          textoCargando={t('resultado.emitiendo')}
+          textoExito={t('resultado.emitido')}
+          anuncioExito={t('resultado.emitidoAnuncio')}
           data-emitir
         >
-          Confirmar y emitir
+          {t('resultado.confirmar')}
         </BotonMultimodal>
       </div>
     </div>
 
     <form class="corregir" data-vista="corregir" novalidate hidden>
-      <p>Escríbelo tal como quieres que aparezca: nombres y apellidos completos.</p>
-      <Campo id="nombre-nuevo" etiqueta="Nombre completo" autocomplete="name" maxlength="80" required data-nombre-nuevo />
+      <p>{t('resultado.escribelo')}</p>
+      <Campo id="nombre-nuevo" etiqueta={t('resultado.nombre')} autocomplete="name" maxlength="80" required data-nombre-nuevo />
       <div class="modal-acciones">
-        <Boton variante="secundario" data-cancelar-correccion>Cancelar</Boton>
+        <Boton variante="secundario" data-cancelar-correccion>{t('resultado.cancelar')}</Boton>
         <BotonMultimodal
           variante="principal"
           tipo="submit"
           modo="exito-suave"
-          textoCargando="Guardando…"
-          textoExito="¡Guardado!"
-          anuncioExito="Nombre actualizado."
+          textoCargando={t('resultado.guardando')}
+          textoExito={t('resultado.guardado')}
+          anuncioExito={t('resultado.nombreActualizado')}
           data-guardar-nombre
         >
-          Guardar nombre
+          {t('resultado.guardarNombre')}
         </BotonMultimodal>
       </div>
     </form>

@@ -5,13 +5,14 @@ import { certificadoPorCodigo } from '../../../../lib/repositorio';
 import { pdfCertificado } from '../../../../lib/certificados';
 import { normalizarCodigo } from '../../../../lib/codigo';
 import { json } from '../../../../lib/respuestas';
+import { t } from '../../../../i18n';
 
 export const GET: APIRoute = async ({ params, url, locals }) => {
   const usuario = locals.usuario;
-  if (!usuario) return json({ error: 'sin-sesion', mensaje: 'Inicia sesión para descargar tu certificado.' }, 401);
+  if (!usuario) return json({ error: 'sin-sesion', mensaje: t(locals.idiomaUI, 'api.sesionPdf') }, 401);
   const cert = await certificadoPorCodigo(normalizarCodigo(params.codigo ?? ''));
   if (!cert || cert.usuarioId !== usuario.id) {
-    return json({ error: 'no-encontrado', mensaje: 'No encontramos ese certificado entre los tuyos.' }, 404);
+    return json({ error: 'no-encontrado', mensaje: t(locals.idiomaUI, 'api.pdfNoEncontrado') }, 404);
   }
   const bytes = await pdfCertificado(cert, url.origin);
   return new Response(bytes as unknown as BodyInit, {

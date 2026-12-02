@@ -2,24 +2,24 @@
 // Recuperar contraseña: página simple, todavía sin envío real de correo.
 import Publico from '../layouts/Publico.astro';
 import Icono from '../components/Icono.astro';
+import { traductor } from '../i18n';
+
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<Publico titulo="Recuperar contraseña">
-  <a slot="cabecera" href="/login">Iniciar sesión</a>
+<Publico titulo={t('recuperar.titulo')}>
+  <a slot="cabecera" href="/login">{t('recuperar.iniciarSesion')}</a>
   <main class="contenido">
     <section class="tarjeta">
-      <h1 class="h1">Recupera tu contraseña</h1>
-      <p class="secundario">
-        Muy pronto podrás pedir aquí un enlace para crear una contraseña nueva. Mientras tanto,
-        escribe a soporte de AulaViva desde el correo con el que te registraste.
-      </p>
+      <h1 class="h1">{t('recuperar.h1')}</h1>
+      <p class="secundario">{t('recuperar.texto')}</p>
       <p class="aviso aviso--info">
         <Icono nombre="info" />
-        <span>Por seguridad, nunca te pediremos tu contraseña actual por correo.</span>
+        <span>{t('recuperar.aviso')}</span>
       </p>
       <a class="volver" href="/login">
         <Icono nombre="flecha-izq" tamano={18} />
-        Volver a iniciar sesión
+        {t('recuperar.volver')}
       </a>
     </section>
   </main>

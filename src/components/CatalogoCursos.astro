@@ -39,8 +39,9 @@ const { conSesion = false, destacadoPrincipal = false, etiquetadoPor, nivelTitul
 const TituloCurso = nivelTitulo === 2 ? 'h2' : 'h3';
 
 const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chispa'];
-const idioma = i18n ? Astro.locals.idioma : 'es';
-const t = traductor(idioma, i18n && Astro.locals.estres);
+// Interfaz en el idioma de la pantalla; con `i18n` además se marca data-i18n para cambiar en vivo (portada).
+const idioma = Astro.locals.idiomaUI;
+const t = traductor(idioma, Astro.locals.estres);
 /** data-i18n solo cuando el catálogo se traduce. */
 const k = (clave: string) => (i18n ? clave : undefined);
 ---

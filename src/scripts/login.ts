@@ -5,7 +5,8 @@ import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { mostrarError, limpiarError, tieneError } from './campo';
 import { accionSinRed, avisarSinRed, envioExitoso, quitarPendiente, registrarPendiente } from './conexion';
-import { validarCorreo, validarPassword, iniciales } from '../lib/validacion';
+import { validarCorreo as validarCorreoEn, validarPassword as validarPasswordEn, iniciales } from '../lib/validacion';
+import { idiomaUI, tx } from './textos';
 import {
   $,
   anunciar as anunciarEn,
@@ -20,6 +21,9 @@ import {
 } from './util';
 
 const CLAVE_CORREO = CLAVE_ULTIMO_CORREO;
+// Mensajes de validación en el idioma de la pantalla
+const validarCorreo = (v: string) => validarCorreoEn(v, idiomaUI());
+const validarPassword = (v: string) => validarPasswordEn(v, idiomaUI());
 const CLAVE_BLOQUEO = 'aulaviva:bloqueoHasta';
 
 const form = $<HTMLFormElement>('[data-form-login]');
@@ -68,7 +72,7 @@ function modoNuevo(): void {
 
 otroCorreo.addEventListener('click', () => {
   // Firma de Cancelación (Act. 14): se descarta el correo sugerido.
-  retroalimentar(otroCorreo, 'cancelacion', 'Correo sugerido descartado. Escribe otro correo.');
+  retroalimentar(otroCorreo, 'cancelacion', tx('login.descartado'));
   modoNuevo();
   correo.value = '';
   limpiarError(correo);
@@ -98,14 +102,14 @@ verPassword.addEventListener('click', () => {
   const mostrar = password.type === 'password';
   password.type = mostrar ? 'text' : 'password';
   verPassword.setAttribute('aria-pressed', String(mostrar));
-  verPassword.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  verPassword.setAttribute('aria-label', mostrar ? tx('acceso.ocultarPassword') : tx('acceso.mostrarPassword'));
 });
 
 // ─── Aviso de Bloq Mayús ────────────────────────────────────────────
 function revisarMayus(evento: KeyboardEvent | MouseEvent): void {
   if (typeof evento.getModifierState !== 'function') return;
   const activo = evento.getModifierState('CapsLock');
-  const texto = activo ? 'Bloq Mayús está activado.' : '';
+  const texto = activo ? tx('acceso.mayus') : '';
   if (mayus.textContent !== texto) mayus.textContent = texto;
 }
 password.addEventListener('keydown', revisarMayus);
@@ -121,20 +125,19 @@ function bloquearCampos(bloqueado: boolean): void {
 // Act. 24: sin red ya no se usa este aviso; la acción queda pendiente en el aviso global (conexion.ts).
 // Este aviso queda para cuando el servidor no responde.
 function mostrarAvisoRed(): void {
-  $<HTMLElement>('[data-aviso-red-titulo]').textContent = 'No pudimos conectar con AulaViva';
-  $<HTMLElement>('[data-aviso-red-detalle]').textContent =
-    'El servicio no respondió. Tus datos siguen aquí; espera unos segundos e inténtalo de nuevo.';
+  $<HTMLElement>('[data-aviso-red-titulo]').textContent = tx('acceso.redTitulo');
+  $<HTMLElement>('[data-aviso-red-detalle]').textContent = tx('acceso.redDetalle');
   avisoRed.hidden = false;
   avisoRed.classList.remove('anima-aparecer');
   void avisoRed.offsetWidth;
   avisoRed.classList.add('anima-aparecer');
-  anunciar('No pudimos conectar con AulaViva. Pulsa Reintentar.');
+  anunciar(tx('acceso.redAnuncio'));
 }
 
 /** Pendiente del aviso global: vuelve a iniciar sesión solo cuando la persona lo pide. */
 const PENDIENTE_LOGIN = {
   id: 'login',
-  texto: 'Iniciar sesión',
+  texto: tx('login.enviar'),
   reintentar: () => {
     if (!validarCorreo(correo.value) && !validarPassword(password.value)) void iniciarSesion();
     else enfocar(validarCorreo(correo.value) ? correo : password);
@@ -143,20 +146,18 @@ const PENDIENTE_LOGIN = {
 
 function errorCredenciales(restantes?: number): void {
   const mensaje = document.createDocumentFragment();
-  mensaje.append('Correo o contraseña incorrectos. Revisa los datos o ');
+  mensaje.append(`${tx('login.credenciales')} `);
   const enlace = document.createElement('a');
   enlace.href = '/recuperar';
-  enlace.textContent = 'recupera tu contraseña';
+  enlace.textContent = tx('acceso.recuperaPassword');
   mensaje.append(enlace, '.');
   if (restantes !== undefined && restantes > 0 && restantes <= 2) {
-    mensaje.append(
-      ` Te ${restantes === 1 ? 'queda 1 intento' : `quedan ${restantes} intentos`} antes de una pausa de 5 minutos.`,
-    );
+    mensaje.append(` ${restantes === 1 ? tx('login.intentoUno') : tx('login.intentos', { n: restantes })}`);
   }
   mostrarError(password, mensaje, { sacudir: true });
   // En /estados el error se muestra sin sonido (nunca suena sin una acción del usuario).
   if (simular) ponerEstado(enviar, 'error');
-  else retroalimentar(enviar, 'error', 'No se pudo iniciar sesión: correo o contraseña incorrectos.');
+  else retroalimentar(enviar, 'error', tx('login.errorCredenciales'));
 }
 
 // ─── Bloqueo con cuenta regresiva ───────────────────────────────────
@@ -183,12 +184,12 @@ function iniciarBloqueo(segundos: number): void {
       avisoBloqueo.hidden = true;
       enviar.disabled = false;
       guardar(CLAVE_BLOQUEO, null);
-      anunciar('Ya puedes volver a intentarlo.');
+      anunciar(tx('acceso.yaPuedes'));
     }
   };
   pintar();
   temporizador = window.setInterval(pintar, 250);
-  anunciar(`Demasiados intentos fallidos. Vuelve a intentarlo en ${formatoCuenta(segundos)} minutos.`);
+  anunciar(tx('login.bloqueoAnuncio', { cuenta: formatoCuenta(segundos) }));
 }
 
 // ─── Envío ─────────────────────────────────────────────────────────
@@ -200,7 +201,7 @@ async function iniciarSesion(): Promise<void> {
   if (errorCorreo) mostrarError(correo, errorCorreo);
   if (errorPassword) mostrarError(password, errorPassword);
   if (errorCorreo || errorPassword) {
-    retroalimentar(enviar, 'error', `Revisa ${errorCorreo ? 'el correo' : 'la contraseña'}: ${errorCorreo ?? errorPassword}`);
+    retroalimentar(enviar, 'error', errorCorreo ? tx('login.revisaCorreo', { error: errorCorreo }) : tx('login.revisaPassword', { error: errorPassword ?? '' }));
     (errorCorreo ? correo : password).focus();
     return;
   }
@@ -210,7 +211,7 @@ async function iniciarSesion(): Promise<void> {
   limpiarError(password);
   procesar(enviar);
   bloquearCampos(true);
-  anunciar('Ingresando…');
+  anunciar(tx('login.ingresando'));
   const inicio = performance.now();
   const terminarCarga = () => esperar(Math.max(0, CARGA_MINIMA_MS - (performance.now() - inicio)));
 
@@ -295,7 +296,7 @@ if (recordado && !validarCorreo(recordado)) {
 } else {
   modoNuevo();
   // Estado vacío (primera vez en este dispositivo)
-  titulo.textContent = 'Te damos la bienvenida';
+  titulo.textContent = titulo.dataset.bienvenida ?? '';
   enfocar(correo);
 }
 

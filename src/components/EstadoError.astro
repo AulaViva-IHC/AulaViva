@@ -38,7 +38,7 @@ const {
   class: clase,
   ...resto
 } = Astro.props;
-const t = traductor(i18n ? Astro.locals.idioma : 'es', i18n && Astro.locals.estres);
+const t = traductor(Astro.locals.idiomaUI ?? 'es', Astro.locals.estres ?? false);
 // Con i18n, cada texto tiene clave (salvo que la página pase un texto propio sin clave).
 const k = (clave: string | undefined, propio: string | undefined, porDefecto: string) =>
   i18n ? (clave ?? (propio ? undefined : porDefecto)) : undefined;

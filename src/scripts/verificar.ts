@@ -10,6 +10,7 @@ import { procesar, retroalimentar } from './multimodal';
 import { limpiarError, mostrarError } from './campo';
 import { accionSinRed, envioExitoso, quitarPendiente } from './conexion';
 import { $, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
+import { idiomaUI, tx } from './textos';
 import { codigoDesdeQR, LARGO_CODIGO, normalizarCodigo, validarCodigo } from '../lib/codigo';
 
 type Respuesta =
@@ -38,7 +39,7 @@ function mostrar(cual: keyof typeof vistas): void {
 // ─── Validación en vivo ─────────────────────────────────────────────
 function actualizarCuenta(): void {
   const n = input.value.length;
-  cuenta.textContent = `${Math.min(n, 99)} de ${LARGO_CODIGO}`;
+  cuenta.textContent = tx('verificar.cuenta', { n: Math.min(n, 99), total: LARGO_CODIGO });
 }
 
 input.addEventListener('input', () => {
@@ -52,14 +53,14 @@ input.addEventListener('input', () => {
     input.setSelectionRange(quitados, quitados);
   }
   actualizarCuenta();
-  const error = validarCodigo(limpio, false);
+  const error = validarCodigo(limpio, false, idiomaUI());
   if (error) mostrarError(input, error);
   else limpiarError(input);
 });
 
 input.addEventListener('blur', () => {
   if (!input.value) return limpiarError(input); // vacío al salir: sin regaño
-  const error = validarCodigo(input.value, true);
+  const error = validarCodigo(input.value, true, idiomaUI());
   if (error) mostrarError(input, error);
   else limpiarError(input);
 });
@@ -85,33 +86,35 @@ function pintar(r: Respuesta): string {
   dl.replaceChildren();
   if (r.estado === 'no-encontrado') {
     icono.replaceChildren(plantilla('ic-buscar'));
-    titulo.textContent = 'No encontramos ese código';
-    texto.textContent = 'Revisa que esté bien escrito, letra por letra. Si el código es correcto, este certificado no fue emitido por AulaViva.';
-    dato(dl, 'Código buscado', r.codigo);
-    return `No encontramos el código ${r.codigo.split('').join(' ')}. Revisa que esté bien escrito.`;
+    titulo.textContent = tx('verificar.noEncontradoTitulo');
+    texto.textContent = tx('verificar.noEncontradoTexto');
+    dato(dl, tx('verificar.codigoBuscado'), r.codigo);
+    return tx('verificar.noEncontradoAnuncio', { codigo: r.codigo.split('').join(' ') });
   }
-  dato(dl, 'Nombre', r.nombre);
-  dato(dl, 'Curso', r.curso);
-  dato(dl, 'Fecha de emisión', r.emitido);
+  dato(dl, tx('verificar.nombre'), r.nombre);
+  dato(dl, tx('verificar.curso'), r.curso);
+  // El curso es el del certificado emitido (título oficial, en español)
+  if (document.documentElement.lang !== 'es') dl.lastElementChild?.querySelector('dd')?.setAttribute('lang', 'es');
+  dato(dl, tx('verificar.fechaEmision'), r.emitido);
   if (r.estado === 'anulado') {
     icono.replaceChildren(plantilla('ic-alerta'));
-    titulo.textContent = 'Certificado anulado';
-    texto.textContent = `AulaViva anuló este certificado el ${r.anulado}. Ya no es válido.`;
-    dato(dl, 'Anulado el', r.anulado ?? '');
-    return `Certificado anulado. Fue emitido a ${r.nombre} para ${r.curso} y ya no es válido.`;
+    titulo.textContent = tx('verificar.anuladoTitulo');
+    texto.textContent = tx('verificar.anuladoTexto', { fecha: r.anulado ?? '' });
+    dato(dl, tx('verificar.anuladoEl'), r.anulado ?? '');
+    return tx('verificar.anuladoAnuncio', { nombre: r.nombre, curso: r.curso });
   }
   icono.replaceChildren(plantilla('ic-check'));
-  titulo.textContent = 'Certificado válido';
-  texto.textContent = 'AulaViva emitió este certificado y no ha sido modificado.';
-  dato(dl, 'Código', r.codigo);
-  return `Certificado válido. ${r.nombre}, ${r.curso}, emitido el ${r.emitido}.`;
+  titulo.textContent = tx('verificar.validoTitulo');
+  texto.textContent = tx('verificar.validoTexto');
+  dato(dl, tx('verificar.codigo'), r.codigo);
+  return tx('verificar.validoAnuncio', { nombre: r.nombre, curso: r.curso, fecha: r.emitido });
 }
 
 let ultimo = '';
 
 async function verificar(codigo: string, disparador: HTMLElement): Promise<void> {
   if (estaOcupado(disparador)) return; // ningún envío doble
-  const error = validarCodigo(codigo, true);
+  const error = validarCodigo(codigo, true, idiomaUI());
   if (error) {
     mostrarError(input, error, { sacudir: true });
     retroalimentar(disparador, 'error', error);
@@ -133,7 +136,7 @@ async function verificar(codigo: string, disparador: HTMLElement): Promise<void>
     await completarCarga(inicio);
     if (respuesta.status === 422) {
       mostrar('vacio');
-      mostrarError(input, datos.mensaje ?? 'Revisa el código.', { sacudir: true });
+      mostrarError(input, datos.mensaje ?? tx('codigo.revisa'), { sacudir: true });
       retroalimentar(disparador, 'error', datos.mensaje);
       return;
     }
@@ -157,12 +160,12 @@ async function verificar(codigo: string, disparador: HTMLElement): Promise<void>
       // Act. 24: consultar es seguro de repetir → se reintenta sola cuando vuelve la red.
       accionSinRed(disparador, {
         id: 'verificar',
-        texto: `Verificar el código ${codigo}`,
+        texto: tx('verificar.pendiente', { codigo }),
         automatico: true,
         reintentar: () => reintentar.click(),
       });
     } else {
-      retroalimentar(disparador, 'error', 'No pudimos verificar el código ahora. El servicio no respondió; pulsa Reintentar en unos segundos.');
+      retroalimentar(disparador, 'error', tx('verificar.sinRespuesta'));
     }
   } finally {
     resultado.setAttribute('aria-busy', 'false');
@@ -246,11 +249,11 @@ async function iniciarEscaneo(): Promise<void> {
   } catch {
     escanerError.hidden = false;
     cajaEscanear.hidden = true;
-    retroalimentar(escanear, 'error', 'El lector de QR no cargó. Pulsa Reconectar o escribe el código.');
+    retroalimentar(escanear, 'error', tx('verificar.lectorNoCargo'));
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia) {
-    estadoEscaner.textContent = 'Este navegador no permite usar la cámara aquí. Escribe el código del certificado.';
+    estadoEscaner.textContent = tx('verificar.sinCamaraNavegador');
     retroalimentar(escanear, 'error', estadoEscaner.textContent);
     return;
   }
@@ -260,10 +263,10 @@ async function iniciarEscaneo(): Promise<void> {
     const nombre = (e as DOMException).name;
     const mensaje =
       nombre === 'NotAllowedError'
-        ? 'No diste permiso para usar la cámara. Permítelo en el navegador o escribe el código.'
+        ? tx('verificar.sinPermiso')
         : nombre === 'NotFoundError'
-          ? 'No encontramos una cámara en este dispositivo. Escribe el código del certificado.'
-          : 'No pudimos abrir la cámara. Escribe el código del certificado.';
+          ? tx('verificar.sinCamara')
+          : tx('verificar.noAbre');
     pararCamara(mensaje);
     retroalimentar(escanear, 'error', mensaje);
     return;
@@ -273,7 +276,7 @@ async function iniciarEscaneo(): Promise<void> {
   video.hidden = false;
   cajaEscanear.hidden = true;
   cajaDetener.hidden = false;
-  estadoEscaner.textContent = 'Apunta la cámara al QR del certificado.';
+  estadoEscaner.textContent = tx('verificar.apunta');
   await video.play().catch(() => {});
   enfocar(detener);
   cuadro = requestAnimationFrame(leerCuadro);
@@ -281,8 +284,8 @@ async function iniciarEscaneo(): Promise<void> {
 
 escanear.addEventListener('click', () => void iniciarEscaneo());
 detener.addEventListener('click', () => {
-  pararCamara('Escaneo cancelado.');
-  retroalimentar(null, 'cancelacion', 'Escaneo cancelado. Puedes escribir el código.'); // firma de Cancelación (Act. 14)
+  pararCamara(tx('verificar.cancelado'));
+  retroalimentar(null, 'cancelacion', tx('verificar.canceladoAnuncio')); // firma de Cancelación (Act. 14)
   enfocar(escanear);
 });
 reconectar.addEventListener('click', async () => {
@@ -292,7 +295,7 @@ reconectar.addEventListener('click', async () => {
   try {
     await cargarLector();
     await completarCarga(inicio);
-    retroalimentar(reconectar, 'exito', 'Lector de QR listo.');
+    retroalimentar(reconectar, 'exito', tx('verificar.lectorListo'));
     await esperar(ESPERA_EXITO_MS);
     ponerEstado(reconectar, 'normal');
     escanerError.hidden = true;
@@ -300,7 +303,7 @@ reconectar.addEventListener('click', async () => {
     enfocar(escanear);
   } catch {
     await completarCarga(inicio);
-    retroalimentar(reconectar, 'error', 'El lector de QR sigue sin cargar. Escribe el código mientras tanto.');
+    retroalimentar(reconectar, 'error', tx('verificar.lectorSigue'));
   }
 });
 window.addEventListener('pagehide', () => pararCamara());

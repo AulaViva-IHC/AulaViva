@@ -11,6 +11,13 @@ import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql
 import { db } from './db';
 import { tareasEjemplo, tareasFijas } from './tareas';
 import { normalizarBusqueda } from './validacion';
+import { idiomaInterfaz, tituloLocal } from './contexto';
+import { t, type Idioma } from '../i18n';
+
+/** Título localizado de un Curso ya cargado (usa sus campos qu / en). */
+export function tituloDeCurso(c: { titulo: string; qu: { titulo: string | null } | null; en: { titulo: string | null } | null }) {
+  return tituloLocal({ titulo: c.titulo, titulo_qu: c.qu?.titulo, titulo_en: c.en?.titulo });
+}
 
 // ─── Tipos base ────────────────────────────────────────────────────
 
@@ -112,6 +119,8 @@ export interface Curso {
   descripcion: string;
   /** Título, resumen y descripción en quechua (db/03 y db/04). null si el curso no tiene ninguno. */
   qu: TextosQuechua | null;
+  /** Lo mismo en inglés (db/05: titulo_en, resumen_en, descripcion_en). */
+  en: TextosQuechua | null;
   sobre: string;
   aprenderas: string[];
   categoria: Categoria;
@@ -162,6 +171,8 @@ export interface CursoResumen {
   resumen: string;
   /** Título y resumen en quechua (cada uno puede faltar), o null si no hay ninguno. */
   qu: { titulo: string | null; resumen: string | null } | null;
+  /** Lo mismo en inglés. */
+  en: { titulo: string | null; resumen: string | null } | null;
   categoria: Categoria;
   nivel: Nivel;
   horas: number;
@@ -185,22 +196,28 @@ export interface ResumenInicio {
   continuar: {
     cursoId: number;
     titulo: string;
-    clase: { id: number; etiqueta: string };
+    tituloLang: Idioma;
+    /** "Clase 4.4" (idioma de la interfaz) + el título de la clase (contenido, en español). */
+    clase: { id: number; etiqueta: string; titulo: string };
     ruta: { nombre: string; estado: EstadoPaso }[];
   } | null;
-  certificado: { curso: string; porcentaje: number; completadas: number; total: number } | null;
-  otros: { titulo: string; slug: string; porcentaje: number }[];
+  certificado: { curso: string; cursoLang: Idioma; porcentaje: number; completadas: number; total: number } | null;
+  otros: { titulo: string; tituloLang: Idioma; slug: string; porcentaje: number }[];
 }
 
 export interface Tarea {
+  /** Contenido de ejemplo (src/lib/tareas.ts), en el idioma de la interfaz (semana.tareas). */
   titulo: string;
   curso: string;
+  cursoLang?: Idioma;
   venceEnDias: number;
 }
 
 export interface Sugerencia {
   tipo: 'curso' | 'tema';
   texto: string;
+  /** Idioma del texto (los temas son módulos: siempre en español). */
+  lang: Idioma;
   slug?: string;
 }
 
@@ -221,7 +238,9 @@ export interface Avance {
 }
 
 export interface MiCurso extends Avance {
+  /** En el idioma elegido si la base lo tiene (titulo_qu / titulo_en); si no, el original (tituloLang = 'es'). */
   titulo: string;
+  tituloLang: Idioma;
   categoria: Categoria;
   color: string;
   icono: IconoCurso;
@@ -386,11 +405,11 @@ export async function registrosRechazadosRecientes(ip: string, desde: Date): Pro
 
 const aClase = (f: Fila): Clase => ({ id: f.id, codigo: f.codigo, titulo: f.titulo, duracionMin: f.duracion_min });
 
-/** Versión en quechua: titulo_qu, resumen_qu y descripcion_qu (vacío → null). null si no tiene ninguno. */
-function textosQuechua(c: Fila): TextosQuechua | null {
+/** Versión traducida (sufijo _qu o _en): título, resumen y descripción (vacío → null). null si no tiene ninguno. */
+function textosTraducidos(c: Fila, sufijo: 'qu' | 'en'): TextosQuechua | null {
   const texto = (v: unknown) => (v as string | null)?.trim() || null;
-  const qu = { titulo: texto(c.titulo_qu), resumen: texto(c.resumen_qu), descripcion: texto(c.descripcion_qu) };
-  return qu.titulo || qu.resumen || qu.descripcion ? qu : null;
+  const tr = { titulo: texto(c[`titulo_${sufijo}`]), resumen: texto(c[`resumen_${sufijo}`]), descripcion: texto(c[`descripcion_${sufijo}`]) };
+  return tr.titulo || tr.resumen || tr.descripcion ? tr : null;
 }
 
 /**
@@ -399,7 +418,8 @@ function textosQuechua(c: Fila): TextosQuechua | null {
  */
 async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Curso[]> {
   const cursos = await filas(
-    `SELECT c.id, c.slug, c.titulo, c.titulo_qu, c.resumen, c.descripcion, c.resumen_qu, c.descripcion_qu,
+    `SELECT c.id, c.slug, c.titulo, c.titulo_qu, c.titulo_en, c.resumen, c.descripcion, c.resumen_qu, c.descripcion_qu,
+            c.resumen_en, c.descripcion_en,
             cat.slug AS categoria, c.nivel, c.horas, c.precio,
             c.etiqueta, c.color, c.icono, c.instructor, ${COLUMNAS_EVALUACION}
        FROM cursos c
@@ -440,7 +460,8 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
       titulo: c.titulo,
       resumen: c.resumen,
       descripcion: c.descripcion,
-      qu: textosQuechua(c),
+      qu: textosTraducidos(c, 'qu'),
+      en: textosTraducidos(c, 'en'),
       sobre: c.descripcion,
       aprenderas: titulosModulos,
       categoria: c.categoria,
@@ -451,7 +472,7 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
       etiqueta: c.etiqueta ?? null,
       color: c.color,
       icono: c.icono,
-      instructor: { nombre: c.instructor, rol: 'Canal de YouTube', bio: '' },
+      instructor: { nombre: c.instructor, rol: t(idiomaInterfaz(), 'curso.canalYoutube'), bio: '' },
       temas: titulosModulos,
       modulos: mods,
       totalClases: mods.reduce((s, m) => s + m.clases.length, 0),
@@ -471,8 +492,8 @@ function clasesDe(curso: Curso): Clase[] {
 
 function aResumen(c: Curso): CursoResumen {
   const buscable = normalizarBusqueda(
-    // También se encuentra por su título y resumen en quechua.
-    [c.titulo, c.resumen, c.qu?.titulo ?? '', c.qu?.resumen ?? '', ...c.temas, ...clasesDe(c).map((cl) => cl.titulo)].join(' · '),
+    // También se encuentra por su título y resumen en quechua e inglés.
+    [c.titulo, c.resumen, c.qu?.titulo ?? '', c.qu?.resumen ?? '', c.en?.titulo ?? '', c.en?.resumen ?? '', ...c.temas, ...clasesDe(c).map((cl) => cl.titulo)].join(' · '),
   );
   return {
     id: c.id,
@@ -484,6 +505,7 @@ function aResumen(c: Curso): CursoResumen {
     horas: c.horas,
     clases: c.totalClases,
     qu: c.qu && { titulo: c.qu.titulo, resumen: c.qu.resumen },
+    en: c.en && { titulo: c.en.titulo, resumen: c.en.resumen },
     precio: c.precio,
     inicio: c.inicio,
     etiqueta: c.etiqueta,
@@ -521,7 +543,7 @@ export async function existeCurso(id: number): Promise<boolean> {
 /** Avance (y datos de la tarjeta) de las inscripciones del estudiante, del último abierto al más antiguo. */
 async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]> {
   const lista = await filas(
-    `SELECT i.curso_id, c.slug, c.titulo, cat.slug AS categoria, c.color, c.icono,
+    `SELECT i.curso_id, c.slug, c.titulo, c.titulo_qu, c.titulo_en, cat.slug AS categoria, c.color, c.icono,
             COALESCE(i.ultimo_acceso, i.inscrito_en) AS ultimo_acceso,
             (SELECT COUNT(*) FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = i.curso_id) AS total,
             (SELECT COUNT(*) FROM progreso_clases p JOIN clases cl ON cl.id = p.clase_id JOIN modulos m ON m.id = cl.modulo_id
@@ -555,7 +577,7 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
         tieneEvaluacion: f.preguntas > 0,
         ultimaClase: { id: f.id, codigo: f.codigo, titulo: f.clase_titulo, duracionMin: f.duracion_min },
         ultimoAcceso: f.ultimo_acceso,
-        titulo: f.titulo,
+        ...tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
         categoria: f.categoria,
         color: f.color,
         icono: f.icono,
@@ -610,14 +632,14 @@ export async function misCursos(usuarioId: number): Promise<{ enCurso: MiCurso[]
  */
 export async function certificadoListo(
   usuarioId: number,
-): Promise<{ curso: string; slug: string; cursoId: number; nota: number; codigo: string | null } | null> {
+): Promise<{ curso: string; cursoLang: Idioma; slug: string; cursoId: number; nota: number; codigo: string | null } | null> {
   const aprobado = (await avancesDe(usuarioId)).find((a) => a.aprobado);
   if (!aprobado) return null;
   const cert = await fila("SELECT codigo FROM certificados WHERE usuario_id = ? AND curso_id = ? AND estado = 'valido'", [
     usuarioId,
     aprobado.cursoId,
   ]);
-  return { curso: aprobado.titulo, slug: aprobado.slug, cursoId: aprobado.cursoId, nota: aprobado.nota!, codigo: cert?.codigo ?? null };
+  return { curso: aprobado.titulo, cursoLang: aprobado.tituloLang, slug: aprobado.slug, cursoId: aprobado.cursoId, nota: aprobado.nota!, codigo: cert?.codigo ?? null };
 }
 
 // ─── Inicio del estudiante ─────────────────────────────────────────
@@ -649,7 +671,7 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
       estado = 'en-curso';
       enCursoMarcado = true;
     }
-    return { nombre: `Módulo ${m.numero}`, estado };
+    return { nombre: t(idiomaInterfaz(), 'inicio.modulo', { n: m.numero }), estado };
   });
   // Muchos módulos: se muestran los que rodean al actual.
   if (ruta.length > MAX_PASOS_RUTA) {
@@ -658,7 +680,7 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
     ruta = ruta.slice(desde, desde + MAX_PASOS_RUTA);
   }
   const listo = actual.completadas >= actual.total && actual.tieneEvaluacion;
-  ruta.push({ nombre: 'Evaluación', estado: listo ? 'en-curso' : 'bloqueada' });
+  ruta.push({ nombre: t(idiomaInterfaz(), 'inicio.evaluacion'), estado: listo ? 'en-curso' : 'bloqueada' });
 
   // Próximo certificado: el curso sin terminar más avanzado.
   const proximo = [...avances].sort((a, b) => b.porcentaje - a.porcentaje)[0];
@@ -667,27 +689,34 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
     continuar: {
       cursoId: actual.cursoId,
       titulo: actual.titulo,
-      clase: { id: actual.ultimaClase.id, etiqueta: `Clase ${actual.ultimaClase.codigo}: ${actual.ultimaClase.titulo}` },
+      tituloLang: actual.tituloLang,
+      clase: { id: actual.ultimaClase.id, etiqueta: t(idiomaInterfaz(), 'inicio.clase', { codigo: actual.ultimaClase.codigo }), titulo: actual.ultimaClase.titulo },
       ruta,
     },
     certificado: proximo
-      ? { curso: proximo.titulo, porcentaje: proximo.porcentaje, completadas: proximo.completadas, total: proximo.total }
+      ? { curso: proximo.titulo, cursoLang: proximo.tituloLang, porcentaje: proximo.porcentaje, completadas: proximo.completadas, total: proximo.total }
       : null,
-    otros: avances.slice(1, 5).map((a) => ({ titulo: a.titulo, slug: a.slug, porcentaje: a.porcentaje })),
+    otros: avances.slice(1, 5).map((a) => ({ titulo: a.titulo, tituloLang: a.tituloLang, slug: a.slug, porcentaje: a.porcentaje })),
   };
 }
 
 /** Entregas de los próximos 7 días (sin base de datos: src/lib/tareas.ts). Sin usuario: ejemplo para el panel del login. */
 export async function tareasDeLaSemana(usuarioId: number | null): Promise<Tarea[]> {
-  if (usuarioId === null) return tareasEjemplo.map((t) => ({ ...t }));
-  const suyas = tareasFijas.filter((t) => t.usuarioId === usuarioId && t.venceEnDias >= 0 && t.venceEnDias <= 7);
+  const suyas =
+    usuarioId === null ? tareasEjemplo : tareasFijas.filter((t) => t.usuarioId === usuarioId && t.venceEnDias >= 0 && t.venceEnDias <= 7);
   if (suyas.length === 0) return [];
   const titulos = new Map(
-    (await filas('SELECT id, titulo FROM cursos WHERE id IN (?)', [suyas.map((t) => t.cursoId)])).map((f) => [f.id as number, f.titulo as string]),
+    (await filas('SELECT id, titulo, titulo_qu, titulo_en FROM cursos WHERE id IN (?)', [suyas.map((t) => t.cursoId)])).map((f) => [
+      f.id as number,
+      tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
+    ]),
   );
-  return suyas
+  return [...suyas]
     .sort((a, b) => a.venceEnDias - b.venceEnDias)
-    .map((t) => ({ titulo: t.titulo, curso: titulos.get(t.cursoId) ?? '', venceEnDias: t.venceEnDias }));
+    .map((tarea) => {
+      const curso = titulos.get(tarea.cursoId);
+      return { titulo: t(idiomaInterfaz(), `semana.tareas.${tarea.clave}`), curso: curso?.titulo ?? '', cursoLang: curso?.tituloLang ?? 'es', venceEnDias: tarea.venceEnDias };
+    });
 }
 
 // ─── Búsqueda ──────────────────────────────────────────────────────
@@ -696,12 +725,13 @@ export async function tareasDeLaSemana(usuarioId: number | null): Promise<Tarea[
 export async function buscarSugerencias(texto: string, limite = 3): Promise<Sugerencia[]> {
   const q = normalizarBusqueda(texto.trim());
   if (q.length < 2) return [];
-  const cursos = (await filas(`SELECT c.titulo, c.slug FROM cursos c WHERE ${EN_CATALOGO} ORDER BY c.id`))
-    .filter((c) => normalizarBusqueda(c.titulo).includes(q))
-    .map((c): Sugerencia => ({ tipo: 'curso', texto: c.titulo, slug: c.slug }));
+  const cursos = (await filas(`SELECT c.titulo, c.titulo_qu, c.titulo_en, c.slug FROM cursos c WHERE ${EN_CATALOGO} ORDER BY c.id`))
+    .map((c) => ({ c, local: tituloLocal({ titulo: c.titulo, titulo_qu: c.titulo_qu, titulo_en: c.titulo_en }) }))
+    .filter(({ c, local }) => normalizarBusqueda(`${c.titulo} · ${local.titulo}`).includes(q))
+    .map(({ c, local }): Sugerencia => ({ tipo: 'curso', texto: local.titulo, lang: local.tituloLang, slug: c.slug }));
   const temas = (await filas(`SELECT m.titulo FROM modulos m JOIN cursos c ON c.id = m.curso_id WHERE ${EN_CATALOGO} ORDER BY c.id, m.numero`))
     .filter((m) => normalizarBusqueda(m.titulo).includes(q))
-    .map((m): Sugerencia => ({ tipo: 'tema', texto: m.titulo }));
+    .map((m): Sugerencia => ({ tipo: 'tema', texto: m.titulo, lang: 'es' }));
   // Sin repetir textos (dos cursos pueden llamarse igual).
   const vistos = new Set<string>();
   return [...cursos, ...temas]
@@ -836,7 +866,7 @@ export interface Material {
 }
 
 export interface ClaseVista {
-  curso: { id: number; slug: string; titulo: string };
+  curso: { id: number; slug: string; titulo: string; tituloLang: Idioma };
   modulo: { numero: number; titulo: string };
   clase: Clase & { descripcion: string };
   anterior: Clase | null;
@@ -904,12 +934,13 @@ export async function claseParaEstudiante(
 ): Promise<
   | { estado: 'ok'; vista: ClaseVista }
   | { estado: 'no-encontrada' }
-  | { estado: 'no-inscrito'; curso: { slug: string; titulo: string } }
+  | { estado: 'no-inscrito'; curso: { slug: string; titulo: string; tituloLang: Idioma } }
 > {
   const hallada = await buscarClase(claseId);
   if (!hallada) return { estado: 'no-encontrada' };
   const { curso, modulo, clase, lista, youtubeId } = hallada;
-  if (!(await estaInscrito(usuarioId, curso.id))) return { estado: 'no-inscrito', curso: { slug: curso.slug, titulo: curso.titulo } };
+  const local = tituloDeCurso(curso);
+  if (!(await estaInscrito(usuarioId, curso.id))) return { estado: 'no-inscrito', curso: { slug: curso.slug, titulo: local.titulo, tituloLang: local.tituloLang } };
   await ejecutar('UPDATE inscripciones SET ultima_clase_id = ?, ultimo_acceso = NOW() WHERE usuario_id = ? AND curso_id = ?', [
     clase.id,
     usuarioId,
@@ -920,19 +951,19 @@ export async function claseParaEstudiante(
   return {
     estado: 'ok',
     vista: {
-      curso: { id: curso.id, slug: curso.slug, titulo: curso.titulo },
+      curso: { id: curso.id, slug: curso.slug, titulo: local.titulo, tituloLang: local.tituloLang },
       modulo: { numero: modulo.numero, titulo: modulo.titulo },
       clase: {
         ...clase,
-        descripcion: `Clase ${clase.codigo} de ${curso.titulo}, del módulo «${modulo.titulo}». Video de ${curso.instructor.nombre} en YouTube.`,
+        descripcion: t(idiomaInterfaz(), 'clase.descripcion', { codigo: clase.codigo, curso: local.titulo, modulo: modulo.titulo, instructor: curso.instructor.nombre }),
       },
       anterior: lista[i - 1] ?? null,
       siguiente: lista[i + 1] ?? null,
       completada,
       video: { youtubeId },
       materiales: [
-        { id: 'guia', nombre: `Guía: ${clase.titulo}`, tipo: 'PDF', detalle: 'Para leer o imprimir', url: `/api/materiales/${clase.id}/guia` },
-        { id: 'plantilla', nombre: 'Plantilla de práctica', tipo: 'TXT', detalle: 'Para completar', url: `/api/materiales/${clase.id}/plantilla` },
+        { id: 'guia', nombre: t(idiomaInterfaz(), 'clase.materialGuia', { clase: clase.titulo }), tipo: 'PDF', detalle: t(idiomaInterfaz(), 'clase.materialGuiaDetalle'), url: `/api/materiales/${clase.id}/guia` },
+        { id: 'plantilla', nombre: t(idiomaInterfaz(), 'clase.materialPlantilla'), tipo: 'TXT', detalle: t(idiomaInterfaz(), 'clase.materialPlantillaDetalle'), url: `/api/materiales/${clase.id}/plantilla` },
       ],
     },
   };
@@ -1060,7 +1091,7 @@ export async function estadoEvaluacion(usuarioId: number, cursoId: number): Prom
   const curso = await cursoPorId(cursoId);
   const vacio = { completadas: 0, total: 0, intentosUsados: 0, intentosMax: 3, continuarClaseId: null };
   if (!curso) return { estado: 'no-encontrada', curso: null, ...vacio };
-  const datosCurso = { id: curso.id, slug: curso.slug, titulo: curso.titulo };
+  const datosCurso = { id: curso.id, slug: curso.slug, titulo: tituloDeCurso(curso).titulo };
   const avance = await avanceEnCurso(usuarioId, cursoId);
   if (!avance) return { estado: 'no-inscrito', curso: datosCurso, ...vacio };
   const usados = await intentosEnviados(usuarioId, cursoId);
@@ -1216,7 +1247,7 @@ export async function resultadoEvaluacion(usuarioId: number, cursoId: number): P
   const total = (await preguntasDe(cursoId)).length;
   const cert = await fila("SELECT codigo FROM certificados WHERE usuario_id = ? AND curso_id = ? AND estado = 'valido'", [usuarioId, cursoId]);
   return {
-    curso: { id: curso.id, slug: curso.slug, titulo: curso.titulo },
+    curso: { id: curso.id, slug: curso.slug, titulo: tituloDeCurso(curso).titulo },
     ultimo: { numero: ultimo.numero, correctas: ultimo.correctas, total, nota: Number(ultimo.nota), enviadoEn: ultimo.enviado_en },
     mejorNota,
     aprobado: mejorNota >= curso.evaluacion.notaMinima,
@@ -1236,7 +1267,7 @@ export async function preguntasPublicas(
   const preguntas = curso ? await preguntasDe(cursoId) : [];
   if (!curso || preguntas.length === 0) return null;
   return {
-    curso: { id: curso.id, slug: curso.slug, titulo: curso.titulo },
+    curso: { id: curso.id, slug: curso.slug, titulo: tituloDeCurso(curso).titulo },
     preguntas: preguntas.map(({ numero, enunciado, opciones }) => ({ numero, enunciado, opciones })),
   };
 }
@@ -1356,8 +1387,8 @@ export async function avisosDe(usuarioId: number): Promise<Aviso[]> {
       avisos.push({
         id: `cert-${cert.codigo}`,
         tipo: 'certificado',
-        titulo: `Tu certificado de ${a.titulo} está listo`,
-        texto: `Código ${cert.codigo}. Descárgalo en PDF o comparte su enlace.`,
+        titulo: t(idiomaInterfaz(), 'avisos.certificadoTitulo', { curso: a.titulo }),
+        texto: t(idiomaInterfaz(), 'avisos.certificadoTexto', { codigo: cert.codigo }),
         enlace: `/certificados?codigo=${cert.codigo}`,
         fecha: cert.emitido_en,
       });
@@ -1365,8 +1396,8 @@ export async function avisosDe(usuarioId: number): Promise<Aviso[]> {
       avisos.push({
         id: `aprobado-${a.cursoId}`,
         tipo: 'resultado',
-        titulo: `Aprobaste ${a.titulo}`,
-        texto: 'Confirma tu nombre para emitir tu certificado.',
+        titulo: t(idiomaInterfaz(), 'avisos.aprobadoTitulo', { curso: a.titulo }),
+        texto: t(idiomaInterfaz(), 'avisos.aprobadoTexto'),
         enlace: `/resultado/${a.cursoId}`,
         fecha: a.ultimoAcceso,
       });
@@ -1375,8 +1406,8 @@ export async function avisosDe(usuarioId: number): Promise<Aviso[]> {
       avisos.push({
         id: `evaluacion-${a.cursoId}`,
         tipo: 'evaluacion',
-        titulo: `Ya puedes rendir la evaluación de ${a.titulo}`,
-        texto: `Completaste todas las clases. Tienes ${ev?.intentos ?? 3} intentos; apruebas con ${ev?.nota_minima ?? 14}/20.`,
+        titulo: t(idiomaInterfaz(), 'avisos.evaluacionTitulo', { curso: a.titulo }),
+        texto: t(idiomaInterfaz(), 'avisos.evaluacionTexto', { intentos: ev?.intentos ?? 3, nota: ev?.nota_minima ?? 14 }),
         enlace: `/evaluacion/${a.cursoId}`,
         fecha: a.ultimoAcceso,
       });
@@ -1394,7 +1425,8 @@ export async function marcarAvisosLeidos(usuarioId: number): Promise<void> {
 // Deshabilitar un curso = estado "borrador" (sale del catálogo; los inscritos lo siguen viendo).
 // Eliminar = DELETE, solo si no tiene inscritos (CLAUDE.md §5.3).
 
-/** Motivos de anulación que ofrece el modal (admin-06). Queda registrado quién, cuándo y por qué. */
+/** Motivos de anulación que ofrece el modal (admin-06). Queda registrado quién, cuándo y por qué.
+    Se guardan en español; en pantalla se muestran con admin.certificados.motivo1…4 (mismo orden). */
 export const MOTIVOS_ANULACION = [
   'Datos del estudiante incorrectos',
   'Emitido por error',
@@ -1502,7 +1534,9 @@ export type EstadoCursoAdmin = 'publicado' | 'programado' | 'deshabilitado';
 export interface CursoAdmin {
   id: number;
   slug: string;
+  /** En el idioma elegido si la base lo tiene (titulo_qu / titulo_en); tituloLang dice cuál. */
   titulo: string;
+  tituloLang: Idioma;
   categoria: Categoria;
   nivel: Nivel;
   instructor: string;
@@ -1516,7 +1550,7 @@ export interface CursoAdmin {
 }
 
 const SELECT_CURSO_ADMIN = `
-  SELECT c.id, c.slug, c.titulo, cat.slug AS categoria, c.nivel, c.instructor, c.creado_por,
+  SELECT c.id, c.slug, c.titulo, c.titulo_qu, c.titulo_en, cat.slug AS categoria, c.nivel, c.instructor, c.creado_por,
          DATE_FORMAT(c.fecha_publicacion, '%Y-%m-%d') AS fecha,
          CASE WHEN c.estado = 'borrador' THEN 'deshabilitado'
               WHEN c.fecha_publicacion > CURDATE() THEN 'programado'
@@ -1531,7 +1565,7 @@ function aCursoAdmin(f: Fila): CursoAdmin {
   return {
     id: f.id,
     slug: f.slug,
-    titulo: f.titulo,
+    ...tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
     categoria: f.categoria,
     nivel: f.nivel,
     instructor: f.instructor,

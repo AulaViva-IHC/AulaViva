@@ -14,7 +14,8 @@ import AvisoConexion from '../components/AvisoConexion.astro';
 import CabeceraPublica, { type SeccionPublica } from '../components/CabeceraPublica.astro';
 import PiePublico from '../components/PiePublico.astro';
 import MenuTema from '../components/MenuTema.astro';
-import { traductor } from '../i18n';
+import { RUTAS_CON_QUECHUA, traductor } from '../i18n';
+import MenuIdioma from '../components/MenuIdioma.astro';
 
 interface Props {
   titulo: string;
@@ -31,25 +32,29 @@ interface Props {
 
 const {
   titulo,
-  descripcion = 'AulaViva: cursos virtuales con certificación verificable.',
+  descripcion,
   cabecera = true,
   simular = '',
   seccion,
   claveTitulo,
   claveDescripcion,
 } = Astro.props;
-const { idioma, estres, tema } = Astro.locals;
-const tr = traductor(idioma, estres);
-// Solo las páginas traducidas (con claveTitulo) cambian <html lang>; el resto sigue en español
-// y la cabecera y el pie llevan su propio lang.
+const { idioma, idiomaUI, estres, tema } = Astro.locals;
+const tr = traductor(idiomaUI, estres);
+// <html lang> = idioma de la interfaz de la pantalla (idiomaUI). La cabecera y el pie públicos, el aviso de
+// conexión y los menús llevan su propio lang (siguen el idioma elegido, también el quechua).
+// data-idioma = elegido · data-idioma-ui = interfaz · data-quechua = la pantalla tiene quechua.
+// Con claveTitulo la página cambia de idioma en vivo (data-i18n); las demás se recargan (scripts/idioma.ts).
 const tituloFinal = claveTitulo ? tr(claveTitulo) : titulo;
-const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : descripcion;
+const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion ?? tr('meta.descripcion'));
 ---
 
 <!doctype html>
 <html
-  lang={claveTitulo ? idioma : 'es'}
+  lang={idiomaUI}
   data-idioma={idioma}
+  data-idioma-ui={idiomaUI}
+  data-quechua={RUTAS_CON_QUECHUA.includes(Astro.url.pathname) ? '' : undefined}
   data-i18n-modo={estres ? 'estres' : undefined}
   data-i18n-titulo={claveTitulo}
   data-i18n-descripcion={claveDescripcion}
@@ -93,6 +98,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : descripcion;
           <Logo />
           <div class="cabecera__acciones">
             <slot name="cabecera" />
+            <MenuIdioma />
             <MenuTema />
           </div>
         </header>

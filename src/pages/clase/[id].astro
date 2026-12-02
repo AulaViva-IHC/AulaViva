@@ -20,6 +20,7 @@ import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { claseParaEstudiante, type ClaseVista } from '../../lib/repositorio';
+import { traductor } from '../../i18n';
 import { urlEmbebida } from '../../lib/youtube';
 
 const usuario = Astro.locals.usuario!;
@@ -30,7 +31,7 @@ const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 
 let vista: ClaseVista | null = null;
-let noInscrito: { slug: string; titulo: string } | null = null;
+let noInscrito: { slug: string; titulo: string; tituloLang?: string } | null = null;
 let fallo = simular === 'error';
 if (!fallo) {
   try {
@@ -46,17 +47,26 @@ if (fallo) Astro.response.status = 503;
 // Act. 24: la clase no existe → la misma 404 de todo el sitio. "No inscrito" sigue aquí (no es un 404).
 else if (!vista && !noInscrito) return Astro.rewrite('/404');
 else if (!vista) Astro.response.status = 403;
-const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+// Módulos y clases son contenido en español: lang="es" si la interfaz no lo es
+const langEs = Astro.locals.idiomaUI === 'es' ? undefined : 'es';
+const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : t('clase.titulo');
+const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('§');
+/** "Guide: <título de la clase>": el título va con su propio lang (es contenido en español). */
+const partirNombre = (nombre: string): [string, string, string] => {
+  const i = vista ? nombre.indexOf(vista.clase.titulo) : -1;
+  return i < 0 || !vista ? [nombre, '', ''] : [nombre.slice(0, i), vista.clase.titulo, nombre.slice(i + vista.clase.titulo.length)];
+};
 ---
 
 <App titulo={titulo} activo="mis-cursos" simular={simular} barraTema>
   {
     fallo && (
       <Tarjeta data-reintentar-pagina>
-        <h1 class="solo-lector">Clase no disponible</h1>
+        <h1 class="solo-lector">{t('clase.noDisponible')}</h1>
         <EstadoError
-          titulo="No pudimos cargar esta clase"
-          texto="El servidor no respondió. Tu avance está guardado; vuelve a intentarlo en un momento."
+          titulo={t('clase.errorTitulo')}
+          texto={t('clase.errorTexto')}
           multimodal
         />
       </Tarjeta>
@@ -66,14 +76,14 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
   {
     !fallo && !vista && noInscrito && (
       <Tarjeta>
-        <h1 class="solo-lector">Aún no estás inscrito</h1>
+        <h1 class="solo-lector">{t('clase.noInscrito')}</h1>
           <EstadoVacio
-            titulo={`Inscríbete en ${noInscrito.titulo} para ver esta clase`}
-            texto="La inscripción es gratis. Al inscribirte verás las clases en orden y tu avance se guardará."
+            titulo={`${inscAntes}${noInscrito.titulo}${inscDespues}`}
+            texto={t('clase.inscribeteTexto')}
             icono="candado"
           >
-            <Boton variante="principal" href={`/cursos/${noInscrito.slug}`} textoCargando="Abriendo curso…">
-              Ver el curso
+            <Boton variante="principal" href={`/cursos/${noInscrito.slug}`} textoCargando={t('clase.abriendoCurso')}>
+              {t('clase.verCurso')}
             </Boton>
           </EstadoVacio>
       </Tarjeta>
@@ -92,11 +102,11 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
         data-siguiente-texto={vista.siguiente ? `${vista.siguiente.codigo} ${vista.siguiente.titulo}` : undefined}
       >
         <div class="clase__principal">
-          <nav aria-label="Ruta de navegación">
+          <nav aria-label={t('clase.migas')}>
             <ol class="migas">
-              <li><a href="/mis-cursos">Mis cursos</a></li>
-              <li><a href={`/cursos/${vista.curso.slug}`}>{vista.curso.titulo}</a></li>
-              <li><span aria-current="page">Módulo {vista.modulo.numero}</span></li>
+              <li><a href="/mis-cursos">{t('clase.misCursos')}</a></li>
+              <li><a href={`/cursos/${vista.curso.slug}`} lang={vista.curso.tituloLang === Astro.locals.idiomaUI ? undefined : vista.curso.tituloLang}>{vista.curso.titulo}</a></li>
+              <li><span aria-current="page">{t('clase.modulo', { n: vista.modulo.numero })}</span></li>
             </ol>
           </nav>
 
@@ -105,6 +115,7 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
             <iframe
               src={urlEmbebida(vista.video.youtubeId)}
               title={`Video: ${vista.clase.titulo}`}
+              lang={langEs}
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowfullscreen
               referrerpolicy="strict-origin-when-cross-origin"
@@ -112,25 +123,25 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
           </div>
           <p class="video__nota">
             <Icono nombre="subtitulos" tamano={18} />
-            Subtítulos en español activados (los da YouTube). Puedes apagarlos con el botón de subtítulos del reproductor.
+            {t('clase.subtitulos')}
           </p>
 
           <header class="clase__encabezado">
-            <p class="clase__ceja">Módulo {vista.modulo.numero}, clase {vista.clase.codigo}</p>
-            <h1 class="clase__titulo" tabindex="-1" data-titulo-pagina>{vista.clase.titulo}</h1>
+            <p class="clase__ceja">{t('clase.ceja', { modulo: vista.modulo.numero, codigo: vista.clase.codigo })}</p>
+            <h1 class="clase__titulo" tabindex="-1" data-titulo-pagina lang={langEs}>{vista.clase.titulo}</h1>
             <p class="clase__descripcion">{vista.clase.descripcion}</p>
           </header>
 
           <section aria-labelledby="materiales-titulo">
-            <h2 class="solo-lector" id="materiales-titulo">Materiales de la clase</h2>
+            <h2 class="solo-lector" id="materiales-titulo">{t('clase.materiales')}</h2>
             <ul class="materiales">
               {vista.materiales.map((m) => (
                 <li>
                   <a class="material" href={m.url} download>
                     <span class:list={['material__tipo', `material__tipo--${m.tipo.toLowerCase()}`]}>{m.tipo}</span>
                     <span class="material__textos">
-                      <span class="material__nombre">{m.nombre}</span>
-                      <span class="material__detalle">{m.detalle} · descarga {m.tipo}</span>
+                      <span class="material__nombre">{(() => { const [antes, titulo, despues] = partirNombre(m.nombre); return titulo ? <>{antes}<span lang={langEs}>{titulo}</span>{despues}</> : antes; })()}</span>
+                      <span class="material__detalle">{t('clase.descarga', { detalle: m.detalle, tipo: m.tipo })}</span>
                     </span>
                     <Icono nombre="descargar" tamano={22} class="material__icono" />
                   </a>
@@ -141,9 +152,9 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
 
           <div class="clase__acciones">
             {vista.anterior ? (
-              <BotonMultimodal variante="secundario" href={`/clase/${vista.anterior.id}`} modo="toque" textoCargando="Abriendo clase…">
+              <BotonMultimodal variante="secundario" href={`/clase/${vista.anterior.id}`} modo="toque" textoCargando={t('clase.abriendoClase')}>
                 <Icono nombre="flecha-izq" tamano={18} />
-                Clase anterior
+                {t('clase.anterior')}
               </BotonMultimodal>
             ) : (
               <span />
@@ -151,24 +162,24 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
 
             <div class="clase__avanzar">
               <p class="clase__hecha" data-hecha hidden>
-                <Badge tono="verde">Clase completada</Badge>
+                <Badge tono="verde">{t('clase.completada')}</Badge>
               </p>
               <span data-completar-caja hidden={vista.completada}>
                 <BotonMultimodal
                   variante="principal"
                   modo="completo"
-                  textoCargando="Guardando…"
+                  textoCargando={t('clase.guardando')}
                   textoExito="¡Completada!"
-                  anuncioExito="Clase marcada como completada. Tu avance se guardó."
+                  anuncioExito={t('clase.marcadaAnuncio')}
                   data-completar
                 >
                   <Icono nombre="check" tamano={18} />
-                  Marcar como completada
+                  {t('clase.marcar')}
                 </BotonMultimodal>
               </span>
               <span data-seguir-caja hidden>
-                <BotonMultimodal variante="principal" href="#" modo="toque" textoCargando="Abriendo…" data-seguir>
-                  <span data-seguir-texto>Siguiente clase</span>
+                <BotonMultimodal variante="principal" href="#" modo="toque" textoCargando={t('comun.abriendo')} data-seguir>
+                  <span data-seguir-texto>{t('clase.siguiente')}</span>
                   <Icono nombre="flecha-der" tamano={18} />
                 </BotonMultimodal>
               </span>
@@ -180,10 +191,10 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
           </p>
         </div>
 
-        <aside class="clase__lateral" aria-label="Avance y contenido del curso">
+        <aside class="clase__lateral" aria-label={t('clase.lateral')}>
           <div class="progreso-curso" data-progreso aria-busy="true">
             <p class="progreso-curso__fila">
-              <span class="progreso-curso__etiqueta">Progreso del curso</span>
+              <span class="progreso-curso__etiqueta">{t('clase.progreso')}</span>
               <span class="progreso-curso__valor" data-progreso-texto>
                 <span class="skeleton sk sk--valor" aria-hidden="true" />
               </span>
@@ -193,7 +204,7 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
 
           <section class="indice" aria-labelledby="indice-titulo" data-indice aria-busy="true">
             <header class="indice__cabecera">
-              <h2 class="indice__titulo" id="indice-titulo" tabindex="-1">Contenido del curso</h2>
+              <h2 class="indice__titulo" id="indice-titulo" tabindex="-1">{t('clase.contenido')}</h2>
               <p class="indice__resumen" data-indice-resumen />
             </header>
             <div class="indice__esqueleto" data-indice-cargando aria-hidden="true">
@@ -201,7 +212,7 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
             </div>
             <div class="indice__lista" data-indice-lista hidden />
             <div class="indice__error" data-indice-error hidden>
-              <EstadoParcial texto="El video y tu avance funcionan; el índice aparecerá al reconectar." multimodal />
+              <EstadoParcial texto={t('clase.indiceParcial')} multimodal />
             </div>
           </section>
         </aside>

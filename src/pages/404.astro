@@ -19,7 +19,7 @@ Astro.response.status = 404;
 Astro.response.headers.set('Cache-Control', 'no-store');
 
 const usuario = Astro.locals.usuario ?? null;
-const t = traductor(Astro.locals.idioma ?? 'es', Astro.locals.estres ?? false);
+const t = traductor(Astro.locals.idiomaUI ?? 'es', Astro.locals.estres ?? false);
 // La ruta que la persona pidió (antes del rewrite a /404). Astro la escapa al pintarla.
 // El rewrite añade una barra final ("/cursos/x/"): se quita para mostrar lo que la persona escribió.
 const rutaCruda = (Astro.originPathname || Astro.url.pathname).replace(/(.)\/$/, '$1');

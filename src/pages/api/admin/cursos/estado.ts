@@ -8,6 +8,7 @@ import type { APIRoute } from 'astro';
 import { cambiarEstadoCurso } from '../../../../lib/repositorio';
 import { json, leerCuerpo, simulacionDe, texto } from '../../../../lib/respuestas';
 import { soloAdmin } from '../_admin';
+import { t } from '../../../../i18n';
 
 const ACCIONES = ['deshabilitar', 'habilitar', 'eliminar'] as const;
 type Accion = (typeof ACCIONES)[number];
@@ -18,14 +19,16 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
   const cuerpo = await leerCuerpo(request);
   const id = Number(cuerpo?.id);
   const accion = texto(cuerpo?.accion) as Accion;
-  if (!Number.isInteger(id) || !ACCIONES.includes(accion)) return json({ error: 'accion', mensaje: 'Acción no válida.' }, 422);
-  if (accion === 'eliminar' && texto(cuerpo?.confirmacion).trim() !== 'ELIMINAR') {
-    return json({ error: 'validacion', mensaje: 'Escribe ELIMINAR para confirmar.' }, 422);
+  if (!Number.isInteger(id) || !ACCIONES.includes(accion)) return json({ error: 'accion', mensaje: t(locals.idiomaUI, 'comun.accionInvalida') }, 422);
+  // La palabra se escribe en el idioma de la pantalla ("ELIMINAR" / "DELETE"); vale cualquiera de las dos.
+  const palabra = t(locals.idiomaUI, 'admin.cursos.eliminarPalabra');
+  if (accion === 'eliminar' && ![palabra, t('es', 'admin.cursos.eliminarPalabra')].includes(texto(cuerpo?.confirmacion).trim())) {
+    return json({ error: 'validacion', mensaje: t(locals.idiomaUI, 'api.escribeEliminar', { palabra }) }, 422);
   }
   const resultado = await cambiarEstadoCurso(id, accion, !simulacionDe(url));
-  if (resultado.estado === 'no-encontrado') return json({ error: 'no-encontrado', mensaje: 'Ese curso ya no existe.' }, 404);
+  if (resultado.estado === 'no-encontrado') return json({ error: 'no-encontrado', mensaje: t(locals.idiomaUI, 'api.cursoNoExiste') }, 404);
   if (resultado.estado === 'tiene-inscritos') {
-    return json({ error: 'tiene-inscritos', mensaje: 'Este curso ya tiene inscritos: solo se puede deshabilitar.', inscritos: resultado.inscritos }, 409);
+    return json({ error: 'tiene-inscritos', mensaje: t(locals.idiomaUI, 'admin.cursos.tieneInscritos'), inscritos: resultado.inscritos }, 409);
   }
   return json({ ok: true, curso: resultado.curso });
 };

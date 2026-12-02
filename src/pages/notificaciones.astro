@@ -20,8 +20,10 @@ import Icono from '../components/Icono.astro';
 import EstadoVacio from '../components/EstadoVacio.astro';
 import EstadoError from '../components/EstadoError.astro';
 import EstadoParcial from '../components/EstadoParcial.astro';
+import { traductor } from '../i18n';
 
 const usuario = Astro.locals.usuario!;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
@@ -29,64 +31,64 @@ const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 ---
 
-<App titulo="Notificaciones" activo="" simular={simular}>
-  <Topbar titulo="Notificaciones" buscador>
-    <Fragment slot="bajada">Lo que vence pronto y los avisos de tus cursos.</Fragment>
+<App titulo={t('notificaciones.titulo')} activo="" simular={simular}>
+  <Topbar titulo={t('notificaciones.titulo')} buscador>
+    <Fragment slot="bajada">{t('notificaciones.bajada')}</Fragment>
   </Topbar>
 
   <div class="notificaciones" data-notificaciones aria-busy="true">
     <div class="notificaciones__rejilla" data-region="contenido">
       <Tarjeta class="bloque" aria-labelledby="vence-titulo">
-        <h2 class="bloque__titulo" id="vence-titulo" tabindex="-1">Vence pronto</h2>
+        <h2 class="bloque__titulo" id="vence-titulo" tabindex="-1">{t('notificaciones.vence')}</h2>
         <ul class="lista" data-tareas>
           {[0, 1, 2].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
         </ul>
-        <p class="secundario" data-tareas-vacio hidden>Nada vence en los próximos 7 días.</p>
+        <p class="secundario" data-tareas-vacio hidden>{t('notificaciones.nadaVence')}</p>
         <div class="bloque__parcial" data-tareas-error hidden>
-          <EstadoParcial texto="Tus avisos se ven; las entregas que vencen aparecerán al reconectar." multimodal />
+          <EstadoParcial texto={t('notificaciones.tareasParcial')} multimodal />
         </div>
       </Tarjeta>
 
       <Tarjeta class="bloque" aria-labelledby="avisos-titulo">
         <div class="bloque__cabecera">
-          <h2 class="bloque__titulo" id="avisos-titulo" tabindex="-1">Avisos</h2>
+          <h2 class="bloque__titulo" id="avisos-titulo" tabindex="-1">{t('notificaciones.avisos')}</h2>
           <span data-leer-caja hidden>
             <BotonMultimodal
               variante="secundario"
               modo="exito-suave"
-              textoCargando="Marcando…"
-              textoExito="¡Listo!"
-              anuncioExito="Todos los avisos quedaron como leídos."
+              textoCargando={t('notificaciones.marcando')}
+              textoExito={t('comun.listo')}
+              anuncioExito={t('notificaciones.marcadosAnuncio')}
               data-leer
             >
               <Icono nombre="check" tamano={18} />
-              Marcar todo como leído
+              {t('notificaciones.marcarTodo')}
             </BotonMultimodal>
           </span>
         </div>
         <ul class="lista" data-avisos>
           {[0, 1].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
         </ul>
-        <p class="secundario" data-avisos-vacio hidden>No tienes avisos nuevos de tus cursos.</p>
+        <p class="secundario" data-avisos-vacio hidden>{t('notificaciones.sinAvisosNuevos')}</p>
         <p class="aviso aviso--error" role="alert" data-leer-error hidden>
           <Icono nombre="alerta" />
-          <span>No se pudieron marcar como leídos. Revisa tu conexión y vuelve a intentarlo.</span>
+          <span>{t('notificaciones.noMarcados')}</span>
         </p>
       </Tarjeta>
     </div>
 
     <Tarjeta data-region="vacio" hidden>
       <EstadoVacio
-        titulo="No tienes avisos"
-        texto="Aquí verás lo que vence esta semana y cuando tu evaluación o tu certificado estén listos."
+        titulo={t('notificaciones.vacioTitulo')}
+        texto={t('notificaciones.vacioTexto')}
         icono="campana"
       >
-        <Boton variante="principal" href="/mis-cursos" textoCargando="Abriendo…">Ir a Mis cursos</Boton>
+        <Boton variante="principal" href="/mis-cursos">{t('notificaciones.irMisCursos')}</Boton>
       </EstadoVacio>
     </Tarjeta>
 
     <Tarjeta data-region="error" hidden>
-      <EstadoError titulo="No pudimos cargar tus avisos" texto="Revisa tu conexión a internet y vuelve a intentarlo." multimodal />
+      <EstadoError titulo={t('notificaciones.errorTitulo')} texto={t('notificaciones.errorTexto')} multimodal />
     </Tarjeta>
   </div>
   <p class="solo-lector" aria-live="polite" data-anuncio-notificaciones></p>
@@ -94,7 +96,7 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
   <template data-plantilla="tarea">
     <li class="tarea">
       <span class="tarea__textos">
-        <span class="tarea__titulo" data-titulo></span>
+        <span class="tarea__titulo" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
         <span class="tarea__curso" data-curso></span>
       </span>
       <span data-badge></span>
@@ -113,10 +115,10 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
       </a>
     </li>
   </template>
-  <template data-plantilla="t-rojo"><Badge tono="rojo">Vence hoy</Badge></template>
-  <template data-plantilla="t-naranja"><Badge tono="naranja">En 2 días</Badge></template>
-  <template data-plantilla="t-verde"><Badge tono="verde">En 4 días</Badge></template>
-  <template data-plantilla="nuevo"><Badge tono="lila" icono="punto">Nuevo</Badge></template>
+  <template data-plantilla="t-rojo"><Badge tono="rojo">{t('comun.vencimiento.hoy')}</Badge></template>
+  <template data-plantilla="t-naranja"><Badge tono="naranja">{t('comun.vencimiento.dos')}</Badge></template>
+  <template data-plantilla="t-verde"><Badge tono="verde">{t('comun.vencimiento.dias', { n: 4 })}</Badge></template>
+  <template data-plantilla="nuevo"><Badge tono="lila" icono="punto">{t('notificaciones.nuevo')}</Badge></template>
   <template data-plantilla="ic-certificado"><Icono nombre="medalla" tamano={24} /></template>
   <template data-plantilla="ic-evaluacion"><Icono nombre="portapapeles" tamano={24} /></template>
   <template data-plantilla="ic-resultado"><Icono nombre="estrella" tamano={24} /></template>

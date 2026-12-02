@@ -20,21 +20,23 @@ import Icono from '../components/Icono.astro';
 import Campo from '../components/Campo.astro';
 import EstadoError from '../components/EstadoError.astro';
 import EstadoParcial from '../components/EstadoParcial.astro';
+import { traductor } from '../i18n';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const usuario = Astro.locals.usuario;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const Marco = usuario ? App : Publico;
 const Principal = usuario ? 'div' : 'main'; // App ya trae su <main>
 
 const propsMarco = usuario
-  ? { titulo: 'Verificar certificado', activo: 'verificar', simular }
+  ? { titulo: t('verificar.titulo'), activo: 'verificar', simular }
   : {
-      titulo: 'Verificar certificado',
+      titulo: t('verificar.titulo'),
       seccion: 'verificar' as const,
       simular,
-      descripcion: 'Comprueba si un certificado de AulaViva es válido con su código de 10 caracteres o su QR.',
+      descripcion: t('verificar.descripcion'),
     };
 ---
 
@@ -42,14 +44,14 @@ const propsMarco = usuario
   <Principal class="verificar-pagina" id={usuario ? undefined : 'contenido'} tabindex={usuario ? undefined : '-1'}>
   {
     usuario ? (
-      <Topbar titulo="Verificar certificado" buscador notificaciones>
-        <Fragment slot="bajada">Escribe el código de 10 caracteres o escanea su QR.</Fragment>
+      <Topbar titulo={t('verificar.titulo')} buscador notificaciones>
+        <Fragment slot="bajada">{t('verificar.bajadaApp')}</Fragment>
       </Topbar>
     ) : (
       <section class="heroe oscuro" aria-labelledby="titulo-verificar">
-        <Badge tono="lila">Pública, sin crear cuenta</Badge>
-        <h1 class="heroe__titulo" id="titulo-verificar" tabindex="-1" data-titulo-pagina>Verifica un certificado</h1>
-        <p class="heroe__texto">Escribe el código de 10 caracteres que aparece en el certificado o escanea su QR.</p>
+        <Badge tono="lila">{t('verificar.publica')}</Badge>
+        <h1 class="heroe__titulo" id="titulo-verificar" tabindex="-1" data-titulo-pagina>{t('verificar.h1')}</h1>
+        <p class="heroe__texto">{t('verificar.texto')}</p>
       </section>
     )
   }
@@ -62,8 +64,8 @@ const propsMarco = usuario
           <div class="formulario__fila">
             <Campo
               id="codigo"
-              etiqueta="Código del certificado"
-              ayuda="Solo mostramos el nombre, el curso y la fecha de emisión."
+              etiqueta={t('verificar.etiqueta')}
+              ayuda={t('verificar.ayuda')}
               class="campo-codigo"
               name="codigo"
               autocomplete="off"
@@ -73,31 +75,31 @@ const propsMarco = usuario
               placeholder="K7Q2M9XPD4"
               data-codigo
             >
-              <span slot="extra" class="formulario__cuenta" data-cuenta>0 de 10</span>
+              <span slot="extra" class="formulario__cuenta" data-cuenta>{t('verificar.cuenta', { n: 0, total: 10 })}</span>
             </Campo>
             <BotonMultimodal
               variante="principal"
               tipo="submit"
               modo="completo"
-              textoCargando="Verificando…"
-              textoExito="¡Verificado!"
+              textoCargando={t('verificar.verificando')}
+              textoExito={t('verificar.verificado')}
               class="formulario__boton"
               data-verificar-boton
             >
-              Verificar
+              {t('verificar.verificar')}
             </BotonMultimodal>
           </div>
           <p class="formulario__otros">
-            <span>Otros resultados posibles:</span>
-            <Badge tono="neutro" icono="buscar">No encontrado</Badge>
-            <Badge tono="rojo">Anulado</Badge>
+            <span>{t('verificar.otros')}</span>
+            <Badge tono="neutro" icono="buscar">{t('verificar.noEncontrado')}</Badge>
+            <Badge tono="rojo">{t('verificar.anulado')}</Badge>
           </p>
         </form>
       </Tarjeta>
 
       <!-- Escáner -->
       <Tarjeta class="escaner" aria-labelledby="escaner-titulo">
-        <h2 class="solo-lector" id="escaner-titulo">Escanear el QR del certificado</h2>
+        <h2 class="solo-lector" id="escaner-titulo">{t('verificar.escanerTitulo')}</h2>
         <div class="escaner__visor" data-visor>
           <div class="escaner__ilustracion" data-ilustracion aria-hidden="true">
             <svg viewBox="0 0 21 21" class="escaner__qr" focusable="false">
@@ -109,23 +111,23 @@ const propsMarco = usuario
               <path class="qr__modulo" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"></path>
             </svg>
           </div>
-          <video class="escaner__video" playsinline muted data-video hidden aria-label="Vista de la cámara"></video>
+          <video class="escaner__video" playsinline muted data-video hidden aria-label={t('verificar.camara')}></video>
           <canvas data-lienzo hidden></canvas>
         </div>
         <p class="escaner__estado" role="status" data-escaner-estado></p>
         <div class="escaner__parcial" data-escaner-error hidden>
-          <EstadoParcial texto="El lector de QR no cargó. Puedes escribir el código mientras tanto." multimodal />
+          <EstadoParcial texto={t('verificar.escanerParcial')} multimodal />
         </div>
         <span data-escanear-caja>
           <Boton variante="secundario" bloque data-escanear>
             <Icono nombre="escanear" tamano={20} />
-            Escanear con la cámara
+            {t('verificar.escanear')}
           </Boton>
         </span>
         <span data-detener-caja hidden>
           <Boton variante="secundario" bloque data-detener>
             <Icono nombre="cerrar" tamano={20} />
-            Cancelar escaneo
+            {t('verificar.cancelarEscaneo')}
           </Boton>
         </span>
       </Tarjeta>
@@ -133,14 +135,14 @@ const propsMarco = usuario
 
     <!-- Resultado -->
     <section class="resultado-v" aria-labelledby="resultado-seccion" data-resultado>
-      <h2 class="solo-lector" id="resultado-seccion">Resultado de la verificación</h2>
+      <h2 class="solo-lector" id="resultado-seccion">{t('verificar.resultado')}</h2>
 
       <!-- Vacío -->
       <div class="pista" data-r="vacio">
         <span class="pista__icono" aria-hidden="true"><Icono nombre="escudo" tamano={26} /></span>
         <div class="pista__textos">
-          <p class="pista__titulo">Aún no verificas ningún código</p>
-          <p class="pista__texto">El código está abajo a la derecha del certificado, junto al QR.</p>
+          <p class="pista__titulo">{t('verificar.vacioTitulo')}</p>
+          <p class="pista__texto">{t('verificar.vacioTexto')}</p>
         </div>
       </div>
 
@@ -162,8 +164,8 @@ const propsMarco = usuario
       <!-- Error -->
       <Tarjeta class="resultado-v__error" data-r="error" hidden>
         <EstadoError
-          titulo="No pudimos verificar el código ahora"
-          texto="Revisa tu conexión a internet y vuelve a intentarlo. El código que escribiste se mantiene."
+          titulo={t('verificar.errorTitulo')}
+          texto={t('verificar.errorTexto')}
           variante="secundario"
           multimodal
         />

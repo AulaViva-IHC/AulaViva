@@ -9,10 +9,10 @@ import { fechaLarga } from '../../lib/certificados';
 import { normalizarCodigo, validarCodigo } from '../../lib/codigo';
 import { json, simulacionDe } from '../../lib/respuestas';
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, locals }) => {
   if (simulacionDe(url) === 'error') return json({ error: 'no-disponible' }, 503);
   const codigo = normalizarCodigo(url.searchParams.get('codigo') ?? '').slice(0, 40);
-  const error = validarCodigo(codigo);
+  const error = validarCodigo(codigo, true, locals.idiomaUI);
   if (error) return json({ error: 'formato', mensaje: error }, 422);
   const r = await verificarCertificado(codigo);
   if (r.estado === 'no-encontrado') return json(r);
@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ url }) => {
     codigo: r.codigo,
     nombre: r.nombre,
     curso: r.curso,
-    emitido: fechaLarga(r.emitidoEn),
-    anulado: r.anuladoEn ? fechaLarga(r.anuladoEn) : null,
+    emitido: fechaLarga(r.emitidoEn, locals.idiomaUI),
+    anulado: r.anuladoEn ? fechaLarga(r.anuladoEn, locals.idiomaUI) : null,
   });
 };

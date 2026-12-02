@@ -11,7 +11,7 @@ interface Props {
   cifras: { clave: string; etiqueta: string }[];
 }
 const { cifras } = Astro.props;
-const { ta } = textosAdmin(Astro.locals.idioma, Astro.locals.estres);
+const { ta } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <section class="resumen" aria-label={ta('comun.resumenRegion')} aria-busy="true" data-resumen>

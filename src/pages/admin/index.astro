@@ -25,7 +25,7 @@ import './_admin.css';
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
-const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estres);
+const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
 const usuario = Astro.locals.usuario!;
 
 const CIFRAS = [

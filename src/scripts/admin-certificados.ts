@@ -384,7 +384,7 @@ anular.addEventListener('click', async () => {
   if (!respuesta && sinRed()) {
     accionSinRed(anular, {
       id: 'anular-certificado',
-      texto: `Anular el certificado ${codigo}`,
+      texto: tx('certificados.pendienteAnular', { codigo }),
       reintentar: () => (document.getElementById('modal-anular') as HTMLDialogElement | null)?.open && anular.click(),
     });
     window.setTimeout(() => confirmacion.reiniciar(), 360);

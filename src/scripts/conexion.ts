@@ -20,6 +20,7 @@
 import { EVENTO_IDIOMA } from './idioma';
 import { retroalimentar } from './multimodal';
 import { simulacion } from './util';
+import { tx } from './textos';
 
 export interface Pendiente {
   id: string;
@@ -187,8 +188,8 @@ export function quitarPendiente(id: string): void {
  */
 export function accionSinRed(boton: HTMLElement | null, p: Pendiente): void {
   registrarPendiente(p);
-  const cuando = p.automatico ? 'Se reintentará sola cuando vuelva la red.' : 'Cuando vuelva la red, pulsa «Reintentar lo pendiente» o este botón.';
-  retroalimentar(boton, 'error', `Sin conexión: «${p.texto}» quedó pendiente. Tus datos siguen aquí. ${cuando}`);
+  const cuando = p.automatico ? tx('comun.sinRedAutomatico') : tx('comun.sinRedManual');
+  retroalimentar(boton, 'error', tx('comun.sinRedPendiente', { accion: p.texto, cuando }));
 }
 
 /** Muestra el aviso "Sin conexión" aunque haya red (solo para los estados forzados de /estados). */

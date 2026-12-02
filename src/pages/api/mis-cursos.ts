@@ -2,13 +2,14 @@
 // En desarrollo: ?simular=vacio responde sin cursos y ?simular=error con fallo.
 import type { APIRoute } from 'astro';
 import { misCursos, type MiCurso } from '../../lib/repositorio';
-import { CATEGORIAS } from '../../lib/validacion-curso';
-import { haceCuanto, json, simulacionDe } from '../../lib/respuestas';
+import { json, simulacionDe } from '../../lib/respuestas';
+import { haceCuanto, t, type Idioma } from '../../i18n';
 
-const aJSON = (c: MiCurso) => ({
+const aJSON = (c: MiCurso, idioma: Idioma) => ({
   slug: c.slug,
   titulo: c.titulo,
-  categoria: CATEGORIAS.find((x) => x.id === c.categoria)?.texto ?? '',
+  tituloLang: c.tituloLang,
+  categoria: t(idioma, `catalogo.categorias.${c.categoria}`),
   total: c.total,
   completadas: c.completadas,
   porcentaje: c.porcentaje,
@@ -16,15 +17,15 @@ const aJSON = (c: MiCurso) => ({
   color: c.color,
   icono: c.icono,
   ultimaClase: c.ultimaClase,
-  hace: haceCuanto(c.ultimoAcceso),
+  hace: haceCuanto(c.ultimoAcceso, idioma),
   // A dónde lleva el botón: repasar, rendir la evaluación (al 100 %, si el curso ya la tiene) o la última clase vista.
   accion: c.aprobado
-    ? { texto: 'Repasar', href: `/clase/${c.ultimaClase.id}` }
+    ? { texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` }
     : c.completadas >= c.total && c.tieneEvaluacion
-      ? { texto: 'Rendir evaluación', href: `/evaluacion/${c.cursoId}` }
+      ? { texto: t(idioma, 'misCursos.rendir'), href: `/evaluacion/${c.cursoId}` }
       : c.completadas >= c.total
-        ? { texto: 'Repasar', href: `/clase/${c.ultimaClase.id}` }
-        : { texto: 'Continuar', href: `/clase/${c.ultimaClase.id}` },
+        ? { texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` }
+        : { texto: t(idioma, 'misCursos.continuar'), href: `/clase/${c.ultimaClase.id}` },
 });
 
 export const GET: APIRoute = async ({ url, locals }) => {
@@ -34,5 +35,6 @@ export const GET: APIRoute = async ({ url, locals }) => {
   if (simular === 'error') return json({ error: 'no-disponible' }, 503);
   if (simular === 'vacio') return json({ enCurso: [], completados: [] });
   const { enCurso, completados } = await misCursos(usuario.id);
-  return json({ enCurso: enCurso.map(aJSON), completados: completados.map(aJSON) });
+  const aJ = (c: MiCurso) => aJSON(c, locals.idiomaUI);
+  return json({ enCurso: enCurso.map(aJ), completados: completados.map(aJ) });
 };

@@ -3,22 +3,24 @@
 import QRCode from 'qrcode';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { CertificadoVista } from './repositorio';
+import { formatearFecha, LOCALE, type Idioma } from '../i18n';
 
 export function enlaceVerificacion(origen: string, codigo: string): string {
   return `${origen}/verificar?codigo=${codigo}`;
 }
 
-/** "28 de octubre de 2026" (hora de Perú). */
-export function fechaLarga(fecha: Date): string {
-  return new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima' }).format(fecha);
+/** "28 de octubre de 2026" / "October 28, 2026" (hora de Perú). El PDF y la vista del certificado: siempre en español. */
+export function fechaLarga(fecha: Date, idioma: Idioma = 'es'): string {
+  return new Intl.DateTimeFormat(LOCALE[idioma], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima' }).format(fecha);
 }
 
 export async function qrSVG(texto: string): Promise<string> {
   return QRCode.toString(texto, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#17153B', light: '#FFFFFF' } });
 }
 
-/** Lo que recibe el navegador en Mis certificados. */
-export async function aJSONCertificado(c: CertificadoVista, origen: string) {
+/** Lo que recibe el navegador en Mis certificados. `emitido` / `anulado`: como en el documento (español, igual
+    que el PDF); `emitidoUI` / `anuladoUI`: en el idioma de la pantalla, para la lista y los avisos. */
+export async function aJSONCertificado(c: CertificadoVista, origen: string, idioma: Idioma = 'es') {
   const enlace = enlaceVerificacion(origen, c.codigo);
   return {
     codigo: c.codigo,
@@ -26,6 +28,8 @@ export async function aJSONCertificado(c: CertificadoVista, origen: string) {
     estado: c.estado,
     emitido: fechaLarga(c.emitidoEn),
     anulado: c.anuladoEn ? fechaLarga(c.anuladoEn) : null,
+    emitidoUI: formatearFecha(c.emitidoEn, idioma),
+    anuladoUI: c.anuladoEn ? formatearFecha(c.anuladoEn, idioma) : null,
     curso: { titulo: c.curso.titulo, horas: c.curso.horas, color: c.curso.color, icono: c.curso.icono, slug: c.curso.slug },
     enlace,
     enlaceCorto: enlace.replace(/^https?:\/\//, '').replace(/\?.*$/, ''),

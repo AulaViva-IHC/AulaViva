@@ -2,9 +2,11 @@
 // Barra superior de las páginas con menú lateral: título (h1) y, a la derecha,
 // el buscador con sugerencias y búsquedas recientes (referencia 04b-inicio-buscador).
 // Ranuras: "migas" (ruta sobre el título), "bajada" (texto bajo el título) y "acciones" (a la derecha).
-// Menú "Tema" (Claro / Oscuro / Alto contraste) siempre a la derecha.
+// Menús de idioma y "Tema" (Claro / Oscuro / Alto contraste) siempre a la derecha.
 import Icono from './Icono.astro';
+import MenuIdioma from './MenuIdioma.astro';
 import MenuTema from './MenuTema.astro';
+import { traductor } from '../i18n';
 
 interface Props {
   titulo: string;
@@ -12,6 +14,7 @@ interface Props {
   notificaciones?: boolean;
 }
 const { titulo, buscador = false, notificaciones = false } = Astro.props;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <header class="barra">
@@ -26,7 +29,7 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
       buscador && (
         <div class="buscador" data-buscador>
           <form class="buscador__control" role="search" action="/catalogo" method="get" data-buscador-form>
-            <label for="buscar" class="solo-lector">Buscar cursos</label>
+            <label for="buscar" class="solo-lector">{t('buscador.etiqueta')}</label>
             <Icono nombre="buscar" class="buscador__lupa" />
             <input
               id="buscar"
@@ -41,19 +44,19 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
               spellcheck="false"
               enterkeyhint="search"
               maxlength="80"
-              placeholder="Buscar cursos"
+              placeholder={t('buscador.placeholder')}
               data-buscar
             />
           </form>
           <p id="buscar-ayuda" class="solo-lector">
-            Escribe para ver sugerencias. Usa las flechas para moverte y Enter para elegir.
+            {t('buscador.ayuda')}
           </p>
 
           <div class="buscador__panel" data-panel hidden>
-            <ul id="buscar-lista" role="listbox" aria-label="Sugerencias y búsquedas recientes" class="buscador__lista" data-lista />
+            <ul id="buscar-lista" role="listbox" aria-label={t('buscador.lista')} class="buscador__lista" data-lista />
             <div class="buscador__pie" data-pie hidden>
-              <span class="nota terciario" data-pie-texto>Tus últimas 3 búsquedas</span>
-              <button type="button" class="enlace" data-borrar-historial>Borrar historial</button>
+              <span class="nota terciario" data-pie-texto>{t('buscador.ultimas', { n: 3 })}</span>
+              <button type="button" class="enlace" data-borrar-historial>{t('buscador.borrar')}</button>
             </div>
           </div>
           <p class="solo-lector" aria-live="polite" data-anuncio-buscador />
@@ -66,13 +69,16 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
     }
     {
       notificaciones && (
-        <a class="barra__campana" href="/notificaciones" aria-label="Notificaciones">
+        <a class="barra__campana" href="/notificaciones" aria-label={t('app.notificaciones')}>
           <Icono nombre="campana" tamano={24} />
         </a>
       )
     }
     <slot name="acciones" />
-    <MenuTema />
+    <div class="menus-op">
+      <MenuIdioma />
+      <MenuTema />
+    </div>
   </div>
 </header>
 

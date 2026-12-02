@@ -13,6 +13,7 @@ import { procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
 import { quitarPendiente, registrarPendiente, sinRed } from './conexion';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, guardarLocal, leerLocal, pedirJSON, plantilla, simulacion } from './util';
+import { tx } from './textos';
 
 interface Pregunta {
   numero: number;
@@ -116,7 +117,7 @@ function marcarPendienteGuardar(): void {
   }
   registrarPendiente({
     id: 'evaluacion-guardar',
-    texto: n === 1 ? 'Guardar 1 respuesta de la evaluación' : `Guardar ${n} respuestas de la evaluación`,
+    texto: n === 1 ? tx('evaluacion.guardarUna') : tx('evaluacion.guardarVarias', { n }),
     automatico: true,
     reintentar: () => sincronizarLocales(),
   });
@@ -139,8 +140,8 @@ const respondidas = () => respuestas.filter((r) => r !== null).length;
 // ─── Pintar ─────────────────────────────────────────────────────────
 function pintarAvance(): void {
   const total = intento!.preguntas.length;
-  $<HTMLElement>('[data-pregunta-de]').textContent = `Pregunta ${actual + 1} de ${total}`;
-  $<HTMLElement>('[data-respondidas]').textContent = `${respondidas()} de ${total} respondidas`;
+  $<HTMLElement>('[data-pregunta-de]').textContent = tx('evaluacion.preguntaDe', { n: actual + 1, total });
+  $<HTMLElement>('[data-respondidas]').textContent = tx('evaluacion.respondidas', { n: respondidas(), total });
   const barra = $<HTMLElement>('[data-avance-barra]');
   barra.style.width = `${((actual + 1) / total) * 100}%`;
 }
@@ -155,7 +156,11 @@ function pintarNavegador(): void {
       const hecha = respuestas[i] !== null;
       if (hecha) b.dataset.respondida = '';
       if (i === actual) b.setAttribute('aria-current', 'step');
-      b.setAttribute('aria-label', `Pregunta ${p.numero}, ${hecha ? 'respondida' : 'sin responder'}${i === actual ? ', actual' : ''}`);
+      b.setAttribute(
+        'aria-label',
+        tx('evaluacion.numEtiqueta', { n: p.numero, estado: hecha ? tx('evaluacion.numRespondida') : tx('evaluacion.numSinResponder') }) +
+          (i === actual ? tx('evaluacion.numActual') : ''),
+      );
       b.addEventListener('click', () => irA(i, true));
       return b;
     }),
@@ -165,6 +170,8 @@ function pintarNavegador(): void {
 function pintarPregunta(): void {
   const p = intento!.preguntas[actual];
   enunciado.textContent = `${p.numero}. ${p.enunciado}`;
+  // Preguntas y opciones son contenido de la base, en español
+  if (document.documentElement.lang !== 'es') enunciado.lang = 'es';
   opciones.replaceChildren(
     ...p.opciones.map((texto, k) => {
       const label = document.createElement('label');
@@ -181,6 +188,7 @@ function pintarPregunta(): void {
       const t = document.createElement('span');
       t.className = 'opcion__texto';
       t.textContent = texto;
+      if (document.documentElement.lang !== 'es') t.lang = 'es';
       const check = document.createElement('span');
       check.className = 'opcion__check';
       check.setAttribute('aria-hidden', 'true');
@@ -204,7 +212,7 @@ function pintarPregunta(): void {
   guardadoError.hidden = true;
   anterior.setAttribute('aria-disabled', String(actual === 0));
   const ultima = actual === intento!.preguntas.length - 1;
-  $<HTMLElement>('[data-siguiente-texto]', siguiente).textContent = ultima ? 'Ir a enviar' : 'Siguiente';
+  $<HTMLElement>('[data-siguiente-texto]', siguiente).textContent = ultima ? tx('evaluacion.irEnviar') : tx('evaluacion.siguiente');
   pintarAvance();
   pintarNavegador();
 }
@@ -215,7 +223,7 @@ function irA(i: number, enfocarPregunta: boolean): void {
   actual = i;
   pintarPregunta();
   if (enfocarPregunta) enfocar(enunciado);
-  anunciar(anuncio, `Pregunta ${i + 1} de ${intento.preguntas.length}${respuestas[i] !== null ? ', ya respondida' : ''}.`);
+  anunciar(anuncio, tx(respuestas[i] !== null ? 'evaluacion.anuncioPreguntaRespondida' : 'evaluacion.anuncioPregunta', { n: i + 1, total: intento.preguntas.length }));
 }
 
 // ─── Autoguardado ───────────────────────────────────────────────────
@@ -224,9 +232,9 @@ function estadoGuardado(estado: 'guardando' | 'guardada'): void {
   if (estado === 'guardando') {
     const giro = document.createElement('span');
     giro.className = 'girador';
-    guardado.replaceChildren(giro, document.createTextNode('Guardando…'));
+    guardado.replaceChildren(giro, document.createTextNode(tx('evaluacion.guardando')));
   } else {
-    guardado.replaceChildren(plantilla('ic-guardada'), document.createTextNode('Guardada'));
+    guardado.replaceChildren(plantilla('ic-guardada'), document.createTextNode(tx('evaluacion.guardada')));
   }
 }
 
@@ -235,7 +243,7 @@ async function guardar(pregunta: number, opcion: number): Promise<boolean> {
   if (visible()) estadoGuardado('guardando');
   const inicio = performance.now();
   let ok = false;
-  let mensaje = 'No se guardó tu respuesta. Revisa tu conexión y pulsa “Volver a guardar”.';
+  let mensaje = tx('evaluacion.noGuardada');
   try {
     const { respuesta, datos } = await pedirJSON<{ mensaje?: string }>(conSufijo('/api/evaluacion/respuestas'), {
       method: 'PUT',
@@ -249,7 +257,7 @@ async function guardar(pregunta: number, opcion: number): Promise<boolean> {
   }
   await completarCarga(inicio);
   if (!ok && sinRed()) {
-    mensaje = 'Sin conexión: tu respuesta quedó guardada en este dispositivo y se enviará sola cuando vuelva la red. Puedes seguir respondiendo.';
+    mensaje = tx('evaluacion.sinRedGuardada');
   }
   if (ok) {
     fallida = null;
@@ -260,7 +268,7 @@ async function guardar(pregunta: number, opcion: number): Promise<boolean> {
       guardadoError.hidden = true;
     }
     // Éxito suave (acción frecuente): earcon y vibración cortos + aviso al lector.
-    retroalimentar(null, 'exito-suave', `Respuesta ${LETRAS[opcion]} de la pregunta ${pregunta} guardada.`);
+    retroalimentar(null, 'exito-suave', tx('evaluacion.respuestaGuardada', { letra: LETRAS[opcion], n: pregunta }));
   } else {
     fallida = { pregunta, opcion };
     anotarLocal(pregunta, opcion);
@@ -318,13 +326,13 @@ let atajos = leerLocal(CLAVE_ATAJOS) !== 'no';
 /** "Atajos: 1–4 para responder, Enter para seguir" con el rango real de la pregunta. */
 function pintarAyudaAtajos(n: number): void {
   const rango = n > 1 ? `1–${n}` : '1';
-  atajosAyuda.textContent = `Atajos: ${rango} para responder, Enter para seguir`;
+  atajosAyuda.textContent = tx('evaluacion.atajosAyuda', { rango });
 }
 
 function pintarAtajos(): void {
   raiz.dataset.atajos = atajos ? 'si' : 'no';
   atajosInterruptor.setAttribute('aria-pressed', String(atajos));
-  $<HTMLElement>('[data-atajos-estado]', atajosInterruptor).textContent = atajos ? 'activados' : 'desactivados';
+  $<HTMLElement>('[data-atajos-estado]', atajosInterruptor).textContent = atajos ? tx('evaluacion.activados') : tx('evaluacion.desactivados');
   atajosAyuda.hidden = !atajos;
   if (atajos) campoOpciones.setAttribute('aria-describedby', 'atajos-ayuda');
   else campoOpciones.removeAttribute('aria-describedby');
@@ -335,7 +343,7 @@ atajosInterruptor.addEventListener('click', async () => {
   atajos = !atajos;
   guardarLocal(CLAVE_ATAJOS, atajos ? null : 'no'); // try/catch dentro: sin almacenamiento, sigue igual
   pintarAtajos();
-  retroalimentar(atajosInterruptor, 'exito', atajos ? 'Atajos de teclado activados' : 'Atajos de teclado desactivados');
+  retroalimentar(atajosInterruptor, 'exito', atajos ? tx('evaluacion.atajosActivados') : tx('evaluacion.atajosDesactivados'));
   await esperar(ESPERA_EXITO_MS);
   ponerEstado(atajosInterruptor, 'normal');
 });
@@ -397,12 +405,12 @@ function abrirModalEnvio(): void {
   const texto = $<HTMLElement>('[data-envio-texto]');
   const icono = $<HTMLElement>('#modal-enviar .modal__icono');
   if (faltan > 0) {
-    titulo.textContent = faltan === 1 ? 'Te falta 1 pregunta' : `Te faltan ${faltan} preguntas`;
-    texto.textContent = 'Las preguntas sin responder cuentan como incorrectas. ¿Quieres enviar la evaluación de todos modos?';
+    titulo.textContent = faltan === 1 ? tx('evaluacion.faltaUna') : tx('evaluacion.faltan', { n: faltan });
+    texto.textContent = tx('evaluacion.faltanTexto');
     icono.hidden = false;
   } else {
-    titulo.textContent = '¿Enviar tu evaluación?';
-    texto.textContent = `Respondiste las ${intento.preguntas.length} preguntas. Después de enviar ya no podrás cambiar tus respuestas.`;
+    titulo.textContent = tx('evaluacion.confirmarTitulo');
+    texto.textContent = tx('evaluacion.confirmarTexto', { n: intento.preguntas.length });
     icono.hidden = true;
   }
   envioError.hidden = true;
@@ -434,8 +442,8 @@ enviar.addEventListener('click', async () => {
   if (locales && !(await sincronizarLocales())) {
     sinConexion = sinRed();
     datos.mensaje = sinConexion
-      ? 'No hay conexión: tu evaluación no se envió. Tus respuestas están guardadas en este dispositivo. Cuando vuelva la red, pulsa «Reintentar lo pendiente» o «Enviar».'
-      : 'Algunas respuestas aún no llegan al servidor, así que no enviamos tu evaluación. Vuelve a intentarlo en unos segundos.';
+      ? tx('evaluacion.sinRedEnvioLocal')
+      : tx('evaluacion.pendientesServidor');
   } else try {
     const r = await pedirJSON<typeof datos>(conSufijo('/api/evaluacion/enviar'), {
       method: 'POST',
@@ -447,12 +455,12 @@ enviar.addEventListener('click', async () => {
   } catch (e) {
     sinConexion = (e as Error).message === 'sin-conexion';
     datos.mensaje = sinConexion
-      ? 'No hay conexión: tu evaluación no se envió. Tus respuestas están guardadas. Cuando vuelva la red, pulsa «Reintentar lo pendiente» o «Enviar».'
-      : 'El servidor no respondió. Tus respuestas están guardadas; vuelve a intentarlo.';
+      ? tx('evaluacion.sinRedEnvio')
+      : tx('evaluacion.servidorEnvio');
   }
   await completarCarga(inicio);
   // Enviar no se puede deshacer: queda pendiente y solo se reintenta cuando la persona lo pide.
-  if (sinConexion) registrarPendiente({ id: 'enviar-evaluacion', texto: 'Enviar la evaluación', reintentar: reintentarEnvio });
+  if (sinConexion) registrarPendiente({ id: 'enviar-evaluacion', texto: tx('evaluacion.pendienteEnviar'), reintentar: reintentarEnvio });
   else quitarPendiente('enviar-evaluacion');
   if (status === 200 && datos.destino) {
     guardarLocal(claveLocal(), null);
@@ -461,7 +469,7 @@ enviar.addEventListener('click', async () => {
     window.location.assign(datos.destino);
     return;
   }
-  const texto = datos.mensaje ?? 'No pudimos enviar tu evaluación. Vuelve a intentarlo.';
+  const texto = datos.mensaje ?? tx('evaluacion.noEnviada');
   $<HTMLElement>('[data-envio-error-texto]').textContent = texto;
   // Act. 23: si ya se había enviado (409), el aviso trae el enlace a su resultado.
   $<HTMLElement>('[data-envio-error-resultado]').hidden = status !== 409;
@@ -475,29 +483,24 @@ function mostrarVacio(r: Resumen): void {
   const p = $<HTMLElement>('.vacio__texto', vacio);
   const accion = $<HTMLAnchorElement>('[data-vacio-accion]', vacio);
   const textoAccion = $<HTMLElement>('[data-vacio-accion-texto]', vacio);
-  const curso = r.curso?.titulo ?? 'este curso';
+  const curso = r.curso?.titulo ?? tx('evaluacion.esteCurso');
   const textos: Record<string, [string, string, string, string]> = {
     bloqueada: [
-      'Completa todas las clases para rendir la evaluación',
-      `Llevas ${r.completadas} de ${r.total} clases de ${curso}. La evaluación final se habilita al completar el 100 %.`,
-      'Continuar curso',
+      tx('evaluacion.bloqueada.titulo'),
+      tx('evaluacion.bloqueada.texto', { completadas: r.completadas, total: r.total, curso }),
+      tx('evaluacion.continuarCurso'),
       `/clase/${r.continuarClaseId}`,
     ],
-    'sin-intentos': [
-      `Usaste tus ${r.intentosMax} intentos`,
-      'Ya no quedan intentos para esta evaluación. Revisa tu resultado; si crees que hubo un error, escribe a soporte de AulaViva.',
-      'Ver mi resultado',
-      `/resultado/${cursoId}`,
-    ],
+    'sin-intentos': [tx('evaluacion.sinIntentos.titulo', { n: r.intentosMax }), tx('evaluacion.sinIntentos.texto'), tx('evaluacion.verResultado'), `/resultado/${cursoId}`],
     'sin-evaluacion': [
-      'Este curso aún no tiene evaluación',
-      `La evaluación final de ${curso} todavía no está lista. Mientras tanto, puedes seguir con las clases; tu avance queda guardado.`,
-      'Volver a las clases',
+      tx('evaluacion.sinEvaluacion.titulo'),
+      tx('evaluacion.sinEvaluacion.texto', { curso }),
+      tx('evaluacion.sinEvaluacion.accion'),
       `/clase/${r.continuarClaseId}`,
     ],
-    aprobada: ['Ya aprobaste esta evaluación', `Aprobaste ${curso}. Vale tu mejor nota y tu certificado te espera.`, 'Ver mi resultado', `/resultado/${cursoId}`],
-    'no-inscrito': ['Aún no estás inscrito en este curso', 'Inscríbete gratis para ver las clases y rendir la evaluación.', 'Ver el curso', `/cursos/${r.curso?.slug ?? ''}`],
-    'no-encontrada': ['No encontramos esta evaluación', 'Puede que el enlace esté mal escrito. Vuelve a Mis cursos.', 'Ir a Mis cursos', '/mis-cursos'],
+    aprobada: [tx('evaluacion.aprobada.titulo'), tx('evaluacion.aprobada.texto', { curso }), tx('evaluacion.verResultado'), `/resultado/${cursoId}`],
+    'no-inscrito': [tx('evaluacion.noInscrito.titulo'), tx('evaluacion.noInscrito.texto'), tx('evaluacion.noInscrito.accion'), `/cursos/${r.curso?.slug ?? ''}`],
+    'no-encontrada': [tx('evaluacion.noEncontrada.titulo'), tx('evaluacion.noEncontrada.texto'), tx('evaluacion.noEncontrada.accion'), '/mis-cursos'],
   };
   const [titulo, texto, boton, href] = textos[r.estado] ?? textos['no-encontrada'];
   h2.textContent = titulo;
@@ -518,7 +521,7 @@ async function cargarRespuestas(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reconectar, 'exito', 'Tus respuestas guardadas se cargaron.');
+      retroalimentar(reconectar, 'exito', tx('evaluacion.respuestasCargadas'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reconectar, 'normal');
     }
@@ -540,7 +543,7 @@ async function cargarRespuestas(reintento = false): Promise<boolean> {
   } catch {
     await completarCarga(inicio);
     respuestasError.hidden = false;
-    if (reintento) retroalimentar(reconectar, 'error', 'Tus respuestas siguen sin cargar. Puedes seguir respondiendo.');
+    if (reintento) retroalimentar(reconectar, 'error', tx('evaluacion.respuestasSiguen'));
     return false;
   }
 }
@@ -560,7 +563,7 @@ async function cargar(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reintentar, 'exito', 'Evaluación cargada.');
+      retroalimentar(reintentar, 'exito', tx('evaluacion.cargada'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reintentar, 'normal');
     }
@@ -576,21 +579,21 @@ async function cargar(reintento = false): Promise<boolean> {
     }
     $<HTMLElement>('[data-titulo-esqueleto]').remove();
     $<HTMLElement>('[data-curso-titulo]').textContent = intento.curso.titulo;
-    $<HTMLElement>('[data-intento]').textContent = `Intento ${intento.numero} de ${intento.intentosMax}`;
-    $<HTMLElement>('[data-nota-minima]').textContent = `Nota mínima ${intento.notaMinima}/20`;
+    $<HTMLElement>('[data-intento]').textContent = tx('evaluacion.intento', { n: intento.numero, max: intento.intentosMax });
+    $<HTMLElement>('[data-nota-minima]').textContent = tx('evaluacion.notaMinima', { n: intento.notaMinima });
     $<HTMLElement>('[data-datos]').hidden = false;
     cargandoPregunta.hidden = true;
     form.hidden = false;
     mostrar('contenido');
     pintarPregunta();
     const ok = await cargarRespuestas();
-    anunciar(anuncio, `Evaluación de ${intento.curso.titulo}, intento ${intento.numero} de ${intento.intentosMax}. Pregunta ${actual + 1} de ${intento.preguntas.length}.`);
+    anunciar(anuncio, tx('evaluacion.anuncioInicio', { curso: intento.curso.titulo, n: intento.numero, max: intento.intentosMax, actual: actual + 1, total: intento.preguntas.length }));
     return ok || true;
   } catch {
     await completarCarga(inicio);
     mostrar('error');
-    if (reintento) retroalimentar(reintentar, 'error', 'La evaluación sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.');
-    else anunciar(anuncio, 'No pudimos cargar la evaluación. Pulsa Reintentar.');
+    if (reintento) retroalimentar(reintentar, 'error', tx('evaluacion.sigue'));
+    else anunciar(anuncio, tx('evaluacion.errorAnuncio'));
     return false;
   } finally {
     raiz.setAttribute('aria-busy', 'false');

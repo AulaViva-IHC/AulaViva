@@ -1,34 +1,58 @@
-// Internacionalización (Act. 17): español y quechua chanka.
-// Lo usan el servidor (componentes .astro, con Astro.locals.idioma) y el navegador
-// (src/scripts/idioma.ts, catalogo.ts, portada.ts). Aquí está la interfaz;
-// el título, el resumen y la descripción de los cursos van aparte (campo qu del curso; la base aún no lo tiene).
+// Internacionalización: español, quechua chanka (Act. 17) e inglés.
+// Lo usan el servidor (componentes .astro y APIs, con Astro.locals) y el navegador (src/scripts/*).
+// Aquí está la interfaz; el título, el resumen y la descripción de los cursos vienen de la base
+// (titulo_qu / titulo_en…, campos qu y en del curso).
 //
-//   t('qu', 'catalogo.clases', { n: 12 })  →  "12 yachachikuy"
-//   Si una clave falta en quechua se usa el español; si falta en los dos, la propia clave.
+//   t('en', 'catalogo.clases', { n: 12 })  →  "12 classes"
+//   Si una clave falta en el idioma pedido se usa el español; si falta en los dos, la propia clave.
+//
+// Dos idiomas por página (Astro.locals):
+//   idioma   → el elegido en el menú (cookie "idioma"). Lo usan la cabecera y el pie públicos, el aviso de
+//              conexión, los menús y los datos de los cursos (título/resumen/descripción en quechua o inglés).
+//   idiomaUI → el de la interfaz de la pantalla. El inglés cubre toda la aplicación; el quechua solo las
+//              pantallas de RUTAS_CON_QUECHUA: en las demás, con quechua elegido, la interfaz sale en español
+//              (lang="es") y los datos de los cursos siguen en quechua (lang="qu"). RUTAS_SOLO_ESPANOL
+//              (/estados, /actividad-14, /actividad-16) quedan en español en los tres idiomas.
 //
 // Formatos regionales (zona America/Lima, con Intl):
-//   fecha → DD/MM/AAAA en los dos idiomas · hora → es 12 h ("6:00 p. m."), qu 24 h ("18:00")
-//   moneda → "S/ 49.90" en los dos idiomas; 0 = "Gratis" / "Yanqalla"
+//   fecha  → es/qu DD/MM/AAAA · en MM/DD/YYYY (en-US)
+//   hora   → es 12 h ("6:00 p. m.") · qu 24 h ("18:00") · en 12 h ("6:00 PM")
+//   moneda → es/qu "S/ 49.90" (es-PE) · en "PEN 49.90" (en-US); 0 = "Gratis" / "Yanqalla" / "Free"
 //
 // Prueba de estrés (l10n, solo desarrollo, ?i18n=estres): cada texto traducido crece un 35 %
 // con relleno visible entre corchetes, para encontrar desbordes.
 import es from './es.json';
 import qu from './qu.json';
+import en from './en.json';
 
-export type Idioma = 'es' | 'qu';
-export const IDIOMAS: readonly Idioma[] = ['es', 'qu'];
+export type Idioma = 'es' | 'qu' | 'en';
+export const IDIOMAS: readonly Idioma[] = ['es', 'qu', 'en'];
 export const IDIOMA_POR_DEFECTO: Idioma = 'es';
 /** Cookie que recuerda el idioma (1 año) para que el servidor pinte la página ya traducida. */
 export const COOKIE_IDIOMA = 'idioma';
 export const ZONA = 'America/Lima';
+/** Locale de Intl de cada idioma. */
+export const LOCALE: Record<Idioma, string> = { es: 'es-PE', qu: 'es-PE', en: 'en-US' };
+
+/** Pantallas con la interfaz traducida al quechua (las demás salen en español si se elige quechua). */
+export const RUTAS_CON_QUECHUA = ['/'];
+/** Pantallas que quedan solo en español en cualquier idioma (desarrollo y actividades del curso). */
+export const RUTAS_SOLO_ESPANOL = ['/estados', '/actividad-14', '/actividad-16'];
 
 type Diccionario = { [clave: string]: string | Diccionario };
-const DICCIONARIOS: Record<Idioma, Diccionario> = { es, qu };
+const DICCIONARIOS: Record<Idioma, Diccionario> = { es, qu, en };
 
 export type Variables = Record<string, string | number>;
 
 export function esIdioma(valor: unknown): valor is Idioma {
-  return valor === 'es' || valor === 'qu';
+  return valor === 'es' || valor === 'qu' || valor === 'en';
+}
+
+/** Idioma de la interfaz de una ruta: el quechua solo donde hay traducción; si no, español. */
+export function idiomaDeInterfaz(idioma: Idioma, ruta: string): Idioma {
+  const limpia = ruta.length > 1 ? ruta.replace(/\/+$/, '') : ruta;
+  if (RUTAS_SOLO_ESPANOL.includes(limpia)) return 'es';
+  return idioma === 'qu' && !RUTAS_CON_QUECHUA.includes(limpia) ? 'es' : idioma;
 }
 
 function buscar(dic: Diccionario, clave: string): string | undefined {
@@ -54,6 +78,21 @@ export function t(idioma: Idioma, clave: string, variables?: Variables): string 
   return interpolar(texto, variables);
 }
 
+/** Todas las claves (hojas) de una rama del diccionario español, con su ruta completa. */
+export function clavesDe(rama: string): string[] {
+  const nodo = rama.split('.').reduce<Diccionario | string | undefined>(
+    (n, parte) => (typeof n === 'object' && n !== null ? n[parte] : undefined),
+    DICCIONARIOS.es,
+  );
+  const salida: string[] = [];
+  const recorrer = (n: Diccionario | string | undefined, ruta: string) => {
+    if (typeof n === 'string') salida.push(ruta);
+    else if (n) for (const [k, v] of Object.entries(n)) recorrer(v, `${ruta}.${k}`);
+  };
+  recorrer(nodo, rama);
+  return salida;
+}
+
 /**
  * Alarga un texto un 35 % (redondeado hacia arriba) con relleno visible:
  * "Cursos" → "Cursos [Cur]". El relleno repite las letras del propio texto.
@@ -76,33 +115,81 @@ export function traductor(idioma: Idioma, estres = false) {
   };
 }
 
+/**
+ * Textos de una o varias ramas como objeto plano { "clase.marcar": "…" } para el JavaScript del navegador
+ * (TextosCliente.astro los pinta en <script type="application/json" id="textos-pagina">; scripts/textos.ts los lee).
+ */
+export function textosPlanos(idioma: Idioma, estres: boolean, ramas: string[]): Record<string, string> {
+  const tr = traductor(idioma, estres);
+  const salida: Record<string, string> = {};
+  for (const rama of ramas) for (const clave of clavesDe(rama)) salida[clave] = tr(clave);
+  return salida;
+}
+
 // ─── Formatos regionales ────────────────────────────────────────────
 
-const FECHA = new Intl.DateTimeFormat('es-PE', { timeZone: ZONA, day: '2-digit', month: '2-digit', year: 'numeric' });
+const FECHA: Record<Idioma, Intl.DateTimeFormat> = {
+  es: new Intl.DateTimeFormat('es-PE', { timeZone: ZONA, day: '2-digit', month: '2-digit', year: 'numeric' }),
+  qu: new Intl.DateTimeFormat('es-PE', { timeZone: ZONA, day: '2-digit', month: '2-digit', year: 'numeric' }),
+  en: new Intl.DateTimeFormat('en-US', { timeZone: ZONA, month: '2-digit', day: '2-digit', year: 'numeric' }),
+};
 const HORA: Record<Idioma, Intl.DateTimeFormat> = {
   es: new Intl.DateTimeFormat('es-PE', { timeZone: ZONA, hour: 'numeric', minute: '2-digit', hour12: true }),
   qu: new Intl.DateTimeFormat('es-PE', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+  en: new Intl.DateTimeFormat('en-US', { timeZone: ZONA, hour: 'numeric', minute: '2-digit', hour12: true }),
 };
-const MONEDA = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
+const MONEDA: Record<Idioma, Intl.NumberFormat> = {
+  es: new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }),
+  qu: new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }),
+  en: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'PEN' }),
+};
+const DIA_CORTO: Record<Idioma, Intl.DateTimeFormat> = {
+  es: new Intl.DateTimeFormat('es-PE', { timeZone: ZONA, weekday: 'short', day: 'numeric' }),
+  qu: new Intl.DateTimeFormat('es-PE', { timeZone: ZONA, weekday: 'short', day: 'numeric' }),
+  en: new Intl.DateTimeFormat('en-US', { timeZone: ZONA, weekday: 'short', day: 'numeric' }),
+};
 
 const aFecha = (valor: Date | string) => (valor instanceof Date ? valor : new Date(valor));
 
-/** "20/11/2026" (DD/MM/AAAA) en los dos idiomas. */
-export function formatearFecha(valor: Date | string, _idioma: Idioma = 'es'): string {
-  return FECHA.format(aFecha(valor));
+/** "20/11/2026" (es, qu) · "11/20/2026" (en). */
+export function formatearFecha(valor: Date | string, idioma: Idioma = 'es'): string {
+  return FECHA[idioma].format(aFecha(valor));
 }
 
-/** Español: "6:00 p. m." (12 h) · quechua: "18:00" (24 h). */
+/** Español: "6:00 p. m." · quechua: "18:00" · inglés: "6:00 PM". */
 export function formatearHora(valor: Date | string, idioma: Idioma): string {
   return HORA[idioma].format(aFecha(valor));
 }
 
-/** "20/11/2026 · 6:00 p. m." */
+/** "20/11/2026 · 6:00 p. m." · "11/20/2026 · 6:00 PM". */
 export function formatearFechaHora(valor: Date | string, idioma: Idioma): string {
   return `${formatearFecha(valor, idioma)} · ${formatearHora(valor, idioma)}`;
 }
 
-/** "S/ 49.90" en los dos idiomas; 0 → "Gratis" / "Yanqalla". */
+/** "S/ 49.90" (es, qu) · "PEN 49.90" (en); 0 → "Gratis" / "Yanqalla" / "Free". */
 export function formatearPrecio(soles: number, idioma: Idioma): string {
-  return soles === 0 ? t(idioma, 'catalogo.gratis') : MONEDA.format(soles);
+  return soles === 0 ? t(idioma, 'catalogo.gratis') : MONEDA[idioma].format(soles);
+}
+
+/** "mié 3" · "Wed 3" (día de la semana corto + número). */
+export function formatearDiaCorto(valor: Date | string, idioma: Idioma): string {
+  return DIA_CORTO[idioma].format(aFecha(valor)).replace(/\.$/, '');
+}
+
+/** Número con los separadores del idioma ("1,001" en inglés). */
+export function formatearNumero(n: number, idioma: Idioma): string {
+  return new Intl.NumberFormat(LOCALE[idioma]).format(n);
+}
+
+/** "Hace 1 día", "Hace 3 días", "Hace 1 semana"… / "1 day ago"… (última visita, avisos). */
+export function haceCuanto(fecha: Date, idioma: Idioma, ahora = new Date()): string {
+  const horas = Math.max(0, (ahora.getTime() - fecha.getTime()) / 3_600_000);
+  if (horas < 1) return t(idioma, 'tiempo.momento');
+  if (horas < 24) return t(idioma, 'tiempo.horas', { n: Math.floor(horas) });
+  const dias = Math.floor(horas / 24);
+  if (dias < 7) return t(idioma, dias === 1 ? 'tiempo.dia' : 'tiempo.dias', { n: dias });
+  const semanas = Math.floor(dias / 7);
+  if (semanas < 5) return t(idioma, semanas === 1 ? 'tiempo.semana' : 'tiempo.semanas', { n: semanas });
+  const meses = Math.floor(dias / 30);
+  return meses <= 1 ? t(idioma, 'tiempo.mes') : t(idioma, 'tiempo.meses', { n: meses });
 }

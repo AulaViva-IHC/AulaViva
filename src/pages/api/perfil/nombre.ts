@@ -5,13 +5,14 @@ import type { APIRoute } from 'astro';
 import { actualizarNombre } from '../../../lib/repositorio';
 import { normalizarNombre, validarNombre } from '../../../lib/validacion';
 import { json, leerCuerpo, simulacionDe, texto } from '../../../lib/respuestas';
+import { t } from '../../../i18n';
 
 export const PUT: APIRoute = async ({ request, url, locals }) => {
   const usuario = locals.usuario;
-  if (!usuario) return json({ error: 'sin-sesion', mensaje: 'Tu sesión terminó. Inicia sesión otra vez.' }, 401);
+  if (!usuario) return json({ error: 'sin-sesion', mensaje: t(locals.idiomaUI, 'comun.sesionTerminada') }, 401);
   const cuerpo = await leerCuerpo(request);
   const nombre = normalizarNombre(texto(cuerpo?.nombre));
-  const error = validarNombre(nombre);
+  const error = validarNombre(nombre, locals.idiomaUI);
   if (error) return json({ error: 'nombre', mensaje: error }, 422);
   // Solo desarrollo (/estados): con ?simular se valida pero no se guarda.
   if (simulacionDe(url)) return json({ ok: true, nombre });
