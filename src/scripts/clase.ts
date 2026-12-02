@@ -207,6 +207,10 @@ function iniciar(raiz: HTMLElement): void {
     if (i?.evaluacion.aprobada) {
       seguir.href = `/resultado/${cursoId}`;
       texto.textContent = tx('clase.verResultado');
+    } else if (i?.evaluacion.habilitada && i.evaluacion.intentosUsados >= i.evaluacion.intentosMax) {
+      // Usó sus intentos sin aprobar: la evaluación ya no se abre, lo que queda es su resultado.
+      seguir.href = `/resultado/${cursoId}`;
+      texto.textContent = tx('clase.verResultado');
     } else if (i?.evaluacion.habilitada) {
       seguir.href = `/evaluacion/${cursoId}`;
       texto.textContent = tx('clase.irEvaluacion');

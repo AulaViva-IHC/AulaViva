@@ -66,9 +66,11 @@ function pintar(datos: Respuesta): void {
       return f;
     }),
   );
-  const cuenta = q ? tx('usuarios.resultados', { n: datos.total, q }) : tx('usuarios.cargados', { n: datos.total });
+  const uno = datos.total === 1 ? 'Uno' : ''; // "1 estudiante", no "1 estudiantes"
+  const total = tx(`usuarios.cargados${uno}`, { n: datos.total });
+  const cuenta = q ? tx(`usuarios.resultados${uno}`, { n: datos.total, q }) : total;
   caption.textContent = datos.paginas > 1 ? `${cuenta} ${tx('comun.paginaDe', { pagina: datos.pagina, paginas: datos.paginas })}.` : cuenta;
-  pintarPaginacion(paginacion, datos, tx('usuarios.cargados', { n: datos.total }).replace(/\.$/, ''));
+  pintarPaginacion(paginacion, datos, total.replace(/\.$/, ''));
   sinResultados.hidden = datos.total > 0;
   $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = tx('usuarios.sinResultados', { q });
   envoltura.hidden = datos.total === 0;

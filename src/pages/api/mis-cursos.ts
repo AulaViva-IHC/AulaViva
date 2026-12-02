@@ -14,18 +14,22 @@ const aJSON = (c: MiCurso, idioma: Idioma) => ({
   completadas: c.completadas,
   porcentaje: c.porcentaje,
   nota: c.nota,
+  sinIntentos: c.sinIntentos,
   color: c.color,
   icono: c.icono,
   ultimaClase: c.ultimaClase,
   hace: haceCuanto(c.ultimoAcceso, idioma),
-  // A dónde lleva el botón: repasar, rendir la evaluación (al 100 %, si el curso ya la tiene) o la última clase vista.
+  // A dónde lleva el botón: repasar, ver el resultado (usó sus 3 intentos sin aprobar), rendir la evaluación
+  // (al 100 %, si el curso ya la tiene) o la última clase vista.
   accion: c.aprobado
     ? { texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` }
-    : c.completadas >= c.total && c.tieneEvaluacion
-      ? { texto: t(idioma, 'misCursos.rendir'), href: `/evaluacion/${c.cursoId}` }
-      : c.completadas >= c.total
-        ? { texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` }
-        : { texto: t(idioma, 'misCursos.continuar'), href: `/clase/${c.ultimaClase.id}` },
+    : c.sinIntentos
+      ? { texto: t(idioma, 'misCursos.verResultado'), href: `/resultado/${c.cursoId}` }
+      : c.completadas >= c.total && c.tieneEvaluacion
+        ? { texto: t(idioma, 'misCursos.rendir'), href: `/evaluacion/${c.cursoId}` }
+        : c.completadas >= c.total
+          ? { texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` }
+          : { texto: t(idioma, 'misCursos.continuar'), href: `/clase/${c.ultimaClase.id}` },
 });
 
 export const GET: APIRoute = async ({ url, locals }) => {

@@ -20,7 +20,7 @@ import { idiomaUI, tx } from './textos';
 import { normalizarNombre, validarNombre } from '../lib/validacion';
 
 interface Resultado {
-  curso: { id: number; slug: string; titulo: string };
+  curso: { id: number; slug: string; titulo: string; tituloLang?: string };
   ultimo: { numero: number; correctas: number; total: number; nota: number };
   mejorNota: number;
   aprobado: boolean;
@@ -28,6 +28,7 @@ interface Resultado {
   intentosUsados: number;
   intentosMax: number;
   porcentajeContenido: number;
+  repasar: { preguntas: number[]; clase: { id: number; codigo: string; titulo: string } }[];
 }
 
 const simular = simulacion();
@@ -69,7 +70,7 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
 }
 
 function pintar(r: Resultado, primerNombre: string): void {
-  $<HTMLElement>('[data-ceja]').textContent = tx('resultado.ceja', { curso: r.curso.titulo });
+  pintarCeja(r.curso);
   $<HTMLElement>('[data-nota]').textContent = String(r.ultimo.nota);
   const anillo = $<HTMLElement>('[data-anillo]');
   anillo.setAttribute('aria-label', tx('resultado.notaEtiqueta', { n: r.ultimo.nota }));
@@ -100,6 +101,48 @@ function pintar(r: Resultado, primerNombre: string): void {
   $<HTMLElement>('[data-cifra="mejor"]').textContent = `${r.mejorNota}/20`;
   $<HTMLElement>('[data-cifra="intentos"]').textContent = tx('resultado.deTotal', { n: r.intentosUsados, total: r.intentosMax });
   $<HTMLElement>('[data-cifra="contenido"]').textContent = `${r.porcentajeContenido} %`;
+  pintarRepasar(r.repasar ?? []);
+}
+
+/** "Repasa la clase X.Y: <título>" por cada clase de la que salió una pregunta fallada (enlace a la clase). */
+function pintarRepasar(repasar: Resultado['repasar']): void {
+  const region = $<HTMLElement>('[data-repasar]');
+  region.hidden = repasar.length === 0;
+  const lista = new Intl.ListFormat(idiomaUI() === 'en' ? 'en' : 'es', { type: 'conjunction' });
+  $<HTMLElement>('[data-repasar-lista]', region).replaceChildren(
+    ...repasar.map(({ preguntas, clase }) => {
+      const a = document.createElement('a');
+      a.href = `/clase/${clase.id}`;
+      const linea = document.createElement('span');
+      linea.className = 'repasar__clase';
+      const titulo = document.createElement('span');
+      titulo.textContent = clase.titulo;
+      // Las clases son contenido en español
+      if (document.documentElement.lang !== 'es') titulo.lang = 'es';
+      linea.append(`${tx('resultado.repasarClase', { codigo: clase.codigo })} `, titulo);
+      const fallo = document.createElement('span');
+      fallo.className = 'repasar__fallo';
+      fallo.textContent =
+        preguntas.length === 1
+          ? tx('resultado.repasarPregunta', { n: preguntas[0] })
+          : tx('resultado.repasarPreguntas', { n: lista.format(preguntas.map(String)) });
+      a.append(linea, fallo);
+      const li = document.createElement('li');
+      li.append(a);
+      return li;
+    }),
+  );
+}
+
+/** "Evaluación final de <curso>": el título del curso lleva su propio lang si no es el de la interfaz. */
+function pintarCeja(curso: Resultado['curso']): void {
+  const ceja = $<HTMLElement>('[data-ceja]');
+  const marca = '@@curso@@';
+  const [antes, despues = ''] = tx('resultado.ceja', { curso: marca }).split(marca);
+  const titulo = document.createElement('span');
+  titulo.textContent = curso.titulo;
+  if (curso.tituloLang && curso.tituloLang !== document.documentElement.lang) titulo.lang = curso.tituloLang;
+  ceja.replaceChildren(antes, titulo, despues);
 }
 
 /** Acción principal según el resultado y el certificado (Ley de Hick: una sola amarilla). */

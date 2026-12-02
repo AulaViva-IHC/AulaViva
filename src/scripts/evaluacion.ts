@@ -25,12 +25,12 @@ interface Intento {
   numero: number;
   intentosMax: number;
   notaMinima: number;
-  curso: { id: number; slug: string; titulo: string };
+  curso: { id: number; slug: string; titulo: string; tituloLang?: string };
   preguntas: Pregunta[];
 }
 interface Resumen {
   estado: string;
-  curso: { id: number; slug: string; titulo: string } | null;
+  curso: { id: number; slug: string; titulo: string; tituloLang?: string } | null;
   completadas: number;
   total: number;
   intentosUsados: number;
@@ -578,7 +578,10 @@ async function cargar(reintento = false): Promise<boolean> {
       if (Number(p) >= 1 && Number(p) <= respuestas.length) respuestas[Number(p) - 1] = o;
     }
     $<HTMLElement>('[data-titulo-esqueleto]').remove();
-    $<HTMLElement>('[data-curso-titulo]').textContent = intento.curso.titulo;
+    const cursoTitulo = $<HTMLElement>('[data-curso-titulo]');
+    cursoTitulo.textContent = intento.curso.titulo;
+    // El título del curso es contenido (puede estar en quechua con la interfaz en español)
+    if (intento.curso.tituloLang && intento.curso.tituloLang !== document.documentElement.lang) cursoTitulo.lang = intento.curso.tituloLang;
     $<HTMLElement>('[data-intento]').textContent = tx('evaluacion.intento', { n: intento.numero, max: intento.intentosMax });
     $<HTMLElement>('[data-nota-minima]').textContent = tx('evaluacion.notaMinima', { n: intento.notaMinima });
     $<HTMLElement>('[data-datos]').hidden = false;
