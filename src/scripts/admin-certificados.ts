@@ -126,9 +126,11 @@ function pintar(datos: Respuesta): void {
     nodo.textContent = String(datos.conteos[estado] ?? 0);
   }
   for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filtro === filtro));
-  const cuenta = q || filtro ? tx('certificados.resultados', { n: datos.total }) : tx('certificados.cargados', { n: datos.total });
+  const uno = datos.total === 1 ? 'Uno' : ''; // "1 certificado", no "1 certificados"
+  const total = tx(`certificados.cargados${uno}`, { n: datos.total });
+  const cuenta = q || filtro ? tx(`certificados.resultados${uno}`, { n: datos.total }) : total;
   caption.textContent = datos.paginas > 1 ? `${cuenta} ${tx('comun.paginaDe', { pagina: datos.pagina, paginas: datos.paginas })}.` : cuenta;
-  pintarPaginacion(paginacion, datos, tx('certificados.cargados', { n: datos.total }).replace(/\.$/, ''));
+  pintarPaginacion(paginacion, datos, total.replace(/\.$/, ''));
   sinResultados.hidden = datos.total > 0;
   // Act. 23: el mensaje dice qué se buscó y qué hacer (revisar el código, buscar por nombre o limpiar).
   $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = q

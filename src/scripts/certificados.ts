@@ -29,6 +29,7 @@ interface EnCurso {
   porcentaje: number;
   completadas: number;
   total: number;
+  sinIntentos?: boolean;
   color: string;
   accion: { href: string };
 }
@@ -113,6 +114,7 @@ function filaObtenido(c: Cert): DocumentFragment {
 
 // ─── En progreso ────────────────────────────────────────────────────
 function falta(c: EnCurso): string {
+  if (c.sinIntentos) return tx('certificados.sinIntentos');
   if (c.completadas >= c.total) return tx('certificados.faltaEvaluacion');
   const n = c.total - c.completadas;
   return n === 1 ? tx('certificados.faltaUna') : tx('certificados.faltan', { n });

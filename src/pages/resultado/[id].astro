@@ -91,6 +91,13 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         <div class="cifra"><dt>{t('resultado.contenido')}</dt><dd data-cifra="contenido"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
       </dl>
 
+      <!-- Preguntas falladas del último intento → la clase de la que sale cada una (preguntas.clase_id) -->
+      <section class="repasar" aria-labelledby="repasar-titulo" data-repasar hidden>
+        <h2 class="repasar__titulo" id="repasar-titulo">{t('resultado.repasarTitulo')}</h2>
+        <p class="repasar__texto">{t('resultado.repasarTexto')}</p>
+        <ul class="repasar__lista" data-repasar-lista></ul>
+      </section>
+
       <!-- Acciones: dependen del certificado (se pide aparte → parcial) -->
       <div class="acciones" data-acciones>
         <Boton variante="secundario" href="/mis-cursos" data-volver>{t('resultado.volver')}</Boton>
@@ -315,6 +322,76 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     font-size: 1.75rem;
     line-height: 2.25rem;
     font-weight: 800;
+  }
+
+  /* Para mejorar tu nota: región común con fondo (§5.5), un enlace por clase */
+  .repasar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    width: 100%;
+    padding: var(--e4);
+    border-radius: var(--radio-tarjeta);
+    background: var(--paper);
+    text-align: left;
+  }
+  .repasar[hidden] {
+    display: none;
+  }
+  .repasar__titulo {
+    font-size: var(--t-h2);
+    line-height: var(--lh-h2);
+    font-weight: 800;
+  }
+  .repasar__texto {
+    color: var(--ink2);
+  }
+  .repasar__lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    margin: var(--e1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .repasar__lista :global(a) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+    min-height: 48px;
+    padding: var(--e2) var(--e3);
+    border-radius: var(--radio-control);
+    background: var(--white);
+    color: var(--indigo3);
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+  .repasar__lista :global(a:hover) {
+    transform: scale(1.02);
+    box-shadow: var(--sombra-2);
+  }
+  .repasar__lista :global(a:active) {
+    transform: scale(0.97);
+  }
+  /* Solo la línea de la clase va subrayada (es lo que dice a dónde lleva el enlace) */
+  .repasar__lista :global(.repasar__clase) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .repasar__lista :global(.repasar__fallo) {
+    color: var(--ink2);
+    font-size: var(--t-pequeno);
+    font-weight: 400;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .repasar__lista :global(a),
+    .repasar__lista :global(a:hover),
+    .repasar__lista :global(a:active) {
+      transform: none;
+      transition: background-color 120ms ease;
+    }
   }
 
   .acciones {

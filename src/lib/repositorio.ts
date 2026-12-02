@@ -150,6 +150,8 @@ export interface Pregunta {
 }
 interface PreguntaInterna extends Pregunta {
   id: number;
+  /** Clase de la que sale la pregunta (preguntas.clase_id, db/06), o null. */
+  claseId: number | null;
   opcionIds: number[];
   correcta: number;
 }
@@ -233,6 +235,8 @@ export interface Avance {
   nota: number | null;
   /** ¿El curso ya tiene evaluación final? (si no, al 100 % no se ofrece "Rendir evaluación"). */
   tieneEvaluacion: boolean;
+  /** Sin aprobar y ya usó todos los intentos: lo que queda es ver el resultado (no "Rendir evaluación"). */
+  sinIntentos: boolean;
   ultimaClase: Clase;
   ultimoAcceso: Date;
 }
@@ -550,6 +554,8 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
               WHERE m.curso_id = i.curso_id AND p.usuario_id = i.usuario_id) AS completadas,
             (SELECT MAX(ie.nota) FROM intentos_evaluacion ie
               WHERE ie.usuario_id = i.usuario_id AND ie.curso_id = i.curso_id AND ie.enviado_en IS NOT NULL) AS nota,
+            (SELECT COUNT(*) FROM intentos_evaluacion ie
+              WHERE ie.usuario_id = i.usuario_id AND ie.curso_id = i.curso_id AND ie.enviado_en IS NOT NULL) AS enviados,
             ${COLUMNAS_EVALUACION},
             uc.id, uc.codigo, uc.titulo AS clase_titulo, uc.duracion_min
        FROM inscripciones i
@@ -566,15 +572,17 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
     .filter((f) => f.id !== null) // curso sin clases: no hay nada que mostrar
     .map((f): MiCurso => {
       const nota = f.nota === null ? null : Number(f.nota);
+      const aprobado = nota !== null && nota >= f.nota_minima;
       return {
         cursoId: f.curso_id,
         slug: f.slug,
         completadas: f.completadas,
         total: f.total,
         porcentaje: f.total ? Math.floor((f.completadas / f.total) * 100) : 0,
-        aprobado: nota !== null && nota >= f.nota_minima,
+        aprobado,
         nota,
         tieneEvaluacion: f.preguntas > 0,
+        sinIntentos: !aprobado && f.preguntas > 0 && f.enviados >= f.intentos_max,
         ultimaClase: { id: f.id, codigo: f.codigo, titulo: f.clase_titulo, duracionMin: f.duracion_min },
         ultimoAcceso: f.ultimo_acceso,
         ...tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
@@ -1042,19 +1050,27 @@ export type EstadoEvaluacion =
   /** El curso aún no tiene evaluación (sin preguntas cargadas). */
   | 'sin-evaluacion';
 
+/** Curso en las pantallas de Evaluación y Resultado: título en el idioma elegido y su lang (es contenido, no interfaz). */
+export interface CursoBreve {
+  id: number;
+  slug: string;
+  titulo: string;
+  tituloLang: Idioma;
+}
+
 export interface IntentoAbierto {
   id: number;
   numero: number;
   intentosMax: number;
   notaMinima: number;
-  curso: { id: number; slug: string; titulo: string };
+  curso: CursoBreve;
   preguntas: Pregunta[];
   respuestas: (number | null)[];
 }
 
 export interface ResumenEvaluacion {
   estado: EstadoEvaluacion;
-  curso: { id: number; slug: string; titulo: string } | null;
+  curso: CursoBreve | null;
   completadas: number;
   total: number;
   intentosUsados: number;
@@ -1065,7 +1081,7 @@ export interface ResumenEvaluacion {
 /** Preguntas (con sus opciones en orden A–D y la correcta) de la evaluación del curso. */
 async function preguntasDe(cursoId: number): Promise<PreguntaInterna[]> {
   const preguntas = await filas(
-    `SELECT p.id, p.numero, p.enunciado FROM preguntas p JOIN evaluaciones e ON e.id = p.evaluacion_id
+    `SELECT p.id, p.numero, p.clase_id, p.enunciado FROM preguntas p JOIN evaluaciones e ON e.id = p.evaluacion_id
       WHERE e.curso_id = ? ORDER BY p.numero`,
     [cursoId],
   );
@@ -1078,6 +1094,7 @@ async function preguntasDe(cursoId: number): Promise<PreguntaInterna[]> {
     return {
       id: p.id,
       numero: p.numero,
+      claseId: p.clase_id ?? null,
       enunciado: p.enunciado,
       opciones: suyas.map((o) => o.texto as string),
       opcionIds: suyas.map((o) => o.id as number),
@@ -1091,7 +1108,7 @@ export async function estadoEvaluacion(usuarioId: number, cursoId: number): Prom
   const curso = await cursoPorId(cursoId);
   const vacio = { completadas: 0, total: 0, intentosUsados: 0, intentosMax: 3, continuarClaseId: null };
   if (!curso) return { estado: 'no-encontrada', curso: null, ...vacio };
-  const datosCurso = { id: curso.id, slug: curso.slug, titulo: tituloDeCurso(curso).titulo };
+  const datosCurso = { id: curso.id, slug: curso.slug, ...tituloDeCurso(curso) };
   const avance = await avanceEnCurso(usuarioId, cursoId);
   if (!avance) return { estado: 'no-inscrito', curso: datosCurso, ...vacio };
   const usados = await intentosEnviados(usuarioId, cursoId);
@@ -1220,7 +1237,7 @@ export async function enviarIntento(
 }
 
 export interface ResultadoEvaluacion {
-  curso: { id: number; slug: string; titulo: string };
+  curso: CursoBreve;
   ultimo: { numero: number; correctas: number; total: number; nota: number; enviadoEn: Date };
   mejorNota: number;
   aprobado: boolean;
@@ -1229,6 +1246,14 @@ export interface ResultadoEvaluacion {
   intentosMax: number;
   porcentajeContenido: number;
   certificado: string | null;
+  /** Clases para repasar: una por clase de la que salió alguna pregunta fallada en el último intento (en orden de pregunta). */
+  repasar: ClaseParaRepasar[];
+}
+
+export interface ClaseParaRepasar {
+  /** Números de las preguntas falladas que salen de esta clase. */
+  preguntas: number[];
+  clase: { id: number; codigo: string; titulo: string };
 }
 
 /** Resultado del último intento enviado (null si aún no rinde la evaluación). */
@@ -1237,17 +1262,29 @@ export async function resultadoEvaluacion(usuarioId: number, cursoId: number): P
   const avance = curso && (await avanceEnCurso(usuarioId, cursoId));
   if (!curso || !avance) return null;
   const enviados = await filas(
-    `SELECT numero, correctas, nota, enviado_en FROM intentos_evaluacion
+    `SELECT id, numero, correctas, nota, enviado_en FROM intentos_evaluacion
       WHERE usuario_id = ? AND curso_id = ? AND enviado_en IS NOT NULL ORDER BY enviado_en DESC, numero DESC`,
     [usuarioId, cursoId],
   );
   const ultimo = enviados[0];
   if (!ultimo) return null;
   const mejorNota = Math.max(...enviados.map((x) => Number(x.nota)));
-  const total = (await preguntasDe(cursoId)).length;
+  const preguntas = await preguntasDe(cursoId);
+  const total = preguntas.length;
+  // Sin responder también cuenta como fallada (igual que en la nota).
+  const respuestas = await respuestasComoIndices(ultimo.id, preguntas);
+  const clases = new Map(clasesDe(curso).map((c) => [c.id, c]));
+  const repasar: ClaseParaRepasar[] = [];
+  preguntas.forEach((q, i) => {
+    const clase = q.claseId === null ? undefined : clases.get(q.claseId);
+    if (respuestas[i] === q.correcta || !clase) return;
+    const ya = repasar.find((r) => r.clase.id === clase.id);
+    if (ya) ya.preguntas.push(q.numero);
+    else repasar.push({ preguntas: [q.numero], clase: { id: clase.id, codigo: clase.codigo, titulo: clase.titulo } });
+  });
   const cert = await fila("SELECT codigo FROM certificados WHERE usuario_id = ? AND curso_id = ? AND estado = 'valido'", [usuarioId, cursoId]);
   return {
-    curso: { id: curso.id, slug: curso.slug, titulo: tituloDeCurso(curso).titulo },
+    curso: { id: curso.id, slug: curso.slug, ...tituloDeCurso(curso) },
     ultimo: { numero: ultimo.numero, correctas: ultimo.correctas, total, nota: Number(ultimo.nota), enviadoEn: ultimo.enviado_en },
     mejorNota,
     aprobado: mejorNota >= curso.evaluacion.notaMinima,
@@ -1256,18 +1293,19 @@ export async function resultadoEvaluacion(usuarioId: number, cursoId: number): P
     intentosMax: curso.evaluacion.intentos,
     porcentajeContenido: avance.porcentaje,
     certificado: cert?.codigo ?? null,
+    repasar,
   };
 }
 
 /** Preguntas de un curso sin las respuestas correctas (solo para las demostraciones de /estados). */
 export async function preguntasPublicas(
   cursoId: number,
-): Promise<{ curso: { id: number; slug: string; titulo: string }; preguntas: Pregunta[] } | null> {
+): Promise<{ curso: CursoBreve; preguntas: Pregunta[] } | null> {
   const curso = await cursoPorId(cursoId);
   const preguntas = curso ? await preguntasDe(cursoId) : [];
   if (!curso || preguntas.length === 0) return null;
   return {
-    curso: { id: curso.id, slug: curso.slug, titulo: tituloDeCurso(curso).titulo },
+    curso: { id: curso.id, slug: curso.slug, ...tituloDeCurso(curso) },
     preguntas: preguntas.map(({ numero, enunciado, opciones }) => ({ numero, enunciado, opciones })),
   };
 }
@@ -1401,7 +1439,7 @@ export async function avisosDe(usuarioId: number): Promise<Aviso[]> {
         enlace: `/resultado/${a.cursoId}`,
         fecha: a.ultimoAcceso,
       });
-    } else if (a.tieneEvaluacion && a.completadas >= a.total) {
+    } else if (a.tieneEvaluacion && a.completadas >= a.total && !a.sinIntentos) {
       const ev = await fila('SELECT nota_minima, intentos FROM evaluaciones WHERE curso_id = ?', [a.cursoId]);
       avisos.push({
         id: `evaluacion-${a.cursoId}`,
