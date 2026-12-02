@@ -1534,7 +1534,9 @@ export type EstadoCursoAdmin = 'publicado' | 'programado' | 'deshabilitado';
 export interface CursoAdmin {
   id: number;
   slug: string;
+  /** En el idioma elegido si la base lo tiene (titulo_qu / titulo_en); tituloLang dice cuál. */
   titulo: string;
+  tituloLang: Idioma;
   categoria: Categoria;
   nivel: Nivel;
   instructor: string;
@@ -1548,7 +1550,7 @@ export interface CursoAdmin {
 }
 
 const SELECT_CURSO_ADMIN = `
-  SELECT c.id, c.slug, c.titulo, cat.slug AS categoria, c.nivel, c.instructor, c.creado_por,
+  SELECT c.id, c.slug, c.titulo, c.titulo_qu, c.titulo_en, cat.slug AS categoria, c.nivel, c.instructor, c.creado_por,
          DATE_FORMAT(c.fecha_publicacion, '%Y-%m-%d') AS fecha,
          CASE WHEN c.estado = 'borrador' THEN 'deshabilitado'
               WHEN c.fecha_publicacion > CURDATE() THEN 'programado'
@@ -1563,7 +1565,7 @@ function aCursoAdmin(f: Fila): CursoAdmin {
   return {
     id: f.id,
     slug: f.slug,
-    titulo: f.titulo,
+    ...tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
     categoria: f.categoria,
     nivel: f.nivel,
     instructor: f.instructor,

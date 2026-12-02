@@ -321,7 +321,9 @@
       "verTodosCursos": "Ver todos los cursos",
       "filtroQuitado": "Se muestran todos los cursos.",
       "errorTitulo": "No pudimos cargar los cursos",
-      "errorSigue": "Los cursos siguen sin cargar. Revisa tu conexión y vuelve a intentarlo."
+      "errorSigue": "Los cursos siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.",
+      "pendienteDeshabilitar": "Deshabilitar «{curso}»",
+      "pendienteEliminar": "Eliminar «{curso}»"
     },
     "usuarios": {
       "titulo": "Usuarios",

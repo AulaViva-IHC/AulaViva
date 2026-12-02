@@ -14,6 +14,7 @@ interface Curso {
   id: number;
   slug: string;
   titulo: string;
+  tituloLang?: string;
   categoria: string;
   nivel: string;
   instructor: string;
@@ -70,7 +71,9 @@ function pintar(): void {
       const fila = $<HTMLTableRowElement>('tr', f);
       fila.dataset.cursoId = String(c.id);
       if (c.estado === 'deshabilitado') fila.classList.add('fila--apagada');
-      $<HTMLElement>('[data-titulo]', f).textContent = c.titulo;
+      const tituloEl = $<HTMLElement>('[data-titulo]', f);
+      tituloEl.textContent = c.titulo;
+      if (c.tituloLang && c.tituloLang !== document.documentElement.lang) tituloEl.lang = c.tituloLang;
       const detalle = [catalogo.categorias[c.categoria] ?? c.categoria, catalogo.niveles[c.nivel] ?? c.nivel, c.instructor];
       if (c.creadoPorAdmin) detalle.push(tx('cursos.nuevo'));
       $<HTMLElement>('[data-detalle]', f).textContent = detalle.join(' · ');
@@ -268,7 +271,7 @@ deshabilitar.addEventListener('click', async () => {
   if (r.status === 0 && sinRed()) {
     accionSinRed(deshabilitar, {
       id: 'deshabilitar-curso',
-      texto: `Deshabilitar «${curso.titulo}»`,
+      texto: tx('cursos.pendienteDeshabilitar', { curso: curso.titulo }),
       reintentar: () => (document.getElementById('modal-deshabilitar') as HTMLDialogElement | null)?.open && deshabilitar.click(),
     });
     return;
@@ -340,7 +343,7 @@ eliminar.addEventListener('click', async () => {
   if (r.status === 0 && sinRed()) {
     accionSinRed(eliminar, {
       id: 'eliminar-curso',
-      texto: `Eliminar «${curso.titulo}»`,
+      texto: tx('cursos.pendienteEliminar', { curso: curso.titulo }),
       reintentar: () => (document.getElementById('modal-eliminar') as HTMLDialogElement | null)?.open && eliminar.click(),
     });
     window.setTimeout(() => confirmacion.reiniciar(), 360);

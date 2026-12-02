@@ -52,6 +52,11 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const langEs = Astro.locals.idiomaUI === 'es' ? undefined : 'es';
 const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : t('clase.titulo');
 const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('§');
+/** "Guide: <título de la clase>": el título va con su propio lang (es contenido en español). */
+const partirNombre = (nombre: string): [string, string, string] => {
+  const i = vista ? nombre.indexOf(vista.clase.titulo) : -1;
+  return i < 0 || !vista ? [nombre, '', ''] : [nombre.slice(0, i), vista.clase.titulo, nombre.slice(i + vista.clase.titulo.length)];
+};
 ---
 
 <App titulo={titulo} activo="mis-cursos" simular={simular} barraTema>
@@ -110,6 +115,7 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
             <iframe
               src={urlEmbebida(vista.video.youtubeId)}
               title={`Video: ${vista.clase.titulo}`}
+              lang={langEs}
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowfullscreen
               referrerpolicy="strict-origin-when-cross-origin"
@@ -134,7 +140,7 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
                   <a class="material" href={m.url} download>
                     <span class:list={['material__tipo', `material__tipo--${m.tipo.toLowerCase()}`]}>{m.tipo}</span>
                     <span class="material__textos">
-                      <span class="material__nombre">{m.nombre}</span>
+                      <span class="material__nombre">{(() => { const [antes, titulo, despues] = partirNombre(m.nombre); return titulo ? <>{antes}<span lang={langEs}>{titulo}</span>{despues}</> : antes; })()}</span>
                       <span class="material__detalle">{t('clase.descarga', { detalle: m.detalle, tipo: m.tipo })}</span>
                     </span>
                     <Icono nombre="descargar" tamano={22} class="material__icono" />
