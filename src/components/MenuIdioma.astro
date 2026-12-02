@@ -1,0 +1,46 @@
+---
+// Menú de idioma (Act. 17): el botón va en el idioma actual ("Idioma: Español" / "Simi: Runasimi") y
+// cada opción en su propia lengua ("Español" / "Runasimi (quechua)", con su lang): no cambian con el selector.
+// Diseño y teclado compartidos con el menú de tema: src/styles/menu.css + src/scripts/menu-opciones.ts.
+// Al elegir: cookie "idioma" + traducción al instante (src/scripts/idioma.ts).
+import Icono from './Icono.astro';
+import { IDIOMAS, t as tBase } from '../i18n';
+
+interface Props {
+  /** Prefijo de los id (por si hubiera dos menús en la misma página). */
+  id?: string;
+}
+const { id = 'idioma' } = Astro.props;
+const { idioma } = Astro.locals;
+---
+
+<div class="menu-op" data-menu-op="idioma" data-selector-idioma>
+  <button
+    type="button"
+    class="menu-op__boton"
+    id={`${id}-boton`}
+    lang={idioma}
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls={`${id}-menu`}
+    data-menu-boton
+  >
+    <span data-idioma-actual>{tBase(idioma, 'idioma.boton')}</span>
+    <span class="menu-op__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
+  </button>
+  <ul class="menu-op__lista" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>
+    {
+      IDIOMAS.map((i) => (
+        <li class="menu-op__opcion" role="menuitemradio" tabindex="-1" lang={i} aria-checked={i === idioma ? 'true' : 'false'} data-menu-opcion={i}>
+          <span class="menu-op__check" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
+          {tBase(i, 'idioma.nombre')}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { iniciarSelector } from '../scripts/idioma';
+  for (const grupo of document.querySelectorAll<HTMLElement>('[data-selector-idioma]')) iniciarSelector(grupo);
+</script>

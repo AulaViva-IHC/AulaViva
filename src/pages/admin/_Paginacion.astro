@@ -1,0 +1,98 @@
+---
+// Paginación de las listas grandes del administrador (Usuarios y Certificados): 20 por página, en el servidor.
+// "Anterior" · "Página 3 de 51 · 1001 estudiantes" · "Siguiente". La lógica (botones, ?pagina= en la URL,
+// atrás/adelante del navegador) está en src/scripts/admin-util.ts → iniciarPaginacion().
+// Los botones quedan deshabilitados (aria-disabled, siguen enfocables) en la primera y la última página.
+// Los archivos de src/pages que empiezan con "_" no son rutas.
+import Icono from '../../components/Icono.astro';
+
+interface Props {
+  /** Nombre de la lista para el lector ("Páginas de estudiantes"). */
+  etiqueta: string;
+  anterior: string;
+  siguiente: string;
+}
+const { etiqueta, anterior, siguiente } = Astro.props;
+---
+
+<nav class="paginacion" aria-label={etiqueta} data-paginacion hidden>
+  <button type="button" class="paginacion__boton" data-pagina-anterior>
+    <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--atras" />
+    <span>{anterior}</span>
+  </button>
+  <p class="paginacion__estado" data-pagina-estado></p>
+  <button type="button" class="paginacion__boton" data-pagina-siguiente>
+    <span>{siguiente}</span>
+    <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--adelante" />
+  </button>
+</nav>
+
+<style>
+  .paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e2) var(--e3);
+  }
+  .paginacion[hidden] {
+    display: none;
+  }
+  .paginacion__estado {
+    margin: 0;
+    color: var(--ink2);
+    font-size: var(--t-pequeno);
+    line-height: var(--lh-pequeno);
+    font-weight: 700;
+    text-align: center;
+  }
+  .paginacion__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e1);
+    min-width: fit-content;
+    min-height: var(--alto-control);
+    padding: 0 var(--e3);
+    border: 0;
+    border-radius: var(--radio-control);
+    background: var(--mint);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--t-rapido) ease-out,
+      transform var(--t-rapido) ease-out;
+  }
+  .paginacion__boton:hover {
+    background: var(--mint-d);
+  }
+  .paginacion__boton:active {
+    transform: scale(0.97);
+    transition-duration: 40ms;
+  }
+  .paginacion__boton[aria-disabled='true'] {
+    background: var(--white);
+    color: var(--ink3);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .paginacion :global(.paginacion__flecha--atras) {
+    transform: rotate(90deg);
+  }
+  .paginacion :global(.paginacion__flecha--adelante) {
+    transform: rotate(-90deg);
+  }
+  @media (max-width: 599px) {
+    /* Móvil: el estado arriba, ocupando la fila; los dos botones debajo */
+    .paginacion__estado {
+      order: -1;
+      flex: 1 1 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paginacion__boton:active {
+      transform: none;
+    }
+  }
+</style>

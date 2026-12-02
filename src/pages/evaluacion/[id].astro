@@ -48,7 +48,7 @@ if (!cursoExiste) return Astro.rewrite('/404');
 const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
 ---
 
-<App titulo="Evaluación final" activo="mis-cursos" simular={simular} barraContraste>
+<App titulo="Evaluación final" activo="mis-cursos" simular={simular} barraTema>
   <div class="evaluacion" data-evaluacion data-curso={cursoId} aria-busy="true">
     <!-- Contenido (con skeleton mientras carga) -->
     <div class="evaluacion__contenido" data-region="contenido">
@@ -487,7 +487,7 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
   }
   .opciones :global(.opcion:has(input:checked) .opcion__letra) {
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .opciones :global(.opcion:has(input:checked) .opcion__check) {
     display: grid;
@@ -549,7 +549,7 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
   }
   .navegador__botones :global(.num[data-respondida]) {
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .navegador__botones :global(.num[aria-current='step']) {
     box-shadow:

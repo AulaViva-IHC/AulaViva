@@ -49,7 +49,7 @@ else if (!vista) Astro.response.status = 403;
 const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
 ---
 
-<App titulo={titulo} activo="mis-cursos" simular={simular} barraContraste>
+<App titulo={titulo} activo="mis-cursos" simular={simular} barraTema>
   {
     fallo && (
       <Tarjeta data-reintentar-pagina>
@@ -353,7 +353,7 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
     font-size: var(--t-pequeno);
     font-weight: 800;
   }
-  .material__tipo--pdf { background: var(--lila); color: var(--indigo); }
+  .material__tipo--pdf { background: var(--lila); color: var(--indigo-texto); }
   .material__tipo--txt { background: var(--mint); color: var(--grn); }
   .material__textos {
     display: flex;
@@ -515,12 +515,12 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
     background: var(--yellow);
     box-shadow: none;
   }
-  .indice :global(.marca--actual::after) {
+  .indice :global(.marca--actual::after) { /* punto oscuro sobre amarillo: tinta fija */
     content: '';
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--tinta);
   }
   .indice :global(.clase-i) {
     display: grid;
@@ -540,7 +540,7 @@ const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : 'Clase';
   }
   .indice :global(.clase-i[aria-current='page']) {
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
     font-weight: 700;
   }
   .indice :global(.clase-i__titulo) {

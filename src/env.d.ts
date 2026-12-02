@@ -8,7 +8,7 @@ declare namespace App {
     idioma: import('./i18n').Idioma;
     /** Prueba de estrés de traducciones (?i18n=estres, solo desarrollo). */
     estres: boolean;
-    /** Alto contraste (cookie "contraste"): 'alto', 'normal' o null si no eligió (manda prefers-contrast). Act. 18. */
-    contraste: 'alto' | 'normal' | null;
+    /** Tema (cookie "tema"): 'claro', 'oscuro', 'contraste' o null si no eligió (manda el sistema). */
+    tema: import('./lib/tema').Tema | null;
   }
 }

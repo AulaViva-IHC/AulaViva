@@ -114,7 +114,7 @@ const { pasos, actual = 1 } = Astro.props;
   }
   .stepper__paso[data-estado='completado'] .stepper__circulo {
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .stepper__paso[data-estado='completado'] .stepper__numero {
     display: none;
@@ -124,7 +124,7 @@ const { pasos, actual = 1 } = Astro.props;
   }
   .stepper__paso[data-estado='actual'] .stepper__circulo {
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--tinta);
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--yellow) 30%, var(--white));
   }
   .stepper__textos {

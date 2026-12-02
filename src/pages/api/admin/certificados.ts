@@ -1,4 +1,8 @@
-// GET  /api/admin/certificados[?limite=5]  →  { certificados: [...], motivos: [...] }      (solo rol admin)
+// GET  /api/admin/certificados?q=&estado=&pagina=  →  { certificados: [...], total, pagina, paginas, porPagina,
+//      conteos: { todos, valido, anulado }, motivos }   (solo rol admin)
+//      20 por página (LIMIT/OFFSET en MySQL); q busca en código, estudiante o curso; estado = valido | anulado.
+//      conteos: cuántos hay de cada estado con la búsqueda aplicada (los números de los chips).
+// GET  /api/admin/certificados?limite=5  →  { certificados: [...], motivos }   (los últimos, para el Panel)
 // POST /api/admin/certificados  { codigo, motivo, confirmacion }  →  anula (admin-06 a admin-10)
 //   200 { ok, certificado }
 //   404 no existe · 409 ya estaba anulado
@@ -6,7 +10,14 @@
 // Queda registrado quién, cuándo y por qué. La verificación pública pasa a decir "Anulado".
 // En desarrollo: GET ?simular=vacio | error; con ?simular=… el POST responde igual pero no cambia nada.
 import type { APIRoute } from 'astro';
-import { anularCertificado, listarCertificadosAdmin, MOTIVOS_ANULACION, type CertificadoAdmin } from '../../../lib/repositorio';
+import {
+  anularCertificado,
+  listarCertificadosAdmin,
+  MOTIVOS_ANULACION,
+  POR_PAGINA_ADMIN,
+  ultimosCertificadosAdmin,
+  type CertificadoAdmin,
+} from '../../../lib/repositorio';
 import { formatearFecha } from '../../../i18n';
 import { json, leerCuerpo, simulacionDe, texto } from '../../../lib/respuestas';
 import { soloAdmin } from './_admin';
@@ -26,9 +37,28 @@ export const GET: APIRoute = async ({ url, locals }) => {
   if (sinPermiso) return sinPermiso;
   const simular = simulacionDe(url);
   if (simular === 'error') return json({ error: 'no-disponible' }, 503);
-  const limite = Number(url.searchParams.get('limite')) || 0;
-  const todos = simular === 'vacio' ? [] : await listarCertificadosAdmin();
-  return json({ certificados: (limite > 0 ? todos.slice(0, limite) : todos).map(aJson), motivos: MOTIVOS_ANULACION });
+  const limite = Math.min(Number(url.searchParams.get('limite')) || 0, 50);
+  if (limite > 0) {
+    const ultimos = simular === 'vacio' ? [] : await ultimosCertificadosAdmin(limite);
+    return json({ certificados: ultimos.map(aJson), motivos: MOTIVOS_ANULACION });
+  }
+  if (simular === 'vacio') {
+    return json({ certificados: [], total: 0, pagina: 1, paginas: 1, porPagina: POR_PAGINA_ADMIN, conteos: { todos: 0, valido: 0, anulado: 0 }, motivos: MOTIVOS_ANULACION });
+  }
+  const pedido = url.searchParams.get('estado');
+  const estado = pedido === 'valido' || pedido === 'anulado' ? pedido : '';
+  const q = (url.searchParams.get('q') ?? '').slice(0, 80);
+  const pagina = Number(url.searchParams.get('pagina')) || 1;
+  const r = await listarCertificadosAdmin({ q, estado, pagina });
+  return json({
+    certificados: r.items.map(aJson),
+    total: r.total,
+    pagina: r.pagina,
+    paginas: r.paginas,
+    porPagina: r.porPagina,
+    conteos: r.conteos,
+    motivos: MOTIVOS_ANULACION,
+  });
 };
 
 export const POST: APIRoute = async ({ request, url, locals }) => {

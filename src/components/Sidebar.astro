@@ -120,7 +120,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
     height: 100dvh;
     padding: var(--e5) var(--e3) var(--e3);
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .lateral__franja {
     display: flex;
@@ -172,7 +172,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
   /* Bucle perceptual: 0 ms hover (fondo), < 50 ms clic (se hunde) */
   .lateral__item:hover {
     background: rgb(255 255 255 / 0.08);
-    color: var(--white);
+    color: var(--blanco);
     text-decoration: none;
   }
   .lateral__item:active {
@@ -181,7 +181,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
   }
   .lateral__item[aria-current='page'] {
     background: var(--indigo2);
-    color: var(--white);
+    color: var(--blanco);
     font-weight: 700;
   }
   .lateral__item[aria-current='page'] :global(svg) {
@@ -219,7 +219,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
     height: 48px;
     border-radius: 50%;
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--tinta);
     font-weight: 800;
   }
   .lateral__datos {
@@ -256,7 +256,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
       border: 0;
       border-radius: var(--radio-control);
       background: var(--indigo2);
-      color: var(--white);
+      color: var(--blanco);
       font-weight: 600;
       cursor: pointer;
     }
@@ -298,10 +298,10 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
         visibility 0s;
     }
     /* Movimiento reducido y alto contraste: no se despliega, solo aparece o se desvanece */
-    :global(:root[data-contraste='alto']) .lateral {
+    :global(:root[data-tema='contraste']) .lateral {
       transition: grid-template-rows 0s linear 180ms;
     }
-    :global(:root[data-contraste='alto']) .lateral:has([aria-expanded='true']) {
+    :global(:root[data-tema='contraste']) .lateral:has([aria-expanded='true']) {
       transition: none;
     }
   }

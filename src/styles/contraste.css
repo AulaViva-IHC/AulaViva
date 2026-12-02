@@ -1,10 +1,10 @@
 /* AulaViva · Modo alto contraste (Act. 18 · Microsoft Inclusive Design: exclusión situacional)
    Escenario: verificar un certificado bajo el sol, con baja visión o con los ojos dilatados.
 
-   Se activa con <html data-contraste="alto">:
-     · el interruptor "Alto contraste" (cookie contraste=alto; el servidor pone el atributo, sin parpadeo);
+   Se activa con <html data-tema="contraste">:
+     · la opción "Alto contraste" del menú "Tema" (cookie tema=contraste; el servidor pone el atributo, sin parpadeo);
      · o, si no hay cookie, la preferencia del sistema @media (prefers-contrast: more): un script en línea
-       del <head> (Publico.astro) pone el atributo antes de pintar. Con la cookie contraste=normal no se activa.
+       del <head> (Publico.astro) pone el atributo antes de pintar.
    Con @media (forced-colors: active) manda el sistema (colores forzados de Windows): al final de este archivo.
 
    Reglas: texto en 700 con contraste ≥ 7:1 (negro o índigo #1B1750 sobre blanco; blanco sobre índigo),
@@ -16,7 +16,8 @@
    componente (igual que una hoja de estilo de usuario). */
 
 /* ─── 1. Tokens: pasteles → blanco; textos y estados ≥ 7:1 ─────────────────────────── */
-:root[data-contraste='alto'] {
+:root[data-tema='contraste'],
+:root[data-tema='contraste'] .siempre-claro {
   --ink: #000000;      /* 21:1 sobre blanco */
   --ink2: #1b1750;     /* 16,3:1 */
   --ink3: #1b1750;
@@ -41,69 +42,69 @@
   --ac-borde: #000000;
   color-scheme: light;
 }
-:root[data-contraste='alto'] .oscuro {
+:root[data-tema='contraste'] .oscuro {
   --foco: #ffffff;
   --ac-borde: #ffffff;
 }
 
 /* ─── 2. Texto en negrita ─────────────────────────────────────────────────────────── */
-/* La cabecera pública queda fuera: su texto ya está en 700 (logo en 800) en los dos modos, así al activar
-   el modo ningún elemento cambia de ancho ni salta de línea. :where() no suma especificidad. */
-:root[data-contraste='alto'] body,
-:root[data-contraste='alto'] body *:where(:not(.cabecera-publica, .cabecera-publica *)) {
+/* Los encabezados quedan fuera (cabecera pública, cabecera simple y títulos/migas de la barra superior):
+   así al cambiar de tema ningún elemento del encabezado cambia de ancho ni salta de línea. Su texto ya es
+   700/800 o tiene contraste ≥ 7:1 con los tokens de este modo. :where() no suma especificidad. */
+:root[data-tema='contraste'] body,
+:root[data-tema='contraste'] body *:where(:not(.cabecera-publica, .cabecera-publica *, .cabecera, .cabecera *, .barra__titulos, .barra__titulos *)) {
   font-weight: 700 !important;
 }
-:root[data-contraste='alto'] body {
+:root[data-tema='contraste'] body {
   background: #ffffff;
   color: #000000;
 }
 /* Enlaces siempre subrayados: no dependen del color */
-:root[data-contraste='alto'] a:not(.boton, .logo, .lateral__item, .cabecera-publica__enlace, .en-progreso, .curso__enlace) {
+:root[data-tema='contraste'] a:not(.boton, .logo, .lateral__item, .cabecera-publica__enlace, .en-progreso, .curso__enlace) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 /* Textos blancos semitransparentes sobre índigo → blanco sólido (16:1) */
-:root[data-contraste='alto'] .oscuro :is(p, li, span, a, h1, h2, h3, dt, dd, time, small, strong):not(.badge, .badge *, .boton, .boton *, .lateral__avatar, .skeleton) {
+:root[data-tema='contraste'] .oscuro :is(p, li, span, a, h1, h2, h3, dt, dd, time, small, strong):not(.badge, .badge *, .boton, .boton *, .lateral__avatar, .skeleton) {
   color: #ffffff !important;
 }
 
 /* ─── 3. Sin degradados ni sombras ────────────────────────────────────────────────── */
-:root[data-contraste='alto'] :is(.skeleton, .sk, .boton, .boton__barra, .certificado, .certificado__hoja) {
+:root[data-tema='contraste'] :is(.skeleton, .sk, .boton, .boton__barra, .certificado, .certificado__hoja) {
   background-image: none !important;
 }
-:root[data-contraste='alto'] :is(
+:root[data-tema='contraste'] :is(
     .boton, .modal, .senal, .buscador__panel, .buscador__control, .barra__campana, .campo__control,
     .obtenido, .en-progreso, .opcion, .num, .veredicto__circulo, .stepper__circulo, .paso__circulo,
-    .idioma__boton, .filtro-categoria, .filtro-nivel, .categoria, .pestanas__pestana, .pestanas,
-    .cabecera-publica__enlace, .pestanas, .marca, .certificado__firma, .certificado__sello, .muestra,
-    .contraste, .atajos__interruptor
+    .menu-op__boton, .filtro-categoria, .filtro-nivel, .categoria, .pestanas__pestana, .pestanas,
+    .cabecera-publica__enlace, .pestanas, .marca, .certificado__firma, .certificado__sello, .muestra, .atajos__interruptor
   ) {
   box-shadow: none !important;
   text-shadow: none !important;
 }
-:root[data-contraste='alto'] .modal::backdrop {
+:root[data-tema='contraste'] .modal::backdrop {
   background: rgb(0 0 0 / 0.75);
 }
 /* Fondos casi blancos escritos a mano → blanco */
-:root[data-contraste='alto'] :is(.certificado__hoja, .lateral__item:hover) {
+:root[data-tema='contraste'] :is(.certificado__hoja, .lateral__item:hover) {
   background: #ffffff;
 }
-:root[data-contraste='alto'] .lateral__item:hover {
+:root[data-tema='contraste'] .lateral__item:hover {
   background: transparent !important;
   text-decoration: underline;
 }
 /* Skeleton: sin brillo animado; se ve por su borde */
-:root[data-contraste='alto'] :is(.skeleton, .sk) {
+:root[data-tema='contraste'] :is(.skeleton, .sk) {
   border: 2px dashed var(--ac-borde) !important;
   background: #ffffff !important;
   animation: none !important;
 }
-:root[data-contraste='alto'] .oscuro :is(.skeleton, .sk) {
+:root[data-tema='contraste'] .oscuro :is(.skeleton, .sk) {
   background: transparent !important;
 }
 
 /* ─── 4. Borde sólido de 2 px en controles, chips, tarjetas y pestañas ───────────── */
-:root[data-contraste='alto'] :is(
+:root[data-tema='contraste'] :is(
     .boton, button:not(.enlace, .lateral__item, .ver-password, .lateral__abrir), .campo__control,
     .buscador__control, .tarjeta, .badge, .filtro-categoria, .filtro-nivel, .categoria,
     .pestanas__pestana, .pestana, .opcion, .num, .obtenido, .en-progreso, .curso, .barra__campana,
@@ -114,256 +115,259 @@
   border: 2px solid var(--ac-borde) !important;
 }
 /* El campo con error mantiene su borde rojo (además del icono y el mensaje) */
-:root[data-contraste='alto'] .campo.is-error .campo__control {
+:root[data-tema='contraste'] .campo.is-error .campo__control {
   border-color: var(--red) !important;
 }
 /* Botón principal: conserva el amarillo de la acción principal (CLAUDE.md §5.2; negro sobre amarillo 14,5:1)
    y gana borde negro. Botón secundario: blanco con borde. */
-:root[data-contraste='alto'] .boton--principal {
+:root[data-tema='contraste'] .boton--principal {
   background: var(--yellow) !important;
   color: #000000 !important;
   border-color: #000000 !important;
 }
-:root[data-contraste='alto'] .boton--secundario {
+:root[data-tema='contraste'] .boton--secundario {
   background: #ffffff !important;
   color: #000000 !important;
 }
-:root[data-contraste='alto'] .boton[data-estado='exito'] {
+:root[data-tema='contraste'] .boton[data-estado='exito'] {
   background: #ffffff !important;
   color: var(--grn) !important;
   border-color: var(--grn) !important;
 }
-:root[data-contraste='alto'] .boton[data-estado='error'] {
+:root[data-tema='contraste'] .boton[data-estado='error'] {
   border-color: var(--red) !important;
 }
 /* Hover: sin sombra; se subraya el texto (además de crecer 2 %) */
-:root[data-contraste='alto'] .boton:hover .boton__contenido {
+:root[data-tema='contraste'] .boton:hover .boton__contenido {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 /* ─── 5. Seleccionado / actual: índigo sólido con texto blanco (además del check) ── */
-:root[data-contraste='alto'] :is(
-    .idioma__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
+:root[data-tema='contraste'] :is(
+    .menu-op__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
     .categoria[aria-pressed='true'], .obtenido[aria-pressed='true'], .pestanas__pestana[aria-selected='true'],
-    .pestana[aria-current='page'], .opcion:has(input:checked), .contraste[aria-pressed='true'],
+    .pestana[aria-current='page'], .opcion:has(input:checked),
     .atajos__interruptor[aria-pressed='true']
   ) {
   background: var(--indigo) !important;
   border-color: var(--indigo) !important;
   color: #ffffff !important;
 }
-:root[data-contraste='alto'] :is(
-    .idioma__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
+:root[data-tema='contraste'] :is(
+    .menu-op__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
     .categoria[aria-pressed='true'], .obtenido[aria-pressed='true'], .pestanas__pestana[aria-selected='true'],
-    .pestana[aria-current='page'], .opcion:has(input:checked), .contraste[aria-pressed='true'],
+    .pestana[aria-current='page'], .opcion:has(input:checked),
     .atajos__interruptor[aria-pressed='true']
   ) :is(span, svg, p, kbd):not(.badge, .badge *, .opcion__letra, .opcion__atajo, .obtenido__icono, .obtenido__icono *) {
   color: #ffffff !important;
 }
 /* Letra y número del atajo de la opción elegida: blanco con texto negro */
-:root[data-contraste='alto'] .opcion:has(input:checked) :is(.opcion__letra, .opcion__atajo) {
+:root[data-tema='contraste'] .opcion:has(input:checked) :is(.opcion__letra, .opcion__atajo) {
   background: #ffffff !important;
   color: #000000 !important;
 }
-/* Estado de éxito del selector de idioma: verde oscuro con check */
-:root[data-contraste='alto'] :is(.idioma__boton, .contraste)[data-estado='exito'] {
+/* Botón de los menús de idioma y tema, en cualquier cabecera: el borde de 2 px se dibuja con box-shadow
+   inset (no ocupa espacio), así el encabezado mide lo mismo en los tres temas. ".menu-op button." gana a la
+   regla de borde de la sección 4 (especificidad 0,4,1 y va después). Éxito: verde oscuro con check. */
+:root[data-tema='contraste'] .menu-op button.menu-op__boton {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 2px var(--ac-borde) !important;
+}
+:root[data-tema='contraste'] .menu-op button.menu-op__boton[data-estado='exito'] {
   background: #ffffff !important;
-  border-color: var(--grn) !important;
+  box-shadow: inset 0 0 0 2px var(--grn) !important;
   color: var(--grn) !important;
 }
 /* ─── 5b. Cabecera pública: mide lo mismo en los dos modos ────────────────────────────
    Sus controles no ganan borde real (ocuparía 2 px por lado y movería todo): el borde de 2 px se dibuja con
    box-shadow inset, que no ocupa espacio. */
-:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta :is(.boton, .idioma__boton, .contraste, .cabecera-publica__login) {
+:root[data-tema='contraste'] .cabecera-publica .cabecera-publica__cuenta :is(.boton, .menu-op__boton, .cabecera-publica__login) {
   border: 0 !important;
   box-shadow: inset 0 0 0 2px var(--ac-borde) !important;
 }
-:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta .contraste[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--indigo) !important;
-}
-:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta :is(.boton, .idioma__boton, .contraste)[data-estado='exito'] {
+:root[data-tema='contraste'] .cabecera-publica .cabecera-publica__cuenta :is(.boton, .menu-op__boton)[data-estado='exito'] {
   box-shadow: inset 0 0 0 2px var(--grn) !important;
 }
-:root[data-contraste='alto'] .cabecera-publica .cabecera-publica__cuenta .boton[data-estado='error'] {
+:root[data-tema='contraste'] .cabecera-publica .cabecera-publica__cuenta .boton[data-estado='error'] {
   box-shadow: inset 0 0 0 2px var(--red) !important;
 }
-:root[data-contraste='alto'] .cabecera-publica__login:hover {
+:root[data-tema='contraste'] .cabecera-publica__login:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 /* Menú de idioma: panel blanco con borde (inset); opción elegida en índigo sólido (sección 5);
    hover y foco se marcan con subrayado, porque el gris de fondo pasa a blanco en este modo */
-:root[data-contraste='alto'] .idioma__menu {
+:root[data-tema='contraste'] .menu-op__lista {
   padding: 6px;
   box-shadow: inset 0 0 0 2px var(--ac-borde) !important;
 }
-:root[data-contraste='alto'] .idioma__opcion:is(:hover, :focus) {
+:root[data-tema='contraste'] .menu-op__opcion:is(:hover, :focus) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 /* Página actual en la cabecera pública: subrayado grueso */
-:root[data-contraste='alto'] .cabecera-publica__enlace[aria-current='page'] {
+:root[data-tema='contraste'] .cabecera-publica__enlace[aria-current='page'] {
   color: #000000 !important;
   text-decoration: underline 3px;
   text-underline-offset: 6px;
 }
 /* Menú lateral: ítem actual con borde blanco */
-:root[data-contraste='alto'] .lateral__item[aria-current='page'] {
+:root[data-tema='contraste'] .lateral__item[aria-current='page'] {
   border: 2px solid #ffffff !important;
 }
-:root[data-contraste='alto'] .lateral__item :is(svg) {
+:root[data-tema='contraste'] .lateral__item :is(svg) {
   color: #ffffff !important;
 }
-:root[data-contraste='alto'] .lateral__avatar {
+:root[data-tema='contraste'] .lateral__avatar {
   border: 2px solid #ffffff;
 }
 /* Evaluación: navegador de preguntas */
-:root[data-contraste='alto'] .num[data-respondida] {
+:root[data-tema='contraste'] .num[data-respondida] {
   background: var(--indigo) !important;
   color: #ffffff !important;
 }
-:root[data-contraste='alto'] .num[aria-current='step'] {
+:root[data-tema='contraste'] .num[aria-current='step'] {
   outline: 3px solid #000000;
   outline-offset: 3px;
   text-decoration: underline 3px;
   text-underline-offset: 4px;
 }
-:root[data-contraste='alto'] .muestra {
+:root[data-tema='contraste'] .muestra {
   border: 2px solid #000000;
 }
-:root[data-contraste='alto'] .muestra--actual {
+:root[data-tema='contraste'] .muestra--actual {
   outline: 3px solid #000000;
   outline-offset: 1px;
 }
 /* Barras de progreso: el riel (antes gris) se ve por su borde */
-:root[data-contraste='alto'] .progreso {
+:root[data-tema='contraste'] .progreso {
   border: 2px solid var(--ac-borde);
   background: #ffffff;
 }
-:root[data-contraste='alto'] .progreso__avance {
+:root[data-tema='contraste'] .progreso__avance {
   background: var(--indigo) !important;
 }
 /* Evaluación (Act. 18, una mano): número del atajo con borde y barra fija con línea superior */
-:root[data-contraste='alto'] .opcion__atajo {
+:root[data-tema='contraste'] .opcion__atajo {
   border: 2px solid currentColor;
 }
 @media (max-width: 640px) {
-  :root[data-contraste='alto'] .pregunta__nav {
+  :root[data-tema='contraste'] .pregunta__nav {
     box-shadow: none !important;
     border-top: 2px solid #000000;
   }
 }
 /* Índice de la clase, Stepper y ruta de Inicio: el anillo de estado pasa a borde */
-:root[data-contraste='alto'] .marca {
+:root[data-tema='contraste'] .marca {
   border: 2px solid currentColor;
 }
-:root[data-contraste='alto'] :is(.stepper__paso[data-estado='actual'] .stepper__circulo, .paso[data-estado='en-curso'] .paso__circulo) {
+:root[data-tema='contraste'] :is(.stepper__paso[data-estado='actual'] .stepper__circulo, .paso[data-estado='en-curso'] .paso__circulo) {
   outline: 3px solid #000000;
   outline-offset: 3px;
 }
 /* Certificado: línea de firma y sello con borde (sin sombra) */
-:root[data-contraste='alto'] .certificado__firma {
+:root[data-tema='contraste'] .certificado__firma {
   border-top: 2px solid #000000;
 }
-:root[data-contraste='alto'] .certificado__sello {
+:root[data-tema='contraste'] .certificado__sello {
   border: 2px solid #000000;
 }
 /* Pestañas de Pestanas.astro y del acceso: la línea de abajo pasa a borde */
-:root[data-contraste='alto'] .pestanas {
+:root[data-tema='contraste'] .pestanas {
   border-bottom: 2px solid #000000;
 }
 
 /* Ilustraciones decorativas (portada y panel de acceso): trazos y fondos sólidos, sin transparencias.
    Los chips y el mini certificado van en blanco con texto negro (la regla de .oscuro los pondría en blanco). */
-:root[data-contraste='alto'] .monte {
+:root[data-tema='contraste'] .monte {
   fill: var(--indigo2);
   stroke: #ffffff;
 }
-:root[data-contraste='alto'] :is(.ilustracion__ruta, .ruta__camino) {
+:root[data-tema='contraste'] :is(.ilustracion__ruta, .ruta__camino) {
   stroke: #ffffff;
 }
-:root[data-contraste='alto'] .ilustracion__punto--lila {
+:root[data-tema='contraste'] .ilustracion__punto--lila {
   fill: #ffffff;
 }
-:root[data-contraste='alto'] .heroe .ilustracion :is(.chip, .chip *, .mini-cert, .mini-cert *) {
+:root[data-tema='contraste'] .heroe .ilustracion :is(.chip, .chip *, .mini-cert, .mini-cert *) {
   color: #000000 !important;
 }
-:root[data-contraste='alto'] .heroe .ilustracion :is(.chip, .mini-cert) {
+:root[data-tema='contraste'] .heroe .ilustracion :is(.chip, .mini-cert) {
   background: #ffffff;
   border: 2px solid #000000;
 }
-:root[data-contraste='alto'] .heroe .ilustracion .chip--cert {
+:root[data-tema='contraste'] .heroe .ilustracion .chip--cert {
   background: var(--yellow);
 }
-:root[data-contraste='alto'] .heroe .ilustracion .mini-cert__raya {
+:root[data-tema='contraste'] .heroe .ilustracion .mini-cert__raya {
   background: #000000;
 }
-:root[data-contraste='alto'] .heroe .ilustracion .mini-cert__cinta {
+:root[data-tema='contraste'] .heroe .ilustracion .mini-cert__cinta {
   background: var(--yellow);
 }
-:root[data-contraste='alto'] .heroe .ilustracion .ilustracion__check {
+:root[data-tema='contraste'] .heroe .ilustracion .ilustracion__check {
   background: #ffffff;
   color: var(--indigo) !important;
 }
-:root[data-contraste='alto'] .ruta__hito {
+:root[data-tema='contraste'] .ruta__hito {
   fill: #ffffff;
 }
-:root[data-contraste='alto'] .ruta__check {
+:root[data-tema='contraste'] .ruta__check {
   stroke: var(--indigo);
 }
-:root[data-contraste='alto'] .ruta__meta {
+:root[data-tema='contraste'] .ruta__meta {
   fill: var(--indigo);
   stroke: #ffffff;
 }
 
 /* ─── 6. Foco de 3 px sólido (negro sobre claro, blanco sobre índigo) ─────────────── */
-:root[data-contraste='alto'] :focus-visible {
+:root[data-tema='contraste'] :focus-visible {
   outline: 3px solid var(--foco) !important;
   outline-offset: 2px !important;
 }
-:root[data-contraste='alto'] .opcion:has(input:focus-visible) {
+:root[data-tema='contraste'] .opcion:has(input:focus-visible) {
   outline: 3px solid var(--foco) !important;
   outline-offset: 3px !important;
 }
-:root[data-contraste='alto'] .campo__control:has(:is(input, textarea, select):focus),
-:root[data-contraste='alto'] .buscador__control:has(input:focus) {
+:root[data-tema='contraste'] .campo__control:has(:is(input, textarea, select):focus),
+:root[data-tema='contraste'] .buscador__control:has(input:focus) {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
 
 /* ─── 7. Estados siempre con icono + palabra en negrita ───────────────────────────── */
 /* Insignias: fondo blanco, borde y texto del color del estado */
-:root[data-contraste='alto'] .badge {
+:root[data-tema='contraste'] .badge {
   background: #ffffff !important;
   color: #000000 !important;
 }
-:root[data-contraste='alto'] .badge--rojo { color: var(--red) !important; border-color: var(--red) !important; }
-:root[data-contraste='alto'] .badge--naranja { color: var(--org) !important; border-color: var(--org) !important; }
-:root[data-contraste='alto'] .badge--verde,
-:root[data-contraste='alto'] .badge--sugerido,
-:root[data-contraste='alto'] .badge--nuevo { color: var(--grn) !important; border-color: var(--grn) !important; }
-:root[data-contraste='alto'] .badge--destacado { background: var(--yellow) !important; }
+:root[data-tema='contraste'] .badge--rojo { color: var(--red) !important; border-color: var(--red) !important; }
+:root[data-tema='contraste'] .badge--naranja { color: var(--org) !important; border-color: var(--org) !important; }
+:root[data-tema='contraste'] .badge--verde,
+:root[data-tema='contraste'] .badge--sugerido,
+:root[data-tema='contraste'] .badge--nuevo { color: var(--grn) !important; border-color: var(--grn) !important; }
+:root[data-tema='contraste'] .badge--destacado { background: var(--yellow) !important; }
 /* Avisos: borde del color del estado */
-:root[data-contraste='alto'] .aviso--error { border-color: var(--red) !important; }
-:root[data-contraste='alto'] .aviso--advertencia { border-color: var(--org) !important; }
+:root[data-tema='contraste'] .aviso--error { border-color: var(--red) !important; }
+:root[data-tema='contraste'] .aviso--advertencia { border-color: var(--org) !important; }
 /* Act. 24 · aviso de conexión: fondo blanco con borde inferior de 3 px del color del estado */
-:root[data-contraste='alto'] .conexion { background: var(--white) !important; border-bottom: 3px solid var(--org) !important; }
-:root[data-contraste='alto'] .conexion[data-estado='recuperada'] { border-bottom-color: var(--grn) !important; }
-:root[data-contraste='alto'] .conexion__boton { border: 2px solid var(--ink) !important; }
+:root[data-tema='contraste'] .conexion { background: var(--white) !important; border-bottom: 3px solid var(--org) !important; }
+:root[data-tema='contraste'] .conexion[data-estado='recuperada'] { border-bottom-color: var(--grn) !important; }
+:root[data-tema='contraste'] .conexion__boton { border: 2px solid var(--ink) !important; }
 /* Resultado de /verificar: región blanca con borde del estado; círculo sólido con icono blanco */
-:root[data-contraste='alto'] .veredicto {
+:root[data-tema='contraste'] .veredicto {
   border-width: 3px !important;
 }
-:root[data-contraste='alto'] .veredicto[data-tono='valido'] { border-color: var(--grn) !important; }
-:root[data-contraste='alto'] .veredicto[data-tono='anulado'] { border-color: var(--red) !important; }
-:root[data-contraste='alto'] .veredicto[data-tono='no-encontrado'] { border-color: #000000 !important; }
-:root[data-contraste='alto'] .veredicto[data-tono='no-encontrado'] .veredicto__circulo { background: #000000 !important; }
-:root[data-contraste='alto'] .veredicto__titulo {
+:root[data-tema='contraste'] .veredicto[data-tono='valido'] { border-color: var(--grn) !important; }
+:root[data-tema='contraste'] .veredicto[data-tono='anulado'] { border-color: var(--red) !important; }
+:root[data-tema='contraste'] .veredicto[data-tono='no-encontrado'] { border-color: #000000 !important; }
+:root[data-tema='contraste'] .veredicto[data-tono='no-encontrado'] .veredicto__circulo { background: #000000 !important; }
+:root[data-tema='contraste'] .veredicto__titulo {
   font-weight: 800 !important;
 }
 /* Señal flotante (cancelación / progreso) y modal: blanco con borde */
-:root[data-contraste='alto'] :is(.senal, .modal) {
+:root[data-tema='contraste'] :is(.senal, .modal) {
   background: #ffffff !important;
   color: #000000 !important;
 }
@@ -374,14 +378,14 @@
     outline: 3px solid Highlight !important;
     outline-offset: 2px !important;
   }
-  :is(.boton, .campo__control, .buscador__control, .tarjeta, .badge, .idioma__boton, .idioma__menu, .filtro-categoria,
-      .filtro-nivel, .pestanas__pestana, .opcion, .num, .obtenido, .contraste, .atajos__interruptor) {
+  :is(.boton, .campo__control, .buscador__control, .tarjeta, .badge, .menu-op__boton, .menu-op__lista, .filtro-categoria,
+      .filtro-nivel, .pestanas__pestana, .opcion, .num, .obtenido, .atajos__interruptor) {
     border: 2px solid ButtonText !important;
   }
   /* Seleccionado: el color de selección del sistema (los anillos con sombra desaparecen aquí) */
-  :is(.idioma__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
+  :is(.menu-op__opcion[aria-checked='true'], .filtro-categoria[aria-pressed='true'], .filtro-nivel[aria-pressed='true'],
       .obtenido[aria-pressed='true'], .pestanas__pestana[aria-selected='true'], .opcion:has(input:checked),
-      .num[aria-current='step'], .contraste[aria-pressed='true'], .atajos__interruptor[aria-pressed='true']) {
+      .num[aria-current='step'], .atajos__interruptor[aria-pressed='true']) {
     outline: 3px solid Highlight;
     outline-offset: 2px;
   }

@@ -82,10 +82,10 @@ const { id, titulo, icono, tono = 'advertencia' } = Astro.props;
   @keyframes modal-sale-quieto {
     to { opacity: 0; }
   }
-  :global(:root[data-contraste='alto']) .modal[open] {
+  :global(:root[data-tema='contraste']) .modal[open] {
     animation-name: modal-entra-quieto;
   }
-  :global(:root[data-contraste='alto']) .modal[open][data-saliendo] {
+  :global(:root[data-tema='contraste']) .modal[open][data-saliendo] {
     animation-name: modal-sale-quieto;
   }
   @media (prefers-reduced-motion: reduce) {

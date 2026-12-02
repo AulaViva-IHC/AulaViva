@@ -1,8 +1,11 @@
 // Usuarios del administrador (ver el comentario de src/pages/admin/usuarios.astro).
+// Búsqueda y paginación en el servidor: GET /api/admin/usuarios?q=&pagina= (20 por página, LIMIT/OFFSET).
+// ?q= y ?pagina= quedan en la URL: al recargar o compartir se ve la misma página, y atrás/adelante del
+// navegador recorren las páginas. Mientras llega una página, la tabla muestra filas skeleton.
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla } from './util';
-import { guardarEnUrl, iniciarResumen, normalizar, sufijos, tx } from './admin-util';
+import { escribirUrl, filasSkeleton, iniciarPaginacion, iniciarResumen, paginaDeUrl, pintarPaginacion, sufijos, tx } from './admin-util';
 
 interface Usuario {
   id: number;
@@ -14,21 +17,32 @@ interface Usuario {
   certificados: number;
   ultimoAcceso: string | null;
 }
+interface Respuesta {
+  usuarios: Usuario[];
+  total: number;
+  pagina: number;
+  paginas: number;
+}
 
+const COLUMNAS = 6;
 const { principal, simular } = sufijos();
 const raiz = $<HTMLElement>('[data-usuarios]');
 const contenido = $<HTMLElement>('[data-region="contenido"]', raiz);
 const vacio = $<HTMLElement>('[data-region="vacio"]', raiz);
 const error = $<HTMLElement>('[data-region="error"]', raiz);
 const reintentar = $<HTMLElement>('[data-accion="reintentar"]', error);
+const envoltura = $<HTMLElement>('.tabla-adm__envoltura', raiz);
 const filas = $<HTMLElement>('[data-filas]', raiz);
 const caption = $<HTMLElement>('[data-caption]', raiz);
 const buscar = $<HTMLInputElement>('#buscar-usuario', raiz);
 const sinResultados = $<HTMLElement>('[data-sin-resultados]', raiz);
 const limpiar = $<HTMLElement>('[data-limpiar]', raiz);
+const paginacion = $<HTMLElement>('[data-paginacion]', raiz);
 const anuncio = $<HTMLElement>('[data-anuncio]');
 
-let usuarios: Usuario[] = [];
+let pagina = paginaDeUrl();
+let pedidoActual = 0; // solo se pinta la respuesta del último pedido (si escribe rápido, las anteriores se descartan)
+let primeraCarga = true;
 buscar.value = new URLSearchParams(window.location.search).get('q') ?? '';
 
 function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
@@ -37,11 +51,10 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
   error.hidden = region !== 'error';
 }
 
-function pintar(): void {
-  const q = normalizar(buscar.value);
-  const visibles = usuarios.filter((u) => !q || normalizar(`${u.nombre} ${u.correo}`).includes(q));
+function pintar(datos: Respuesta): void {
+  const q = buscar.value.trim();
   filas.replaceChildren(
-    ...visibles.map((u) => {
+    ...datos.usuarios.map((u) => {
       const f = plantilla('fila');
       $<HTMLElement>('[data-nombre]', f).textContent = u.nombre;
       $<HTMLElement>('[data-correo]', f).textContent = u.correo;
@@ -53,67 +66,87 @@ function pintar(): void {
       return f;
     }),
   );
-  caption.textContent = q
-    ? tx('usuarios.resultados', { n: visibles.length, total: usuarios.length })
-    : tx('usuarios.cargados', { n: usuarios.length });
-  sinResultados.hidden = visibles.length > 0;
-  $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = tx('usuarios.sinResultados', { q: buscar.value.trim() });
-  $<HTMLElement>('.tabla-adm__envoltura', raiz).hidden = visibles.length === 0;
+  const cuenta = q ? tx('usuarios.resultados', { n: datos.total, q }) : tx('usuarios.cargados', { n: datos.total });
+  caption.textContent = datos.paginas > 1 ? `${cuenta} ${tx('comun.paginaDe', { pagina: datos.pagina, paginas: datos.paginas })}.` : cuenta;
+  pintarPaginacion(paginacion, datos, tx('usuarios.cargados', { n: datos.total }).replace(/\.$/, ''));
+  sinResultados.hidden = datos.total > 0;
+  $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = tx('usuarios.sinResultados', { q });
+  envoltura.hidden = datos.total === 0;
 }
 
-async function cargar(reintento = false): Promise<boolean> {
+/** Pide la página `pagina` con la búsqueda actual. Devuelve true si cargó. */
+async function cargar({ reintento = false } = {}): Promise<boolean> {
+  const id = ++pedidoActual;
   raiz.setAttribute('aria-busy', 'true');
-  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: tx('usuarios.cargando') });
+  paginacion.dataset.ocupado = '1';
+  if (!primeraCarga) filasSkeleton(filas, COLUMNAS);
+  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: primeraCarga ? tx('usuarios.cargando') : tx('comun.cargandoPagina', { pagina }) });
   if (simular === 'cargando') return new Promise(() => {});
+  const parametros = new URLSearchParams(principal.replace(/^\?/, ''));
+  if (buscar.value.trim()) parametros.set('q', buscar.value.trim());
+  if (pagina > 1) parametros.set('pagina', String(pagina));
   const inicio = performance.now();
   try {
-    const { respuesta, datos } = await pedirJSON<{ usuarios: Usuario[] }>(`/api/admin/usuarios${principal}`);
+    const { respuesta, datos } = await pedirJSON<Respuesta>(`/api/admin/usuarios?${parametros}`);
+    if (id !== pedidoActual) return false;
     if (respuesta.status === 401 || respuesta.status === 403) {
       window.location.assign('/login?volver=/admin/usuarios');
       return false;
     }
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
+    if (id !== pedidoActual) return false;
     if (reintento) {
-      retroalimentar(reintentar, 'exito', tx('usuarios.cargados', { n: datos.usuarios.length }));
+      retroalimentar(reintentar, 'exito', tx('usuarios.cargados', { n: datos.total }));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reintentar, 'normal');
     }
-    usuarios = datos.usuarios;
-    if (usuarios.length === 0) {
+    // El servidor ajusta una página fuera de rango (p. ej. ?pagina=999 → la última): la URL lo refleja
+    pagina = datos.pagina;
+    escribirUrl({ pagina });
+    if (datos.total === 0 && !buscar.value.trim()) {
       mostrar('vacio');
       anunciar(anuncio, tx('usuarios.vacioAnuncio'));
       return true;
     }
     mostrar('contenido');
-    pintar();
+    pintar(datos);
+    // El caption ya dice la página ("1001 estudiantes. Página 3 de 51."): es lo que se anuncia
     anunciar(anuncio, caption.textContent ?? '');
     return true;
   } catch {
+    if (id !== pedidoActual) return false;
     await completarCarga(inicio);
     mostrar('error');
     if (reintento) retroalimentar(reintentar, 'error', tx('usuarios.errorSigue'));
     return false;
   } finally {
-    progreso?.detener();
-    raiz.setAttribute('aria-busy', 'false');
+    if (id === pedidoActual) {
+      progreso?.detener();
+      raiz.setAttribute('aria-busy', 'false');
+      delete paginacion.dataset.ocupado;
+      primeraCarga = false;
+    }
   }
 }
 
+// ─── Búsqueda (en el servidor; vuelve a la página 1) ───────────────
 let espera = 0;
 buscar.addEventListener('input', () => {
   window.clearTimeout(espera);
   espera = window.setTimeout(() => {
-    guardarEnUrl({ q: buscar.value.trim() });
-    pintar();
-    anunciar(anuncio, caption.textContent ?? '');
-  }, 200);
+    pagina = 1;
+    escribirUrl({ q: buscar.value.trim(), pagina });
+    void cargar();
+  }, 300);
 });
 
 function limpiarBusqueda(boton: HTMLElement | null): void {
+  window.clearTimeout(espera);
   buscar.value = '';
-  guardarEnUrl({ q: '' });
-  pintar();
+  pagina = 1;
+  escribirUrl({ q: '', pagina });
+  void cargar();
   retroalimentar(boton, 'cancelacion', tx('comun.busquedaQuitada'));
   buscar.focus();
 }
@@ -125,10 +158,24 @@ buscar.addEventListener('keydown', (e) => {
 });
 limpiar.addEventListener('click', () => limpiarBusqueda(limpiar));
 
+// ─── Paginación: "Anterior" / "Siguiente" y atrás/adelante del navegador ───
+iniciarPaginacion(paginacion, (nueva) => {
+  pagina = nueva;
+  escribirUrl({ pagina }, true);
+  // La tabla vuelve a empezar arriba; el foco se queda en el botón pulsado
+  envoltura.scrollIntoView({ block: 'nearest' });
+  void cargar();
+});
+window.addEventListener('popstate', () => {
+  pagina = paginaDeUrl();
+  buscar.value = new URLSearchParams(window.location.search).get('q') ?? '';
+  void cargar();
+});
+
 reintentar.addEventListener('click', async () => {
   if (estaOcupado(reintentar)) return;
   procesar(reintentar);
-  if (await cargar(true)) enfocar($<HTMLElement>('[data-titulo-pagina]'));
+  if (await cargar({ reintento: true })) enfocar($<HTMLElement>('[data-titulo-pagina]'));
 });
 
 iniciarResumen((r) => ({ estudiantes: r.estudiantes, inscripciones: r.inscripciones, validos: r.certificados.validos }));

@@ -3,18 +3,18 @@
 // El menú (estudiante o admin) sale del rol del usuario, salvo que se indique.
 import Publico from './Publico.astro';
 import Sidebar, { type Menu } from '../components/Sidebar.astro';
-import InterruptorContraste from '../components/InterruptorContraste.astro';
+import MenuTema from '../components/MenuTema.astro';
 
 interface Props {
   titulo: string;
   activo: string;
   menu?: Menu;
   simular?: string;
-  /** Act. 18: barra con el interruptor "Alto contraste" para las páginas sin Topbar (Clase, Evaluación, Resultado). */
-  barraContraste?: boolean;
+  /** Barra con el menú "Tema" para las páginas sin Topbar (Clase, Evaluación, Resultado). */
+  barraTema?: boolean;
 }
 
-const { titulo, activo, simular, barraContraste = false } = Astro.props;
+const { titulo, activo, simular, barraTema = false } = Astro.props;
 const usuario = Astro.locals.usuario!;
 const menu: Menu = Astro.props.menu ?? (usuario.rol === 'admin' ? 'admin' : 'estudiante');
 ---
@@ -24,7 +24,7 @@ const menu: Menu = Astro.props.menu ?? (usuario.rol === 'admin' ? 'admin' : 'est
   <div class="app">
     <Sidebar menu={menu} activo={activo} usuario={usuario} />
     <main class="app__principal" id="contenido" tabindex="-1">
-      {barraContraste && <div class="app__barra"><InterruptorContraste /></div>}
+      {barraTema && <div class="app__barra"><MenuTema /></div>}
       <slot />
     </main>
   </div>
@@ -50,7 +50,7 @@ const menu: Menu = Astro.props.menu ?? (usuario.rol === 'admin' ? 'admin' : 'est
     justify-content: flex-end;
     margin-bottom: calc(var(--e3) - var(--e5)); /* más cerca del contenido que el resto de bloques */
   }
-  .app__barra :global(.contraste:not([aria-pressed='true'], [data-estado='exito'])) {
+  .app__barra :global(.menu-op__boton:not(:hover, [aria-expanded='true'], [data-estado='exito'])) {
     background: var(--white);
   }
   .saltar {
@@ -61,7 +61,7 @@ const menu: Menu = Astro.props.menu ?? (usuario.rol === 'admin' ? 'admin' : 'est
     padding: 12px var(--e3);
     border-radius: var(--radio-control);
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--tinta);
   }
   .saltar:focus {
     top: var(--e3);

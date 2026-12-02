@@ -424,7 +424,7 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
     align-items: flex-start;
     gap: var(--e3);
     padding: var(--e5) 0 var(--e6);
-    color: var(--white);
+    color: var(--blanco);
   }
   .detalle--app .detalle__heroe {
     grid-column: 1 / -1;
@@ -728,7 +728,7 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
     display: none;
   }
   .modulo__resumen:hover {
-    background: #fafafc;
+    background: var(--tinte-1);
   }
   .modulo__numero {
     display: grid;
@@ -738,13 +738,13 @@ const descripcion = textoEn(curso?.descripcion ?? '', curso?.qu?.descripcion);
     height: 48px;
     border-radius: var(--radio-control);
     background: var(--indigo-t);
-    color: var(--indigo);
+    color: var(--indigo-texto);
     font-size: 1.125rem;
     font-weight: 800;
   }
   .modulo[open] .modulo__numero {
     background: var(--indigo);
-    color: var(--white);
+    color: var(--blanco);
   }
   .modulo__textos {
     display: flex;

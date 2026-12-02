@@ -3,16 +3,15 @@
 // Ley de Hick: aquí no hay botón amarillo; la acción principal es la de cada página.
 // Sin sesión: "Iniciar sesión" (enlace) y "Crear cuenta" (secundario). Con sesión: "Ir a mi Inicio".
 // Act. 17: selector de idioma antes de la cuenta; textos con data-i18n.
-// Act. 18: interruptor "Alto contraste" junto al selector de idioma.
-// El selector de idioma es un menú desplegable ("Idioma: Español ▾" / "Simi: Runasimi ▾" → Español / Runasimi (quechua), menuitemradio).
-// Al activar Alto contraste nada se mueve: los bordes se dibujan con box-shadow inset (contraste.css) y
+// Menú de idioma (MenuIdioma) y, junto a él, el menú "Tema" (MenuTema: Claro / Oscuro / Alto contraste).
+// Al cambiar de tema nada se mueve: los bordes se dibujan con box-shadow inset (contraste.css) y
 // el font-weight de la cabecera no cambia entre modos.
 import Logo from './Logo.astro';
 import Boton from './Boton.astro';
-import Icono from './Icono.astro';
-import InterruptorContraste from './InterruptorContraste.astro';
+import MenuIdioma from './MenuIdioma.astro';
+import MenuTema from './MenuTema.astro';
 import { destinoPorRol } from '../lib/auth';
-import { IDIOMAS, t as tBase, traductor } from '../i18n';
+import { traductor } from '../i18n';
 
 export type SeccionPublica = 'cursos' | 'como-funciona' | 'verificar' | 'ninguna';
 
@@ -50,41 +49,8 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     </ul>
   </nav>
   <div class="cabecera-publica__cuenta">
-    <!-- Menú desplegable de idioma: el botón va en el idioma actual ("Idioma: Español" / "Simi: Runasimi") y
-         cada opción en su propia lengua ("Español" / "Runasimi (quechua)", con su lang): no cambian con el selector. -->
-    <div class="idioma" data-selector-idioma>
-      <button
-        type="button"
-        class="idioma__boton"
-        id="idioma-boton"
-        lang={idioma}
-        aria-haspopup="menu"
-        aria-expanded="false"
-        aria-controls="idioma-menu"
-        data-idioma-boton
-      >
-        <span data-idioma-actual>{tBase(idioma, 'idioma.boton')}</span>
-        <span class="idioma__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
-      </button>
-      <ul class="idioma__menu" id="idioma-menu" role="menu" aria-labelledby="idioma-boton" hidden data-idioma-menu>
-        {
-          IDIOMAS.map((i) => (
-            <li
-              class="idioma__opcion"
-              role="menuitemradio"
-              tabindex="-1"
-              lang={i}
-              aria-checked={i === idioma ? 'true' : 'false'}
-              data-idioma-opcion={i}
-            >
-              <span class="idioma__check" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
-              {tBase(i, 'idioma.nombre')}
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-    <InterruptorContraste i18n />
+    <MenuIdioma />
+    <MenuTema i18n />
     {
       usuario ? (
         <Boton variante="secundario" href={destinoPorRol(usuario)} textoCargando={t('nav.abriendo')} claveCargando="nav.abriendo">
@@ -101,11 +67,6 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     }
   </div>
 </header>
-
-<script>
-  import { iniciarSelector } from '../scripts/idioma';
-  for (const grupo of document.querySelectorAll<HTMLElement>('[data-selector-idioma]')) iniciarSelector(grupo);
-</script>
 
 <style>
   .cabecera-publica {
@@ -164,108 +125,6 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     gap: var(--e2);
   }
 
-  /* ─── Selector de idioma: menú desplegable ─────────── */
-  .idioma {
-    position: relative;
-  }
-  .idioma__boton {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: fit-content;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .idioma__boton:hover,
-  .idioma__boton[aria-expanded='true'] {
-    background: var(--indigo-t);
-  }
-  .idioma__boton:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .idioma__flecha {
-    display: inline-grid;
-    transition: transform var(--t-rapido) ease-out;
-  }
-  .idioma__boton[aria-expanded='true'] .idioma__flecha {
-    transform: rotate(180deg);
-  }
-  /* Firma de Éxito al cambiar: verde con anillo (inset: no ocupa espacio) */
-  .idioma__boton[data-estado='exito'] {
-    background: var(--grn-t);
-    color: var(--grn);
-    box-shadow: inset 0 0 0 2px var(--grn);
-  }
-  /* Lista: se despliega hacia abajo, alineada al borde derecho del botón y nunca más ancha que la pantalla */
-  .idioma__menu {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 4px);
-    z-index: 45;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 100%;
-    max-width: calc(100vw - 2 * var(--e3));
-    margin: 0;
-    padding: 4px;
-    list-style: none;
-    border-radius: var(--radio-control);
-    background: var(--white);
-    box-shadow: var(--sombra-2), inset 0 0 0 1px var(--paper);
-  }
-  .idioma__menu[hidden] {
-    display: none;
-  }
-  .idioma__opcion {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: var(--radio-control);
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      color var(--t-rapido) ease-out;
-  }
-  .idioma__opcion:hover,
-  .idioma__opcion:focus {
-    background: var(--paper);
-    color: var(--ink);
-  }
-  .idioma__opcion:focus-visible {
-    outline-offset: -3px;
-  }
-  /* Elegido: fondo de selección + check (nunca solo color); el check tiene su espacio reservado */
-  .idioma__opcion[aria-checked='true'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .idioma__check {
-    display: inline-grid;
-    visibility: hidden;
-  }
-  .idioma__opcion[aria-checked='true'] .idioma__check {
-    visibility: visible;
-  }
   .cabecera-publica__login {
     color: var(--ink);
     font-weight: 700;
@@ -278,7 +137,7 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     padding: 12px var(--e3);
     border-radius: var(--radio-control);
     background: var(--yellow);
-    color: var(--ink);
+    color: var(--tinta);
   }
   .saltar:focus {
     top: var(--e3);
@@ -314,12 +173,6 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     .cabecera-publica__cuenta {
       margin-left: 0;
       justify-content: flex-start;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .idioma__boton:active,
-    .idioma__boton[aria-expanded='true'] .idioma__flecha {
-      transform: none;
     }
   }
 </style>
