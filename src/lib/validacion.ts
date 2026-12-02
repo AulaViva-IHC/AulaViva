@@ -1,4 +1,6 @@
-// Reglas compartidas entre el navegador y el servidor.
+// Reglas compartidas entre el navegador y el servidor. Los mensajes dicen qué hacer, en el idioma pedido
+// (en el navegador: idiomaUI() de scripts/textos.ts; en el servidor: Astro.locals.idiomaUI).
+import { t, type Idioma } from '../i18n';
 
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -7,18 +9,18 @@ export function normalizarCorreo(correo: string): string {
 }
 
 /** Devuelve un mensaje que dice qué hacer, o null si el correo es válido. */
-export function validarCorreo(correo: string): string | null {
+export function validarCorreo(correo: string, idioma: Idioma = 'es'): string | null {
   const limpio = correo.trim();
-  if (!limpio) return 'Escribe tu correo electrónico.';
-  if (!limpio.includes('@')) return 'Al correo le falta la @. Ejemplo: nombre@correo.com';
-  if (!PATRON_CORREO.test(limpio)) return 'Revisa el correo; debe verse así: nombre@correo.com';
-  if (limpio.length > 190) return 'El correo es demasiado largo.';
+  if (!limpio) return t(idioma, 'validacion.correoVacio');
+  if (!limpio.includes('@')) return t(idioma, 'validacion.correoSinArroba');
+  if (!PATRON_CORREO.test(limpio)) return t(idioma, 'validacion.correoFormato');
+  if (limpio.length > 190) return t(idioma, 'validacion.correoLargo');
   return null;
 }
 
-export function validarPassword(password: string): string | null {
-  if (!password) return 'Escribe tu contraseña.';
-  if (password.length > 200) return 'La contraseña es demasiado larga.';
+export function validarPassword(password: string, idioma: Idioma = 'es'): string | null {
+  if (!password) return t(idioma, 'validacion.passwordVacia');
+  if (password.length > 200) return t(idioma, 'validacion.passwordLarga');
   return null;
 }
 
@@ -37,33 +39,34 @@ export function normalizarNombre(nombre: string): string {
   return nombre.trim().replace(/\s+/g, ' ');
 }
 
-export function validarNombre(nombre: string): string | null {
+export function validarNombre(nombre: string, idioma: Idioma = 'es'): string | null {
   const limpio = normalizarNombre(nombre);
-  if (!limpio) return 'Escribe tu nombre completo.';
-  if (limpio.length > 100) return 'El nombre es demasiado largo (máximo 100 caracteres).';
-  if (!/^[\p{L}\p{M}' .-]+$/u.test(limpio)) return 'Usa solo letras, espacios, guiones o apóstrofos.';
-  if (limpio.split(' ').length < 2) return 'Escribe tu nombre y al menos un apellido: así saldrá en tu certificado.';
+  if (!limpio) return t(idioma, 'validacion.nombreVacio');
+  if (limpio.length > 100) return t(idioma, 'validacion.nombreLargo');
+  if (!/^[\p{L}\p{M}' .-]+$/u.test(limpio)) return t(idioma, 'validacion.nombreCaracteres');
+  if (limpio.split(' ').length < 2) return t(idioma, 'validacion.nombreApellido');
   return null;
 }
 
-/** Requisitos de la contraseña nueva; se marcan en verde mientras se escribe. */
+/** Requisitos de la contraseña nueva; se marcan en verde mientras se escribe.
+    Textos: validacion.requisitos.<id> ("8 caracteres o más") y validacion.faltaRequisito.<id> ("8 caracteres"). */
 export const REQUISITOS_PASSWORD = [
-  { id: 'largo', texto: '8 caracteres o más', falta: '8 caracteres', cumple: (p: string) => p.length >= 8 },
-  { id: 'mayuscula', texto: 'Una mayúscula', falta: 'una mayúscula', cumple: (p: string) => /\p{Lu}/u.test(p) },
-  { id: 'numero', texto: 'Un número', falta: 'un número', cumple: (p: string) => /\d/.test(p) },
+  { id: 'largo', cumple: (p: string) => p.length >= 8 },
+  { id: 'mayuscula', cumple: (p: string) => /\p{Lu}/u.test(p) },
+  { id: 'numero', cumple: (p: string) => /\d/.test(p) },
 ] as const;
 
-/** "a, b y c" */
-export function enumerar(partes: string[]): string {
+/** "a, b y c" / "a, b and c" */
+export function enumerar(partes: string[], idioma: Idioma = 'es'): string {
   if (partes.length <= 1) return partes.join('');
-  return `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
+  return `${partes.slice(0, -1).join(', ')} ${t(idioma, 'validacion.y')} ${partes.at(-1)}`;
 }
 
-export function validarPasswordNueva(password: string): string | null {
-  if (!password) return 'Crea una contraseña.';
-  if (password.length > 200) return 'La contraseña es demasiado larga (máximo 200 caracteres).';
-  const faltan = REQUISITOS_PASSWORD.filter((r) => !r.cumple(password)).map((r) => r.falta);
-  if (faltan.length) return `A tu contraseña le falta: ${enumerar(faltan)}.`;
+export function validarPasswordNueva(password: string, idioma: Idioma = 'es'): string | null {
+  if (!password) return t(idioma, 'validacion.passwordCrear');
+  if (password.length > 200) return t(idioma, 'validacion.passwordNuevaLarga');
+  const faltan = REQUISITOS_PASSWORD.filter((r) => !r.cumple(password)).map((r) => t(idioma, `validacion.faltaRequisito.${r.id}`));
+  if (faltan.length) return t(idioma, 'validacion.passwordFalta', { faltan: enumerar(faltan, idioma) });
   return null;
 }
 
@@ -75,9 +78,9 @@ export function fuerzaPassword(password: string): 0 | 1 | 2 | 3 | 4 {
   return cumplidos >= 2 ? 2 : 1;
 }
 
-export function validarConfirmacion(password: string, confirmacion: string): string | null {
-  if (!confirmacion) return 'Vuelve a escribir tu contraseña.';
-  if (password !== confirmacion) return 'Las contraseñas no coinciden. Vuelve a escribirla igual.';
+export function validarConfirmacion(password: string, confirmacion: string, idioma: Idioma = 'es'): string | null {
+  if (!confirmacion) return t(idioma, 'validacion.confirmacionVacia');
+  if (password !== confirmacion) return t(idioma, 'validacion.confirmacionDistinta');
   return null;
 }
 

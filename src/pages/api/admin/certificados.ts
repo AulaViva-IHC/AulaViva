@@ -18,17 +18,24 @@ import {
   ultimosCertificadosAdmin,
   type CertificadoAdmin,
 } from '../../../lib/repositorio';
-import { formatearFecha } from '../../../i18n';
+import { formatearFecha, t, type Idioma } from '../../../i18n';
 import { json, leerCuerpo, simulacionDe, texto } from '../../../lib/respuestas';
 import { soloAdmin } from './_admin';
 
-function aJson(c: CertificadoAdmin) {
+/** El motivo se guarda en español (MOTIVOS_ANULACION); se muestra en el idioma de la pantalla. */
+function motivoLocal(motivo: string | null, idioma: Idioma): string | null {
+  const i = (MOTIVOS_ANULACION as readonly string[]).indexOf(motivo ?? '');
+  return i < 0 ? motivo : t(idioma, `admin.certificados.motivo${i + 1}`);
+}
+
+function aJson(c: CertificadoAdmin, idioma: Idioma) {
   return {
     ...c,
     emitidoEn: c.emitidoEn.toISOString(),
-    emitido: formatearFecha(c.emitidoEn),
+    emitido: formatearFecha(c.emitidoEn, idioma),
     anuladoEn: c.anuladoEn?.toISOString() ?? null,
-    anulado: c.anuladoEn ? formatearFecha(c.anuladoEn) : null,
+    anulado: c.anuladoEn ? formatearFecha(c.anuladoEn, idioma) : null,
+    motivo: motivoLocal(c.motivo, idioma),
   };
 }
 
@@ -40,7 +47,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const limite = Math.min(Number(url.searchParams.get('limite')) || 0, 50);
   if (limite > 0) {
     const ultimos = simular === 'vacio' ? [] : await ultimosCertificadosAdmin(limite);
-    return json({ certificados: ultimos.map(aJson), motivos: MOTIVOS_ANULACION });
+    return json({ certificados: ultimos.map((c) => aJson(c, locals.idiomaUI)), motivos: MOTIVOS_ANULACION });
   }
   if (simular === 'vacio') {
     return json({ certificados: [], total: 0, pagina: 1, paginas: 1, porPagina: POR_PAGINA_ADMIN, conteos: { todos: 0, valido: 0, anulado: 0 }, motivos: MOTIVOS_ANULACION });
@@ -51,7 +58,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   const pagina = Number(url.searchParams.get('pagina')) || 1;
   const r = await listarCertificadosAdmin({ q, estado, pagina });
   return json({
-    certificados: r.items.map(aJson),
+    certificados: r.items.map((c) => aJson(c, locals.idiomaUI)),
     total: r.total,
     pagina: r.pagina,
     paginas: r.paginas,
@@ -70,15 +77,15 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
   const confirmacion = texto(cuerpo?.confirmacion).trim().toUpperCase();
 
   const errores: Record<string, string> = {};
-  if (!(MOTIVOS_ANULACION as readonly string[]).includes(motivo)) errores.motivo = 'Elige el motivo de la anulación.';
-  if (!codigo || confirmacion !== codigo) errores.confirmacion = 'El código escrito no coincide.';
+  if (!(MOTIVOS_ANULACION as readonly string[]).includes(motivo)) errores.motivo = t(locals.idiomaUI, 'admin.certificados.motivoFalta');
+  if (!codigo || confirmacion !== codigo) errores.confirmacion = t(locals.idiomaUI, 'api.codigoNoCoincide');
   if (Object.keys(errores).length) return json({ error: 'validacion', errores }, 422);
 
   const guardar = !simulacionDe(url); // en /estados no cambia nada
   const resultado = await anularCertificado(codigo, motivo, locals.usuario!.id, guardar);
-  if (resultado.estado === 'no-encontrado') return json({ error: 'no-encontrado', mensaje: 'Ese certificado ya no existe.' }, 404);
+  if (resultado.estado === 'no-encontrado') return json({ error: 'no-encontrado', mensaje: t(locals.idiomaUI, 'api.certNoExiste') }, 404);
   if (resultado.estado === 'ya-anulado') {
-    return json({ error: 'ya-anulado', mensaje: 'Ese certificado ya estaba anulado.', certificado: aJson(resultado.certificado) }, 409);
+    return json({ error: 'ya-anulado', mensaje: t(locals.idiomaUI, 'api.certYaAnulado'), certificado: aJson(resultado.certificado, locals.idiomaUI) }, 409);
   }
-  return json({ ok: true, certificado: aJson(resultado.certificado) });
+  return json({ ok: true, certificado: aJson(resultado.certificado, locals.idiomaUI) });
 };

@@ -29,20 +29,20 @@ export const GET: APIRoute = async ({ url, locals }) => {
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const usuario = locals.usuario;
-  if (!usuario) return json({ error: 'sin-sesion', mensaje: 'Tu sesión terminó. Inicia sesión para inscribirte.' }, 401);
+  if (!usuario) return json({ error: 'sin-sesion', mensaje: t(locals.idiomaUI, 'api.sesionInscribir') }, 401);
   if (usuario.rol !== 'estudiante') {
-    return json({ error: 'rol', mensaje: 'Las cuentas de administrador no se inscriben en cursos.' }, 403);
+    return json({ error: 'rol', mensaje: t(locals.idiomaUI, 'api.adminNoInscribe') }, 403);
   }
   const cuerpo = await leerCuerpo(request);
   const curso = await cursoPorSlug(texto(cuerpo?.curso));
-  if (!curso) return json({ error: 'no-encontrado', mensaje: 'Este curso ya no está disponible. Elige otro en el catálogo.' }, 404);
+  if (!curso) return json({ error: 'no-encontrado', mensaje: t(locals.idiomaUI, 'api.cursoNoDisponible') }, 404);
   const yaInscrito = await avanceEnCurso(usuario.id, curso.id);
   if (!yaInscrito && !(await aceptaInscripciones(curso.id))) {
     // Act. 23: antes decía "Este curso aún no tiene clases publicadas.", que no era la razón real.
-    const titulo = t(locals.idioma, 'excepciones.cursoCerrado.titulo');
-    return json({ error: 'cerrado', titulo, mensaje: `${titulo}. ${t(locals.idioma, 'excepciones.cursoCerrado.texto')}` }, 409);
+    const titulo = t(locals.idiomaUI, 'excepciones.cursoCerrado.titulo');
+    return json({ error: 'cerrado', titulo, mensaje: `${titulo}. ${t(locals.idiomaUI, 'excepciones.cursoCerrado.texto')}` }, 409);
   }
   const avance = await inscribir(usuario.id, curso.id);
-  if (!avance) return json({ error: 'sin-clases', mensaje: 'Este curso aún no tiene clases publicadas.' }, 409);
+  if (!avance) return json({ error: 'sin-clases', mensaje: t(locals.idiomaUI, 'api.sinClases') }, 409);
   return json({ ok: true, destino: `/clase/${avance.ultimaClase.id}` }, 201);
 };

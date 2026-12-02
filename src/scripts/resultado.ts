@@ -16,6 +16,7 @@ document.getElementById('modal-nombre')?.addEventListener('close', () => {
 });
 import { limpiarError, mostrarError } from './campo';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
+import { idiomaUI, tx } from './textos';
 import { normalizarNombre, validarNombre } from '../lib/validacion';
 
 interface Resultado {
@@ -68,10 +69,10 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
 }
 
 function pintar(r: Resultado, primerNombre: string): void {
-  $<HTMLElement>('[data-ceja]').textContent = `Evaluación final de ${r.curso.titulo}`;
+  $<HTMLElement>('[data-ceja]').textContent = tx('resultado.ceja', { curso: r.curso.titulo });
   $<HTMLElement>('[data-nota]').textContent = String(r.ultimo.nota);
   const anillo = $<HTMLElement>('[data-anillo]');
-  anillo.setAttribute('aria-label', `Tu nota: ${r.ultimo.nota} de 20`);
+  anillo.setAttribute('aria-label', tx('resultado.notaEtiqueta', { n: r.ultimo.nota }));
   if (r.ultimo.nota < r.notaMinima) anillo.dataset.tono = 'bajo';
   const avance = $<SVGCircleElement>('[data-anillo-avance]');
   const total = Number(avance.dataset.circunferencia);
@@ -85,17 +86,19 @@ function pintar(r: Resultado, primerNombre: string): void {
   $<HTMLElement>('[data-badge-desaprobado]').hidden = aprobo;
   $<HTMLElement>('[data-titulo-esqueleto]')?.remove();
   const quedan = r.intentosMax - r.intentosUsados;
-  $<HTMLElement>('[data-titulo]').textContent = aprobo ? `¡Aprobaste, ${primerNombre}!` : `Esta vez no alcanzó, ${primerNombre}`;
+  $<HTMLElement>('[data-titulo]').textContent = aprobo ? tx('resultado.aprobaste', { nombre: primerNombre }) : tx('resultado.noAlcanzo', { nombre: primerNombre });
   $<HTMLElement>('[data-texto]').textContent = aprobo
     ? r.ultimo.nota >= r.notaMinima
-      ? 'Completaste el curso. Ya puedes obtener tu certificado con código único y QR.'
-      : `En este intento sacaste ${r.ultimo.nota}, pero vale tu mejor nota (${r.mejorNota}/20): sigues aprobado.`
+      ? tx('resultado.textoAprobado')
+      : tx('resultado.textoMejor', { nota: r.ultimo.nota, mejor: r.mejorNota })
     : quedan > 0
-      ? `Necesitas ${r.notaMinima} de 20. Te ${quedan === 1 ? 'queda 1 intento' : `quedan ${quedan} intentos`}; repasa las clases y vuelve a intentarlo.`
-      : `Necesitabas ${r.notaMinima} de 20 y ya usaste tus ${r.intentosMax} intentos. Escribe a soporte de AulaViva si crees que hubo un error.`;
-  $<HTMLElement>('[data-cifra="correctas"]').textContent = `${r.ultimo.correctas} de ${r.ultimo.total}`;
+      ? quedan === 1
+        ? tx('resultado.textoQuedaUno', { minima: r.notaMinima })
+        : tx('resultado.textoQuedan', { minima: r.notaMinima, n: quedan })
+      : tx('resultado.textoSinIntentos', { minima: r.notaMinima, max: r.intentosMax });
+  $<HTMLElement>('[data-cifra="correctas"]').textContent = tx('resultado.deTotal', { n: r.ultimo.correctas, total: r.ultimo.total });
   $<HTMLElement>('[data-cifra="mejor"]').textContent = `${r.mejorNota}/20`;
-  $<HTMLElement>('[data-cifra="intentos"]').textContent = `${r.intentosUsados} de ${r.intentosMax}`;
+  $<HTMLElement>('[data-cifra="intentos"]').textContent = tx('resultado.deTotal', { n: r.intentosUsados, total: r.intentosMax });
   $<HTMLElement>('[data-cifra="contenido"]').textContent = `${r.porcentajeContenido} %`;
 }
 
@@ -112,10 +115,10 @@ function pintarAccion(codigo: string | null): void {
   }
   if (r.aprobado && codigo) {
     accionPrincipal.href = `/certificados?codigo=${codigo}`;
-    texto.textContent = 'Ver mi certificado';
+    texto.textContent = tx('resultado.verCertificado');
   } else if (r.intentosUsados < r.intentosMax) {
     accionPrincipal.href = `/evaluacion/${cursoId}`;
-    texto.textContent = `Rendir intento ${r.intentosUsados + 1} de ${r.intentosMax}`;
+    texto.textContent = tx('resultado.rendirIntento', { n: r.intentosUsados + 1, max: r.intentosMax });
   } else {
     return; // sin intentos: solo "Volver a Mis cursos"
   }
@@ -136,7 +139,7 @@ async function cargarCertificado(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reconectar, 'exito', 'Estado de tu certificado cargado.');
+      retroalimentar(reconectar, 'exito', tx('resultado.certCargado'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reconectar, 'normal');
     }
@@ -148,7 +151,7 @@ async function cargarCertificado(reintento = false): Promise<boolean> {
     await completarCarga(inicio);
     accionCargando.hidden = true;
     certError.hidden = false;
-    if (reintento) retroalimentar(reconectar, 'error', 'Sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.');
+    if (reintento) retroalimentar(reconectar, 'error', tx('resultado.sigue'));
     return false;
   }
 }
@@ -168,7 +171,7 @@ async function cargar(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reintentar, 'exito', 'Resultado cargado.');
+      retroalimentar(reintentar, 'exito', tx('resultado.cargado'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reintentar, 'normal');
     }
@@ -177,15 +180,14 @@ async function cargar(reintento = false): Promise<boolean> {
       const a = $<HTMLAnchorElement>('[data-vacio-accion]', vacio);
       if (datos.estado === 'bloqueada' || datos.estado === 'sin-evaluacion') {
         a.href = '/mis-cursos';
-        a.querySelector('.boton__contenido')!.textContent = 'Continuar mis clases';
+        a.querySelector('.boton__contenido')!.textContent = tx('resultado.continuarClases');
       }
       if (datos.estado === 'sin-evaluacion') {
-        $<HTMLElement>('h2', vacio).textContent = 'Este curso aún no tiene evaluación';
-        $<HTMLElement>('.vacio__texto', vacio).textContent =
-          'Cuando la evaluación final esté lista podrás rendirla y aquí verás tu nota. Mientras tanto, sigue con las clases.';
+        $<HTMLElement>('h2', vacio).textContent = tx('resultado.sinEvaluacion');
+        $<HTMLElement>('.vacio__texto', vacio).textContent = tx('resultado.sinEvaluacionTexto');
       }
       mostrar('vacio');
-      anunciar(anuncio, datos.estado === 'sin-evaluacion' ? 'Este curso aún no tiene evaluación.' : 'Aún no rindes esta evaluación.');
+      anunciar(anuncio, datos.estado === 'sin-evaluacion' ? tx('resultado.sinEvaluacionAnuncio') : tx('resultado.noRindesAnuncio'));
       return true;
     }
     resultado = datos.resultado;
@@ -193,15 +195,15 @@ async function cargar(reintento = false): Promise<boolean> {
     pintar(datos.resultado, datos.primerNombre);
     anunciar(
       anuncio,
-      `${datos.resultado.aprobado ? 'Aprobado' : 'Desaprobado'}. Tu nota: ${datos.resultado.ultimo.nota} de 20.`,
+      tx('resultado.anuncio', { veredicto: datos.resultado.aprobado ? tx('resultado.aprobado') : tx('resultado.desaprobado'), n: datos.resultado.ultimo.nota }),
     );
     await cargarCertificado();
     return true;
   } catch {
     await completarCarga(inicio);
     mostrar('error');
-    if (reintento) retroalimentar(reintentar, 'error', 'Tu resultado sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.');
-    else anunciar(anuncio, 'No pudimos cargar tu resultado. Pulsa Reintentar.');
+    if (reintento) retroalimentar(reintentar, 'error', tx('resultado.resultadoSigue'));
+    else anunciar(anuncio, tx('resultado.errorAnuncio'));
     return false;
   } finally {
     raiz.setAttribute('aria-busy', 'false');
@@ -212,7 +214,7 @@ async function cargar(reintento = false): Promise<boolean> {
 function vistaModal(cual: 'confirmar' | 'corregir'): void {
   vistaConfirmar.hidden = cual !== 'confirmar';
   vistaCorregir.hidden = cual !== 'corregir';
-  tituloModal.textContent = cual === 'confirmar' ? 'Confirma tu nombre' : 'Corrige tu nombre';
+  tituloModal.textContent = cual === 'confirmar' ? tx('resultado.confirmaNombre') : tx('resultado.corrigeNombre');
 }
 
 obtener.addEventListener('click', () => {
@@ -238,19 +240,19 @@ $<HTMLButtonElement>('[data-cancelar-correccion]').addEventListener('click', () 
 
 // Validación al salir del campo (prevención de errores).
 inputNombre.addEventListener('blur', () => {
-  const error = validarNombre(normalizarNombre(inputNombre.value));
+  const error = validarNombre(normalizarNombre(inputNombre.value), idiomaUI());
   if (error) mostrarError(inputNombre, error);
   else limpiarError(inputNombre);
 });
 inputNombre.addEventListener('input', () => {
-  if (!validarNombre(normalizarNombre(inputNombre.value))) limpiarError(inputNombre);
+  if (!validarNombre(normalizarNombre(inputNombre.value), idiomaUI())) limpiarError(inputNombre);
 });
 
 vistaCorregir.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (estaOcupado(guardarNombre)) return;
   const nuevo = normalizarNombre(inputNombre.value);
-  const errorLocal = validarNombre(nuevo);
+  const errorLocal = validarNombre(nuevo, idiomaUI());
   if (errorLocal) {
     mostrarError(inputNombre, errorLocal, { sacudir: true });
     retroalimentar(guardarNombre, 'error', errorLocal);
@@ -270,20 +272,20 @@ vistaCorregir.addEventListener('submit', async (e) => {
     ok = r.respuesta.ok;
     datos = r.datos;
   } catch {
-    datos.mensaje = 'No se pudo guardar. El servicio no respondió; vuelve a intentarlo en unos segundos.';
+    datos.mensaje = tx('resultado.noGuardo');
   }
   await completarCarga(inicio);
   if (!ok && sinRed()) {
     accionSinRed(guardarNombre, {
       id: 'corregir-nombre',
-      texto: 'Guardar tu nombre',
+      texto: tx('resultado.pendienteNombre'),
       reintentar: () => modalNombreAbierto() && guardarNombre.click(),
     });
     return;
   }
   quitarPendiente('corregir-nombre');
   if (!ok) {
-    const texto = datos.mensaje ?? 'No se pudo guardar tu nombre.';
+    const texto = datos.mensaje ?? tx('resultado.noGuardoNombre');
     mostrarError(inputNombre, texto, { sacudir: true });
     retroalimentar(guardarNombre, 'error', texto);
     return;
@@ -314,15 +316,15 @@ emitir.addEventListener('click', async () => {
     datos = r.datos;
   } catch {
     datos.mensaje = sinRed()
-      ? 'No hay conexión: el certificado no se emitió. Tu nota está guardada. Cuando vuelva la red, pulsa «Reintentar lo pendiente» o «Confirmar y emitir».'
-      : 'El servidor no respondió: el certificado no se emitió. Tu nota está guardada; vuelve a intentarlo en unos segundos.';
+      ? tx('resultado.sinRedEmitir')
+      : tx('resultado.servidorEmitir');
   }
   await completarCarga(inicio);
   // Emitir no se puede deshacer: queda pendiente y solo se reintenta cuando la persona lo pide.
   if (status === 0 && sinRed()) {
     accionSinRed(emitir, {
       id: 'emitir-certificado',
-      texto: 'Emitir tu certificado',
+      texto: tx('resultado.pendienteEmitir'),
       reintentar: () => (modalNombreAbierto() ? emitir.click() : obtener.click()),
     });
     $<HTMLElement>('[data-emitir-error-texto]').textContent = datos.mensaje ?? '';
@@ -336,7 +338,7 @@ emitir.addEventListener('click', async () => {
     window.location.assign(datos.destino);
     return;
   }
-  const texto = datos.mensaje ?? 'No pudimos emitir tu certificado. Vuelve a intentarlo.';
+  const texto = datos.mensaje ?? tx('resultado.noEmitido');
   $<HTMLElement>('[data-emitir-error-texto]').textContent = texto;
   emitirError.hidden = false;
   retroalimentar(emitir, 'error', texto);

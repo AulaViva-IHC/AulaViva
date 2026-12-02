@@ -7,6 +7,7 @@ import type { APIRoute } from 'astro';
 import { autenticar, destinoPorRol, rutaSegura } from '../../lib/auth';
 import { iniciarSesion } from '../../lib/sesiones';
 import { normalizarCorreo, validarCorreo, validarPassword } from '../../lib/validacion';
+import { t } from '../../i18n';
 
 function json(datos: unknown, status = 200): Response {
   return new Response(JSON.stringify(datos), {
@@ -15,20 +16,20 @@ function json(datos: unknown, status = 200): Response {
   });
 }
 
-export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
+export const POST: APIRoute = async ({ request, cookies, clientAddress, locals }) => {
   let cuerpo: { correo?: unknown; password?: unknown; volver?: unknown };
   try {
     cuerpo = await request.json();
   } catch {
-    return json({ error: 'validacion', mensaje: 'La solicitud no es válida.' }, 400);
+    return json({ error: 'validacion', mensaje: t(locals.idiomaUI, 'comun.solicitudInvalida') }, 400);
   }
 
   const correo = typeof cuerpo.correo === 'string' ? cuerpo.correo : '';
   const password = typeof cuerpo.password === 'string' ? cuerpo.password : '';
 
-  const errorCorreo = validarCorreo(correo);
+  const errorCorreo = validarCorreo(correo, locals.idiomaUI);
   if (errorCorreo) return json({ error: 'validacion', campo: 'correo', mensaje: errorCorreo }, 422);
-  const errorPassword = validarPassword(password);
+  const errorPassword = validarPassword(password, locals.idiomaUI);
   if (errorPassword) return json({ error: 'validacion', campo: 'password', mensaje: errorPassword }, 422);
 
   let ip = 'desconocida';
@@ -48,7 +49,7 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
     return json(
       {
         error: 'credenciales',
-        mensaje: 'Correo o contraseña incorrectos. Revisa los datos o recupera tu contraseña.',
+        mensaje: t(locals.idiomaUI, 'login.credencialesServidor'),
         restantes: resultado.restantes,
       },
       401,

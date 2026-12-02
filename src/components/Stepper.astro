@@ -4,15 +4,17 @@
 // Estados por paso (data-estado): completado · actual · pendiente. Los cambia el script de la página.
 // Los pasos ya alcanzados son botones para volver a ellos.
 import Icono from './Icono.astro';
+import { traductor } from '../i18n';
 
 interface Props {
   pasos: string[];
   actual?: number;
 }
 const { pasos, actual = 1 } = Astro.props;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<ol class="stepper" aria-label={`Progreso: paso ${actual} de ${pasos.length}`} data-stepper>
+<ol class="stepper" aria-label={t('stepper.progreso', { n: actual, total: pasos.length })} data-stepper>
   {
     pasos.map((nombre, i) => {
       const n = i + 1;
@@ -27,7 +29,7 @@ const { pasos, actual = 1 } = Astro.props;
             <span class="stepper__textos">
               <span class="stepper__nombre">{nombre}</span>
               <span class="stepper__estado" data-estado-texto>
-                {estado === 'completado' ? 'Completado' : estado === 'actual' ? 'En curso' : 'Pendiente'}
+                {t(`stepper.${estado}`)}
               </span>
             </span>
           </button>

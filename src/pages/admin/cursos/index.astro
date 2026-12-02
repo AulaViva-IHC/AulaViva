@@ -31,8 +31,8 @@ import '../_admin.css';
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
-const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estres);
-const t = traductor(Astro.locals.idioma, Astro.locals.estres);
+const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 // Nombres de categoría y nivel (los mismos del catálogo, Act. 17) para el JavaScript.
 const catalogo = {
   categorias: Object.fromEntries(['tecnologia', 'diseno', 'negocios', 'habilidades-blandas'].map((c) => [c, t(`catalogo.categorias.${c}`)])),

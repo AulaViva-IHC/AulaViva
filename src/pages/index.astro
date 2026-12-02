@@ -21,7 +21,7 @@ const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const usuario = Astro.locals.usuario;
-const t = traductor(Astro.locals.idioma, Astro.locals.estres);
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
 const BENEFICIOS: { icono: NombreIcono; id: string }[] = [
   { icono: 'reloj', id: 'ritmo' },

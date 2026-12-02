@@ -14,6 +14,7 @@ import {
   validarNombre,
   validarPasswordNueva,
 } from '../lib/validacion';
+import { idiomaUI, tx } from './textos';
 import {
   $,
   $$,
@@ -53,10 +54,10 @@ const anunciar = (texto: string) => anunciarEn(anuncio, texto);
 // ─── Reglas de cada campo ──────────────────────────────────────────
 type Campo = HTMLInputElement;
 const reglas = new Map<Campo, { validar: () => string | null; falta: string }>([
-  [nombre, { validar: () => validarNombre(nombre.value), falta: 'tu nombre completo' }],
-  [correo, { validar: () => validarCorreo(correo.value), falta: 'un correo válido' }],
-  [password, { validar: () => validarPasswordNueva(password.value), falta: 'una contraseña segura' }],
-  [confirmacion, { validar: () => validarConfirmacion(password.value, confirmacion.value), falta: 'confirmar la contraseña' }],
+  [nombre, { validar: () => validarNombre(nombre.value, idiomaUI()), falta: tx('registro.faltaNombre') }],
+  [correo, { validar: () => validarCorreo(correo.value, idiomaUI()), falta: tx('registro.faltaCorreo') }],
+  [password, { validar: () => validarPasswordNueva(password.value, idiomaUI()), falta: tx('registro.faltaPassword') }],
+  [confirmacion, { validar: () => validarConfirmacion(password.value, confirmacion.value, idiomaUI()), falta: tx('registro.faltaConfirmar') }],
 ]);
 const campos = [...reglas.keys()];
 const tocados = new Set<Campo>();
@@ -77,7 +78,7 @@ function revisar(campo: Campo): void {
 function mostrarErrorTerminos(): void {
   grupoTerminos.classList.add('is-error');
   terminos.setAttribute('aria-invalid', 'true');
-  grupoTerminos.querySelector('[data-mensaje]')!.textContent = 'Marca la casilla para aceptar los términos.';
+  grupoTerminos.querySelector('[data-mensaje]')!.textContent = tx('validacion.terminos');
 }
 function limpiarErrorTerminos(): void {
   grupoTerminos.classList.remove('is-error');
@@ -89,8 +90,8 @@ function limpiarErrorTerminos(): void {
 function pendientes(): string[] {
   const lista = campos
     .filter((c) => errorDe(c) || erroresServidor.get(c)?.valor === c.value)
-    .map((c) => (!errorDe(c) && c === correo ? 'usar otro correo (ese ya tiene cuenta)' : reglas.get(c)!.falta));
-  if (!terminos.checked) lista.push('aceptar los términos');
+    .map((c) => (!errorDe(c) && c === correo ? tx('registro.faltaOtroCorreo') : reglas.get(c)!.falta));
+  if (!terminos.checked) lista.push(tx('registro.faltaTerminos'));
   return lista;
 }
 
@@ -102,13 +103,13 @@ function actualizarBoton(): void {
   const listo = lista.length === 0 && bloqueadoHasta <= Date.now();
   enviar.setAttribute('aria-disabled', String(!listo));
   if (lista.length) {
-    faltan.textContent = `Para crear tu cuenta falta: ${enumerar(lista)}.`;
+    faltan.textContent = tx('registro.falta', { lista: enumerar(lista, idiomaUI()) });
     delete faltan.dataset.listo;
   } else if (bloqueadoHasta > Date.now()) {
-    faltan.textContent = 'Espera a que termine la pausa para intentarlo de nuevo.';
+    faltan.textContent = tx('registro.esperaPausa');
     delete faltan.dataset.listo;
   } else {
-    faltan.textContent = 'Todo listo para crear tu cuenta.';
+    faltan.textContent = tx('registro.listo');
     faltan.dataset.listo = '';
   }
 }
@@ -154,14 +155,14 @@ terminos.addEventListener('change', () => {
 });
 
 // ─── Requisitos y medidor de seguridad ─────────────────────────────
-const NIVELES = ['Seguridad: escribe tu contraseña', 'Seguridad: débil', 'Seguridad: media', 'Seguridad: fuerte', 'Seguridad: muy fuerte'];
+const NIVELES = [0, 1, 2, 3, 4].map((n) => tx(`registro.niveles.${n}`));
 
 function pintarRequisitos(): void {
   for (const r of REQUISITOS_PASSWORD) {
     const li = $<HTMLElement>(`[data-requisito="${r.id}"]`);
     const cumple = r.cumple(password.value);
     li.dataset.cumple = String(cumple);
-    li.querySelector('[data-requisito-estado]')!.textContent = cumple ? ': cumplido' : ': pendiente';
+    li.querySelector('[data-requisito-estado]')!.textContent = cumple ? tx('registro.cumplido') : tx('registro.pendiente');
   }
   const nivel = fuerzaPassword(password.value);
   medidor.dataset.nivel = String(nivel);
@@ -175,7 +176,7 @@ for (const boton of $$<HTMLButtonElement>('[data-ver]')) {
     const mostrar = campo.type === 'password';
     campo.type = mostrar ? 'text' : 'password';
     boton.setAttribute('aria-pressed', String(mostrar));
-    boton.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    boton.setAttribute('aria-label', mostrar ? tx('acceso.ocultarPassword') : tx('acceso.mostrarPassword'));
   });
 }
 
@@ -184,7 +185,7 @@ for (const aviso of $$<HTMLElement>('[data-mayus]')) {
   const campo = $<HTMLInputElement>(`#${aviso.dataset.mayus}`);
   const revisarMayus = (e: KeyboardEvent | MouseEvent) => {
     if (typeof e.getModifierState !== 'function') return;
-    const texto = e.getModifierState('CapsLock') ? 'Bloq Mayús está activado.' : '';
+    const texto = e.getModifierState('CapsLock') ? tx('acceso.mayus') : '';
     if (aviso.textContent !== texto) aviso.textContent = texto;
   };
   campo.addEventListener('keydown', revisarMayus);
@@ -200,18 +201,17 @@ function bloquearCampos(bloqueado: boolean): void {
 
 // Act. 24: sin red, la cuenta queda pendiente en el aviso global (conexion.ts); este aviso es para el servidor.
 function mostrarAvisoRed(): void {
-  $<HTMLElement>('[data-aviso-red-titulo]').textContent = 'No pudimos conectar con AulaViva';
-  $<HTMLElement>('[data-aviso-red-detalle]').textContent =
-    'El servicio no respondió. Tus datos siguen aquí; inténtalo en unos segundos.';
+  $<HTMLElement>('[data-aviso-red-titulo]').textContent = tx('acceso.redTitulo');
+  $<HTMLElement>('[data-aviso-red-detalle]').textContent = tx('registro.redDetalle');
   avisoRed.hidden = false;
   avisoRed.classList.remove('anima-aparecer');
   void avisoRed.offsetWidth;
   avisoRed.classList.add('anima-aparecer');
-  anunciar('No pudimos conectar. Pulsa Reintentar.');
+  anunciar(tx('registro.redAnuncio'));
 }
 
 /** Crear la cuenta no se reenvía solo: espera a que la persona lo pida. */
-const PENDIENTE_REGISTRO = { id: 'registro', texto: 'Crear tu cuenta', reintentar: () => void crearCuenta() };
+const PENDIENTE_REGISTRO = { id: 'registro', texto: tx('registro.pendiente2'), reintentar: () => void crearCuenta() };
 
 let temporizador = 0;
 function iniciarLimite(segundos: number): void {
@@ -224,7 +224,7 @@ function iniciarLimite(segundos: number): void {
     if (restan === 0) {
       window.clearInterval(temporizador);
       avisoLimite.hidden = true;
-      anunciar('Ya puedes volver a intentarlo.');
+      anunciar(tx('acceso.yaPuedes'));
       actualizarBoton();
     }
   };
@@ -235,16 +235,16 @@ function iniciarLimite(segundos: number): void {
 
 function errorCorreoExiste(): void {
   const mensaje = document.createDocumentFragment();
-  mensaje.append('Ese correo ya tiene una cuenta. ');
+  mensaje.append(`${tx('registro.existe')} `);
   const login = document.createElement('a');
   login.href = '/login';
-  login.textContent = 'Inicia sesión';
+  login.textContent = tx('acceso.iniciaSesion');
   // Al ir al login, ese correo queda sugerido.
   login.addEventListener('click', () => guardarLocal(CLAVE_ULTIMO_CORREO, correo.value.trim().toLowerCase()));
   const recuperar = document.createElement('a');
   recuperar.href = '/recuperar';
-  recuperar.textContent = 'recupera tu contraseña';
-  mensaje.append(login, ' o ', recuperar, '.');
+  recuperar.textContent = tx('acceso.recuperaPassword');
+  mensaje.append(login, ` ${tx('acceso.o')} `, recuperar, '.');
   erroresServidor.set(correo, { valor: correo.value, mensaje });
   mostrarError(correo, mensaje, { sacudir: true });
 }
@@ -273,7 +273,7 @@ async function crearCuenta(): Promise<void> {
   avisoRed.hidden = true;
   procesar(enviar);
   bloquearCampos(true);
-  anunciar('Creando tu cuenta…');
+  anunciar(tx('registro.creando'));
   const inicio = performance.now();
 
   let respuesta: Response;
@@ -321,9 +321,9 @@ async function crearCuenta(): Promise<void> {
     enviar,
     'error',
     respuesta.status === 409
-      ? 'Ese correo ya tiene una cuenta. Inicia sesión o usa otro correo.'
+      ? tx('registro.existeError')
       : respuesta.status === 422
-        ? (datos.mensaje ?? 'Revisa los datos marcados.')
+        ? (datos.mensaje ?? tx('registro.revisaMarcados'))
         : '', // 429 y error del servidor se anuncian en su propio aviso
   );
   if (respuesta.status === 409) {
@@ -331,14 +331,14 @@ async function crearCuenta(): Promise<void> {
     correo.focus();
   } else if (respuesta.status === 429) {
     iniciarLimite(Number(datos.segundos) || 900);
-    anunciar('Demasiados intentos. Espera unos minutos.');
+    anunciar(tx('registro.limiteAnuncio'));
   } else if (respuesta.status === 422 && datos.campo) {
     if (datos.campo === 'terminos') {
       mostrarErrorTerminos();
       terminos.focus();
     } else {
       const campo = $<HTMLInputElement>(`#${datos.campo}`);
-      mostrarError(campo, datos.mensaje ?? 'Revisa este dato.', { sacudir: true });
+      mostrarError(campo, datos.mensaje ?? tx('registro.revisaDato'), { sacudir: true });
       campo.focus();
     }
   } else {

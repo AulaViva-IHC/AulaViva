@@ -2,24 +2,21 @@
 // Términos de uso y privacidad (versión corta para el proyecto del curso).
 import Publico from '../layouts/Publico.astro';
 import Tarjeta from '../components/Tarjeta.astro';
+import { traductor } from '../i18n';
+
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<Publico titulo="Términos y privacidad" seccion="ninguna">
+<Publico titulo={t('terminos.titulo')} seccion="ninguna">
   <main class="contenido" id="contenido" tabindex="-1">
-    <h1 class="h1">Términos de uso y privacidad</h1>
+    <h1 class="h1">{t('terminos.h1')}</h1>
     <Tarjeta class="texto">
-      <h2 class="h2" id="privacidad">Qué datos guardamos (Ley N.° 29733)</h2>
-      <p class="secundario">
-        Tu nombre (para tus certificados), tu correo (para iniciar sesión) y tu avance en los cursos.
-        Tu contraseña se guarda cifrada; nadie puede leerla.
-      </p>
-      <h2 class="h2">Para qué los usamos</h2>
-      <p class="secundario">
-        Solo para darte acceso a tus cursos y emitir certificados verificables. La verificación pública
-        muestra únicamente tu nombre, el curso y la fecha de emisión.
-      </p>
-      <h2 class="h2">Tus derechos</h2>
-      <p class="secundario">Puedes pedir que corrijamos o borremos tus datos escribiendo a soporte de AulaViva.</p>
+      <h2 class="h2" id="privacidad">{t('terminos.datosTitulo')}</h2>
+      <p class="secundario">{t('terminos.datosTexto')}</p>
+      <h2 class="h2">{t('terminos.usoTitulo')}</h2>
+      <p class="secundario">{t('terminos.usoTexto')}</p>
+      <h2 class="h2">{t('terminos.derechosTitulo')}</h2>
+      <p class="secundario">{t('terminos.derechosTexto')}</p>
     </Tarjeta>
   </main>
 </Publico>

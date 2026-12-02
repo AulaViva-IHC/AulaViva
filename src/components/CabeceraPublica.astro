@@ -50,7 +50,7 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
   </nav>
   <div class="cabecera-publica__cuenta">
     <MenuIdioma />
-    <MenuTema i18n />
+    <MenuTema />
     {
       usuario ? (
         <Boton variante="secundario" href={destinoPorRol(usuario)} textoCargando={t('nav.abriendo')} claveCargando="nav.abriendo">

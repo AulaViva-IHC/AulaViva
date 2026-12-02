@@ -2,6 +2,7 @@
 // sugerencias mientras escribes (máx. 3, Ley de Hick), búsquedas recientes guardadas
 // en este dispositivo y navegación con teclado (patrón combobox de ARIA).
 import { normalizarBusqueda } from '../lib/validacion';
+import { tx } from './textos';
 import { anunciar, guardarLocal, leerLocal, plantilla } from './util';
 import { retroalimentar } from './multimodal';
 
@@ -94,7 +95,7 @@ function iniciar(raiz: HTMLElement): void {
     if (opcion.tipo !== 'reciente') {
       const tipo = document.createElement('span');
       tipo.className = 'opcion__tipo';
-      tipo.textContent = opcion.tipo === 'curso' ? 'Curso' : 'Tema';
+      tipo.textContent = opcion.tipo === 'curso' ? tx('buscador.curso') : tx('buscador.tema');
       li.append(tipo);
     }
     // mousedown: elegir sin que el campo pierda el foco antes del clic
@@ -113,16 +114,16 @@ function iniciar(raiz: HTMLElement): void {
     let nota = '';
 
     if (consulta.length >= 2) {
-      filas.push(grupo(`Sugerencias para “${consulta}”`));
+      filas.push(grupo(tx('buscador.sugerenciasPara', { q: consulta })));
       if (consultaHecha === consulta) {
         for (const s of sugerencias) filas.push(crearOpcion({ tipo: s.tipo, texto: s.texto }, consulta));
       }
       if (buscando && consultaHecha !== consulta) {
-        nota = 'Buscando…';
+        nota = tx('buscador.buscando');
       } else if (fallo) {
-        nota = 'No se pudieron cargar las sugerencias. Pulsa Enter para buscar en el catálogo.';
+        nota = tx('buscador.fallo');
       } else if (consultaHecha === consulta && sugerencias.length === 0) {
-        nota = `Sin sugerencias para “${consulta}”. Pulsa Enter para buscarlo en el catálogo.`;
+        nota = tx('buscador.sinSugerenciasPara', { q: consulta });
       }
       if (nota) {
         const fila = grupo(nota);
@@ -133,10 +134,10 @@ function iniciar(raiz: HTMLElement): void {
 
     const recientes = leerRecientes().filter((r) => normalizarBusqueda(r) !== normalizarBusqueda(consulta));
     if (recientes.length) {
-      filas.push(grupo('Búsquedas recientes'));
+      filas.push(grupo(tx('buscador.recientes')));
       for (const r of recientes) filas.push(crearOpcion({ tipo: 'reciente', texto: r }, consulta));
       pieTexto.textContent =
-        recientes.length === 1 ? 'Tu última búsqueda' : `Tus últimas ${recientes.length} búsquedas`;
+        recientes.length === 1 ? tx('buscador.ultima') : tx('buscador.ultimas', { n: recientes.length });
     }
     pie.hidden = recientes.length === 0;
 
@@ -195,8 +196,10 @@ function iniciar(raiz: HTMLElement): void {
         anunciar(
           anuncio,
           sugerencias.length
-            ? `${sugerencias.length} ${sugerencias.length === 1 ? 'sugerencia' : 'sugerencias'}.`
-            : 'Sin sugerencias.',
+            ? sugerencias.length === 1
+              ? tx('buscador.sugerenciaUna')
+              : tx('buscador.sugerencias', { n: sugerencias.length })
+            : tx('buscador.sinSugerencias'),
         );
       }
     } catch (e) {
@@ -248,10 +251,10 @@ function iniciar(raiz: HTMLElement): void {
         // Firma de Cancelación (Act. 14), solo si había algo que cancelar.
         if (abierto) {
           cerrar();
-          retroalimentar(null, 'cancelacion', 'Sugerencias cerradas.');
+          retroalimentar(null, 'cancelacion', tx('buscador.cerradas'));
         } else if (input.value) {
           input.value = '';
-          retroalimentar(null, 'cancelacion', 'Búsqueda borrada.');
+          retroalimentar(null, 'cancelacion', tx('buscador.borrada'));
         }
         break;
       case 'Tab':
@@ -275,7 +278,7 @@ function iniciar(raiz: HTMLElement): void {
     guardarLocal(CLAVE_RECIENTES, null);
     pintar();
     input.focus();
-    anunciar(anuncio, 'Historial de búsquedas borrado.');
+    anunciar(anuncio, tx('buscador.historialBorrado'));
   });
 
   document.addEventListener('keydown', (e) => {

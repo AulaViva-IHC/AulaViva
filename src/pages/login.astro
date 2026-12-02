@@ -9,7 +9,8 @@ import BotonMultimodal from '../components/BotonMultimodal.astro';
 import Badge from '../components/Badge.astro';
 import Icono from '../components/Icono.astro';
 import { rutaSegura } from '../lib/auth';
-import { cursoPorSlug } from '../lib/repositorio';
+import { traductor } from '../i18n';
+import { cursoPorSlug, tituloDeCurso } from '../lib/repositorio';
 
 // Solo en desarrollo: /login?simular=… fuerza un estado (lo usa /estados).
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error-red', 'error-credenciales', 'bloqueo', 'parcial'];
@@ -19,20 +20,28 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
 // Si llega desde un curso (?curso=slug) se muestra el aviso y luego vuelve a ese curso.
 const slug = Astro.url.searchParams.get('curso') ?? '';
 const cursoValido = /^[a-z0-9-]{1,80}$/.test(slug);
-const nombreCurso = cursoValido ? ((await cursoPorSlug(slug))?.titulo ?? '') : '';
+// Título del curso en el idioma elegido si la base lo tiene (titulo_en / titulo_qu), con su lang
+const cursoAviso = cursoValido ? await cursoPorSlug(slug) : null;
+const localCurso = cursoAviso ? tituloDeCurso(cursoAviso) : null;
+const nombreCurso = localCurso?.titulo ?? '';
 const volver =
   rutaSegura(Astro.url.searchParams.get('volver')) ?? (nombreCurso ? `/cursos/${slug}` : '');
 const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+// Frases con una parte en negrita: se parte el texto traducido alrededor del marcador
+const partir = (texto: string) => texto.split('§');
+const [inscAntes, inscDespues] = partir(t('acceso.inscribirseLogin', { curso: '§' }));
+const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }));
 ---
 
 <Acceso
-  titulo="Iniciar sesión"
+  titulo={t('login.titulo')}
   pestana="login"
   simular={simular}
   panel={{
-    titulo: 'Retoma justo donde te quedaste',
-    texto: 'Tu Inicio te muestra el módulo en el que vas, tu próximo certificado y lo que vence esta semana.',
-    textoParcial: 'Puedes iniciar sesión igual; las entregas aparecerán al reconectar.',
+    titulo: t('login.panelTitulo'),
+    texto: t('login.panelTexto'),
+    textoParcial: t('login.panelParcial'),
   }}
 >
   {
@@ -40,7 +49,7 @@ const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
       <p slot="antes" class="aviso aviso--info">
         <Icono nombre="info" />
         <span>
-          Inicia sesión para inscribirte en <strong>{nombreCurso}</strong>. Luego volverás al curso.
+          {inscAntes}<strong lang={localCurso?.tituloLang}>{nombreCurso}</strong>{inscDespues}
         </span>
       </p>
     )
@@ -48,27 +57,27 @@ const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
 
   <section class="acceso__seccion" aria-labelledby="titulo-login">
     <div class="acceso__encabezado">
-      <h1 class="acceso__titulo" id="titulo-login" data-titulo>Hola de nuevo</h1>
-      <p class="secundario">Ingresa con tu correo y tu contraseña.</p>
+      <h1 class="acceso__titulo" id="titulo-login" data-titulo data-bienvenida={t('login.bienvenida')}>{t('login.hola')}</h1>
+      <p class="secundario">{t('login.bajada')}</p>
     </div>
 
     <div class="aviso aviso--error aviso-red" data-aviso-red hidden>
       <Icono nombre="alerta" />
       <div class="aviso-red__texto">
-        <p class="aviso__titulo" data-aviso-red-titulo>No pudimos conectar con AulaViva</p>
-        <p data-aviso-red-detalle>El servicio no respondió. Tus datos siguen aquí; espera unos segundos e inténtalo de nuevo.</p>
+        <p class="aviso__titulo" data-aviso-red-titulo>{t('acceso.redTitulo')}</p>
+        <p data-aviso-red-detalle>{t('acceso.redDetalle')}</p>
       </div>
-      <Boton variante="secundario" data-reintentar textoCargando="Reintentando…">
+      <Boton variante="secundario" data-reintentar textoCargando={t('acceso.reintentando')}>
         <Icono nombre="reintentar" tamano={18} />
-        Reintentar
+        {t('acceso.reintentar')}
       </Boton>
     </div>
 
     <div class="aviso aviso--advertencia" data-aviso-bloqueo hidden>
       <Icono nombre="candado" />
       <div>
-        <p class="aviso__titulo">Demasiados intentos fallidos</p>
-        <p>Por seguridad pausamos el ingreso. Vuelve a intentarlo en <strong data-cuenta>5:00</strong>.</p>
+        <p class="aviso__titulo">{t('login.bloqueoTitulo')}</p>
+        <p>{bloqAntes}<strong data-cuenta>5:00</strong>{bloqDespues}</p>
       </div>
     </div>
 
@@ -76,20 +85,20 @@ const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
       <Campo
         id="correo"
         name="correo"
-        etiqueta="Correo electrónico"
+        etiqueta={t('acceso.correo')}
         type="email"
         autocomplete="username"
         inputmode="email"
         autocapitalize="none"
         spellcheck="false"
-        placeholder="nombre@correo.com"
+        placeholder={t('acceso.placeholderCorreo')}
         required
-        ayuda="Recordamos el último correo usado en este dispositivo."
+        ayuda={t('login.ayudaCorreo')}
       >
-        <span slot="extra" data-sugerido hidden><Badge tono="sugerido">Sugerido</Badge></span>
+        <span slot="extra" data-sugerido hidden><Badge tono="sugerido">{t('login.sugerido')}</Badge></span>
         <span slot="antes" class="avatar" data-avatar aria-hidden="true" hidden></span>
         <button slot="despues" type="button" class="enlace accion-campo" data-otro-correo hidden>
-          Usar otro correo
+          {t('login.otroCorreo')}
         </button>
       </Campo>
 
@@ -97,18 +106,18 @@ const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
         <Campo
           id="password"
           name="password"
-          etiqueta="Contraseña"
+          etiqueta={t('acceso.password')}
           type="password"
           autocomplete="current-password"
-          placeholder="Tu contraseña"
+          placeholder={t('login.placeholderPassword')}
           required
         >
-          <a slot="extra" href="/recuperar">¿Olvidaste tu contraseña?</a>
+          <a slot="extra" href="/recuperar">{t('login.olvidaste')}</a>
           <button
             slot="despues"
             type="button"
             class="ver-password"
-            aria-label="Mostrar contraseña"
+            aria-label={t('acceso.mostrarPassword')}
             aria-pressed="false"
             aria-controls="password"
             data-ver-password
@@ -124,20 +133,20 @@ const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
         variante="principal"
         tipo="submit"
         bloque
-        textoCargando="Ingresando…"
-        textoExito="¡Listo!"
+        textoCargando={t('login.ingresando')}
+        textoExito={t('comun.listo')}
         class="acceso__enviar"
         modo="completo"
-        anuncioExito="Sesión iniciada. Entrando a AulaViva."
+        anuncioExito={t('login.exito')}
         data-enviar
       >
-        Iniciar sesión
+        {t('login.enviar')}
       </BotonMultimodal>
       <p class="solo-lector" aria-live="assertive" data-anuncio></p>
     </form>
 
     <p class="acceso__pie">
-      ¿No tienes cuenta? <a href={`/registro${sufijo}`} class="enlace--fuerte">Crea una gratis</a>
+      {t('login.sinCuenta')} <a href={`/registro${sufijo}`} class="enlace--fuerte">{t('login.creaGratis')}</a>
     </p>
   </section>
 </Acceso>

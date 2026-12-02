@@ -4,8 +4,8 @@
 // devuelve la última. Solo rol admin. Nunca devuelve contraseñas. En desarrollo: ?simular=vacio | error.
 import type { APIRoute } from 'astro';
 import { listarEstudiantesAdmin, POR_PAGINA_ADMIN } from '../../../lib/repositorio';
-import { formatearFecha } from '../../../i18n';
-import { haceCuanto, json, simulacionDe } from '../../../lib/respuestas';
+import { formatearFecha, haceCuanto } from '../../../i18n';
+import { json, simulacionDe } from '../../../lib/respuestas';
 import { soloAdmin } from './_admin';
 
 export const GET: APIRoute = async ({ url, locals }) => {
@@ -26,11 +26,11 @@ export const GET: APIRoute = async ({ url, locals }) => {
       id: u.id,
       nombre: u.nombre,
       correo: u.correo,
-      registrado: formatearFecha(u.registradoEn),
+      registrado: formatearFecha(u.registradoEn, locals.idiomaUI),
       cursos: u.cursos,
       aprobados: u.aprobados,
       certificados: u.certificados,
-      ultimoAcceso: u.ultimoAcceso ? haceCuanto(u.ultimoAcceso) : null,
+      ultimoAcceso: u.ultimoAcceso ? haceCuanto(u.ultimoAcceso, locals.idiomaUI) : null,
     })),
   });
 };

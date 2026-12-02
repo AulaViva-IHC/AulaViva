@@ -3,7 +3,9 @@
 // El menú (estudiante o admin) sale del rol del usuario, salvo que se indique.
 import Publico from './Publico.astro';
 import Sidebar, { type Menu } from '../components/Sidebar.astro';
+import MenuIdioma from '../components/MenuIdioma.astro';
 import MenuTema from '../components/MenuTema.astro';
+import { traductor } from '../i18n';
 
 interface Props {
   titulo: string;
@@ -17,14 +19,15 @@ interface Props {
 const { titulo, activo, simular, barraTema = false } = Astro.props;
 const usuario = Astro.locals.usuario!;
 const menu: Menu = Astro.props.menu ?? (usuario.rol === 'admin' ? 'admin' : 'estudiante');
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <Publico titulo={titulo} cabecera={false} simular={simular}>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <a class="saltar" href="#contenido">{t('meta.saltar')}</a>
   <div class="app">
     <Sidebar menu={menu} activo={activo} usuario={usuario} />
     <main class="app__principal" id="contenido" tabindex="-1">
-      {barraTema && <div class="app__barra"><MenuTema /></div>}
+      {barraTema && <div class="app__barra menus-op"><MenuIdioma /><MenuTema /></div>}
       <slot />
     </main>
   </div>

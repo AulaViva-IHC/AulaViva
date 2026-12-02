@@ -14,6 +14,7 @@ import Icono from '../components/Icono.astro';
 import EstadoVacio from '../components/EstadoVacio.astro';
 import EstadoError from '../components/EstadoError.astro';
 import EstadoParcial from '../components/EstadoParcial.astro';
+import { traductor } from '../i18n';
 
 const usuario = Astro.locals.usuario!;
 if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
@@ -26,15 +27,16 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
 const hora = Number(
   new Intl.DateTimeFormat('es-PE', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Lima' }).format(new Date()),
 );
-const saludo = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const primerNombre = usuario.nombre.split(' ')[0];
+const saludo = t(hora < 12 ? 'inicio.buenosDias' : hora < 19 ? 'inicio.buenasTardes' : 'inicio.buenasNoches', { nombre: primerNombre });
 
 const RADIO = 52;
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 ---
 
-<App titulo="Inicio" activo="inicio" simular={simular}>
-  <Topbar titulo={`${saludo}, ${primerNombre}`} buscador notificaciones />
+<App titulo={t('inicio.titulo')} activo="inicio" simular={simular}>
+  <Topbar titulo={saludo} buscador notificaciones />
 
   <div class="inicio" data-inicio aria-busy="true">
     <!-- Ideal (con skeleton mientras carga) -->
@@ -49,23 +51,23 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         </div>
         <div data-contenido hidden class="continuar__contenido">
           <div class="continuar__textos">
-            <p class="ceja">Continúa donde te quedaste</p>
+            <p class="ceja">{t('inicio.continua')}</p>
             <h2 class="continuar__curso" id="continuar-curso" data-curso></h2>
             <p class="continuar__clase" data-clase></p>
           </div>
-          <ol class="ruta" aria-label="Tu avance por módulos" data-ruta></ol>
+          <ol class="ruta" aria-label={t('inicio.avanceModulos')} data-ruta></ol>
           <div>
             <!-- Enlace (navega): solo toque al presionar, sin earcon de éxito -->
-            <BotonMultimodal variante="principal" href="/mis-cursos" textoCargando="Abriendo clase…" modo="toque" data-continuar>
+            <BotonMultimodal variante="principal" href="/mis-cursos" textoCargando={t('inicio.abriendoClase')} modo="toque" data-continuar>
               <Icono nombre="play" tamano={18} />
-              Continuar clase
+              {t('inicio.continuarClase')}
             </BotonMultimodal>
           </div>
         </div>
       </Tarjeta>
 
       <Tarjeta class="certificado" aria-labelledby="certificado-ceja">
-        <p class="ceja" id="certificado-ceja">Tu próximo certificado</p>
+        <p class="ceja" id="certificado-ceja">{t('inicio.proximoCertificado')}</p>
         <div data-esqueleto aria-hidden="true" class="esqueleto esqueleto--centro">
           <span class="skeleton sk sk--anillo"></span>
           <span class="skeleton sk sk--linea"></span>
@@ -92,12 +94,12 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
           <p class="certificado__curso" data-cert-curso></p>
         </div>
         <p class="certificado__sin" data-cert-vacio hidden>
-          Ya terminaste todos tus cursos. Revisa tus certificados en “Mis certificados”.
+          {t('inicio.terminaste')}
         </p>
       </Tarjeta>
 
       <Tarjeta class="semana" aria-labelledby="semana-titulo" data-semana aria-busy="true">
-        <h2 class="h2" id="semana-titulo" tabindex="-1">Esta semana</h2>
+        <h2 class="h2" id="semana-titulo" tabindex="-1">{t('semana.titulo')}</h2>
         <ul class="semana__lista" data-semana-cargando aria-hidden="true">
           {
             [0, 1, 2].map(() => (
@@ -114,10 +116,10 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         </ul>
         <ul class="semana__lista" data-semana-lista hidden></ul>
         <p class="secundario" data-semana-vacia hidden>
-          Nada vence esta semana. Es un buen momento para adelantar una clase.
+          {t('inicio.nadaVence')}
         </p>
         <EstadoParcial
-          texto="Lo demás de tu Inicio funciona; tus entregas aparecerán al reconectar."
+          texto={t('inicio.semanaParcial')}
           multimodal
           data-semana-error
           hidden
@@ -125,7 +127,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
       </Tarjeta>
 
       <Tarjeta class="otros" aria-labelledby="otros-titulo">
-        <h2 class="otros__titulo" id="otros-titulo">Tus otros cursos</h2>
+        <h2 class="otros__titulo" id="otros-titulo">{t('inicio.otros')}</h2>
         <div data-esqueleto aria-hidden="true" class="esqueleto">
           <span class="skeleton sk sk--linea"></span>
           <span class="skeleton sk sk--barra"></span>
@@ -134,7 +136,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         </div>
         <ul class="otros__lista" data-contenido data-otros hidden></ul>
         <p class="secundario" data-otros-vacio hidden>
-          Este es tu único curso por ahora. En el catálogo hay más esperándote.
+          {t('inicio.unico')}
         </p>
       </Tarjeta>
     </div>
@@ -142,13 +144,13 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     <!-- Vacío: estudiante nuevo, sin cursos -->
     <Tarjeta data-region="vacio" hidden>
       <EstadoVacio
-        titulo="Aún no tienes cursos"
-        texto="Elige tu primer curso en el catálogo. Aquí verás tu avance, lo que vence cada semana y tu próximo certificado."
+        titulo={t('inicio.vacioTitulo')}
+        texto={t('inicio.vacioTexto')}
         icono="libro"
       >
-        <Boton variante="principal" href="/catalogo" textoCargando="Abriendo catálogo…">
+        <Boton variante="principal" href="/catalogo" textoCargando={t('inicio.abriendoCatalogo')}>
           <Icono nombre="cuadricula" tamano={18} />
-          Explorar cursos
+          {t('inicio.explorar')}
         </Boton>
       </EstadoVacio>
     </Tarjeta>
@@ -156,17 +158,17 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     <!-- Error: no cargó lo principal -->
     <Tarjeta data-region="error" hidden>
       <EstadoError
-        titulo="No pudimos cargar tu Inicio"
-        texto="Revisa tu conexión a internet. Tu avance está guardado; vuelve a intentarlo."
+        titulo={t('inicio.errorTitulo')}
+        texto={t('inicio.errorTexto')}
         multimodal
       />
     </Tarjeta>
   </div>
   <p class="solo-lector" aria-live="polite" data-anuncio-inicio></p>
 
-  <template data-plantilla="tarea-rojo"><Badge tono="rojo">Vence hoy</Badge></template>
-  <template data-plantilla="tarea-naranja"><Badge tono="naranja">En 2 días</Badge></template>
-  <template data-plantilla="tarea-verde"><Badge tono="verde">En 4 días</Badge></template>
+  <template data-plantilla="tarea-rojo"><Badge tono="rojo">{t('comun.vencimiento.hoy')}</Badge></template>
+  <template data-plantilla="tarea-naranja"><Badge tono="naranja">{t('comun.vencimiento.dos')}</Badge></template>
+  <template data-plantilla="tarea-verde"><Badge tono="verde">{t('comun.vencimiento.dias', { n: 4 })}</Badge></template>
   <template data-plantilla="paso-completado"><Icono nombre="check" tamano={22} /></template>
   <template data-plantilla="paso-bloqueada"><Icono nombre="candado" tamano={20} /></template>
 </App>

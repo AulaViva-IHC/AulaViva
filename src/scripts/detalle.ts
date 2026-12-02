@@ -8,6 +8,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
+import { tx } from './textos';
 
 type Estado =
   | { inscrito: false; cerrado?: boolean }
@@ -39,12 +40,16 @@ function iniciar(raiz: HTMLElement): void {
   }
 
   function pintarInscrito(e: Extract<Estado, { inscrito: true }>): void {
-    $<HTMLElement>('[data-inscripcion-estado]', inscrito).textContent = e.aprobado ? 'Aprobaste este curso' : 'Ya estás inscrito';
-    $<HTMLElement>('[data-inscripcion-porcentaje]', inscrito).textContent = `${e.porcentaje} % completado`;
+    $<HTMLElement>('[data-inscripcion-estado]', inscrito).textContent = e.aprobado ? tx('detalle.aprobaste') : tx('detalle.yaInscrito');
+    $<HTMLElement>('[data-inscripcion-porcentaje]', inscrito).textContent = tx('detalle.completado', { n: e.porcentaje });
     const continuar = $<HTMLAnchorElement>('[data-continuar]', inscrito);
     continuar.href = `/clase/${e.continuar.id}`;
-    $<HTMLElement>('[data-continuar-texto]', inscrito).textContent = e.aprobado ? 'Repasar el curso' : 'Continuar curso';
-    $<HTMLElement>('[data-continuar-clase]', inscrito).textContent = `Última clase: ${e.continuar.codigo} ${e.continuar.titulo}`;
+    $<HTMLElement>('[data-continuar-texto]', inscrito).textContent = e.aprobado ? tx('detalle.repasar') : tx('detalle.continuar');
+    // "Última clase: 4.4 " (interfaz) + el título de la clase (contenido en español)
+    const claseTitulo = document.createElement('span');
+    claseTitulo.textContent = e.continuar.titulo;
+    if (document.documentElement.lang !== 'es') claseTitulo.lang = 'es';
+    $<HTMLElement>('[data-continuar-clase]', inscrito).replaceChildren(tx('detalle.ultimaClase', { codigo: e.continuar.codigo }), claseTitulo);
     mostrar('inscrito');
     // Ya visible: se calcula el ancho inicial (0) y la barra crece con transición.
     const barra = $<HTMLElement>('[data-inscripcion-barra]', inscrito);
@@ -65,7 +70,7 @@ function iniciar(raiz: HTMLElement): void {
       if (!respuesta.ok) throw new Error('servidor');
       await completarCarga(inicio);
       if (reintento) {
-        retroalimentar(reconectar, 'exito', 'Tu inscripción se cargó.');
+        retroalimentar(reconectar, 'exito', tx('detalle.cargada'));
         await esperar(ESPERA_EXITO_MS);
         ponerEstado(reconectar, 'normal');
       }
@@ -75,7 +80,7 @@ function iniciar(raiz: HTMLElement): void {
     } catch {
       await completarCarga(inicio);
       mostrar('error');
-      if (reintento) retroalimentar(reconectar, 'error', 'Tu inscripción sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.');
+      if (reintento) retroalimentar(reconectar, 'error', tx('detalle.sigue'));
       return false;
     } finally {
       raiz.setAttribute('aria-busy', 'false');
@@ -109,8 +114,8 @@ function iniciar(raiz: HTMLElement): void {
       datos = {
         mensaje:
           (e as Error).message === 'sin-conexion'
-            ? 'No hay conexión a internet. Revisa tu red y vuelve a pulsar “Inscribirme gratis”.'
-            : 'El servidor no respondió. Vuelve a intentarlo en un momento.',
+            ? tx('detalle.sinRed')
+            : tx('detalle.servidor'),
       };
     }
     await completarCarga(inicio);
@@ -135,7 +140,7 @@ function iniciar(raiz: HTMLElement): void {
       enfocar($<HTMLElement>('[data-inscripcion-cerrada-titulo]', cerrada));
       return;
     }
-    const texto = datos.mensaje ?? 'No pudimos inscribirte. Vuelve a intentarlo.';
+    const texto = datos.mensaje ?? tx('detalle.noPudimos');
     $<HTMLElement>('[data-inscripcion-mensaje-texto]', mensaje).textContent = texto;
     mensaje.hidden = false;
     retroalimentar(inscribirme, 'error', texto);

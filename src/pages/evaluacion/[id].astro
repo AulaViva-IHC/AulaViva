@@ -45,16 +45,16 @@ if (!simular) {
   }
 }
 if (!cursoExiste) return Astro.rewrite('/404');
-const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
 ---
 
-<App titulo="Evaluación final" activo="mis-cursos" simular={simular} barraTema>
+<App titulo={t('evaluacion.titulo')} activo="mis-cursos" simular={simular} barraTema>
   <div class="evaluacion" data-evaluacion data-curso={cursoId} aria-busy="true">
     <!-- Contenido (con skeleton mientras carga) -->
     <div class="evaluacion__contenido" data-region="contenido">
       <header class="cabeza">
         <div class="cabeza__titulos">
-          <p class="cabeza__ceja">Evaluación final</p>
+          <p class="cabeza__ceja">{t('evaluacion.titulo')}</p>
           <h1 class="cabeza__titulo" tabindex="-1" data-titulo-pagina>
             <span class="skeleton sk sk--titulo" aria-hidden="true" data-titulo-esqueleto></span>
             <span data-curso-titulo></span>
@@ -68,7 +68,7 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
 
       <div class="avance">
         <p class="avance__fila">
-          <span class="avance__pregunta" data-pregunta-de>Pregunta 1 de 5</span>
+          <span class="avance__pregunta" data-pregunta-de>{t('evaluacion.preguntaDe', { n: 1, total: 5 })}</span>
           <span class="avance__respondidas" data-respondidas></span>
         </p>
         <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-avance-barra></span></span>
@@ -86,16 +86,16 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
           </div>
           <form class="pregunta__form" data-form hidden novalidate>
             <p class="pregunta__fila">
-              <Badge tono="nuevo">Opción múltiple</Badge>
+              <Badge tono="nuevo">{t('evaluacion.opcionMultiple')}</Badge>
               <span class="guardado" data-guardado aria-hidden="true"></span>
             </p>
             <fieldset class="pregunta__campo" aria-describedby="atajos-ayuda" data-campo-opciones>
               <legend class="pregunta__enunciado" id="pregunta-enunciado" tabindex="-1" data-enunciado></legend>
               <div class="atajos">
-                <p class="atajos__ayuda" id="atajos-ayuda" data-atajos-ayuda>Atajos: 1–4 para responder, Enter para seguir</p>
+                <p class="atajos__ayuda" id="atajos-ayuda" data-atajos-ayuda>{t('evaluacion.atajosAyuda', { rango: '1–4' })}</p>
                 <button type="button" class="atajos__interruptor" aria-pressed="true" data-atajos-interruptor>
                   <Icono nombre="teclado" tamano={18} />
-                  <span>Atajos de teclado: <span data-atajos-estado aria-hidden="true">activados</span></span>
+                  <span>{t('evaluacion.atajos')}<span data-atajos-estado aria-hidden="true">{t('evaluacion.activados')}</span></span>
                 </button>
               </div>
               <div class="opciones" data-opciones></div>
@@ -103,42 +103,42 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
             <p class="aviso aviso--error" role="alert" data-guardado-error hidden>
               <Icono nombre="alerta" />
               <span data-guardado-error-texto></span>
-              <button type="button" class="enlace" data-reguardar>Volver a guardar</button>
+              <button type="button" class="enlace" data-reguardar>{t('evaluacion.reguardar')}</button>
             </p>
             <div class="pregunta__nav">
               <BotonMultimodal variante="secundario" modo="toque" data-anterior>
                 <Icono nombre="flecha-izq" tamano={18} />
-                Anterior
+                {t('evaluacion.anterior')}
               </BotonMultimodal>
               <BotonMultimodal variante="secundario" modo="toque" data-siguiente>
-                <span data-siguiente-texto>Siguiente</span>
+                <span data-siguiente-texto>{t('evaluacion.siguiente')}</span>
                 <Icono nombre="flecha-der" tamano={18} />
               </BotonMultimodal>
               <!-- Solo en ≤ 640 px (el del navegador se oculta): una sola acción amarilla a la vista -->
               <BotonMultimodal variante="principal" modo="toque" class="pregunta__enviar" data-abrir-envio-movil>
                 <Icono nombre="enviar" tamano={18} />
-                Enviar evaluación
+                {t('evaluacion.enviar')}
               </BotonMultimodal>
             </div>
           </form>
         </Tarjeta>
 
         <Tarjeta como="aside" class="navegador" aria-labelledby="navegador-titulo">
-          <h2 class="navegador__titulo" id="navegador-titulo" tabindex="-1">Preguntas</h2>
+          <h2 class="navegador__titulo" id="navegador-titulo" tabindex="-1">{t('evaluacion.preguntas')}</h2>
           <div class="navegador__botones" data-navegador role="group" aria-labelledby="navegador-titulo">
             {[1, 2, 3, 4, 5].map(() => <span class="skeleton sk sk--num" aria-hidden="true" />)}
           </div>
-          <ul class="leyenda" aria-label="Qué significa cada color">
-            <li><span class="muestra muestra--respondida" aria-hidden="true"></span>Respondida</li>
-            <li><span class="muestra muestra--pendiente" aria-hidden="true"></span>Sin responder</li>
-            <li><span class="muestra muestra--actual" aria-hidden="true"></span>Pregunta actual</li>
+          <ul class="leyenda" aria-label={t('evaluacion.leyenda')}>
+            <li><span class="muestra muestra--respondida" aria-hidden="true"></span>{t('evaluacion.respondida')}</li>
+            <li><span class="muestra muestra--pendiente" aria-hidden="true"></span>{t('evaluacion.sinResponder')}</li>
+            <li><span class="muestra muestra--actual" aria-hidden="true"></span>{t('evaluacion.actual')}</li>
           </ul>
           <div class="navegador__parcial" data-respuestas-error hidden>
-            <EstadoParcial texto="Tus respuestas guardadas no cargaron. Puedes seguir respondiendo; al reconectar verás las anteriores." multimodal />
+            <EstadoParcial texto={t('evaluacion.respuestasParcial')} multimodal />
           </div>
           <BotonMultimodal variante="principal" bloque modo="toque" class="navegador__enviar" data-abrir-envio>
             <Icono nombre="enviar" tamano={18} />
-            Enviar evaluación
+            {t('evaluacion.enviar')}
           </BotonMultimodal>
         </Tarjeta>
       </div>
@@ -148,8 +148,8 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
     <Tarjeta data-region="vacio" hidden>
       <div class="vacio-evaluacion">
         <EstadoVacio titulo="" texto="" icono="candado">
-          <Boton variante="principal" href="#" textoCargando="Abriendo…" data-vacio-accion>
-            <span data-vacio-accion-texto>Continuar curso</span>
+          <Boton variante="principal" href="#" data-vacio-accion>
+            <span data-vacio-accion-texto>{t('evaluacion.continuarCurso')}</span>
           </Boton>
         </EstadoVacio>
       </div>
@@ -158,8 +158,8 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
     <!-- Error -->
     <Tarjeta data-region="error" hidden>
       <EstadoError
-        titulo="No pudimos cargar la evaluación"
-        texto="Revisa tu conexión a internet. Tus respuestas guardadas siguen ahí; vuelve a intentarlo."
+        titulo={t('evaluacion.errorTitulo')}
+        texto={t('evaluacion.errorTexto')}
         multimodal
       />
     </Tarjeta>
@@ -167,8 +167,8 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
   <p class="solo-lector" aria-live="polite" data-anuncio-evaluacion></p>
 
   <!-- Modal "Enviar evaluación" (modal-enviar-evaluacion.png) -->
-  <Modal id="modal-enviar" titulo="Te falta 1 pregunta" icono="alerta">
-    <p data-envio-texto>Las preguntas sin responder cuentan como incorrectas. ¿Quieres enviar la evaluación de todos modos?</p>
+  <Modal id="modal-enviar" titulo={t('evaluacion.faltaUna')} icono="alerta">
+    <p data-envio-texto>{t('evaluacion.faltanTexto')}</p>
     <p class="aviso aviso--error" role="alert" data-envio-error hidden>
       <Icono nombre="alerta" />
       <span class="envio-error__textos">
@@ -177,16 +177,16 @@ const t = traductor(Astro.locals.idioma, Astro.locals.estres); // Act. 23
       </span>
     </p>
     <Fragment slot="acciones">
-      <Boton variante="secundario" data-revisar>Revisar respuestas</Boton>
+      <Boton variante="secundario" data-revisar>{t('evaluacion.revisar')}</Boton>
       <BotonMultimodal
         variante="principal"
         modo="completo"
-        textoCargando="Enviando…"
+        textoCargando={t('evaluacion.enviando')}
         textoExito="¡Enviada!"
-        anuncioExito="Evaluación enviada. Abriendo tu resultado."
+        anuncioExito={t('evaluacion.enviada')}
         data-enviar
       >
-        Enviar evaluación
+        {t('evaluacion.enviar')}
       </BotonMultimodal>
     </Fragment>
   </Modal>

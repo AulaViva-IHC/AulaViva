@@ -8,29 +8,30 @@
 // · Paso 2: el video de cada clase es un enlace de YouTube (validado al salir del campo con src/lib/youtube.ts).
 // · Act. 23: aviso temprano en el paso 2 si a alguna clase le falta el enlace de YouTube
 //   ("Ir a la clase" abre esa clase, marca el campo y le lleva el foco) y mensajes de publicar
-//   que dicen qué pasó, por qué importa y qué hacer (textos en i18n, rama admin.crear).
+//   que dicen qué pasó, por qué importa y qué hacer.
+// · Todos los textos salen de i18n: rama admin.crear (tc) y validacionCurso (mensajes de validación, en el
+//   idioma de la interfaz); fechas y horas con el formato del idioma.
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
 import { limpiarError, mostrarError, type Control } from './campo';
 import { iniciales } from '../lib/validacion';
 import { tx } from './admin-util';
+import { idiomaUI } from './textos';
+import { LOCALE } from '../i18n';
 import { accionSinRed, quitarPendiente } from './conexion';
 import {
-  CATEGORIAS,
   EVALUACION_SUGERIDA,
-  NIVELES,
-  REQUISITO_SUGERIDO,
   clasesSinMedia,
-  erroresClase,
-  erroresContenido,
-  erroresDatosGenerales,
-  erroresEvaluacion,
-  erroresPregunta,
-  erroresPublicacion,
+  erroresClase as erroresClaseEs,
+  erroresContenido as erroresContenidoEs,
+  erroresDatosGenerales as erroresDatosGeneralesEs,
+  erroresEvaluacion as erroresEvaluacionEs,
+  erroresPregunta as erroresPreguntaEs,
+  erroresPublicacion as erroresPublicacionEs,
   preguntaCompleta,
   primeraClaseSinMedia,
-  revisarArchivo,
+  revisarArchivo as revisarArchivoEs,
   type ClaseBorrador,
   type CursoBorrador,
   type Errores,
@@ -49,13 +50,29 @@ const HOY = raiz.dataset.hoy!;
 const INSTRUCTOR_SUGERIDO = raiz.dataset.instructorSugerido!;
 const INSTRUCTORES: string[] = JSON.parse(raiz.dataset.instructores ?? '[]');
 const CLAVE_BORRADOR = 'aulaviva:borradorCurso';
-const NOMBRES_PASO = ['Datos generales', 'Contenido', 'Evaluación', 'Revisar y publicar'];
-const AYUDA_PASO = [
-  ['Un paso, una tarea', 'Cada paso pide solo lo necesario. La categoría se elige entre 4 opciones, no en una lista larga.'],
-  ['Pestañas colapsables', 'Solo una clase está abierta a la vez: 6 campos visibles en lugar de todo el temario.'],
-  ['Reglas de aprobación', 'Se aprueba con el 100 % del contenido y la nota mínima. Vale el mejor intento.'],
-  ['Valores sugeridos', 'Los campos marcados como Sugerido se llenaron solos. Revísalos antes de publicar.'],
-];
+
+// ─── Textos e idioma ───────────────────────────────────────────────
+const IDIOMA = idiomaUI();
+const tc = (clave: string, variables?: Record<string, string | number>) => tx(`crear.${clave}`, variables);
+const NOMBRES_PASO = [tc('paso1'), tc('paso2'), tc('paso3'), tc('paso4')];
+const AYUDA_PASO = [1, 2, 3, 4].map((n) => [tc(`ayuda${n}Titulo`), tc(`ayuda${n}Texto`)]);
+/** Valor sugerido de "Requisitos previos" según el nivel, en el idioma de la interfaz. */
+const REQUISITO_SUGERIDO: Record<NivelId, string> = {
+  basico: tc('requisitoBasico'),
+  intermedio: tc('requisitoIntermedio'),
+  avanzado: tc('requisitoAvanzado'),
+};
+/** "3 clases", "1 módulo"… */
+const cuenta = (n: number, uno: string, varios: string) => tc(n === 1 ? uno : varios, { n });
+// Las reglas compartidas (src/lib/validacion-curso.ts) con los mensajes en el idioma de la interfaz.
+const erroresClase = (c: ClaseBorrador, ruta: string) => erroresClaseEs(c, ruta, IDIOMA);
+const erroresContenido = (c: CursoBorrador) => erroresContenidoEs(c, IDIOMA);
+const erroresDatosGenerales = (c: CursoBorrador) => erroresDatosGeneralesEs(c, IDIOMA);
+const erroresEvaluacion = (c: CursoBorrador) => erroresEvaluacionEs(c, IDIOMA);
+const erroresPregunta = (p: PreguntaBorrador, ruta: string) => erroresPreguntaEs(p, ruta, IDIOMA);
+const erroresPublicacion = (c: CursoBorrador, hoy: string, instructores: readonly string[]) =>
+  erroresPublicacionEs(c, hoy, instructores, IDIOMA);
+const revisarArchivo = (tipo: TipoArchivo, nombre: string, bytes?: number) => revisarArchivoEs(tipo, nombre, bytes, IDIOMA);
 
 const anuncio = $<HTMLElement>('[data-anuncio]');
 const anunciar = (texto: string) => anunciarEn(anuncio, texto);
@@ -136,7 +153,7 @@ function marcarSucio(): void {
   sucio = true;
   badgeBorrador.classList.remove('badge--verde');
   badgeBorrador.classList.add('badge--neutro');
-  badgeBorrador.querySelector('[data-badge-texto]')!.textContent = 'Borrador sin guardar';
+  badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('borradorSinGuardar');
 }
 
 // ═══ Paso 1 · Datos generales ═══════════════════════════════════════
@@ -193,7 +210,7 @@ function pintarSubida(input: HTMLInputElement, nombre: string | null): void {
   if (nombre) {
     etiqueta.dataset.lleno = '';
     texto.textContent = `✓ ${nombre}`;
-    etiqueta.title = 'Cambiar archivo';
+    etiqueta.title = tc('cambiarArchivo');
   } else {
     delete etiqueta.dataset.lleno;
     texto.textContent = texto.dataset.original;
@@ -248,13 +265,13 @@ function buscarClase(id: string | null): { modulo: ModuloBorrador; clase: ClaseB
 
 function resumenClase(clase: ClaseBorrador, ruta: string): { texto: string; error: boolean } {
   if (intentado.has(2) && Object.keys(erroresClase(clase, ruta)).length) {
-    return { texto: 'Revisa esta clase: le faltan datos', error: true };
+    return { texto: tc('claseRevisar'), error: true };
   }
   const partes: string[] = [];
-  partes.push(clase.duracionMin ? `${clase.duracionMin} min` : 'sin duración');
-  if (extraerIdYoutube(clase.video)) partes.push('video de YouTube listo');
-  else if (clase.video?.trim()) partes.push('revisa el enlace del video');
-  else partes.push('falta el enlace del video');
+  partes.push(clase.duracionMin ? `${clase.duracionMin} min` : tc('sinDuracion'));
+  if (extraerIdYoutube(clase.video)) partes.push(tc('videoListo'));
+  else if (clase.video?.trim()) partes.push(tc('videoRevisar'));
+  else partes.push(tc('videoFalta'));
   return { texto: partes.join(' · '), error: false };
 }
 
@@ -264,7 +281,7 @@ function asa(tipo: 'modulo' | 'clase', id: string, nombre: string): HTMLButtonEl
   b.draggable = true;
   b.dataset.mover = tipo;
   b.dataset.id = id;
-  b.setAttribute('aria-label', `Mover ${nombre}. Usa las flechas arriba y abajo.`);
+  b.setAttribute('aria-label', tc('mover', { nombre }));
   b.append(plantilla('icono-arrastre'));
   return b;
 }
@@ -299,7 +316,7 @@ function pintarModulos(): void {
     const li = crear('li', 'modulo');
     li.dataset.id = modulo.id;
     li.dataset.tipo = 'modulo';
-    const nombre = `Módulo ${i + 1}${modulo.titulo.trim() ? `: ${modulo.titulo.trim()}` : ''}`;
+    const nombre = `${tc('modulo', { n: i + 1 })}${modulo.titulo.trim() ? `: ${modulo.titulo.trim()}` : ''}`;
     const cuerpoId = `modulo-cuerpo-${modulo.id}`;
     const cabecera = crear('div', 'cabecera');
     const boton = alternar(abierto, cuerpoId);
@@ -313,15 +330,15 @@ function pintarModulos(): void {
       numero.setAttribute('aria-hidden', 'true');
       const textos = textosAlternar(nombre);
       textos.querySelector('.alternar__titulo')!.setAttribute('data-titulo-modulo', '');
-      const cuenta = crear('span', 'alternar__cuenta', `${modulo.clases.length} ${modulo.clases.length === 1 ? 'clase' : 'clases'}`);
-      boton.append(numero, textos, cuenta, plantilla('icono-chevron'));
-      cabecera.append(asa('modulo', modulo.id, `módulo ${i + 1}`), boton);
+      const clasesTexto = crear('span', 'alternar__cuenta', cuenta(modulo.clases.length, 'claseUna', 'clasesVarias'));
+      boton.append(numero, textos, clasesTexto, plantilla('icono-chevron'));
+      cabecera.append(asa('modulo', modulo.id, tc('moduloMin', { n: i + 1 })), boton);
     } else {
       const sub = conError
-        ? { texto: 'Revisa este módulo: le faltan datos', error: true }
-        : { texto: `${modulo.clases.length} ${modulo.clases.length === 1 ? 'clase' : 'clases'}`, error: false };
+        ? { texto: tc('moduloRevisar'), error: true }
+        : { texto: cuenta(modulo.clases.length, 'claseUna', 'clasesVarias'), error: false };
       boton.append(textosAlternar(nombre, sub), plantilla('icono-chevron'));
-      cabecera.append(asa('modulo', modulo.id, `módulo ${i + 1}`), boton);
+      cabecera.append(asa('modulo', modulo.id, tc('moduloMin', { n: i + 1 })), boton);
     }
     boton.querySelector('svg:last-child')?.classList.add('alternar__flecha');
     li.append(cabecera);
@@ -332,9 +349,9 @@ function pintarModulos(): void {
       cuerpo.style.display = 'contents';
       cuerpo.append(editorModulo);
       const clases = crear('ol', 'clases');
-      clases.setAttribute('aria-label', `Clases del módulo ${i + 1}`);
+      clases.setAttribute('aria-label', tc('clasesDelModulo', { n: i + 1 }));
       modulo.clases.forEach((clase, j) => clases.append(filaClase(clase, i, j)));
-      const agregar = crearBotonSecundario('Agregar clase');
+      const agregar = crearBotonSecundario(tc('agregarClase'));
       agregar.dataset.agregarClase = modulo.id;
       const errorClases = crear('p', 'error-grupo is-visible');
       const msg = intentado.has(2) ? erroresContenido(curso)[`modulos.${i}.clases`] : undefined;
@@ -358,7 +375,7 @@ function filaClase(clase: ClaseBorrador, i: number, j: number): HTMLLIElement {
   const li = crear('li', 'clase');
   li.dataset.id = clase.id;
   li.dataset.tipo = 'clase';
-  const codigo = `Clase ${i + 1}.${j + 1}`;
+  const codigo = tc('clase', { codigo: `${i + 1}.${j + 1}` });
   const editorId = `clase-editor-${clase.id}`;
   const cabecera = crear('div', 'cabecera');
   const boton = alternar(abierta, editorId);
@@ -367,11 +384,11 @@ function filaClase(clase: ClaseBorrador, i: number, j: number): HTMLLIElement {
     li.dataset.abierto = '';
     boton.append(textosAlternar(codigo), plantilla('badge-editando'), plantilla('icono-chevron'));
   } else {
-    const titulo = clase.titulo.trim() ? `${codigo}: ${clase.titulo.trim()}` : `${codigo} (sin título)`;
+    const titulo = clase.titulo.trim() ? `${codigo}: ${clase.titulo.trim()}` : `${codigo} ${tc('sinTitulo')}`;
     boton.append(textosAlternar(titulo, resumenClase(clase, `modulos.${i}.clases.${j}`)), plantilla('icono-chevron'));
   }
   boton.querySelector('svg:last-child')?.classList.add('alternar__flecha');
-  cabecera.append(asa('clase', clase.id, codigo.toLowerCase()), boton);
+  cabecera.append(asa('clase', clase.id, tc('claseMin', { codigo: `${i + 1}.${j + 1}` })), boton);
   li.append(cabecera);
   if (abierta) {
     editorClase.id = editorId;
@@ -421,7 +438,7 @@ function cargarEditorClase(): void {
     pintarSubida(input, clase.documento);
     limpiarError(input);
   }
-  inClaseTitulo.setAttribute('aria-label', `Título de la clase ${i + 1}.${j + 1}`);
+  inClaseTitulo.setAttribute('aria-label', tc('tituloClaseAria', { codigo: `${i + 1}.${j + 1}` }));
 }
 
 inModuloTitulo.addEventListener('input', () => {
@@ -430,7 +447,7 @@ inModuloTitulo.addEventListener('input', () => {
   modulo.titulo = inModuloTitulo.value;
   const i = curso.modulos.indexOf(modulo);
   const titulo = listaModulos.querySelector('[data-titulo-modulo]');
-  if (titulo) titulo.textContent = `Módulo ${i + 1}${modulo.titulo.trim() ? `: ${modulo.titulo.trim()}` : ''}`;
+  if (titulo) titulo.textContent = `${tc('modulo', { n: i + 1 })}${modulo.titulo.trim() ? `: ${modulo.titulo.trim()}` : ''}`;
   if (inModuloTitulo.getAttribute('aria-invalid') === 'true' && modulo.titulo.trim()) limpiarError(inModuloTitulo);
   marcarSucio();
 });
@@ -474,7 +491,7 @@ function pintarCifras(): void {
   const clases = curso.modulos.flatMap((m) => m.clases);
   $<HTMLElement>('[data-cifra="modulos"]').textContent = String(curso.modulos.length);
   $<HTMLElement>('[data-cifra="clases"]').textContent = String(clases.length);
-  $<HTMLElement>('[data-cifra="media"]').textContent = `${clases.length - clasesSinMedia(curso)} de ${clases.length}`;
+  $<HTMLElement>('[data-cifra="media"]').textContent = tc('deTotal', { n: clases.length - clasesSinMedia(curso), total: clases.length });
   pintarAvisoMedia();
 }
 
@@ -550,7 +567,7 @@ listaModulos.addEventListener('click', (e) => {
     marcarSucio();
     pintarModulos();
     inClaseTitulo.focus();
-    anunciar(`Clase ${curso.modulos.indexOf(modulo) + 1}.${modulo.clases.length} agregada.`);
+    anunciar(tc('claseAgregada', { codigo: `${curso.modulos.indexOf(modulo) + 1}.${modulo.clases.length}` }));
   }
 });
 
@@ -562,7 +579,7 @@ $<HTMLButtonElement>('[data-agregar-modulo]').addEventListener('click', () => {
   marcarSucio();
   pintarModulos();
   inModuloTitulo.focus();
-  anunciar(`Módulo ${curso.modulos.length} agregado con una clase.`);
+  anunciar(tc('moduloAgregado', { n: curso.modulos.length }));
 });
 
 function moverEn<T>(lista: T[], desde: number, hasta: number): void {
@@ -576,7 +593,7 @@ function mover(tipo: 'modulo' | 'clase', id: string, hasta: number): void {
     hasta = Math.max(0, Math.min(curso.modulos.length - 1, hasta));
     if (desde < 0 || desde === hasta) return;
     moverEn(curso.modulos, desde, hasta);
-    anuncioMover(`Módulo movido a la posición ${hasta + 1} de ${curso.modulos.length}.`);
+    anuncioMover(tc('moduloMovido', { n: hasta + 1, total: curso.modulos.length }));
   } else {
     const encontrada = buscarClase(id);
     if (!encontrada) return;
@@ -584,7 +601,7 @@ function mover(tipo: 'modulo' | 'clase', id: string, hasta: number): void {
     hasta = Math.max(0, Math.min(modulo.clases.length - 1, hasta));
     if (j === hasta) return;
     moverEn(modulo.clases, j, hasta);
-    anuncioMover(`Clase movida a la posición ${hasta + 1} de ${modulo.clases.length}.`);
+    anuncioMover(tc('claseMovida', { n: hasta + 1, total: modulo.clases.length }));
   }
   marcarSucio();
   pintarModulos();
@@ -630,7 +647,7 @@ listaModulos.addEventListener('drop', (e) => {
   arrastre = null;
   if (!li) return pintarModulos();
   if (datos.tipo === 'clase' && buscarClase(li.dataset.id!)?.modulo !== buscarClase(datos.id)?.modulo) {
-    anunciar('Las clases se ordenan dentro de su módulo.');
+    anunciar(tc('clasesDentro'));
     return pintarModulos();
   }
   mover(datos.tipo, datos.id, posicion(datos.tipo, li.dataset.id!));
@@ -659,14 +676,14 @@ function ofrecerDeshacer(texto: string, accion: () => void): void {
     avisoDeshacer.hidden = true;
     deshacerAccion = null;
   }, 10000);
-  anunciar(`${texto} Puedes deshacerlo durante 10 segundos.`);
+  anunciar(tc('deshacerAnuncio', { texto }));
 }
 
 $<HTMLButtonElement>('[data-deshacer-boton]').addEventListener('click', () => {
   deshacerAccion?.();
   deshacerAccion = null;
   avisoDeshacer.hidden = true;
-  anunciar('Listo, se deshizo el cambio.');
+  anunciar(tc('deshecho'));
 });
 
 $<HTMLButtonElement>('[data-quitar-clase]').addEventListener('click', () => {
@@ -678,7 +695,7 @@ $<HTMLButtonElement>('[data-quitar-clase]').addEventListener('click', () => {
   marcarSucio();
   pintarModulos();
   listaModulos.querySelector<HTMLElement>(`[data-alternar-modulo="${modulo.id}"]`)?.focus();
-  ofrecerDeshacer(`Quitaste la clase “${clase.titulo.trim() || 'sin título'}”.`, () => {
+  ofrecerDeshacer(tc('claseQuitada', { titulo: clase.titulo.trim() || tc('sinTituloCorto') }), () => {
     modulo.clases.splice(j, 0, clase);
     moduloAbierto = modulo.id;
     claseAbierta = clase.id;
@@ -694,7 +711,7 @@ $<HTMLButtonElement>('[data-quitar-modulo]').addEventListener('click', () => {
   claseAbierta = null;
   marcarSucio();
   pintarModulos();
-  ofrecerDeshacer(`Quitaste el módulo ${i + 1} con ${modulo.clases.length} ${modulo.clases.length === 1 ? 'clase' : 'clases'}.`, () => {
+  ofrecerDeshacer(tc('moduloQuitado', { n: i + 1, clases: cuenta(modulo.clases.length, 'claseUna', 'clasesVarias') }), () => {
     curso.modulos.splice(i, 0, modulo);
     moduloAbierto = modulo.id;
     pintarModulos();
@@ -714,7 +731,11 @@ const radiosCorrecta = $$<HTMLInputElement>('[data-correcta]');
 function pintarReglas(): void {
   const ev = curso.evaluacion;
   $<HTMLElement>('[data-reglas-texto]').textContent =
-    `Nota mínima ${ev.notaMinima || '—'} de 20 · ${ev.intentos || '—'} ${ev.intentos === '1' ? 'intento' : 'intentos'} · ${ev.tiempoMin || '—'} minutos`;
+    tc('reglasTexto', {
+      nota: ev.notaMinima || '—',
+      intentos: tc(ev.intentos === '1' ? 'intentoUno' : 'intentosVarios', { n: ev.intentos || '—' }),
+      tiempo: ev.tiempoMin || '—',
+    });
   const sugerido =
     ev.notaMinima === EVALUACION_SUGERIDA.notaMinima &&
     ev.intentos === EVALUACION_SUGERIDA.intentos &&
@@ -722,7 +743,7 @@ function pintarReglas(): void {
   $<HTMLElement>('[data-reglas-sugerido]').hidden = !sugerido;
   camposReglas.hidden = !reglasAbiertas;
   btnCambiarReglas.setAttribute('aria-expanded', String(reglasAbiertas));
-  btnCambiarReglas.textContent = reglasAbiertas ? 'Listo' : 'Cambiar';
+  btnCambiarReglas.textContent = reglasAbiertas ? tc('listo') : tc('cambiar');
 }
 
 btnCambiarReglas.addEventListener('click', () => {
@@ -771,7 +792,7 @@ function estadoPregunta(p: PreguntaBorrador): 'editando' | 'lista' | 'sin-escrib
   if (!p.enunciado.trim() && p.opciones.every((o) => !o.trim())) return 'sin-escribir';
   return 'incompleta';
 }
-const TEXTO_PREGUNTA = { editando: 'Editando', lista: 'Lista', 'sin-escribir': 'Sin escribir', incompleta: 'Incompleta' };
+const TEXTO_PREGUNTA = { editando: tc('editando'), lista: tc('preguntaLista'), 'sin-escribir': tc('preguntaSinEscribir'), incompleta: tc('preguntaIncompleta') };
 
 function pintarPreguntas(): void {
   almacen.append(editorPregunta);
@@ -786,14 +807,14 @@ function pintarPreguntas(): void {
     boton.dataset.alternarPregunta = p.id;
     if (abierta) {
       li.dataset.abierto = '';
-      boton.append(textosAlternar(`Pregunta ${i + 1} de ${total}`), plantilla('badge-editando'), plantilla('icono-chevron'));
+      boton.append(textosAlternar(tc('preguntaDe', { n: i + 1, total })), plantilla('badge-editando'), plantilla('icono-chevron'));
     } else {
       const estado = estadoPregunta(p);
       const conError = intentado.has(3) && estado !== 'lista';
-      const titulo = p.enunciado.trim() ? `Pregunta ${i + 1}: ${p.enunciado.trim()}` : `Pregunta ${i + 1}`;
+      const titulo = p.enunciado.trim() ? `${tc('pregunta', { n: i + 1 })}: ${p.enunciado.trim()}` : tc('pregunta', { n: i + 1 });
       const sub = conError
-        ? { texto: 'Revisa esta pregunta: le faltan datos', error: true }
-        : { texto: `Opción múltiple · ${TEXTO_PREGUNTA[estado].toLowerCase()}`, error: false };
+        ? { texto: tc('preguntaRevisar'), error: true }
+        : { texto: tc('opcionMultiple', { estado: TEXTO_PREGUNTA[estado].toLowerCase() }), error: false };
       boton.append(textosAlternar(titulo, sub), plantilla('icono-chevron'));
     }
     boton.querySelector('svg:last-child')?.classList.add('alternar__flecha');
@@ -847,7 +868,7 @@ function pintarListaLateral(): void {
       const cuadro = crear('span', 'cuadro', String(i + 1));
       cuadro.setAttribute('aria-hidden', 'true');
       b.append(cuadro, crear('span', '', TEXTO_PREGUNTA[estado]));
-      b.setAttribute('aria-label', `Pregunta ${i + 1}: ${TEXTO_PREGUNTA[estado]}`);
+      b.setAttribute('aria-label', `${tc('pregunta', { n: i + 1 })}: ${TEXTO_PREGUNTA[estado]}`);
       li.append(b);
       return li;
     }),
@@ -883,7 +904,7 @@ $<HTMLButtonElement>('[data-agregar-pregunta]').addEventListener('click', () => 
   marcarSucio();
   abrirPregunta(p.id, false);
   inEnunciado.focus();
-  anunciar(`Pregunta ${curso.evaluacion.preguntas.length} agregada.`);
+  anunciar(tc('preguntaAgregada', { n: curso.evaluacion.preguntas.length }));
 });
 
 $<HTMLButtonElement>('[data-quitar-pregunta]').addEventListener('click', () => {
@@ -893,7 +914,7 @@ $<HTMLButtonElement>('[data-quitar-pregunta]').addEventListener('click', () => {
   curso.evaluacion.preguntas.splice(i, 1);
   marcarSucio();
   abrirPregunta(null);
-  ofrecerDeshacer(`Quitaste la pregunta ${i + 1}.`, () => {
+  ofrecerDeshacer(tc('preguntaQuitada', { n: i + 1 }), () => {
     curso.evaluacion.preguntas.splice(i, 0, pregunta);
     abrirPregunta(pregunta.id);
   });
@@ -955,8 +976,10 @@ function pintarPaso4(): void {
   pintarSugeridos();
 
   const filas = $$<HTMLElement>('[data-resumen]');
-  const categoria = CATEGORIAS.find((c) => c.id === curso.categoria)?.texto ?? 'Sin categoría';
-  const nivel = NIVELES.find((n) => n.id === curso.nivel)?.texto ?? '';
+  // Nombres ya traducidos por el servidor (etiqueta de la categoría y opción del nivel).
+  const radio = radiosCategoria.find((r) => r.value === curso.categoria);
+  const categoria = radio?.closest('label')?.querySelector('[data-categoria-nombre]')?.textContent?.trim() || tc('sinCategoria');
+  const nivel = [...inNivel.options].find((o) => o.value === curso.nivel)?.textContent?.trim() ?? '';
   const ok1 = Object.keys(erroresDatosGenerales(curso)).length === 0;
   const ok2 = Object.keys(erroresContenido(curso)).length === 0;
   const ok3 = Object.keys(erroresEvaluacion(curso)).length === 0;
@@ -964,15 +987,20 @@ function pintarPaso4(): void {
   const sinMedia = clasesSinMedia(curso);
   const ev = curso.evaluacion;
 
+  const faltan = tc('faltanDatos');
   const textos = [
-    ok1 ? `${categoria} · ${nivel} · ${curso.horas} horas` : 'Faltan datos en este paso. Pulsa Editar para completarlos.',
+    ok1 ? tc('resumen1', { categoria, nivel, horas: curso.horas }) : faltan,
     ok2
-      ? `${curso.modulos.length} ${curso.modulos.length === 1 ? 'módulo' : 'módulos'} y ${clases} ${clases === 1 ? 'clase' : 'clases'}` +
-        (sinMedia ? ` · ${sinMedia} sin enlace de YouTube` : ' con video')
-      : 'Faltan datos en este paso. Pulsa Editar para completarlos.',
+      ? tc('resumen2', { modulos: cuenta(curso.modulos.length, 'moduloUno', 'modulosVarios'), clases: cuenta(clases, 'claseUna', 'clasesVarias') }) +
+        (sinMedia ? tc('resumen2Sin', { n: sinMedia }) : tc('resumen2Con'))
+      : faltan,
     ok3
-      ? `${ev.preguntas.length} ${ev.preguntas.length === 1 ? 'pregunta' : 'preguntas'} · nota mínima ${ev.notaMinima} · ${ev.intentos} intentos`
-      : 'Faltan datos en este paso. Pulsa Editar para completarlos.',
+      ? tc('resumen3', {
+          preguntas: cuenta(ev.preguntas.length, 'preguntaUna', 'preguntasVarias'),
+          nota: ev.notaMinima,
+          intentos: tc(ev.intentos === '1' ? 'intentoUno' : 'intentosVarios', { n: ev.intentos }),
+        })
+      : faltan,
   ];
   const oks = [ok1, ok2 && sinMedia === 0, ok3];
   filas.forEach((fila, i) => {
@@ -1079,19 +1107,19 @@ function pintarStepper(): void {
     if (n === paso && !publicado) boton.setAttribute('aria-current', 'step');
     else boton.removeAttribute('aria-current');
     li.querySelector('[data-estado-texto]')!.textContent =
-      li.dataset.estado === 'completado' ? 'Completado' : li.dataset.estado === 'actual' ? 'En curso' : 'Pendiente';
+      li.dataset.estado === 'completado' ? tc('estadoCompletado') : li.dataset.estado === 'actual' ? tc('estadoActual') : tc('estadoPendiente');
   });
-  stepper[0].parentElement!.setAttribute('aria-label', `Progreso: paso ${paso} de 4`);
+  stepper[0].parentElement!.setAttribute('aria-label', tc('progreso', { n: paso }));
 }
 
 function pintarPie(): void {
   btnCancelar.hidden = paso !== 1;
   btnAnterior.hidden = paso === 1;
-  piePaso.textContent = `Paso ${paso} de 4`;
+  piePaso.textContent = tc('pasoDe', { n: paso });
   btnSiguiente.hidden = paso === 4;
   btnPublicar.hidden = paso !== 4;
-  if (paso < 4) $<HTMLElement>('[data-siguiente-texto]').textContent = `Siguiente: ${NOMBRES_PASO[paso]}`;
-  miga.textContent = `Crear curso · ${NOMBRES_PASO[paso - 1]}`;
+  if (paso < 4) $<HTMLElement>('[data-siguiente-texto]').textContent = tc('siguientePaso', { paso: NOMBRES_PASO[paso] });
+  miga.textContent = tc('miga', { paso: NOMBRES_PASO[paso - 1] });
   const [titulo, texto] = AYUDA_PASO[paso - 1];
   $<HTMLElement>('[data-ayuda-titulo]').textContent = titulo;
   $<HTMLElement>('[data-ayuda-texto]').textContent = texto;
@@ -1134,7 +1162,7 @@ function irA(n: number, enfocar = true): void {
     const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     $<HTMLElement>('.crear__stepper').scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
   }
-  anunciar(`Paso ${n} de 4: ${NOMBRES_PASO[n - 1]}.`);
+  anunciar(tc('pasoAnuncio', { n, paso: NOMBRES_PASO[n - 1] }));
 }
 
 btnSiguiente.addEventListener('click', () => {
@@ -1144,7 +1172,7 @@ btnSiguiente.addEventListener('click', () => {
     const foco = mostrarErroresDelPaso(paso, errores);
     const n = Object.keys(errores).length;
     // Modo "toque": sacudida + aviso assertive, sin earcon (el toque ya se sintió al presionar).
-    retroalimentar(btnSiguiente, 'error', `Antes de seguir revisa ${n === 1 ? '1 dato' : `${n} datos`} marcados en rojo.`);
+    retroalimentar(btnSiguiente, 'error', tc(n === 1 ? 'revisaDatoUno' : 'revisaDatosVarios', { n }));
     foco?.focus();
     return;
   }
@@ -1168,7 +1196,7 @@ interface Guardado {
 }
 
 function horaCorta(fecha: Date): string {
-  return new Intl.DateTimeFormat('es-PE', { hour: '2-digit', minute: '2-digit' }).format(fecha);
+  return new Intl.DateTimeFormat(LOCALE[IDIOMA], { hour: 'numeric', minute: '2-digit' }).format(fecha);
 }
 
 btnGuardar.addEventListener('click', async () => {
@@ -1184,8 +1212,8 @@ btnGuardar.addEventListener('click', async () => {
   }
   await completarCarga(inicio);
   if (!ok) {
-    retroalimentar(btnGuardar, 'error', 'No se pudo guardar el borrador en este navegador. Revisa que no esté en modo privado.');
-    badgeBorrador.querySelector('[data-badge-texto]')!.textContent = 'No se pudo guardar';
+    retroalimentar(btnGuardar, 'error', tc('noGuardoBorrador'));
+    badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('noSeGuardo');
     return;
   }
   sucio = false;
@@ -1193,7 +1221,7 @@ btnGuardar.addEventListener('click', async () => {
   retroalimentar(btnGuardar, 'exito');
   badgeBorrador.classList.remove('badge--neutro');
   badgeBorrador.classList.add('badge--verde');
-  badgeBorrador.querySelector('[data-badge-texto]')!.textContent = `Borrador guardado · ${horaCorta(new Date())}`;
+  badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('borradorGuardado', { hora: horaCorta(new Date()) });
   await esperar(1400);
   ponerEstado(btnGuardar, 'normal');
 });
@@ -1221,14 +1249,14 @@ function aplicarBorrador(datos: Guardado): void {
 
 function iniciarAvisoBorrador(datos: Guardado): void {
   const fecha = new Date(datos.guardadoEn);
-  const cuando = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(fecha);
+  const cuando = new Intl.DateTimeFormat(LOCALE[IDIOMA], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(fecha);
   const texto = $<HTMLElement>('[data-aviso-borrador-texto]');
   const accion = $<HTMLButtonElement>('[data-aviso-borrador-accion]');
-  texto.textContent = `Recuperamos tu borrador guardado el ${cuando.replace(/\.$/, '')}.`; // "p. m." ya termina en punto
-  accion.textContent = 'Empezar de cero';
+  texto.textContent = tc('recuperado', { cuando: cuando.replace(/\.$/, '') }); // "p. m." ya termina en punto
+  accion.textContent = tc('empezarCero');
   avisoBorrador.hidden = false;
   badgeBorrador.classList.replace('badge--neutro', 'badge--verde');
-  badgeBorrador.querySelector('[data-badge-texto]')!.textContent = `Borrador guardado · ${horaCorta(fecha)}`;
+  badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('borradorGuardado', { hora: horaCorta(fecha) });
 
   accion.onclick = () => {
     // Empezar de cero se puede deshacer: el borrador se borra recién al guardar otro.
@@ -1248,7 +1276,7 @@ function iniciarAvisoBorrador(datos: Guardado): void {
     } catch {
       /* nada */
     }
-    ofrecerDeshacer('Empezaste un curso nuevo y se descartó el borrador.', () => {
+    ofrecerDeshacer(tc('descartado'), () => {
       try {
         localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(anterior));
       } catch {
@@ -1268,7 +1296,7 @@ const btnDescartar = $<HTMLButtonElement>('[data-descartar]');
 
 async function salirCancelando(): Promise<void> {
   sucio = false; // ya se confirmó: el aviso del navegador no vuelve a preguntar
-  retroalimentar(null, 'cancelacion', 'Creación del curso cancelada. Volviendo a Cursos.');
+  retroalimentar(null, 'cancelacion', tc('cancelado'));
   await esperar(450); // se alcanza a oír el soplido completo (~320 ms)
   window.location.assign(btnCancelar.href);
 }
@@ -1299,14 +1327,13 @@ window.addEventListener('beforeunload', (e) => {
 // solo al volver la red: espera a "Reintentar lo pendiente" o a este botón. El borrador sigue en localStorage.
 // Este aviso queda para cuando el servidor no responde (o la sesión terminó).
 function mostrarAvisoRed(): void {
-  $<HTMLElement>('[data-aviso-red-titulo]').textContent = 'No pudimos publicar el curso';
-  $<HTMLElement>('[data-aviso-red-detalle]').textContent =
-    'El servicio no respondió. Tu trabajo sigue aquí; inténtalo en unos segundos.';
+  $<HTMLElement>('[data-aviso-red-titulo]').textContent = tc('redTitulo');
+  $<HTMLElement>('[data-aviso-red-detalle]').textContent = tc('redDetalle');
   avisoRed.hidden = false;
   avisoRed.classList.remove('anima-aparecer');
   void avisoRed.offsetWidth;
   avisoRed.classList.add('anima-aparecer');
-  anunciar('El curso no se publicó. Pulsa Reintentar.');
+  anunciar(tc('redAnuncio'));
 }
 
 async function publicar(): Promise<void> {
@@ -1317,7 +1344,7 @@ async function publicar(): Promise<void> {
     if (Object.keys(erroresDelPaso(n)).length) {
       intentado.add(n);
       pintarPaso4();
-      retroalimentar(btnPublicar, 'error', `Falta completar el paso ${n}: ${NOMBRES_PASO[n - 1]}. Pulsa Editar en esa sección.`);
+      retroalimentar(btnPublicar, 'error', tc('faltaPaso', { n, paso: NOMBRES_PASO[n - 1] }));
       $<HTMLElement>(`[data-editar="${n}"]`).focus();
       return;
     }
@@ -1335,7 +1362,7 @@ async function publicar(): Promise<void> {
   avisoRed.hidden = true;
   errorMedia.hidden = true;
   procesar(btnPublicar);
-  anunciar('Publicando el curso…');
+  anunciar(tc('publicandoAnuncio'));
   const inicio = performance.now();
   try {
     const { respuesta, datos } = await pedirJSON<{ titulo?: string; errores?: Errores }>('/api/admin/cursos', {
@@ -1347,7 +1374,7 @@ async function publicar(): Promise<void> {
     if (respuesta.status === 401 || respuesta.status === 403) {
       retroalimentar(btnPublicar, 'error', ''); // el aviso se anuncia aparte
       mostrarAvisoRed();
-      $<HTMLElement>('[data-aviso-red-detalle]').textContent = 'Tu sesión terminó. Guarda el borrador e inicia sesión otra vez.';
+      $<HTMLElement>('[data-aviso-red-detalle]').textContent = tc('redSesion');
       return;
     }
     if (respuesta.status === 422 && datos.errores) {
@@ -1375,13 +1402,13 @@ async function publicar(): Promise<void> {
       /* nada */
     }
     await esperar(800);
-    const fecha = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    const fecha = new Intl.DateTimeFormat(LOCALE[IDIOMA], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
       new Date(`${curso.fechaPublicacion}T00:00:00Z`),
     );
     $<HTMLElement>('[data-publicado-texto]').textContent =
       curso.fechaPublicacion === HOY
-        ? `“${datos.titulo ?? curso.titulo}” ya está en el catálogo. Los estudiantes pueden inscribirse desde hoy.`
-        : `“${datos.titulo ?? curso.titulo}” aparecerá en el catálogo el ${fecha}.`;
+        ? tc('publicadoHoy', { titulo: datos.titulo ?? curso.titulo })
+        : tc('publicadoFecha', { titulo: datos.titulo ?? curso.titulo, fecha });
     secciones.forEach((s) => (s.hidden = true));
     avisoBorrador.hidden = true;
     avisoDeshacer.hidden = true;
@@ -1390,13 +1417,13 @@ async function publicar(): Promise<void> {
     exito.hidden = false;
     exito.classList.add('anima-aparecer');
     badgeBorrador.classList.replace('badge--neutro', 'badge--verde');
-    badgeBorrador.querySelector('[data-badge-texto]')!.textContent = 'Publicado';
+    badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('publicadoBadge');
     pintarStepper();
     $<HTMLElement>('#publicado-titulo').focus();
   } catch (e) {
     await completarCarga(inicio);
     if ((e as Error).message === 'sin-conexion') {
-      accionSinRed(btnPublicar, { id: 'publicar-curso', texto: 'Publicar el curso', reintentar: () => void publicar() });
+      accionSinRed(btnPublicar, { id: 'publicar-curso', texto: tc('pendientePublicar'), reintentar: () => void publicar() });
     } else {
       retroalimentar(btnPublicar, 'error', ''); // mostrarAvisoRed anuncia qué pasó
       mostrarAvisoRed();

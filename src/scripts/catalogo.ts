@@ -13,8 +13,9 @@ import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { normalizarBusqueda } from '../lib/validacion';
-import { formatearFechaHora, formatearPrecio, t, type Idioma, type Variables } from '../i18n';
+import { formatearFechaHora, formatearPrecio, type Idioma, type Variables } from '../i18n';
 import { EVENTO_IDIOMA, idiomaActual, tr } from './idioma';
+import { idiomaUI } from './textos';
 
 interface CursoResumen {
   slug: string;
@@ -22,6 +23,7 @@ interface CursoResumen {
   resumen: string;
   /** Act. 17: título y resumen en quechua (null en los cursos del administrador). */
   qu: { titulo: string | null; resumen: string | null } | null;
+  en: { titulo: string | null; resumen: string | null } | null;
   categoria: string;
   nivel: 'basico' | 'intermedio' | 'avanzado';
   horas: number;
@@ -59,10 +61,13 @@ function iniciar(raiz: HTMLElement): void {
   const botonesNivel = $$<HTMLButtonElement>('[data-nivel]', raiz);
   const avanceError = raiz.querySelector<HTMLElement>('[data-avance-error]');
 
-  // ─── Idioma (Act. 17) ─────────────────────────────────────────────
+  // ─── Idioma ───────────────────────────────────────────────────────
+  // idioma       → el de la interfaz (en la portada cambia en vivo con el selector)
+  // idiomaCursos → el elegido: título y resumen de los cursos en quechua o inglés si la base los tiene
   const traducido = raiz.dataset.i18nCatalogo !== undefined;
-  let idioma: Idioma = traducido ? idiomaActual() : 'es';
-  const tx = (clave: string, variables?: Variables) => (traducido ? tr(idioma, clave, variables) : t('es', clave, variables));
+  let idioma: Idioma = traducido ? idiomaActual() : idiomaUI();
+  let idiomaCursos: Idioma = idiomaActual();
+  const tx = (clave: string, variables?: Variables) => tr(idioma, clave, variables);
 
   // ─── Filtros (desde la URL) ───────────────────────────────────────
   const url = new URL(window.location.href);
@@ -114,12 +119,12 @@ function iniciar(raiz: HTMLElement): void {
     portada.style.setProperty('--portada', c.color);
     $<HTMLElement>('[data-portada-icono]', t).append(plantilla(`icono-${c.icono}`, raiz));
     if (c.etiqueta) $<HTMLElement>('[data-portada-etiqueta]', t).append(plantilla(`etiqueta-${c.etiqueta}`, raiz));
-    // Título y resumen en quechua (lang="qu") si el curso los tiene; si falta alguno, el original con lang="es".
-    for (const [selector, es, qu] of [['[data-titulo]', c.titulo, c.qu?.titulo], ['[data-resumen]', c.resumen, c.qu?.resumen]] as const) {
+    // Título y resumen en el idioma elegido (lang="qu" / "en") si el curso los tiene; si falta alguno, el original con lang="es".
+    const traduccion = idiomaCursos === 'qu' ? c.qu : idiomaCursos === 'en' ? c.en : null;
+    for (const [selector, es, otro] of [['[data-titulo]', c.titulo, traduccion?.titulo], ['[data-resumen]', c.resumen, traduccion?.resumen]] as const) {
       const el = $<HTMLElement>(selector, t);
-      const enQuechua = idioma === 'qu' && !!qu;
-      el.textContent = enQuechua ? qu! : es;
-      el.lang = enQuechua ? 'qu' : 'es';
+      el.textContent = otro || es;
+      el.lang = otro ? idiomaCursos : 'es';
     }
     $<HTMLElement>('[data-clases]', t).textContent = tx('catalogo.clases', { n: c.clases });
     $<HTMLElement>('[data-horas]', t).textContent = tx('catalogo.horas', { n: c.horas });
@@ -280,6 +285,7 @@ function iniciar(raiz: HTMLElement): void {
   if (traducido) {
     document.addEventListener(EVENTO_IDIOMA, (e) => {
       idioma = (e as CustomEvent<Idioma>).detail;
+      idiomaCursos = idioma;
       anuncio.textContent = ''; // el último aviso ("6 cursos") quedaría en el idioma anterior
       if (cargado) pintar(false);
     });

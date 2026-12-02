@@ -18,6 +18,7 @@ import { json, leerCuerpo, simulacionDe } from '../../../lib/respuestas';
 import { formatearFecha } from '../../../i18n';
 import { extraerIdYoutube } from '../../../lib/youtube';
 import { soloAdmin } from './_admin';
+import { t } from '../../../i18n';
 
 const txt = (v: unknown, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : '');
 const archivo = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : null);
@@ -79,10 +80,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (usuario.rol !== 'admin') return json({ error: 'sin-permiso' }, 403);
 
   const cuerpo = await leerCuerpo(request);
-  if (!cuerpo) return json({ error: 'validacion', errores: { curso: 'La solicitud no es válida.' } }, 400);
+  if (!cuerpo) return json({ error: 'validacion', errores: { curso: t(locals.idiomaUI, 'comun.solicitudInvalida') } }, 400);
 
   const b = leerBorrador(cuerpo.curso);
-  const errores = todosLosErrores(b, hoyEnLima(), await listarInstructores());
+  const errores = todosLosErrores(b, hoyEnLima(), await listarInstructores(), locals.idiomaUI);
   if (Object.keys(errores).length) return json({ error: 'validacion', errores }, 422);
 
   const curso: CursoNuevo = {
@@ -130,7 +131,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   return json({
     cursos: cursos.map((c) => ({
       ...c,
-      publicacion: c.fechaPublicacion ? formatearFecha(`${c.fechaPublicacion}T12:00:00-05:00`) : null,
+      publicacion: c.fechaPublicacion ? formatearFecha(`${c.fechaPublicacion}T12:00:00-05:00`, locals.idiomaUI) : null,
     })),
   });
 };

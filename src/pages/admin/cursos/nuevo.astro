@@ -16,9 +16,12 @@ import Icono, { type NombreIcono } from '../../../components/Icono.astro';
 import { listarInstructores, ultimoInstructor } from '../../../lib/repositorio';
 import { CATEGORIAS, NIVELES, LIMITES, hoyEnLima, type CategoriaId } from '../../../lib/validacion-curso';
 import { textosAdmin } from '../_textos';
+import { traductor } from '../../../i18n';
 
-// Act. 23: los mensajes de excepción de este flujo salen de i18n (rama admin.crear).
-const { textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estres);
+// Todos los textos de este flujo salen de i18n (rama admin.crear; categorías y niveles, los del catálogo).
+const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const tc = (clave: string, variables?: Record<string, string | number>) => ta(`crear.${clave}`, variables);
 
 const instructores = await listarInstructores();
 const sugeridoInstructor = await ultimoInstructor();
@@ -30,19 +33,19 @@ const ICONOS_CATEGORIA: Record<CategoriaId, NombreIcono> = {
   negocios: 'grafico',
   'habilidades-blandas': 'chat',
 };
-const PASOS = ['Datos generales', 'Contenido', 'Evaluación', 'Revisar y publicar'];
+const PASOS = [tc('paso1'), tc('paso2'), tc('paso3'), tc('paso4')];
 // El video de cada clase es un enlace de YouTube (se guarda su ID de 11 caracteres; los subtítulos los da YouTube).
-const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: 'Subir documento', accept: '.pdf,.docx,.pptx' }];
+const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('documentoSubir'), accept: '.pdf,.docx,.pptx' }];
 ---
 
-<Admin titulo="Crear curso" activo="cursos">
-  <Topbar titulo="Crear curso">
-    <nav slot="migas" class="migas" aria-label="Ruta">
-      <a href="/admin/cursos">Cursos</a>
+<Admin titulo={tc('titulo')} activo="cursos">
+  <Topbar titulo={tc('titulo')}>
+    <nav slot="migas" class="migas" aria-label={ta('comun.migas')}>
+      <a href="/admin/cursos">{tc('cursos')}</a>
       <Icono nombre="chevron" tamano={16} class="migas__flecha" />
-      <span aria-current="page" data-miga>Crear curso · Datos generales</span>
+      <span aria-current="page" data-miga>{tc('miga', { paso: PASOS[0] })}</span>
     </nav>
-    <Badge slot="acciones" tono="neutro" icono="guardar" data-estado-borrador>Borrador sin guardar</Badge>
+    <Badge slot="acciones" tono="neutro" icono="guardar" data-estado-borrador>{tc('borradorSinGuardar')}</Badge>
   </Topbar>
 
   <Tarjeta como="div" class="crear__stepper">
@@ -67,47 +70,47 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
         <!-- ═══ Paso 1 · Datos generales ═══ -->
         <section class="paso" data-paso="1" aria-labelledby="paso-1-titulo">
           <div class="paso__encabezado">
-            <p class="ceja">Paso 1 de 4</p>
-            <h2 class="h2" id="paso-1-titulo" tabindex="-1">Datos generales</h2>
-            <p class="secundario">Lo que verá el estudiante en el catálogo.</p>
+            <p class="ceja">{tc('pasoDe', { n: 1 })}</p>
+            <h2 class="h2" id="paso-1-titulo" tabindex="-1">{PASOS[0]}</h2>
+            <p class="secundario">{tc('p1Sub')}</p>
           </div>
 
-          <Campo id="titulo" etiqueta="Título del curso" maxlength={LIMITES.titulo} placeholder="Ej.: Diseño de interfaces con Figma" data-ruta="titulo" />
+          <Campo id="titulo" etiqueta={tc('tituloCurso')} maxlength={LIMITES.titulo} placeholder={tc('tituloCursoEj')} data-ruta="titulo" />
 
-          <Campo id="descripcion" como="textarea" rows={3} etiqueta="Descripción" maxlength={LIMITES.descripcion} placeholder="En una o dos frases: qué aprenderá el estudiante." data-ruta="descripcion">
+          <Campo id="descripcion" como="textarea" rows={3} etiqueta={tc('descripcion')} maxlength={LIMITES.descripcion} placeholder={tc('descripcionEj')} data-ruta="descripcion">
             <span slot="extra" class="nota terciario" data-contador>0 / {LIMITES.descripcion}</span>
           </Campo>
 
           <fieldset class="grupo" data-campo aria-describedby="categoria-ayuda categoria-error">
-            <legend class="grupo__etiqueta">Categoría</legend>
+            <legend class="grupo__etiqueta">{tc('categoria')}</legend>
             <div class="categorias">
               {
                 CATEGORIAS.map((c) => (
                   <label class="categoria">
                     <input type="radio" name="categoria" value={c.id} class="solo-lector" data-ruta="categoria" />
                     <Icono nombre={ICONOS_CATEGORIA[c.id]} tamano={24} />
-                    <span>{c.texto}</span>
+                    <span data-categoria-nombre>{t(`catalogo.categorias.${c.id}`)}</span>
                   </label>
                 ))
               }
             </div>
-            <p class="ayuda" id="categoria-ayuda">4 categorías principales; los temas se buscan después escribiendo.</p>
+            <p class="ayuda" id="categoria-ayuda">{tc('categoriaAyuda')}</p>
             <p class="error-grupo" id="categoria-error" aria-live="polite"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
           </fieldset>
 
           <div class="fila fila--2">
-            <Campo como="select" id="nivel" etiqueta="Nivel" data-ruta="nivel">
-              {NIVELES.map((n) => <option value={n.id}>{n.texto}</option>)}
+            <Campo como="select" id="nivel" etiqueta={tc('nivel')} data-ruta="nivel">
+              {NIVELES.map((n) => <option value={n.id}>{t(`catalogo.niveles.${n.id}`)}</option>)}
             </Campo>
-            <Campo id="horas" type="number" inputmode="numeric" min={LIMITES.horas[0]} max={LIMITES.horas[1]} etiqueta="Horas académicas" placeholder="Ej.: 24" ayuda="Aparecen en el certificado." data-ruta="horas" />
+            <Campo id="horas" type="number" inputmode="numeric" min={LIMITES.horas[0]} max={LIMITES.horas[1]} etiqueta={tc('horas')} placeholder={tc('horasEj')} ayuda={tc('horasAyuda')} data-ruta="horas" />
           </div>
 
           <div class="grupo" data-campo>
-            <span class="grupo__etiqueta" id="imagen-etiqueta">Imagen de portada</span>
+            <span class="grupo__etiqueta" id="imagen-etiqueta">{tc('imagen')}</span>
             <label class="subida subida--ancha" data-subida="imagen">
               <input type="file" id="imagen" class="solo-lector" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-labelledby="imagen-etiqueta imagen-texto" aria-describedby="imagen-error" data-archivo="imagen" data-ruta="imagen" />
               <Icono nombre="subir" />
-              <span id="imagen-texto" data-subida-texto>Subir imagen (JPG o PNG)</span>
+              <span id="imagen-texto" data-subida-texto>{tc('imagenSubir')}</span>
             </label>
             <p class="error-grupo" id="imagen-error" aria-live="polite"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
           </div>
@@ -116,9 +119,9 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
         <!-- ═══ Paso 2 · Contenido ═══ -->
         <section class="paso" data-paso="2" aria-labelledby="paso-2-titulo" hidden>
           <div class="paso__encabezado">
-            <p class="ceja">Paso 2 de 4</p>
-            <h2 class="h2" id="paso-2-titulo" tabindex="-1">Contenido</h2>
-            <p class="secundario">Ordena los módulos y sus clases. Abre solo la clase que estás editando.</p>
+            <p class="ceja">{tc('pasoDe', { n: 2 })}</p>
+            <h2 class="h2" id="paso-2-titulo" tabindex="-1">{PASOS[1]}</h2>
+            <p class="secundario">{tc('p2Sub')}</p>
           </div>
           <p class="error-grupo error-grupo--suelto" aria-live="polite" data-error-general="modulos"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
           <!-- Act. 23 · Aviso temprano (naranja, no bloquea "Siguiente"): clases sin video o subtítulos -->
@@ -129,11 +132,11 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
               <button type="button" class="enlace" data-ir-clase-sin-media></button>
             </div>
           </div>
-          <ol class="modulos" aria-label="Módulos del curso" data-modulos></ol>
+          <ol class="modulos" aria-label={tc('modulosLista')} data-modulos></ol>
           <div>
             <Boton variante="secundario" data-agregar-modulo>
               <Icono nombre="mas" tamano={18} />
-              Agregar módulo
+              {tc('agregarModulo')}
             </Boton>
           </div>
         </section>
@@ -141,35 +144,35 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
         <!-- ═══ Paso 3 · Evaluación ═══ -->
         <section class="paso" data-paso="3" aria-labelledby="paso-3-titulo" hidden>
           <div class="paso__encabezado">
-            <p class="ceja">Paso 3 de 4</p>
-            <h2 class="h2" id="paso-3-titulo" tabindex="-1">Evaluación</h2>
-            <p class="secundario">Configura cómo se aprueba y escribe las preguntas una por una.</p>
+            <p class="ceja">{tc('pasoDe', { n: 3 })}</p>
+            <h2 class="h2" id="paso-3-titulo" tabindex="-1">{PASOS[2]}</h2>
+            <p class="secundario">{tc('p3Sub')}</p>
           </div>
 
           <div class="region reglas" data-reglas>
             <div class="reglas__resumen">
               <div>
                 <p class="reglas__titulo">
-                  Reglas de aprobación
-                  <Badge tono="sugerido" data-reglas-sugerido>Sugerido</Badge>
+                  {tc('reglasTitulo')}
+                  <Badge tono="sugerido" data-reglas-sugerido>{tc('sugerido')}</Badge>
                 </p>
-                <p class="secundario" data-reglas-texto>Nota mínima 14 de 20 · 3 intentos · 30 minutos</p>
+                <p class="secundario" data-reglas-texto>{tc('reglasTexto', { nota: 14, intentos: tc('intentosVarios', { n: 3 }), tiempo: 30 })}</p>
               </div>
-              <button type="button" class="enlace" aria-expanded="false" aria-controls="reglas-campos" data-cambiar-reglas>Cambiar</button>
+              <button type="button" class="enlace" aria-expanded="false" aria-controls="reglas-campos" data-cambiar-reglas>{tc('cambiar')}</button>
             </div>
             <div class="fila fila--3" id="reglas-campos" data-reglas-campos hidden>
-              <Campo id="nota" type="number" inputmode="numeric" min={LIMITES.nota[0]} max={LIMITES.nota[1]} etiqueta="Nota mínima" ayuda="Sobre 20." sobreGris data-ruta="evaluacion.notaMinima" />
-              <Campo id="intentos" type="number" inputmode="numeric" min={LIMITES.intentos[0]} max={LIMITES.intentos[1]} etiqueta="Intentos permitidos" ayuda="Vale el mejor intento." sobreGris data-ruta="evaluacion.intentos" />
-              <Campo id="tiempo" type="number" inputmode="numeric" min={LIMITES.tiempo[0]} max={LIMITES.tiempo[1]} etiqueta="Tiempo límite (min)" ayuda="Por intento." sobreGris data-ruta="evaluacion.tiempoMin" />
+              <Campo id="nota" type="number" inputmode="numeric" min={LIMITES.nota[0]} max={LIMITES.nota[1]} etiqueta={tc('nota')} ayuda={tc('notaAyuda')} sobreGris data-ruta="evaluacion.notaMinima" />
+              <Campo id="intentos" type="number" inputmode="numeric" min={LIMITES.intentos[0]} max={LIMITES.intentos[1]} etiqueta={tc('intentos')} ayuda={tc('intentosAyuda')} sobreGris data-ruta="evaluacion.intentos" />
+              <Campo id="tiempo" type="number" inputmode="numeric" min={LIMITES.tiempo[0]} max={LIMITES.tiempo[1]} etiqueta={tc('tiempo')} ayuda={tc('tiempoAyuda')} sobreGris data-ruta="evaluacion.tiempoMin" />
             </div>
           </div>
 
           <p class="error-grupo error-grupo--suelto" aria-live="polite" data-error-general="evaluacion.preguntas"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
-          <ol class="preguntas" aria-label="Preguntas de la evaluación" data-preguntas></ol>
+          <ol class="preguntas" aria-label={tc('preguntasLista')} data-preguntas></ol>
           <div>
             <Boton variante="secundario" data-agregar-pregunta>
               <Icono nombre="mas" tamano={18} />
-              Agregar pregunta
+              {tc('agregarPregunta')}
             </Boton>
           </div>
         </section>
@@ -177,14 +180,14 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
         <!-- ═══ Paso 4 · Revisar y publicar ═══ -->
         <section class="paso" data-paso="4" aria-labelledby="paso-4-titulo" hidden>
           <div class="paso__encabezado">
-            <p class="ceja">Paso 4 de 4</p>
-            <h2 class="h2" id="paso-4-titulo" tabindex="-1">Revisar y publicar</h2>
-            <p class="secundario">Llenamos lo que ya sabemos. Solo confirma.</p>
+            <p class="ceja">{tc('pasoDe', { n: 4 })}</p>
+            <h2 class="h2" id="paso-4-titulo" tabindex="-1">{PASOS[3]}</h2>
+            <p class="secundario">{tc('p4Sub')}</p>
           </div>
 
-          <ul class="resumen" aria-label="Resumen del curso">
+          <ul class="resumen" aria-label={tc('resumenLista')}>
             {
-              ['Datos generales', 'Contenido', 'Evaluación'].map((titulo, i) => (
+              PASOS.slice(0, 3).map((titulo, i) => (
                 <li class="resumen__fila" data-resumen={i + 1} data-ok="true">
                   <span class="resumen__icono" aria-hidden="true">
                     <Icono nombre="check" tamano={20} class="resumen__check" />
@@ -194,22 +197,22 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
                     <p class="resumen__titulo">{titulo}</p>
                     <p class="secundario" data-resumen-texto></p>
                   </div>
-                  <button type="button" class="enlace resumen__editar" data-editar={i + 1} aria-label={`Editar ${titulo.toLowerCase()}`}>Editar</button>
+                  <button type="button" class="enlace resumen__editar" data-editar={i + 1} aria-label={tc('editarSeccion', { seccion: titulo.toLowerCase() })}>{tc('editar')}</button>
                 </li>
               ))
             }
           </ul>
 
           <div class="fila fila--3 sugeridos">
-            <Campo id="instructor" etiqueta="Instructor" list="lista-instructores" autocomplete="off" maxlength={LIMITES.instructor} ayuda="Escribe para buscar. Sugerimos tu último instructor." data-ruta="instructor">
-              <span slot="extra" data-sugerido="instructor"><Badge tono="sugerido">Sugerido</Badge></span>
+            <Campo id="instructor" etiqueta={tc('instructor')} list="lista-instructores" autocomplete="off" maxlength={LIMITES.instructor} ayuda={tc('instructorAyuda')} data-ruta="instructor">
+              <span slot="extra" data-sugerido="instructor"><Badge tono="sugerido">{tc('sugerido')}</Badge></span>
               <span slot="antes" class="avatar-mini" aria-hidden="true" data-avatar-instructor></span>
             </Campo>
-            <Campo id="requisitos" etiqueta="Requisitos previos" maxlength={LIMITES.requisitos} ayuda="El más usado en cursos de este nivel." data-ruta="requisitos">
-              <span slot="extra" data-sugerido="requisitos"><Badge tono="sugerido">Sugerido</Badge></span>
+            <Campo id="requisitos" etiqueta={tc('requisitos')} maxlength={LIMITES.requisitos} ayuda={tc('requisitosAyuda')} data-ruta="requisitos">
+              <span slot="extra" data-sugerido="requisitos"><Badge tono="sugerido">{tc('sugerido')}</Badge></span>
             </Campo>
-            <Campo id="fecha" type="date" min={hoy} etiqueta="Fecha de publicación" ayuda="Se llena con la fecha actual." data-ruta="fechaPublicacion">
-              <span slot="extra" data-sugerido="fechaPublicacion"><Badge tono="sugerido">Sugerido</Badge></span>
+            <Campo id="fecha" type="date" min={hoy} etiqueta={tc('fecha')} ayuda={tc('fechaAyuda')} data-ruta="fechaPublicacion">
+              <span slot="extra" data-sugerido="fechaPublicacion"><Badge tono="sugerido">{tc('sugerido')}</Badge></span>
             </Campo>
           </div>
           <datalist id="lista-instructores">
@@ -223,17 +226,17 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
           </div>
           <p class="aviso aviso--advertencia">
             <Icono nombre="alerta" />
-            <span>Al publicar, el curso aparecerá en el catálogo. Si después tiene inscritos, no se podrá eliminar, solo deshabilitar.</span>
+            <span>{tc('avisoPublicar')}</span>
           </p>
           <div class="aviso aviso--error aviso-red" data-aviso-red hidden>
             <Icono nombre="alerta" />
             <div class="aviso-red__texto">
-              <p class="aviso__titulo" data-aviso-red-titulo>No pudimos publicar el curso</p>
-              <p data-aviso-red-detalle>El servicio no respondió. Tu trabajo sigue aquí; inténtalo en unos segundos.</p>
+              <p class="aviso__titulo" data-aviso-red-titulo>{tc('redTitulo')}</p>
+              <p data-aviso-red-detalle>{tc('redDetalle')}</p>
             </div>
-            <Boton variante="secundario" data-reintentar textoCargando="Reintentando…">
+            <Boton variante="secundario" data-reintentar textoCargando={tc('reintentando')}>
               <Icono nombre="reintentar" tamano={18} />
-              Reintentar
+              {tc('reintentar')}
             </Boton>
           </div>
         </section>
@@ -241,58 +244,58 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
         <!-- ═══ Publicado (éxito) ═══ -->
         <section class="publicado" data-publicado hidden aria-labelledby="publicado-titulo">
           <span class="publicado__icono"><Icono nombre="check" tamano={32} /></span>
-          <h2 class="h2" id="publicado-titulo" tabindex="-1">Curso publicado</h2>
+          <h2 class="h2" id="publicado-titulo" tabindex="-1">{tc('publicadoTitulo')}</h2>
           <p class="secundario" data-publicado-texto></p>
-          <Boton variante="principal" href="/admin/cursos/nuevo" textoCargando="Abriendo…">
+          <Boton variante="principal" href="/admin/cursos/nuevo" textoCargando={ta('comun.abriendo')}>
             <Icono nombre="mas" tamano={18} />
-            Crear otro curso
+            {tc('crearOtro')}
           </Boton>
-          <a class="enlace" href="/admin/cursos">Ver la lista de cursos</a>
+          <a class="enlace" href="/admin/cursos">{tc('verLista')}</a>
         </section>
 
         <!-- Avisos con "Deshacer" (quitar clase, módulo, pregunta o borrador) -->
         <div class="aviso aviso--info deshacer" data-deshacer hidden>
           <Icono nombre="info" />
           <p data-deshacer-texto></p>
-          <button type="button" class="enlace" data-deshacer-boton>Deshacer</button>
+          <button type="button" class="enlace" data-deshacer-boton>{tc('deshacer')}</button>
         </div>
 
         <div class="pie" data-pie>
           <div class="pie__izq">
-            <a class="enlace pie__cancelar" href="/admin/cursos" data-cancelar>Cancelar</a>
+            <a class="enlace pie__cancelar" href="/admin/cursos" data-cancelar>{ta('comun.cancelar')}</a>
             <BotonMultimodal variante="secundario" modo="toque" data-anterior hidden>
               <Icono nombre="flecha-izq" tamano={18} />
-              Anterior
+              {tc('anterior')}
             </BotonMultimodal>
           </div>
-          <span class="pie__paso" data-pie-paso>Paso 1 de 4</span>
+          <span class="pie__paso" data-pie-paso>{tc('pasoDe', { n: 1 })}</span>
           <div class="pie__der">
             <BotonMultimodal
               variante="secundario"
-              textoCargando="Guardando…"
-              textoExito="Guardado"
+              textoCargando={tc('guardando')}
+              textoExito={tc('guardado')}
               modo="exito-suave"
-              anuncioExito="Borrador guardado en este dispositivo."
+              anuncioExito={tc('guardadoAnuncio')}
               data-guardar
             >
               <Icono nombre="guardar" tamano={18} />
-              Guardar borrador
+              {tc('guardarBorrador')}
             </BotonMultimodal>
             <BotonMultimodal variante="principal" modo="toque" data-siguiente>
-              <span data-siguiente-texto>Siguiente: Contenido</span>
+              <span data-siguiente-texto>{tc('siguientePaso', { paso: PASOS[1] })}</span>
               <Icono nombre="flecha-der" tamano={18} />
             </BotonMultimodal>
             <BotonMultimodal
               variante="principal"
-              textoCargando="Publicando…"
-              textoExito="¡Publicado!"
+              textoCargando={tc('publicando')}
+              textoExito={tc('publicadoExito')}
               modo="completo"
-              anuncioExito="Curso publicado."
+              anuncioExito={tc('publicadoAnuncio')}
               data-publicar
               hidden
             >
               <Icono nombre="check" tamano={18} />
-              Publicar curso
+              {tc('publicar')}
             </BotonMultimodal>
           </div>
         </div>
@@ -302,14 +305,14 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
       <!-- Editores únicos: se mueven al módulo, clase o pregunta abiertos -->
       <div hidden data-almacen>
         <div class="editor-modulo" data-editor-modulo>
-          <Campo id="modulo-titulo" etiqueta="Título del módulo" maxlength={LIMITES.tituloModulo} placeholder="Ej.: Fundamentos del diseño de interfaces" sobreGris data-editor-campo="titulo" />
-          <button type="button" class="enlace enlace--quitar" data-quitar-modulo>Quitar este módulo</button>
+          <Campo id="modulo-titulo" etiqueta={tc('moduloTitulo')} maxlength={LIMITES.tituloModulo} placeholder={tc('moduloTituloEj')} sobreGris data-editor-campo="titulo" />
+          <button type="button" class="enlace enlace--quitar" data-quitar-modulo>{tc('quitarModulo')}</button>
         </div>
 
         <div class="editor-clase" data-editor-clase>
           <div class="fila fila--clase">
-            <Campo id="clase-titulo" etiqueta="Título de la clase" maxlength={LIMITES.tituloClase} placeholder="Ej.: ¿Qué es una interfaz?" data-editor-campo="titulo" />
-            <Campo id="clase-duracion" type="number" inputmode="numeric" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta="Duración (min)" placeholder="12" data-editor-campo="duracionMin" />
+            <Campo id="clase-titulo" etiqueta={tc('claseTitulo')} maxlength={LIMITES.tituloClase} placeholder={tc('claseTituloEj')} data-editor-campo="titulo" />
+            <Campo id="clase-duracion" type="number" inputmode="numeric" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta={tc('duracion')} placeholder="12" data-editor-campo="duracionMin" />
           </div>
           <div class="fila fila--clase">
             <Campo
@@ -318,8 +321,8 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
               inputmode="url"
               autocomplete="off"
               spellcheck="false"
-              etiqueta="Enlace de YouTube"
-              ayuda="youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…. Los subtítulos los da YouTube."
+              etiqueta={tc('enlace')}
+              ayuda={tc('enlaceAyuda')}
               maxlength={LIMITES.enlace}
               placeholder="https://www.youtube.com/watch?v=…"
               data-editor-campo="video"
@@ -347,61 +350,59 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
               ))
             }
           </div>
-          <button type="button" class="enlace enlace--quitar" data-quitar-clase>Quitar esta clase</button>
+          <button type="button" class="enlace enlace--quitar" data-quitar-clase>{tc('quitarClase')}</button>
         </div>
 
         <div class="editor-pregunta" data-editor-pregunta>
-          <Campo id="pregunta-enunciado" como="textarea" rows={2} etiqueta="Enunciado" maxlength={LIMITES.enunciado} placeholder="Ej.: ¿Qué heurística pide mostrar siempre lo que está pasando?" sobreGris data-editor-campo="enunciado" />
+          <Campo id="pregunta-enunciado" como="textarea" rows={2} etiqueta={tc('enunciado')} maxlength={LIMITES.enunciado} placeholder={tc('enunciadoEj')} sobreGris data-editor-campo="enunciado" />
           <fieldset class="grupo opciones" data-campo aria-describedby="opciones-error">
-            <legend class="grupo__etiqueta">Opciones (marca la correcta)</legend>
+            <legend class="grupo__etiqueta">{tc('opciones')}</legend>
             {
               [0, 1, 2, 3].map((k) => (
                 <div class="opcion" data-opcion={k}>
-                  <input type="radio" name="correcta" value={k} id={`correcta-${k}`} aria-label={`Marcar la opción ${'ABCD'[k]} como correcta`} data-correcta />
+                  <input type="radio" name="correcta" value={k} id={`correcta-${k}`} aria-label={tc('marcarCorrecta', { letra: 'ABCD'[k] })} data-correcta />
                   <label class="opcion__letra" for={`opcion-${k}`}>{'ABCD'[k]}</label>
-                  <input type="text" id={`opcion-${k}`} class="opcion__texto" maxlength={LIMITES.opcion} placeholder={`Escribe la opción ${'ABCD'[k]}`} data-opcion-texto={k} />
-                  <span class="opcion__correcta">Correcta</span>
+                  <input type="text" id={`opcion-${k}`} class="opcion__texto" maxlength={LIMITES.opcion} placeholder={tc('opcionEj', { letra: 'ABCD'[k] })} data-opcion-texto={k} />
+                  <span class="opcion__correcta">{tc('correcta')}</span>
                 </div>
               ))
             }
             <p class="error-grupo" id="opciones-error" aria-live="polite"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
           </fieldset>
-          <button type="button" class="enlace enlace--quitar" data-quitar-pregunta>Quitar esta pregunta</button>
+          <button type="button" class="enlace enlace--quitar" data-quitar-pregunta>{tc('quitarPregunta')}</button>
         </div>
       </div>
     </form>
 
-    <aside class="crear__lado" aria-label="Ayuda del paso">
+    <aside class="crear__lado" aria-label={tc('ayudaRegion')}>
       <Tarjeta como="div" tono="oscura" class="ayuda-paso">
         <Icono nombre="info" tamano={28} class="ayuda-paso__icono" />
-        <h2 class="ayuda-paso__titulo" data-ayuda-titulo>Un paso, una tarea</h2>
-        <p class="ayuda-paso__texto" data-ayuda-texto>
-          Cada paso pide solo lo necesario. La categoría se elige entre 4 opciones, no en una lista larga.
-        </p>
+        <h2 class="ayuda-paso__titulo" data-ayuda-titulo>{tc('ayuda1Titulo')}</h2>
+        <p class="ayuda-paso__texto" data-ayuda-texto>{tc('ayuda1Texto')}</p>
       </Tarjeta>
 
       <Tarjeta como="div" class="lado-resumen" data-lado="2" hidden>
-        <h2 class="lado__titulo">Resumen del contenido</h2>
+        <h2 class="lado__titulo">{tc('ladoContenido')}</h2>
         <dl class="cifras">
-          <div><dt>Módulos</dt><dd data-cifra="modulos">0</dd></div>
-          <div><dt>Clases</dt><dd data-cifra="clases">0</dd></div>
-          <div><dt>Clases con video</dt><dd data-cifra="media">0 de 0</dd></div>
+          <div><dt>{tc('cifraModulos')}</dt><dd data-cifra="modulos">0</dd></div>
+          <div><dt>{tc('cifraClases')}</dt><dd data-cifra="clases">0</dd></div>
+          <div><dt>{tc('cifraMedia')}</dt><dd data-cifra="media">{tc('deTotal', { n: 0, total: 0 })}</dd></div>
         </dl>
       </Tarjeta>
 
       <Tarjeta como="div" class="lado-resumen" data-lado="3" hidden>
-        <h2 class="lado__titulo">Preguntas</h2>
+        <h2 class="lado__titulo">{tc('ladoPreguntas')}</h2>
         <ol class="lista-preguntas" data-lista-preguntas></ol>
       </Tarjeta>
     </aside>
   </div>
 
   <!-- Cancelar con cambios sin guardar: confirmación (§5.3) y firma de Cancelación (Act. 14) -->
-  <Modal id="modal-cancelar" titulo="¿Salir sin guardar?" icono="alerta">
-    <p>Perderás los cambios que no guardaste. Si guardaste un borrador antes, ese se conserva.</p>
+  <Modal id="modal-cancelar" titulo={tc('modalTitulo')} icono="alerta">
+    <p>{tc('modalTexto')}</p>
     <Fragment slot="acciones">
-      <BotonMultimodal variante="secundario" modo="toque" data-descartar>Descartar y salir</BotonMultimodal>
-      <Boton variante="principal" data-cerrar-modal autofocus>Seguir editando</Boton>
+      <BotonMultimodal variante="secundario" modo="toque" data-descartar>{tc('descartar')}</BotonMultimodal>
+      <Boton variante="principal" data-cerrar-modal autofocus>{tc('seguir')}</Boton>
     </Fragment>
   </Modal>
 
@@ -409,7 +410,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: 'Documento (opcional)', texto: '
   <template data-plantilla="icono-chevron"><Icono nombre="chevron" tamano={22} /></template>
   <template data-plantilla="icono-alerta"><Icono nombre="alerta" tamano={16} /></template>
   <template data-plantilla="icono-check"><Icono nombre="check" tamano={18} /></template>
-  <template data-plantilla="badge-editando"><Badge tono="lila">Editando</Badge></template>
+  <template data-plantilla="badge-editando"><Badge tono="lila">{tc('editando')}</Badge></template>
   <script type="application/json" id="textos-admin" set:html={JSON.stringify(textosCliente('crear'))} />
 </Admin>
 

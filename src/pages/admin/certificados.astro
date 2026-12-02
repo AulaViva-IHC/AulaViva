@@ -36,7 +36,7 @@ import './_admin.css';
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
-const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estres);
+const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <Admin titulo={ta('certificados.titulo')} activo="certificados" simular={simular}>
@@ -148,7 +148,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idioma, Astro.locals.estr
     <form class="anular" novalidate data-form-anular>
       <Campo id="motivo-anulacion" etiqueta={ta('certificados.motivoEtiqueta')} como="select" ayuda={ta('certificados.motivoAyuda')} required data-motivo>
         <option value="">{ta('certificados.motivoElige')}</option>
-        {MOTIVOS_ANULACION.map((m) => <option value={m}>{m}</option>)}
+        {MOTIVOS_ANULACION.map((m, i) => <option value={m}>{ta(`certificados.motivo${i + 1}`)}</option>)}
       </Campo>
       <div class="campo-confirmacion">
         <Campo

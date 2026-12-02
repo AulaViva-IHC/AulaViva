@@ -1,7 +1,8 @@
 // Reglas de "Crear curso" compartidas entre el navegador (validar cada paso) y el
 // servidor (POST /api/admin/cursos). Los números llegan como texto (valor de los campos).
 // Cada error se identifica con una ruta: "titulo", "modulos.0.clases.1.duracionMin"…
-import { t } from '../i18n';
+// Los mensajes salen de i18n (rama validacionCurso) en el idioma que se pase (por defecto español).
+import { t, type Idioma } from '../i18n';
 import { extraerIdYoutube } from './youtube';
 
 export type CategoriaId = 'tecnologia' | 'diseno' | 'negocios' | 'habilidades-blandas';
@@ -98,71 +99,75 @@ export type Errores = Record<string, string>;
 
 const entero = (valor: string) => (/^\d+$/.test(valor.trim()) ? Number(valor) : NaN);
 
-function revisarEntero(valor: string, [min, max]: readonly [number, number], nombre: string): string | null {
-  if (!valor.trim()) return `Escribe ${nombre}.`;
+/** Mensaje de validación de "Crear curso" en el idioma de la interfaz (rama validacionCurso). */
+const v = (idioma: Idioma, clave: string, variables?: Record<string, string | number>) => t(idioma, `validacionCurso.${clave}`, variables);
+
+function revisarEntero(valor: string, [min, max]: readonly [number, number], nombre: string, idioma: Idioma): string | null {
+  const campo = v(idioma, nombre);
+  if (!valor.trim()) return v(idioma, 'enteroFalta', { nombre: campo });
   const n = entero(valor);
-  if (Number.isNaN(n)) return `Escribe ${nombre} con números enteros.`;
-  if (n < min || n > max) return `Debe estar entre ${min} y ${max}.`;
+  if (Number.isNaN(n)) return v(idioma, 'enteroNumeros', { nombre: campo });
+  if (n < min || n > max) return v(idioma, 'rango', { min, max });
   return null;
 }
 
 /** Extensión válida para el tipo de archivo; devuelve el error o null. */
-export function revisarArchivo(tipo: TipoArchivo, nombre: string, bytes?: number): string | null {
+export function revisarArchivo(tipo: TipoArchivo, nombre: string, bytes?: number, idioma: Idioma = 'es'): string | null {
   const regla = ARCHIVOS[tipo];
   const ext = nombre.split('.').pop()?.toLowerCase() ?? '';
-  if (!(regla.extensiones as readonly string[]).includes(ext)) return `Elige ${regla.texto}.`;
-  if (bytes !== undefined && bytes > regla.maxMB * 1024 * 1024) return `El archivo pesa más de ${regla.maxMB} MB.`;
+  if (!(regla.extensiones as readonly string[]).includes(ext)) return v(idioma, 'archivoTipo', { tipo: v(idioma, tipo === 'imagen' ? 'tipoImagen' : 'tipoDocumento') });
+  if (bytes !== undefined && bytes > regla.maxMB * 1024 * 1024) return v(idioma, 'archivoPesado', { n: regla.maxMB });
   return null;
 }
 
 // ─── Paso 1 · Datos generales ──────────────────────────────────────
-export function erroresDatosGenerales(c: CursoBorrador): Errores {
+export function erroresDatosGenerales(c: CursoBorrador, idioma: Idioma = 'es'): Errores {
   const e: Errores = {};
   const titulo = c.titulo.trim();
-  if (!titulo) e.titulo = 'Escribe el título del curso.';
-  else if (titulo.length < 5) e.titulo = 'El título es muy corto: usa al menos 5 caracteres.';
-  else if (titulo.length > LIMITES.titulo) e.titulo = `Usa como máximo ${LIMITES.titulo} caracteres.`;
+  if (!titulo) e.titulo = v(idioma, 'tituloFalta');
+  else if (titulo.length < 5) e.titulo = v(idioma, 'tituloCorto');
+  else if (titulo.length > LIMITES.titulo) e.titulo = v(idioma, 'maximo', { n: LIMITES.titulo });
   const descripcion = c.descripcion.trim();
-  if (!descripcion) e.descripcion = 'Escribe una descripción corta para el catálogo.';
-  else if (descripcion.length < 20) e.descripcion = 'Cuenta un poco más: al menos 20 caracteres.';
-  else if (descripcion.length > LIMITES.descripcion) e.descripcion = `Usa como máximo ${LIMITES.descripcion} caracteres.`;
-  if (!CATEGORIAS.some((x) => x.id === c.categoria)) e.categoria = 'Elige una de las 4 categorías.';
-  if (!NIVELES.some((x) => x.id === c.nivel)) e.nivel = 'Elige el nivel del curso.';
-  const horas = revisarEntero(c.horas, LIMITES.horas, 'las horas académicas');
+  if (!descripcion) e.descripcion = v(idioma, 'descripcionFalta');
+  else if (descripcion.length < 20) e.descripcion = v(idioma, 'descripcionCorta');
+  else if (descripcion.length > LIMITES.descripcion) e.descripcion = v(idioma, 'maximo', { n: LIMITES.descripcion });
+  if (!CATEGORIAS.some((x) => x.id === c.categoria)) e.categoria = v(idioma, 'categoriaFalta');
+  if (!NIVELES.some((x) => x.id === c.nivel)) e.nivel = v(idioma, 'nivelFalta');
+  const horas = revisarEntero(c.horas, LIMITES.horas, 'nombreHoras', idioma);
   if (horas) e.horas = horas;
-  if (c.imagen && revisarArchivo('imagen', c.imagen)) e.imagen = revisarArchivo('imagen', c.imagen)!;
+  if (c.imagen && revisarArchivo('imagen', c.imagen)) e.imagen = revisarArchivo('imagen', c.imagen, undefined, idioma)!;
   return e;
 }
 
 // ─── Paso 2 · Contenido ────────────────────────────────────────────
-export function erroresClase(clase: ClaseBorrador, ruta: string): Errores {
+export function erroresClase(clase: ClaseBorrador, ruta: string, idioma: Idioma = 'es'): Errores {
   const e: Errores = {};
   const titulo = clase.titulo.trim();
-  if (!titulo) e[`${ruta}.titulo`] = 'Escribe el título de la clase.';
-  else if (titulo.length > LIMITES.tituloClase) e[`${ruta}.titulo`] = `Usa como máximo ${LIMITES.tituloClase} caracteres.`;
-  const duracion = revisarEntero(clase.duracionMin, LIMITES.duracion, 'la duración en minutos');
+  if (!titulo) e[`${ruta}.titulo`] = v(idioma, 'claseTituloFalta');
+  else if (titulo.length > LIMITES.tituloClase) e[`${ruta}.titulo`] = v(idioma, 'maximo', { n: LIMITES.tituloClase });
+  const duracion = revisarEntero(clase.duracionMin, LIMITES.duracion, 'nombreDuracion', idioma);
   if (duracion) e[`${ruta}.duracionMin`] = duracion;
   const enlace = clase.video?.trim() ?? '';
   if (enlace && (enlace.length > LIMITES.enlace || !extraerIdYoutube(enlace))) {
-    e[`${ruta}.video`] = 'Pega un enlace de YouTube válido: youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…';
+    e[`${ruta}.video`] = v(idioma, 'videoInvalido');
   }
-  if (clase.documento && revisarArchivo('documento', clase.documento)) e[`${ruta}.documento`] = revisarArchivo('documento', clase.documento)!;
+  if (clase.documento && revisarArchivo('documento', clase.documento)) e[`${ruta}.documento`] = revisarArchivo('documento', clase.documento, undefined, idioma)!;
   return e;
 }
 
-export function erroresContenido(c: CursoBorrador): Errores {
+export function erroresContenido(c: CursoBorrador, idioma: Idioma = 'es'): Errores {
   const e: Errores = {};
-  if (c.modulos.length === 0) e.modulos = 'Agrega al menos un módulo con una clase.';
-  if (c.modulos.length > LIMITES.modulos) e.modulos = `Máximo ${LIMITES.modulos} módulos.`;
+  if (c.modulos.length === 0) e.modulos = v(idioma, 'modulosFalta');
+  if (c.modulos.length > LIMITES.modulos) e.modulos = v(idioma, 'modulosMax', { n: LIMITES.modulos });
   const totalClases = c.modulos.reduce((s, m) => s + m.clases.length, 0);
-  if (totalClases > LIMITES.clasesCurso) e.modulos = `Un curso puede tener como máximo ${LIMITES.clasesCurso} clases (tiene ${totalClases}).`;
+  if (totalClases > LIMITES.clasesCurso) e.modulos = v(idioma, 'clasesCursoMax', { n: LIMITES.clasesCurso, total: totalClases });
   c.modulos.forEach((m, i) => {
     const titulo = m.titulo.trim();
-    if (!titulo) e[`modulos.${i}.titulo`] = 'Escribe el título del módulo.';
-    else if (titulo.length > LIMITES.tituloModulo) e[`modulos.${i}.titulo`] = `Usa como máximo ${LIMITES.tituloModulo} caracteres.`;
-    if (m.clases.length === 0) e[`modulos.${i}.clases`] = 'Agrega al menos una clase a este módulo.';
-    if (m.clases.length > LIMITES.clases) e[`modulos.${i}.clases`] = `Máximo ${LIMITES.clases} clases por módulo.`;
-    m.clases.forEach((clase, j) => Object.assign(e, erroresClase(clase, `modulos.${i}.clases.${j}`)));
+    if (!titulo) e[`modulos.${i}.titulo`] = v(idioma, 'moduloTituloFalta');
+    else if (titulo.length > LIMITES.tituloModulo) e[`modulos.${i}.titulo`] = v(idioma, 'maximo', { n: LIMITES.tituloModulo });
+    if (m.clases.length === 0) e[`modulos.${i}.clases`] = v(idioma, 'moduloClasesFalta');
+    if (m.clases.length > LIMITES.clases) e[`modulos.${i}.clases`] = v(idioma, 'moduloClasesMax', { n: LIMITES.clases });
+    m.clases.forEach((clase, j) => Object.assign(e, erroresClase(clase, `modulos.${i}.clases.${j}`, idioma)));
   });
   return e;
 }
@@ -183,18 +188,18 @@ export function primeraClaseSinMedia(c: CursoBorrador): { i: number; j: number; 
 }
 
 // ─── Paso 3 · Evaluación ───────────────────────────────────────────
-export function erroresPregunta(p: PreguntaBorrador, ruta: string): Errores {
+export function erroresPregunta(p: PreguntaBorrador, ruta: string, idioma: Idioma = 'es'): Errores {
   const e: Errores = {};
   const enunciado = p.enunciado.trim();
-  if (!enunciado) e[`${ruta}.enunciado`] = 'Escribe el enunciado de la pregunta.';
-  else if (enunciado.length > LIMITES.enunciado) e[`${ruta}.enunciado`] = `Usa como máximo ${LIMITES.enunciado} caracteres.`;
+  if (!enunciado) e[`${ruta}.enunciado`] = v(idioma, 'enunciadoFalta');
+  else if (enunciado.length > LIMITES.enunciado) e[`${ruta}.enunciado`] = v(idioma, 'maximo', { n: LIMITES.enunciado });
   p.opciones.forEach((o, k) => {
-    if (!o.trim()) e[`${ruta}.opciones.${k}`] = `Escribe la opción ${'ABCD'[k]}.`;
-    else if (o.trim().length > LIMITES.opcion) e[`${ruta}.opciones.${k}`] = `Usa como máximo ${LIMITES.opcion} caracteres.`;
+    if (!o.trim()) e[`${ruta}.opciones.${k}`] = v(idioma, 'opcionFalta', { letra: 'ABCD'[k] });
+    else if (o.trim().length > LIMITES.opcion) e[`${ruta}.opciones.${k}`] = v(idioma, 'maximo', { n: LIMITES.opcion });
   });
   const textos = p.opciones.map((o) => o.trim().toLowerCase()).filter(Boolean);
-  if (new Set(textos).size !== textos.length) e[`${ruta}.opciones`] = 'Hay dos opciones iguales; cada opción debe ser distinta.';
-  if (p.correcta === null || p.correcta < 0 || p.correcta > 3) e[`${ruta}.correcta`] = 'Marca cuál es la opción correcta.';
+  if (new Set(textos).size !== textos.length) e[`${ruta}.opciones`] = v(idioma, 'opcionesIguales');
+  if (p.correcta === null || p.correcta < 0 || p.correcta > 3) e[`${ruta}.correcta`] = v(idioma, 'correctaFalta');
   return e;
 }
 
@@ -202,47 +207,47 @@ export function preguntaCompleta(p: PreguntaBorrador): boolean {
   return Object.keys(erroresPregunta(p, 'p')).length === 0;
 }
 
-export function erroresEvaluacion(c: CursoBorrador): Errores {
+export function erroresEvaluacion(c: CursoBorrador, idioma: Idioma = 'es'): Errores {
   const e: Errores = {};
   const ev = c.evaluacion;
-  const nota = revisarEntero(ev.notaMinima, LIMITES.nota, 'la nota mínima');
+  const nota = revisarEntero(ev.notaMinima, LIMITES.nota, 'nombreNota', idioma);
   if (nota) e['evaluacion.notaMinima'] = nota;
-  const intentos = revisarEntero(ev.intentos, LIMITES.intentos, 'los intentos');
+  const intentos = revisarEntero(ev.intentos, LIMITES.intentos, 'nombreIntentos', idioma);
   if (intentos) e['evaluacion.intentos'] = intentos;
-  const tiempo = revisarEntero(ev.tiempoMin, LIMITES.tiempo, 'el tiempo límite en minutos');
+  const tiempo = revisarEntero(ev.tiempoMin, LIMITES.tiempo, 'nombreTiempo', idioma);
   if (tiempo) e['evaluacion.tiempoMin'] = tiempo;
-  if (ev.preguntas.length === 0) e['evaluacion.preguntas'] = 'Agrega al menos una pregunta.';
-  if (ev.preguntas.length > LIMITES.preguntas) e['evaluacion.preguntas'] = `Máximo ${LIMITES.preguntas} preguntas.`;
-  ev.preguntas.forEach((p, i) => Object.assign(e, erroresPregunta(p, `evaluacion.preguntas.${i}`)));
+  if (ev.preguntas.length === 0) e['evaluacion.preguntas'] = v(idioma, 'preguntasFalta');
+  if (ev.preguntas.length > LIMITES.preguntas) e['evaluacion.preguntas'] = v(idioma, 'preguntasMax', { n: LIMITES.preguntas });
+  ev.preguntas.forEach((p, i) => Object.assign(e, erroresPregunta(p, `evaluacion.preguntas.${i}`, idioma)));
   return e;
 }
 
 // ─── Paso 4 · Revisar y publicar ───────────────────────────────────
-export function erroresPublicacion(c: CursoBorrador, hoy: string, instructores: readonly string[]): Errores {
+export function erroresPublicacion(c: CursoBorrador, hoy: string, instructores: readonly string[], idioma: Idioma = 'es'): Errores {
   const e: Errores = {};
   const instructor = c.instructor.trim();
-  if (!instructor) e.instructor = 'Elige el instructor del curso.';
-  else if (!instructores.includes(instructor)) e.instructor = 'Elige un instructor de la lista (escribe para buscar).';
+  if (!instructor) e.instructor = v(idioma, 'instructorFalta');
+  else if (!instructores.includes(instructor)) e.instructor = v(idioma, 'instructorLista');
   const requisitos = c.requisitos.trim();
-  if (!requisitos) e.requisitos = 'Escribe los requisitos previos o deja “Ninguno”.';
-  else if (requisitos.length > LIMITES.requisitos) e.requisitos = `Usa como máximo ${LIMITES.requisitos} caracteres.`;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.fechaPublicacion)) e.fechaPublicacion = 'Elige la fecha de publicación.';
-  else if (c.fechaPublicacion < hoy) e.fechaPublicacion = 'La fecha no puede ser anterior a hoy.';
+  if (!requisitos) e.requisitos = v(idioma, 'requisitosFalta', { ninguno: t(idioma, 'admin.crear.requisitoBasico') });
+  else if (requisitos.length > LIMITES.requisitos) e.requisitos = v(idioma, 'maximo', { n: LIMITES.requisitos });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.fechaPublicacion)) e.fechaPublicacion = v(idioma, 'fechaFalta');
+  else if (c.fechaPublicacion < hoy) e.fechaPublicacion = v(idioma, 'fechaPasada');
   const sinMedia = clasesSinMedia(c);
   if (sinMedia > 0) {
     // Act. 23: qué pasó, por qué importa y qué hacer (antes: "… Todos los videos deben tener subtítulos.").
     const clave = sinMedia === 1 ? 'admin.crear.mediaPublicarUno' : 'admin.crear.mediaPublicarVarias';
-    e.media = t('es', clave, { n: sinMedia, codigo: primeraClaseSinMedia(c)?.codigo ?? '' });
+    e.media = t(idioma, clave, { n: sinMedia, codigo: primeraClaseSinMedia(c)?.codigo ?? '' });
   }
   return e;
 }
 
-export function todosLosErrores(c: CursoBorrador, hoy: string, instructores: readonly string[]): Errores {
+export function todosLosErrores(c: CursoBorrador, hoy: string, instructores: readonly string[], idioma: Idioma = 'es'): Errores {
   return {
-    ...erroresDatosGenerales(c),
-    ...erroresContenido(c),
-    ...erroresEvaluacion(c),
-    ...erroresPublicacion(c, hoy, instructores),
+    ...erroresDatosGenerales(c, idioma),
+    ...erroresContenido(c, idioma),
+    ...erroresEvaluacion(c, idioma),
+    ...erroresPublicacion(c, hoy, instructores, idioma),
   };
 }
 

@@ -8,6 +8,7 @@
 // "Abriendo…" mientras carga la página siguiente.
 import type { HTMLAttributes } from 'astro/types';
 import Icono from './Icono.astro';
+import { traductor } from '../i18n';
 
 type Props = {
   variante?: 'principal' | 'secundario';
@@ -22,14 +23,16 @@ type Props = {
   claveExito?: string;
 } & Omit<HTMLAttributes<'button'>, 'type'>;
 
+// Textos por defecto de carga y éxito en el idioma de la pantalla.
+const t = traductor(Astro.locals.idiomaUI ?? 'es', Astro.locals.estres ?? false);
 const {
   variante = 'principal',
   tipo = 'button',
   href,
   bloque = false,
   auto = false,
-  textoCargando = href ? 'Abriendo…' : 'Guardando…',
-  textoExito = '¡Listo!',
+  textoCargando = href ? t('comun.abriendo') : t('comun.guardando'),
+  textoExito = t('comun.listo'),
   claveCargando,
   claveExito,
   class: clase,

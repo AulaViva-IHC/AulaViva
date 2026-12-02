@@ -8,6 +8,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
+import { tx } from './textos';
 
 interface Cert {
   codigo: string;
@@ -15,12 +16,15 @@ interface Cert {
   estado: 'valido' | 'anulado';
   emitido: string;
   anulado: string | null;
+  emitidoUI: string;
+  anuladoUI: string | null;
   curso: { titulo: string; horas: number; color: string; icono: string; slug: string };
   enlace: string;
   enlaceCorto: string;
   qr: string;
 }
 interface EnCurso {
+  tituloLang?: string;
   titulo: string;
   porcentaje: number;
   completadas: number;
@@ -71,13 +75,13 @@ function elegir(c: Cert, enfocarVista = false): void {
   $<HTMLElement>('[data-c-url]', vista).textContent = c.enlaceCorto;
   const qr = $<HTMLElement>('[data-c-qr]', vista);
   qr.innerHTML = c.qr; // SVG generado en nuestro servidor con la librería qrcode
-  qr.setAttribute('aria-label', `Código QR que abre la verificación del certificado ${c.codigo}`);
+  qr.setAttribute('aria-label', tx('certificados.qr', { codigo: c.codigo }));
   $<HTMLElement>('[data-c-anulado]', vista).hidden = c.estado !== 'anulado';
   const avisoAnulado = $<HTMLElement>('[data-vista-anulado]', vista);
   avisoAnulado.hidden = c.estado !== 'anulado';
-  $<HTMLElement>('[data-vista-anulado-texto]', vista).textContent = `Este certificado fue anulado el ${c.anulado} y ya no es válido.`;
+  $<HTMLElement>('[data-vista-anulado-texto]', vista).textContent = tx('certificados.anuladoTexto', { fecha: c.anuladoUI ?? '' });
   $<HTMLElement>('[data-c-descripcion]', vista).textContent =
-    `Certificado de aprobación de ${c.curso.titulo} a nombre de ${c.nombre}, emitido el ${c.emitido}, código ${c.codigo}${c.estado === 'anulado' ? ', anulado' : ''}.`;
+    tx(c.estado === 'anulado' ? 'certificados.descripcionAnulado' : 'certificados.descripcion', { curso: c.curso.titulo, nombre: c.nombre, fecha: c.emitidoUI, codigo: c.codigo });
   verificar.href = `/verificar?codigo=${c.codigo}`;
   accionError.hidden = true;
   copiarManual.hidden = true;
@@ -88,7 +92,7 @@ function elegir(c: Cert, enfocarVista = false): void {
     history.replaceState(null, '', u);
   }
   if (enfocarVista) {
-    anunciar(anuncio, `Mostrando el certificado de ${c.curso.titulo}.`);
+    anunciar(anuncio, tx('certificados.mostrando', { curso: c.curso.titulo }));
     enfocar($<HTMLElement>('#vista-titulo'));
   }
 }
@@ -101,7 +105,7 @@ function filaObtenido(c: Cert): DocumentFragment {
   icono.style.background = c.curso.color;
   icono.append(plantilla(`icono-${c.curso.icono}`));
   $<HTMLElement>('[data-titulo]', t).textContent = c.curso.titulo;
-  $<HTMLElement>('[data-fecha]', t).textContent = c.emitido;
+  $<HTMLElement>('[data-fecha]', t).textContent = c.emitidoUI;
   $<HTMLElement>('[data-estado]', t).append(plantilla(c.estado === 'valido' ? 'valido' : 'anulado'));
   b.addEventListener('click', () => elegir(c, true));
   return t;
@@ -109,9 +113,9 @@ function filaObtenido(c: Cert): DocumentFragment {
 
 // ─── En progreso ────────────────────────────────────────────────────
 function falta(c: EnCurso): string {
-  if (c.completadas >= c.total) return 'Te falta aprobar la evaluación';
+  if (c.completadas >= c.total) return tx('certificados.faltaEvaluacion');
   const n = c.total - c.completadas;
-  return `Te ${n === 1 ? 'falta 1 clase' : `faltan ${n} clases`} y la evaluación`;
+  return n === 1 ? tx('certificados.faltaUna') : tx('certificados.faltan', { n });
 }
 
 async function cargarProgreso(reintento = false): Promise<boolean> {
@@ -124,17 +128,19 @@ async function cargarProgreso(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reconectar, 'exito', 'Cursos en progreso cargados.');
+      retroalimentar(reconectar, 'exito', tx('certificados.progresoCargado'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reconectar, 'normal');
     }
     progresoError.hidden = true;
-    $<HTMLElement>('[data-progreso-titulo]').textContent = `En progreso (${datos.enCurso.length})`;
+    $<HTMLElement>('[data-progreso-titulo]').textContent = tx('certificados.enProgresoN', { n: datos.enCurso.length });
     listaProgreso.replaceChildren(
       ...datos.enCurso.map((c) => {
         const t = plantilla('progreso');
         $<HTMLAnchorElement>('[data-enlace]', t).href = c.accion.href;
-        $<HTMLElement>('[data-titulo]', t).textContent = c.titulo;
+        const titulo = $<HTMLElement>('[data-titulo]', t);
+        titulo.textContent = c.titulo;
+        if (c.tituloLang && c.tituloLang !== document.documentElement.lang) titulo.lang = c.tituloLang;
         $<HTMLElement>('[data-porcentaje]', t).textContent = `${c.porcentaje} %`;
         const barra = $<HTMLElement>('[data-barra]', t);
         barra.style.background = c.color;
@@ -154,7 +160,7 @@ async function cargarProgreso(reintento = false): Promise<boolean> {
     await completarCarga(inicio);
     listaProgreso.hidden = true;
     progresoError.hidden = false;
-    if (reintento) retroalimentar(reconectar, 'error', 'Siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.');
+    if (reintento) retroalimentar(reconectar, 'error', tx('certificados.siguen'));
     return false;
   }
 }
@@ -163,7 +169,7 @@ async function cargarProgreso(reintento = false): Promise<boolean> {
 async function cargar(reintento = false): Promise<boolean> {
   raiz.setAttribute('aria-busy', 'true');
   // Firma de Progreso (Act. 14): carga automática → gotas solo si tarda más de 1 s, sin campanita al final.
-  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: 'Cargando tus certificados' });
+  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: tx('certificados.cargando') });
   if (simular === 'cargando') return new Promise(() => {});
   const inicio = performance.now();
   try {
@@ -177,13 +183,13 @@ async function cargar(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reintentar, 'exito', 'Certificados cargados.');
+      retroalimentar(reintentar, 'exito', tx('certificados.cargados'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reintentar, 'normal');
     }
     certificados = datos.certificados;
     mostrar('contenido');
-    $<HTMLElement>('[data-obtenidos-titulo]').textContent = `Obtenidos (${certificados.length})`;
+    $<HTMLElement>('[data-obtenidos-titulo]').textContent = tx('certificados.obtenidosN', { n: certificados.length });
     listaObtenidos.replaceChildren(...certificados.map(filaObtenido));
     listaObtenidos.hidden = certificados.length === 0;
     $<HTMLElement>('[data-obtenidos-vacio]').hidden = certificados.length > 0;
@@ -191,20 +197,20 @@ async function cargar(reintento = false): Promise<boolean> {
     if (certificados.length === 0) {
       vista.hidden = true;
       vistaVacia.hidden = false;
-      anunciar(anuncio, 'Aún no tienes certificados.');
+      anunciar(anuncio, tx('certificados.sinCertificados'));
       return true;
     }
     vistaVacia.hidden = true;
     vista.hidden = false;
     const pedido = new URL(window.location.href).searchParams.get('codigo');
     elegir(certificados.find((c) => c.codigo === pedido) ?? certificados[0]);
-    anunciar(anuncio, `Tienes ${certificados.length === 1 ? '1 certificado' : `${certificados.length} certificados`}.`);
+    anunciar(anuncio, certificados.length === 1 ? tx('certificados.tienesUno') : tx('certificados.tienes', { n: certificados.length }));
     return true;
   } catch {
     await completarCarga(inicio);
     mostrar('error');
-    if (reintento) retroalimentar(reintentar, 'error', 'Tus certificados siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.');
-    else anunciar(anuncio, 'No pudimos cargar tus certificados. Pulsa Reintentar.');
+    if (reintento) retroalimentar(reintentar, 'error', tx('certificados.siguenSinCargar'));
+    else anunciar(anuncio, tx('certificados.errorAnuncio'));
     return false;
   } finally {
     progreso?.detener(); // el resultado ya se anuncia arriba
@@ -241,7 +247,7 @@ descargar.addEventListener('click', async () => {
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 10000);
-    retroalimentar(descargar, 'exito', `PDF del certificado ${elegido.codigo} descargado.`);
+    retroalimentar(descargar, 'exito', tx('certificados.pdfDescargado', { codigo: elegido.codigo }));
     await esperar(ESPERA_EXITO_MS * 2);
     ponerEstado(descargar, 'normal');
   } catch (e) {
@@ -250,9 +256,9 @@ descargar.addEventListener('click', async () => {
     errorAccion(
       descargar,
       m === 'sin-conexion'
-        ? 'No hay conexión: el PDF no se descargó. Revisa tu red y vuelve a pulsar “Descargar PDF”.'
+        ? tx('certificados.pdfSinRed')
         : m === 'servidor' || m.includes('aborted')
-          ? 'No pudimos generar el PDF. Vuelve a intentarlo en un momento.'
+          ? tx('certificados.pdfError')
           : m,
     );
   }
@@ -267,7 +273,7 @@ copiar.addEventListener('click', async () => {
     await navigator.clipboard.writeText(elegido.enlace);
     await completarCarga(inicio);
     copiarManual.hidden = true;
-    retroalimentar(copiar, 'exito', 'Enlace de verificación copiado. Pégalo donde quieras compartirlo.');
+    retroalimentar(copiar, 'exito', tx('certificados.enlaceCopiado'));
     await esperar(ESPERA_EXITO_MS * 2);
     ponerEstado(copiar, 'normal');
   } catch {
@@ -276,7 +282,7 @@ copiar.addEventListener('click', async () => {
     const input = $<HTMLInputElement>('[data-enlace-manual]', copiarManual);
     input.value = elegido.enlace;
     copiarManual.hidden = false;
-    retroalimentar(copiar, 'error', 'Tu navegador no dejó copiar. El enlace está seleccionado: cópialo con Ctrl + C.');
+    retroalimentar(copiar, 'error', tx('certificados.noCopia'));
     input.focus();
     input.select();
   }

@@ -11,21 +11,20 @@ import { traductor } from '../i18n';
 import { TEMAS } from '../lib/tema';
 
 interface Props {
-  /** Textos en el idioma de la página (cambian con el selector de idioma). Sin él, en español. */
-  i18n?: boolean;
   /** Prefijo de los id (por si hubiera dos menús en la misma página). */
   id?: string;
 }
-const { i18n = false, id = 'tema' } = Astro.props;
+// Como el menú de idioma, va en el idioma elegido (tiene textos en es, qu y en) y cambia con el selector.
+const { id = 'tema' } = Astro.props;
 const { idioma, estres, tema } = Astro.locals;
-const t = traductor(i18n ? idioma : 'es', i18n && estres);
-const k = (clave: string) => (i18n ? clave : undefined);
+const t = traductor(idioma, estres);
+const k = (clave: string) => clave;
 // Sin cookie el servidor no sabe qué eligió el sistema: marca "Claro" y tema.ts lo corrige al cargar
 // (el valor del botón lo pone menu.css desde <html data-tema>, sin parpadeo).
 const elegido = tema ?? 'claro';
 ---
 
-<div class="menu-op" lang={i18n ? idioma : 'es'} data-i18n-lang={i18n ? '' : undefined} data-menu-op="tema">
+<div class="menu-op" lang={idioma} data-i18n-lang data-menu-op="tema">
   <button
     type="button"
     class="menu-op__boton"
@@ -35,7 +34,7 @@ const elegido = tema ?? 'claro';
     aria-controls={`${id}-menu`}
     data-menu-boton
     data-etiqueta={t('tema.etiqueta')}
-    data-i18n-attr={i18n ? 'data-etiqueta:tema.etiqueta' : undefined}
+    data-i18n-attr="data-etiqueta:tema.etiqueta"
   >
     <span><span data-i18n={k('tema.etiqueta')}>{t('tema.etiqueta')}</span>:</span>
     <span class="menu-op__valores">

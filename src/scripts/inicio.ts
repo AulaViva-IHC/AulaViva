@@ -20,19 +20,22 @@ import {
   semaforo,
   simulacion,
 } from './util';
+import { tx } from './textos';
 
 interface ResumenInicio {
   continuar: {
     titulo: string;
-    clase: { id: number; etiqueta: string };
+    tituloLang: string;
+    clase: { id: number; etiqueta: string; titulo: string };
     ruta: { nombre: string; estado: 'completado' | 'en-curso' | 'pendiente' | 'bloqueada' }[];
   } | null;
-  certificado: { curso: string; porcentaje: number; completadas: number; total: number } | null;
-  otros: { titulo: string; slug: string; porcentaje: number }[];
+  certificado: { curso: string; cursoLang: string; porcentaje: number; completadas: number; total: number } | null;
+  otros: { titulo: string; tituloLang: string; slug: string; porcentaje: number }[];
 }
 interface Tarea {
   titulo: string;
   curso: string;
+  cursoLang?: string;
   venceEnDias: number;
 }
 
@@ -74,11 +77,20 @@ function esqueletos(cargando: boolean): void {
 }
 
 // ─── Pintar lo principal ───────────────────────────────────────────
-const TEXTO_ESTADO = { completado: 'Completado', 'en-curso': 'En curso', pendiente: 'Pendiente', bloqueada: 'Bloqueada' };
+const textoEstado = (estado: string) => tx(`inicio.estado.${estado}`);
+/** Contenido de la base: lleva su lang (el título del curso puede venir traducido; las clases están en español). */
+const conLang = (el: HTMLElement, lang: string) => {
+  if (lang !== document.documentElement.lang) el.lang = lang;
+  return el;
+};
 
 function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
-  $<HTMLElement>('[data-curso]').textContent = datos.titulo;
-  $<HTMLElement>('[data-clase]').textContent = datos.clase.etiqueta;
+  const curso = $<HTMLElement>('[data-curso]');
+  curso.textContent = datos.titulo;
+  curso.removeAttribute('lang');
+  conLang(curso, datos.tituloLang);
+  // "Clase 4.4: " (interfaz) + el título de la clase (contenido en español)
+  $<HTMLElement>('[data-clase]').replaceChildren(`${datos.clase.etiqueta}: `, conLang(crear('span', '', datos.clase.titulo), 'es'));
   $<HTMLAnchorElement>('[data-continuar]').href = `/clase/${datos.clase.id}`;
 
   const ruta = $<HTMLOListElement>('[data-ruta]');
@@ -94,7 +106,7 @@ function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
       if (paso.estado === 'bloqueada') circulo.append(plantilla('paso-bloqueada'));
       if (paso.estado === 'pendiente') circulo.textContent = String(i + 1);
       const textos = crear('span', 'paso__textos');
-      textos.append(crear('span', 'paso__nombre', paso.nombre), crear('span', 'paso__estado', TEXTO_ESTADO[paso.estado]));
+      textos.append(crear('span', 'paso__nombre', paso.nombre), crear('span', 'paso__estado', textoEstado(paso.estado)));
       li.append(circulo, textos);
       return li;
     }),
@@ -112,11 +124,14 @@ function pintarCertificado(datos: ResumenInicio['certificado']): void {
   sin.hidden = true;
   bloque.hidden = false;
   $<HTMLElement>('[data-porcentaje]').textContent = `${datos.porcentaje} %`;
-  $<HTMLElement>('[data-clases]').textContent = `${datos.completadas} de ${datos.total} clases`;
-  $<HTMLElement>('[data-cert-curso]').textContent = datos.curso;
+  $<HTMLElement>('[data-clases]').textContent = tx('inicio.clasesDe', { completadas: datos.completadas, total: datos.total });
+  const certCurso = $<HTMLElement>('[data-cert-curso]');
+  certCurso.textContent = datos.curso;
+  certCurso.removeAttribute('lang');
+  conLang(certCurso, datos.cursoLang);
   $<HTMLElement>('[data-anillo]').setAttribute(
     'aria-label',
-    `${datos.porcentaje} % completado: ${datos.completadas} de ${datos.total} clases de ${datos.curso}`,
+    tx('inicio.anilloEtiqueta', { porcentaje: datos.porcentaje, completadas: datos.completadas, total: datos.total, curso: datos.curso }),
   );
   const avance = $<SVGCircleElement>('[data-anillo-avance]');
   const total = Number(avance.dataset.circunferencia);
@@ -135,7 +150,7 @@ function pintarOtros(otros: ResumenInicio['otros']): void {
     ...otros.map((curso) => {
       const li = crear('li', 'otro');
       const fila = crear('div', 'otro__fila');
-      fila.append(crear('span', 'otro__titulo', curso.titulo), crear('span', 'otro__porcentaje', `${curso.porcentaje} %`));
+      fila.append(conLang(crear('span', 'otro__titulo', curso.titulo), curso.tituloLang), crear('span', 'otro__porcentaje', `${curso.porcentaje} %`));
       const barra = crear('div', 'barra');
       barra.setAttribute('aria-hidden', 'true');
       const avance = crear('div', 'barra__avance');
@@ -159,7 +174,7 @@ async function cargarInicio(reintento = false): Promise<'ok' | 'vacio' | 'error'
   }
   // Firma de Progreso (Act. 14): carga automática → gotas solo si tarda más de 1 s, sin campanita al final
   // (el reintento ya tiene las gotas de su botón).
-  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: 'Cargando tu Inicio' });
+  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: tx('inicio.cargando') });
   if (simular === 'cargando') return new Promise(() => {}); // se queda cargando (solo /estados)
 
   const inicio = performance.now();
@@ -172,7 +187,7 @@ async function cargarInicio(reintento = false): Promise<'ok' | 'vacio' | 'error'
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reintentar, 'exito', 'Inicio cargado.');
+      retroalimentar(reintentar, 'exito', tx('inicio.cargado'));
       await esperar(ESPERA_EXITO_MS); // se alcanza a ver el check verde
       mostrarRegion('contenido');
       ponerEstado(reintentar, 'normal');
@@ -180,7 +195,7 @@ async function cargarInicio(reintento = false): Promise<'ok' | 'vacio' | 'error'
 
     if (!datos.continuar && datos.otros.length === 0) {
       mostrarRegion('vacio');
-      anunciar(anuncio, 'Aún no tienes cursos. Explora el catálogo para empezar.');
+      anunciar(anuncio, tx('inicio.vacioAnuncio'));
       return 'vacio';
     }
     esqueletos(false);
@@ -190,13 +205,13 @@ async function cargarInicio(reintento = false): Promise<'ok' | 'vacio' | 'error'
     }
     pintarCertificado(datos.certificado);
     pintarOtros(datos.otros);
-    anunciar(anuncio, 'Tu Inicio está listo.');
+    anunciar(anuncio, tx('inicio.listo'));
     return 'ok';
   } catch {
     await completarCarga(inicio);
     mostrarRegion('error');
-    if (reintento) retroalimentar(reintentar, 'error', 'No pudimos cargar tu Inicio. Revisa tu conexión y vuelve a intentarlo.');
-    else anunciar(anuncio, 'No pudimos cargar tu Inicio. Pulsa Reintentar.');
+    if (reintento) retroalimentar(reintentar, 'error', tx('inicio.errorSigue'));
+    else anunciar(anuncio, tx('inicio.errorAnuncio'));
     return 'error';
   } finally {
     progreso?.detener(); // el resultado ya se anuncia arriba
@@ -209,7 +224,7 @@ function filaTarea(tarea: Tarea): HTMLLIElement {
   const { tono, texto } = semaforo(tarea.venceEnDias);
   const li = crear('li', 'tarea');
   const textos = crear('span', 'tarea__textos');
-  textos.append(crear('span', 'tarea__titulo', tarea.titulo), crear('span', 'tarea__curso', tarea.curso));
+  textos.append(conLang(crear('span', 'tarea__titulo', tarea.titulo), 'es'), conLang(crear('span', 'tarea__curso', tarea.curso), tarea.cursoLang ?? 'es'));
   const badge = plantilla(`tarea-${tono}`);
   badge.querySelector('[data-badge-texto]')!.textContent = texto;
   li.append(crear('span', 'tarea__fecha', fechaCorta(tarea.venceEnDias)), textos, badge);
@@ -232,7 +247,7 @@ async function cargarSemana(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reconectar, 'exito', 'Esta semana cargada.');
+      retroalimentar(reconectar, 'exito', tx('inicio.semanaCargada'));
       await esperar(ESPERA_EXITO_MS);
       semanaError.hidden = true;
       ponerEstado(reconectar, 'normal');
@@ -244,7 +259,7 @@ async function cargarSemana(reintento = false): Promise<boolean> {
   } catch {
     await completarCarga(inicio);
     semanaError.hidden = false;
-    if (reintento) retroalimentar(reconectar, 'error', 'Esta semana sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.');
+    if (reintento) retroalimentar(reconectar, 'error', tx('inicio.semanaSigue'));
     return false;
   } finally {
     semanaCargando.hidden = true;

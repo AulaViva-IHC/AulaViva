@@ -1,4 +1,6 @@
 // Utilidades compartidas por los scripts del navegador.
+import { LOCALE } from '../i18n';
+import { idiomaUI, tx } from './textos';
 
 export const $ = <T extends Element>(selector: string, raiz: ParentNode = document) =>
   raiz.querySelector<T>(selector)!;
@@ -65,19 +67,19 @@ export function plantilla(nombre: string, raiz: ParentNode = document): Document
   return t.content.cloneNode(true) as DocumentFragment;
 }
 
-/** Semáforo de entregas: siempre con texto (CLAUDE.md §5.7). */
+/** Semáforo de entregas: siempre con texto (CLAUDE.md §5.7), en el idioma de la pantalla. */
 export function semaforo(dias: number): { tono: 'rojo' | 'naranja' | 'verde'; texto: string } {
-  if (dias <= 0) return { tono: 'rojo', texto: 'Vence hoy' };
-  if (dias === 1) return { tono: 'naranja', texto: 'Mañana' };
-  if (dias === 2) return { tono: 'naranja', texto: 'En 2 días' };
-  return { tono: 'verde', texto: `En ${dias} días` };
+  if (dias <= 0) return { tono: 'rojo', texto: tx('comun.vencimiento.hoy') };
+  if (dias === 1) return { tono: 'naranja', texto: tx('comun.vencimiento.manana') };
+  if (dias === 2) return { tono: 'naranja', texto: tx('comun.vencimiento.dos') };
+  return { tono: 'verde', texto: tx('comun.vencimiento.dias', { n: dias }) };
 }
 
-/** "Mié 28" para una fecha a `dias` de hoy. */
+/** "Mié 28" / "Wed 28" para una fecha a `dias` de hoy. */
 export function fechaCorta(dias: number): string {
   const fecha = new Date();
   fecha.setDate(fecha.getDate() + dias);
-  const dia = new Intl.DateTimeFormat('es-PE', { weekday: 'short' }).format(fecha).replace('.', '');
+  const dia = new Intl.DateTimeFormat(LOCALE[idiomaUI()], { weekday: 'short' }).format(fecha).replace('.', '');
   return `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${fecha.getDate()}`;
 }
 

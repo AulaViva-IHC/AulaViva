@@ -15,6 +15,7 @@ export const GET: APIRoute = async ({ url }) => {
       titulo: curso.titulo,
       descripcion: curso.descripcion,
       qu: curso.qu && { titulo: curso.qu.titulo, descripcion: curso.qu.descripcion },
+      en: curso.en && { titulo: curso.en.titulo, descripcion: curso.en.descripcion },
     },
   });
 };

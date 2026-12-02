@@ -20,6 +20,7 @@
 // WCAG 1.4.2 no exige más: ningún sonido pasa de 1 s y todos responden a algo, nunca suenan solos
 // (las gotas de una carga automática solo suenan si esa carga tarda más de 1 s).
 import { ponerEstado, estaOcupado } from './boton';
+import { tx } from './textos';
 
 export type Retro = 'presionar' | 'exito' | 'exito-suave' | 'error' | 'cancelacion' | 'progreso';
 /** Las cuatro firmas de la Act. 14 (las que se distinguen a ciegas). */
@@ -322,7 +323,7 @@ export function iniciarProgreso(objetivo: HTMLElement | null, opciones: Opciones
   const texto =
     opciones.texto ??
     objetivo?.querySelector('[data-texto-cargando]')?.textContent?.replace(/…$/, '').trim() ??
-    'Cargando';
+    tx('comun.cargando');
   const inicio = performance.now();
   let real: number | null = null;
   let gotas = 0;
@@ -422,7 +423,7 @@ export function retroalimentar(boton: HTMLElement | null, tipo: Retro, texto?: s
   }
 
   if (tipo === 'cancelacion') {
-    const aviso = texto || 'Operación cancelada.';
+    const aviso = texto || tx('comun.cancelado');
     if (boton) delete boton.dataset.presion;
     mostrarSenal('cancelacion', aviso);
     tocarEarcon('cancelacion');

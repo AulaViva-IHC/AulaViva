@@ -2,6 +2,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, semaforo, simulacion } from './util';
+import { tx } from './textos';
 
 interface Tarea {
   titulo: string;
@@ -47,7 +48,7 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
 function revisarVacio(): void {
   if (tareas && avisos && tareas.length === 0 && avisos.length === 0) {
     mostrar('vacio');
-    anunciar(anuncio, 'No tienes avisos.');
+    anunciar(anuncio, tx('notificaciones.vacioAnuncio'));
   }
 }
 
@@ -91,7 +92,7 @@ function pintarAvisos(lista: Aviso[]): void {
 async function cargarAvisos(reintento = false): Promise<boolean> {
   raiz.setAttribute('aria-busy', 'true');
   // Firma de Progreso (Act. 14): carga automática → gotas solo si tarda más de 1 s, sin campanita al final.
-  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: 'Cargando tus avisos' });
+  const progreso = reintento ? null : iniciarProgreso(raiz, { automatico: true, texto: tx('notificaciones.cargando') });
   if (simular === 'cargando') return new Promise(() => {});
   const inicio = performance.now();
   try {
@@ -105,7 +106,7 @@ async function cargarAvisos(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reintentar, 'exito', 'Avisos cargados.');
+      retroalimentar(reintentar, 'exito', tx('notificaciones.cargados'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reintentar, 'normal');
     }
@@ -113,13 +114,13 @@ async function cargarAvisos(reintento = false): Promise<boolean> {
     mostrar('contenido');
     pintarAvisos(avisos);
     const nuevos = avisos.filter((a) => !a.leido).length;
-    anunciar(anuncio, nuevos ? `Tienes ${nuevos === 1 ? '1 aviso nuevo' : `${nuevos} avisos nuevos`}.` : 'Sin avisos nuevos.');
+    anunciar(anuncio, nuevos ? (nuevos === 1 ? tx('notificaciones.nuevoUno') : tx('notificaciones.nuevos', { n: nuevos })) : tx('notificaciones.sinNuevos'));
     revisarVacio();
     return true;
   } catch {
     await completarCarga(inicio);
     mostrar('error');
-    if (reintento) retroalimentar(reintentar, 'error', 'Tus avisos siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.');
+    if (reintento) retroalimentar(reintentar, 'error', tx('notificaciones.siguen'));
     return false;
   } finally {
     progreso?.detener(); // el resultado ya se anuncia arriba
@@ -135,7 +136,7 @@ async function cargarTareas(reintento = false): Promise<boolean> {
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reconectar, 'exito', 'Entregas cargadas.');
+      retroalimentar(reconectar, 'exito', tx('notificaciones.entregasCargadas'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reconectar, 'normal');
     }
@@ -148,7 +149,7 @@ async function cargarTareas(reintento = false): Promise<boolean> {
     await completarCarga(inicio);
     listaTareas.hidden = true;
     tareasError.hidden = false;
-    if (reintento) retroalimentar(reconectar, 'error', 'Las entregas siguen sin cargar. Revisa tu conexión.');
+    if (reintento) retroalimentar(reconectar, 'error', tx('notificaciones.entregasSiguen'));
     return false;
   }
 }
@@ -172,7 +173,7 @@ leer.addEventListener('click', async () => {
   await completarCarga(inicio);
   if (!ok) {
     leerError.hidden = false;
-    retroalimentar(leer, 'error', 'No se pudieron marcar como leídos. Revisa tu conexión y vuelve a intentarlo.');
+    retroalimentar(leer, 'error', tx('notificaciones.noMarcados'));
     return;
   }
   retroalimentar(leer, 'exito');

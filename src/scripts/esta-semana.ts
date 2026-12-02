@@ -18,7 +18,9 @@ export function iniciarEstaSemana(): void {
   function fila(tarea: Tarea): Node {
     const { tono, texto } = semaforo(tarea.venceEnDias);
     const f = plantilla(`tarea-${tono}`, semana);
-    f.querySelector('[data-tarea]')!.textContent = tarea.titulo;
+    const titulo = f.querySelector<HTMLElement>('[data-tarea]')!;
+    titulo.textContent = tarea.titulo;
+    if (document.documentElement.lang !== 'es') titulo.lang = 'es'; // tarea de ejemplo: contenido en español
     f.querySelector('[data-badge-texto]')!.textContent = texto;
     return f;
   }

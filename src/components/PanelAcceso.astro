@@ -7,6 +7,7 @@
 import Logo from './Logo.astro';
 import Badge from './Badge.astro';
 import EstadoParcial from './EstadoParcial.astro';
+import { traductor } from '../i18n';
 
 interface Props {
   titulo: string;
@@ -15,9 +16,10 @@ interface Props {
   textoParcial: string;
 }
 const { titulo, texto, textoParcial } = Astro.props;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<aside class="panel oscuro" aria-label="Sobre AulaViva">
+<aside class="panel oscuro" aria-label={t('semana.sobre')}>
   <div class="panel__cabeza">
     <Logo tono="claro" />
   </div>
@@ -52,7 +54,7 @@ const { titulo, texto, textoParcial } = Astro.props;
   </div>
 
   <section class="semana" aria-labelledby="semana-titulo" aria-busy="true" data-semana>
-    <h3 id="semana-titulo" class="semana__titulo">Esta semana</h3>
+    <h3 id="semana-titulo" class="semana__titulo">{t('semana.titulo')}</h3>
 
     <ul class="semana__lista" data-semana-cargando aria-hidden="true">
       {
@@ -70,13 +72,13 @@ const { titulo, texto, textoParcial } = Astro.props;
     <EstadoParcial tono="oscuro" texto={textoParcial} data-semana-error hidden />
 
     <template data-plantilla="tarea-rojo">
-      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="rojo">Vence hoy</Badge></li>
+      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="rojo">{t('comun.vencimiento.hoy')}</Badge></li>
     </template>
     <template data-plantilla="tarea-naranja">
-      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="naranja">En 2 días</Badge></li>
+      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="naranja">{t('comun.vencimiento.dos')}</Badge></li>
     </template>
     <template data-plantilla="tarea-verde">
-      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="verde">En 4 días</Badge></li>
+      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="verde">{t('comun.vencimiento.dias', { n: 4 })}</Badge></li>
     </template>
   </section>
 </aside>

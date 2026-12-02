@@ -10,6 +10,7 @@ import EstadoVacio from './EstadoVacio.astro';
 import Boton from './Boton.astro';
 import Icono, { type NombreIcono } from './Icono.astro';
 import { destinoPorRol } from '../lib/auth';
+import { traductor } from '../i18n';
 
 interface Props {
   titulo: string;
@@ -24,7 +25,8 @@ interface Props {
 const { titulo, activo, texto, icono = 'reloj', detalle } = Astro.props;
 const usuario = Astro.locals.usuario;
 const volver = usuario ? destinoPorRol(usuario) : '/login';
-const textoVolver = usuario ? 'Volver al inicio' : 'Iniciar sesión';
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.iniciarSesion');
 ---
 
 {
@@ -32,9 +34,9 @@ const textoVolver = usuario ? 'Volver al inicio' : 'Iniciar sesión';
     <App titulo={titulo} activo={activo}>
       <Topbar titulo={titulo} />
       <Tarjeta>
-        <EstadoVacio titulo="Próximamente" texto={texto} icono={icono}>
+        <EstadoVacio titulo={t('proximamente.titulo')} texto={texto} icono={icono}>
           {detalle && <p class="detalle">{detalle}</p>}
-          <Boton variante="principal" href={volver} textoCargando="Volviendo…">
+          <Boton variante="principal" href={volver} textoCargando={t('comun.volviendo')}>
             <Icono nombre="flecha-izq" tamano={18} />
             {textoVolver}
           </Boton>
@@ -46,9 +48,9 @@ const textoVolver = usuario ? 'Volver al inicio' : 'Iniciar sesión';
       <main class="publico">
         <h1 class="h1">{titulo}</h1>
         <Tarjeta>
-          <EstadoVacio titulo="Próximamente" texto={texto} icono={icono}>
+          <EstadoVacio titulo={t('proximamente.titulo')} texto={texto} icono={icono}>
             {detalle && <p class="detalle">{detalle}</p>}
-            <Boton variante="principal" href={volver} textoCargando="Abriendo…">
+            <Boton variante="principal" href={volver} textoCargando={t('comun.abriendo')}>
               {textoVolver}
             </Boton>
           </EstadoVacio>

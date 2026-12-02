@@ -19,6 +19,7 @@ import EstadoVacio from '../components/EstadoVacio.astro';
 import EstadoError from '../components/EstadoError.astro';
 import EstadoParcial from '../components/EstadoParcial.astro';
 import type { IconoCurso } from '../lib/repositorio';
+import { traductor } from '../i18n';
 
 const usuario = Astro.locals.usuario!;
 if (usuario.rol === 'admin') return Astro.redirect('/admin/certificados');
@@ -27,11 +28,12 @@ const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chispa'];
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<App titulo="Mis certificados" activo="certificados" simular={simular}>
-  <Topbar titulo="Mis certificados" buscador notificaciones>
-    <Fragment slot="bajada">Descárgalos en PDF o comparte su enlace para que cualquiera los verifique.</Fragment>
+<App titulo={t('certificados.titulo')} activo="certificados" simular={simular}>
+  <Topbar titulo={t('certificados.titulo')} buscador notificaciones>
+    <Fragment slot="bajada">{t('certificados.bajada')}</Fragment>
   </Topbar>
 
   <div class="certificados" data-certificados aria-busy="true">
@@ -39,28 +41,28 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
       <!-- Columna izquierda -->
       <div class="listas">
         <section aria-labelledby="obtenidos-titulo">
-          <h2 class="listas__titulo" id="obtenidos-titulo" data-obtenidos-titulo>Obtenidos</h2>
+          <h2 class="listas__titulo" id="obtenidos-titulo" data-obtenidos-titulo>{t('certificados.obtenidos')}</h2>
           <ul class="lista" data-obtenidos>
             {[0, 1].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
           </ul>
-          <p class="lista__vacia" data-obtenidos-vacio hidden>Aún no tienes certificados.</p>
+          <p class="lista__vacia" data-obtenidos-vacio hidden>{t('certificados.sinCertificados')}</p>
         </section>
 
         <section aria-labelledby="progreso-titulo">
-          <h2 class="listas__titulo" id="progreso-titulo" tabindex="-1" data-progreso-titulo>En progreso</h2>
+          <h2 class="listas__titulo" id="progreso-titulo" tabindex="-1" data-progreso-titulo>{t('certificados.enProgreso')}</h2>
           <ul class="lista" data-progreso>
             {[0, 1].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
           </ul>
-          <p class="lista__vacia" data-progreso-vacio hidden>No tienes cursos sin terminar.</p>
+          <p class="lista__vacia" data-progreso-vacio hidden>{t('certificados.sinProgreso')}</p>
           <div class="lista__parcial" data-progreso-error hidden>
-            <EstadoParcial texto="Tus certificados se ven y se descargan; tus cursos en progreso aparecerán al reconectar." multimodal />
+            <EstadoParcial texto={t('certificados.progresoParcial')} multimodal />
           </div>
         </section>
       </div>
 
       <!-- Columna derecha: vista del certificado -->
       <section class="vista" aria-labelledby="vista-titulo">
-        <h2 class="solo-lector" id="vista-titulo" tabindex="-1">Certificado seleccionado</h2>
+        <h2 class="solo-lector" id="vista-titulo" tabindex="-1">{t('certificados.seleccionado')}</h2>
         <div class="skeleton sk sk--certificado" data-vista-cargando aria-hidden="true"></div>
 
         <div class="vista__contenido" data-vista hidden>
@@ -69,7 +71,7 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
             <span data-vista-anulado-texto></span>
           </p>
           <figure class="certificado" data-certificado>
-            <div class="certificado__hoja siempre-claro">
+            <div class="certificado__hoja siempre-claro" lang="es">
               <div class="certificado__cabeza">
                 <span class="certificado__logo">
                   <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -107,20 +109,20 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
             <BotonMultimodal
               variante="principal"
               modo="completo"
-              textoCargando="Generando PDF…"
-              textoExito="¡Descargado!"
+              textoCargando={t('certificados.generando')}
+              textoExito={t('certificados.descargado')}
               data-descargar
             >
               <Icono nombre="descargar" tamano={20} />
-              Descargar PDF
+              {t('certificados.descargar')}
             </BotonMultimodal>
-            <BotonMultimodal variante="secundario" modo="exito-suave" textoCargando="Copiando…" textoExito="¡Copiado!" data-copiar>
+            <BotonMultimodal variante="secundario" modo="exito-suave" textoCargando={t('certificados.copiando')} textoExito={t('certificados.copiado')} data-copiar>
               <Icono nombre="enlace" tamano={20} />
-              Copiar enlace
+              {t('certificados.copiar')}
             </BotonMultimodal>
-            <BotonMultimodal variante="secundario" href="/verificar" modo="toque" textoCargando="Abriendo…" data-verificar>
+            <BotonMultimodal variante="secundario" href="/verificar" modo="toque" data-verificar>
               <Icono nombre="escudo" tamano={20} />
-              Verificar
+              {t('certificados.verificar')}
             </BotonMultimodal>
           </div>
           <p class="aviso aviso--error" role="alert" data-accion-error hidden>
@@ -128,18 +130,18 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
             <span data-accion-error-texto></span>
           </p>
           <div class="copiar-manual" data-copiar-manual hidden>
-            <label for="enlace-manual">Copia este enlace (está seleccionado):</label>
+            <label for="enlace-manual">{t('certificados.copiaManual')}</label>
             <input id="enlace-manual" type="text" readonly data-enlace-manual />
           </div>
         </div>
 
         <Tarjeta class="vista__vacia" data-vista-vacia hidden>
           <EstadoVacio
-            titulo="Aún no tienes certificados"
-            texto="Completa un curso y aprueba su evaluación (14 de 20). Tu certificado aparecerá aquí con su código y QR."
+            titulo={t('certificados.vacioTitulo')}
+            texto={t('certificados.vacioTexto')}
             icono="medalla"
           >
-            <Boton variante="principal" href="/mis-cursos" textoCargando="Abriendo…">Ir a Mis cursos</Boton>
+            <Boton variante="principal" href="/mis-cursos">{t('certificados.irMisCursos')}</Boton>
           </EstadoVacio>
         </Tarjeta>
       </section>
@@ -147,8 +149,8 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
 
     <Tarjeta data-region="error" hidden>
       <EstadoError
-        titulo="No pudimos cargar tus certificados"
-        texto="Tus certificados siguen siendo válidos. Revisa tu conexión y vuelve a intentarlo."
+        titulo={t('certificados.errorTitulo')}
+        texto={t('certificados.errorTexto')}
         multimodal
       />
     </Tarjeta>
@@ -161,7 +163,7 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
       <button type="button" class="obtenido" aria-pressed="false" data-elegir>
         <span class="obtenido__icono" aria-hidden="true" data-icono></span>
         <span class="obtenido__textos">
-          <span class="obtenido__titulo" data-titulo></span>
+          <span class="obtenido__titulo" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
           <span class="obtenido__fecha" data-fecha></span>
         </span>
         <span data-estado></span>
@@ -181,8 +183,8 @@ const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chis
     </li>
   </template>
   {ICONOS.map((i) => <template data-plantilla={`icono-${i}`}><Icono nombre={i} tamano={24} /></template>)}
-  <template data-plantilla="valido"><Badge tono="verde" icono="check">Válido</Badge></template>
-  <template data-plantilla="anulado"><Badge tono="rojo">Anulado</Badge></template>
+  <template data-plantilla="valido"><Badge tono="verde" icono="check">{t('certificados.valido')}</Badge></template>
+  <template data-plantilla="anulado"><Badge tono="rojo">{t('certificados.anulado')}</Badge></template>
 </App>
 
 <script>
