@@ -428,7 +428,7 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
             c.etiqueta, c.color, c.icono, c.instructor, ${COLUMNAS_EVALUACION}
        FROM cursos c
        JOIN categorias cat ON cat.id = c.categoria_id
-       LEFT JOIN evaluaciones e ON e.curso_id = c.id
+       LEFT JOIN evaluaciones e ON e.curso_id = c.id AND e.modulo_id IS NULL
       WHERE ${condicion}
       ORDER BY c.id`,
     params,
@@ -553,15 +553,15 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
             (SELECT COUNT(*) FROM progreso_clases p JOIN clases cl ON cl.id = p.clase_id JOIN modulos m ON m.id = cl.modulo_id
               WHERE m.curso_id = i.curso_id AND p.usuario_id = i.usuario_id) AS completadas,
             (SELECT MAX(ie.nota) FROM intentos_evaluacion ie
-              WHERE ie.usuario_id = i.usuario_id AND ie.curso_id = i.curso_id AND ie.enviado_en IS NOT NULL) AS nota,
+              WHERE ie.usuario_id = i.usuario_id AND ie.evaluacion_id = e.id AND ie.enviado_en IS NOT NULL) AS nota,
             (SELECT COUNT(*) FROM intentos_evaluacion ie
-              WHERE ie.usuario_id = i.usuario_id AND ie.curso_id = i.curso_id AND ie.enviado_en IS NOT NULL) AS enviados,
+              WHERE ie.usuario_id = i.usuario_id AND ie.evaluacion_id = e.id AND ie.enviado_en IS NOT NULL) AS enviados,
             ${COLUMNAS_EVALUACION},
             uc.id, uc.codigo, uc.titulo AS clase_titulo, uc.duracion_min
        FROM inscripciones i
        JOIN cursos c ON c.id = i.curso_id
        JOIN categorias cat ON cat.id = c.categoria_id
-       LEFT JOIN evaluaciones e ON e.curso_id = c.id
+       LEFT JOIN evaluaciones e ON e.curso_id = c.id AND e.modulo_id IS NULL
        LEFT JOIN clases uc ON uc.id = COALESCE(i.ultima_clase_id,
             (SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = i.curso_id ORDER BY cl.posicion LIMIT 1))
       WHERE i.usuario_id = ? AND ${VISIBLE} ${cursoId === undefined ? '' : 'AND i.curso_id = ?'}
@@ -834,7 +834,7 @@ export async function crearCurso(datos: CursoNuevo, creadoPor: number): Promise<
     }
     const ev = datos.evaluacion;
     const evaluacion = await ejecutar(
-      'INSERT INTO evaluaciones (curso_id, nota_minima, intentos, tiempo_min) VALUES (?, ?, ?, ?)',
+      'INSERT INTO evaluaciones (curso_id, modulo_id, nota_minima, intentos, tiempo_min) VALUES (?, NULL, ?, ?, ?)',
       [cursoId, ev.notaMinima, ev.intentos, ev.tiempoMin],
       conexion,
     );
@@ -983,10 +983,17 @@ export async function claseConCurso(claseId: number): Promise<{ curso: Curso; mo
   return hallada && { curso: hallada.curso, modulo: hallada.modulo, clase: hallada.clase };
 }
 
-/** Intentos enviados del estudiante en ese curso. */
+/** Id de la evaluación final del curso (modulo_id NULL); null si el curso no tiene evaluación. */
+async function evaluacionFinalId(cursoId: number): Promise<number | null> {
+  const f = await fila('SELECT id FROM evaluaciones WHERE curso_id = ? AND modulo_id IS NULL', [cursoId]);
+  return f ? (f.id as number) : null;
+}
+
+/** Intentos enviados del estudiante en la evaluación final de ese curso. */
 async function intentosEnviados(usuarioId: number, cursoId: number): Promise<number> {
   const f = await fila(
-    'SELECT COUNT(*) AS n FROM intentos_evaluacion WHERE usuario_id = ? AND curso_id = ? AND enviado_en IS NOT NULL',
+    `SELECT COUNT(*) AS n FROM intentos_evaluacion ie JOIN evaluaciones e ON e.id = ie.evaluacion_id AND e.modulo_id IS NULL
+      WHERE ie.usuario_id = ? AND e.curso_id = ? AND ie.enviado_en IS NOT NULL`,
     [usuarioId, cursoId],
   );
   return Number(f?.n ?? 0);
@@ -1082,7 +1089,7 @@ export interface ResumenEvaluacion {
 async function preguntasDe(cursoId: number): Promise<PreguntaInterna[]> {
   const preguntas = await filas(
     `SELECT p.id, p.numero, p.clase_id, p.enunciado FROM preguntas p JOIN evaluaciones e ON e.id = p.evaluacion_id
-      WHERE e.curso_id = ? ORDER BY p.numero`,
+      WHERE e.curso_id = ? AND e.modulo_id IS NULL ORDER BY p.numero`,
     [cursoId],
   );
   if (preguntas.length === 0) return [];
@@ -1150,17 +1157,20 @@ export async function abrirIntento(
   if (resumen.estado !== 'disponible') return { resumen, intento: null };
   const curso = (await cursoPorId(cursoId))!;
   const preguntas = await preguntasDe(cursoId);
+  const evaluacionId = await evaluacionFinalId(cursoId);
+  if (evaluacionId === null) return { resumen: { ...resumen, estado: 'sin-evaluacion' }, intento: null };
   const buscarAbierto = () =>
-    fila('SELECT id, numero FROM intentos_evaluacion WHERE usuario_id = ? AND curso_id = ? AND enviado_en IS NULL ORDER BY numero DESC LIMIT 1', [
+    fila('SELECT id, numero FROM intentos_evaluacion WHERE usuario_id = ? AND evaluacion_id = ? AND enviado_en IS NULL ORDER BY numero DESC LIMIT 1', [
       usuarioId,
-      cursoId,
+      evaluacionId,
     ]);
   let abierto = await buscarAbierto();
   if (!abierto) {
-    // INSERT IGNORE: si dos pestañas abren a la vez, el índice único (usuario, curso, número) evita el duplicado.
-    await ejecutar('INSERT IGNORE INTO intentos_evaluacion (usuario_id, curso_id, numero) VALUES (?, ?, ?)', [
+    // INSERT IGNORE: si dos pestañas abren a la vez, el índice único (usuario, evaluación, número) evita el duplicado.
+    await ejecutar('INSERT IGNORE INTO intentos_evaluacion (usuario_id, curso_id, evaluacion_id, numero) VALUES (?, ?, ?, ?)', [
       usuarioId,
       cursoId,
+      evaluacionId,
       resumen.intentosUsados + 1,
     ]);
     abierto = await buscarAbierto();
@@ -1262,8 +1272,9 @@ export async function resultadoEvaluacion(usuarioId: number, cursoId: number): P
   const avance = curso && (await avanceEnCurso(usuarioId, cursoId));
   if (!curso || !avance) return null;
   const enviados = await filas(
-    `SELECT id, numero, correctas, nota, enviado_en FROM intentos_evaluacion
-      WHERE usuario_id = ? AND curso_id = ? AND enviado_en IS NOT NULL ORDER BY enviado_en DESC, numero DESC`,
+    `SELECT ie.id, ie.numero, ie.correctas, ie.nota, ie.enviado_en FROM intentos_evaluacion ie
+       JOIN evaluaciones e ON e.id = ie.evaluacion_id AND e.modulo_id IS NULL
+      WHERE ie.usuario_id = ? AND e.curso_id = ? AND ie.enviado_en IS NOT NULL ORDER BY ie.enviado_en DESC, ie.numero DESC`,
     [usuarioId, cursoId],
   );
   const ultimo = enviados[0];
@@ -1440,7 +1451,7 @@ export async function avisosDe(usuarioId: number): Promise<Aviso[]> {
         fecha: a.ultimoAcceso,
       });
     } else if (a.tieneEvaluacion && a.completadas >= a.total && !a.sinIntentos) {
-      const ev = await fila('SELECT nota_minima, intentos FROM evaluaciones WHERE curso_id = ?', [a.cursoId]);
+      const ev = await fila('SELECT nota_minima, intentos FROM evaluaciones WHERE curso_id = ? AND modulo_id IS NULL', [a.cursoId]);
       avisos.push({
         id: `evaluacion-${a.cursoId}`,
         tipo: 'evaluacion',
@@ -1706,8 +1717,8 @@ export async function listarEstudiantesAdmin(
   const lista = await filas(
     `SELECT u.id, u.nombre, u.correo, u.creado_en,
             (SELECT COUNT(*) FROM inscripciones i WHERE i.usuario_id = u.id) AS cursos,
-            (SELECT COUNT(DISTINCT ie.curso_id) FROM intentos_evaluacion ie LEFT JOIN evaluaciones e ON e.curso_id = ie.curso_id
-              WHERE ie.usuario_id = u.id AND ie.nota >= COALESCE(e.nota_minima, 14)) AS aprobados,
+            (SELECT COUNT(DISTINCT e.curso_id) FROM intentos_evaluacion ie JOIN evaluaciones e ON e.id = ie.evaluacion_id AND e.modulo_id IS NULL
+              WHERE ie.usuario_id = u.id AND ie.nota >= e.nota_minima) AS aprobados,
             (SELECT COUNT(*) FROM certificados ce WHERE ce.usuario_id = u.id AND ce.estado = 'valido') AS certificados,
             (SELECT MAX(COALESCE(i.ultimo_acceso, i.inscrito_en)) FROM inscripciones i WHERE i.usuario_id = u.id) AS ultimo
        FROM usuarios u
