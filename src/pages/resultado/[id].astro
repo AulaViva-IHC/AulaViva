@@ -50,8 +50,8 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   <div class="resultado" data-resultado data-curso={cursoId} aria-busy="true">
     <!-- Ideal (con skeleton) -->
     <Tarjeta class="resultado__tarjeta" data-region="contenido">
-      <p class="resultado__ceja" data-ceja>
-        <span class="skeleton sk sk--ceja" aria-hidden="true"></span>
+      <p class="resultado__ceja text-indigo3 font-bold" data-ceja>
+        <span class="skeleton sk sk--ceja w-90 max-w-[70vw] h-5" aria-hidden="true"></span>
       </p>
 
       <div class="anillo" role="img" data-anillo aria-label={t('resultado.cargandoNota')}>
@@ -67,9 +67,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             data-circunferencia={CIRCUNFERENCIA.toFixed(2)}
             data-anillo-avance></circle>
         </svg>
-        <span class="anillo__texto" aria-hidden="true">
-          <span class="anillo__nota"><span data-nota>–</span><span class="anillo__sobre">/20</span></span>
-          <span class="anillo__etiqueta">{t('resultado.tuNota')}</span>
+        <span class="anillo__texto absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
+          <span class="anillo__nota text-[length:4.5rem] leading-[4.5rem] font-extrabold tracking-[-0.05em]"><span data-nota>–</span><span class="anillo__sobre text-[length:2rem] text-ink2">/20</span></span>
+          <span class="anillo__etiqueta text-ink2">{t('resultado.tuNota')}</span>
         </span>
       </div>
 
@@ -78,30 +78,30 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         <span data-badge-desaprobado hidden><Badge tono="rojo">{t('resultado.desaprobado')}</Badge></span>
       </div>
 
-      <h1 class="resultado__titulo" tabindex="-1" data-titulo-pagina>
-        <span class="skeleton sk sk--titulo" aria-hidden="true" data-titulo-esqueleto></span>
+      <h1 class="resultado__titulo text-[length:2.75rem] leading-[3.25rem] font-extrabold tracking-display outline-none max-md:text-h1 max-md:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>
+        <span class="skeleton sk sk--titulo w-105 max-w-[70vw] h-12" aria-hidden="true" data-titulo-esqueleto></span>
         <span data-titulo></span>
       </h1>
-      <p class="resultado__texto" data-texto></p>
+      <p class="resultado__texto max-w-[52ch] text-[length:1.25rem] leading-[1.875rem] text-ink2" data-texto></p>
 
-      <dl class="cifras">
-        <div class="cifra"><dt>{t('resultado.correctas')}</dt><dd data-cifra="correctas"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>{t('resultado.mejor')}</dt><dd data-cifra="mejor"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>{t('resultado.intentos')}</dt><dd data-cifra="intentos"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>{t('resultado.contenido')}</dt><dd data-cifra="contenido"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
+      <dl class="cifras grid grid-cols-4 gap-e3 w-full mt-e2 mr-0 mb-0 ml-0 max-md:grid-cols-2">
+        <div class="cifra"><dt>{t('resultado.correctas')}</dt><dd data-cifra="correctas"><span class="skeleton sk sk--cifra w-24 h-8" aria-hidden="true"></span></dd></div>
+        <div class="cifra"><dt>{t('resultado.mejor')}</dt><dd data-cifra="mejor"><span class="skeleton sk sk--cifra w-24 h-8" aria-hidden="true"></span></dd></div>
+        <div class="cifra"><dt>{t('resultado.intentos')}</dt><dd data-cifra="intentos"><span class="skeleton sk sk--cifra w-24 h-8" aria-hidden="true"></span></dd></div>
+        <div class="cifra"><dt>{t('resultado.contenido')}</dt><dd data-cifra="contenido"><span class="skeleton sk sk--cifra w-24 h-8" aria-hidden="true"></span></dd></div>
       </dl>
 
       <!-- Preguntas falladas del último intento → la clase de la que sale cada una (preguntas.clase_id) -->
       <section class="repasar" aria-labelledby="repasar-titulo" data-repasar hidden>
-        <h2 class="repasar__titulo" id="repasar-titulo">{t('resultado.repasarTitulo')}</h2>
-        <p class="repasar__texto">{t('resultado.repasarTexto')}</p>
+        <h2 class="repasar__titulo text-h2 leading-[var(--lh-h2)] font-extrabold" id="repasar-titulo">{t('resultado.repasarTitulo')}</h2>
+        <p class="repasar__texto text-ink2">{t('resultado.repasarTexto')}</p>
         <ul class="repasar__lista" data-repasar-lista></ul>
       </section>
 
       <!-- Acciones: dependen del certificado (se pide aparte → parcial) -->
       <div class="acciones" data-acciones>
         <Boton variante="secundario" href="/mis-cursos" data-volver>{t('resultado.volver')}</Boton>
-        <span class="skeleton sk sk--boton" aria-hidden="true" data-accion-cargando></span>
+        <span class="skeleton sk sk--boton w-60 h-14" aria-hidden="true" data-accion-cargando></span>
         <span data-accion-certificado hidden>
           <BotonMultimodal variante="principal" modo="toque" data-obtener>
             <Icono nombre="medalla" tamano={20} />
@@ -147,7 +147,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   <Modal id="modal-nombre" titulo={t('resultado.confirmaNombre')} data-titulo-confirmar={t('resultado.confirmaNombre')} data-titulo-corregir={t('resultado.corrigeNombre')}>
     <div class="confirmar" data-vista="confirmar">
       <p>{t('resultado.saldra')}</p>
-      <p class="nombre-cert oscuro" data-nombre-cert></p>
+      <p class="nombre-cert py-e5 px-e4 rounded-tarjeta bg-indigo text-blanco text-[length:1.75rem] leading-[2.25rem] font-extrabold text-center wrap-anywhere oscuro" data-nombre-cert></p>
       <p class="aviso aviso--advertencia">
         <Icono nombre="alerta" />
         <span>{t('resultado.unaVez')}</span>
@@ -214,15 +214,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     overflow: hidden;
     text-align: center;
   }
-  .resultado__ceja {
-    color: var(--indigo3);
-    font-weight: 700;
-  }
   .sk { display: inline-block; vertical-align: middle; }
-  .sk--ceja { width: 360px; max-width: 70vw; height: 20px; }
-  .sk--titulo { width: 420px; max-width: 70vw; height: 48px; }
-  .sk--cifra { width: 96px; height: 32px; }
-  .sk--boton { width: 240px; height: 56px; }
   .sk[hidden] { display: none; }
 
   /* Anillo de la nota */
@@ -251,27 +243,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   .anillo[data-tono='bajo'] .anillo__avance {
     stroke: var(--red);
   }
-  .anillo__texto {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .anillo__nota {
-    font-size: 4.5rem;
-    line-height: 4.5rem;
-    font-weight: 800;
-    letter-spacing: -0.05em;
-  }
-  .anillo__sobre {
-    font-size: 2rem;
-    color: var(--ink2);
-  }
-  .anillo__etiqueta {
-    color: var(--ink2);
-  }
 
   .resultado__veredicto[hidden],
   [data-badge-aprobado][hidden],
@@ -282,27 +253,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     min-height: 44px;
     padding: var(--e2) var(--e4);
     font-size: 1.125rem;
-  }
-  .resultado__titulo {
-    font-size: 2.75rem;
-    line-height: 3.25rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
-  }
-  .resultado__texto {
-    max-width: 52ch;
-    font-size: 1.25rem;
-    line-height: 1.875rem;
-    color: var(--ink2);
-  }
-
-  .cifras {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--e3);
-    width: 100%;
-    margin: var(--e2) 0 0;
   }
   .cifra {
     display: flex;
@@ -337,14 +287,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   }
   .repasar[hidden] {
     display: none;
-  }
-  .repasar__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-  }
-  .repasar__texto {
-    color: var(--ink2);
   }
   .repasar__lista {
     display: flex;
@@ -432,17 +374,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   .corregir[hidden] {
     display: none;
   }
-  .nombre-cert {
-    padding: var(--e5) var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--indigo);
-    color: var(--blanco);
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    font-weight: 800;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
   .modal-acciones {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -456,13 +387,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   @media (max-width: 899px) {
     :global(.resultado__tarjeta) {
       padding: var(--e5) var(--e4) !important;
-    }
-    .cifras {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .resultado__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
     }
   }
   @media (max-width: 599px) {

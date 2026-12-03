@@ -52,11 +52,11 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
   <div class="evaluacion" data-evaluacion data-curso={cursoId} aria-busy="true">
     <!-- Contenido (con skeleton mientras carga) -->
     <div class="evaluacion__contenido" data-region="contenido">
-      <header class="cabeza">
-        <div class="cabeza__titulos">
-          <p class="cabeza__ceja">{t('evaluacion.titulo')}</p>
-          <h1 class="cabeza__titulo" tabindex="-1" data-titulo-pagina>
-            <span class="skeleton sk sk--titulo" aria-hidden="true" data-titulo-esqueleto></span>
+      <header class="cabeza flex flex-wrap items-start justify-between gap-e3">
+        <div class="cabeza__titulos flex flex-col gap-e1">
+          <p class="cabeza__ceja text-indigo3 font-bold">{t('evaluacion.titulo')}</p>
+          <h1 class="cabeza__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-sm:text-h1 max-sm:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>
+            <span class="skeleton sk block sk--titulo w-[min(520px,80vw)] h-11" aria-hidden="true" data-titulo-esqueleto></span>
             <span data-curso-titulo></span>
           </h1>
         </div>
@@ -66,31 +66,31 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
         </div>
       </header>
 
-      <div class="avance">
-        <p class="avance__fila">
-          <span class="avance__pregunta" data-pregunta-de>{t('evaluacion.preguntaDe', { n: 1, total: 5 })}</span>
-          <span class="avance__respondidas" data-respondidas></span>
+      <div class="avance flex flex-col gap-3">
+        <p class="avance__fila flex justify-between gap-e2">
+          <span class="avance__pregunta text-[length:1.125rem] font-bold" data-pregunta-de>{t('evaluacion.preguntaDe', { n: 1, total: 5 })}</span>
+          <span class="avance__respondidas text-ink2" data-respondidas></span>
         </p>
         <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-avance-barra></span></span>
       </div>
 
-      <div class="rejilla">
+      <div class="rejilla grid grid-cols-[minmax(0,1fr)_400px] gap-e5 items-start max-[1100px]:grid-cols-[minmax(0,1fr)]">
         <Tarjeta class="pregunta" aria-labelledby="pregunta-enunciado">
           <div class="esqueleto" data-pregunta-cargando aria-hidden="true">
-            <span class="skeleton sk sk--etiqueta"></span>
-            <span class="skeleton sk sk--enunciado"></span>
-            <span class="skeleton sk sk--opcion"></span>
-            <span class="skeleton sk sk--opcion"></span>
-            <span class="skeleton sk sk--opcion"></span>
-            <span class="skeleton sk sk--opcion"></span>
+            <span class="skeleton sk block sk--etiqueta w-35 h-8"></span>
+            <span class="skeleton sk block sk--enunciado w-[90%] h-16"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
           </div>
           <form class="pregunta__form" data-form hidden novalidate>
-            <p class="pregunta__fila">
+            <p class="pregunta__fila flex flex-wrap items-center justify-between gap-e2">
               <Badge tono="nuevo">{t('evaluacion.opcionMultiple')}</Badge>
               <span class="guardado" data-guardado aria-hidden="true"></span>
             </p>
-            <fieldset class="pregunta__campo" aria-describedby="atajos-ayuda" data-campo-opciones>
-              <legend class="pregunta__enunciado" id="pregunta-enunciado" tabindex="-1" data-enunciado></legend>
+            <fieldset class="pregunta__campo m-0 p-0 border-0 min-w-0" aria-describedby="atajos-ayuda" data-campo-opciones>
+              <legend class="pregunta__enunciado mb-e4 p-0 text-[length:1.75rem] leading-[2.375rem] font-extrabold tracking-h1 outline-none max-sm:text-[length:1.375rem] max-sm:leading-[1.875rem]" id="pregunta-enunciado" tabindex="-1" data-enunciado></legend>
               <div class="atajos">
                 <p class="atajos__ayuda" id="atajos-ayuda" data-atajos-ayuda>{t('evaluacion.atajosAyuda', { rango: '1–4' })}</p>
                 <button type="button" class="atajos__interruptor" aria-pressed="true" data-atajos-interruptor>
@@ -124,14 +124,14 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
         </Tarjeta>
 
         <Tarjeta como="aside" class="navegador" aria-labelledby="navegador-titulo">
-          <h2 class="navegador__titulo" id="navegador-titulo" tabindex="-1">{t('evaluacion.preguntas')}</h2>
+          <h2 class="navegador__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="navegador-titulo" tabindex="-1">{t('evaluacion.preguntas')}</h2>
           <div class="navegador__botones" data-navegador role="group" aria-labelledby="navegador-titulo">
-            {[1, 2, 3, 4, 5].map(() => <span class="skeleton sk sk--num" aria-hidden="true" />)}
+            {[1, 2, 3, 4, 5].map(() => <span class="skeleton sk block sk--num w-16 h-16" aria-hidden="true" />)}
           </div>
           <ul class="leyenda" aria-label={t('evaluacion.leyenda')}>
-            <li><span class="muestra muestra--respondida" aria-hidden="true"></span>{t('evaluacion.respondida')}</li>
-            <li><span class="muestra muestra--pendiente" aria-hidden="true"></span>{t('evaluacion.sinResponder')}</li>
-            <li><span class="muestra muestra--actual" aria-hidden="true"></span>{t('evaluacion.actual')}</li>
+            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--respondida bg-indigo" aria-hidden="true"></span>{t('evaluacion.respondida')}</li>
+            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--pendiente bg-paper [box-shadow:inset_0_0_0_1px_var(--ink3)]" aria-hidden="true"></span>{t('evaluacion.sinResponder')}</li>
+            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--actual [box-shadow:inset_0_0_0_3px_var(--yellow-d)]" aria-hidden="true"></span>{t('evaluacion.actual')}</li>
           </ul>
           <div class="navegador__parcial" data-respuestas-error hidden>
             <EstadoParcial texto={t('evaluacion.respuestasParcial')} multimodal />
@@ -221,29 +221,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
   }
 
   /* Cabecera */
-  .cabeza {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--e3);
-  }
-  .cabeza__titulos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-  }
-  .cabeza__ceja {
-    color: var(--indigo3);
-    font-weight: 700;
-  }
-  .cabeza__titulo {
-    font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
-  }
   .cabeza__datos {
     display: flex;
     flex-wrap: wrap;
@@ -256,31 +233,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
     min-height: 44px;
     padding: var(--e2) var(--e3);
     font-size: var(--t-cuerpo);
-  }
-
-  .avance {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .avance__fila {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e2);
-  }
-  .avance__pregunta {
-    font-size: 1.125rem;
-    font-weight: 700;
-  }
-  .avance__respondidas {
-    color: var(--ink2);
-  }
-
-  .rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 400px;
-    gap: var(--e5);
-    align-items: start;
   }
 
   /* Pregunta */
@@ -298,23 +250,10 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
   .pregunta__form[hidden] {
     display: none;
   }
-  .sk { display: block; }
-  .sk--titulo { width: min(520px, 80vw); height: 44px; }
-  .sk--etiqueta { width: 140px; height: 32px; }
-  .sk--enunciado { width: 90%; height: 64px; }
-  .sk--opcion { width: 100%; height: 72px; }
-  .sk--num { width: 64px; height: 64px; }
   .pregunta__form {
     display: flex;
     flex-direction: column;
     gap: var(--e4);
-  }
-  .pregunta__fila {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2);
   }
   .guardado {
     display: inline-flex;
@@ -333,21 +272,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
     width: 14px;
     height: 14px;
     border-width: 2px;
-  }
-  .pregunta__campo {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-  .pregunta__enunciado {
-    margin-bottom: var(--e4);
-    padding: 0;
-    font-size: 1.75rem;
-    line-height: 2.375rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    outline: none;
   }
   .opciones {
     display: flex;
@@ -513,12 +437,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
     flex-direction: column;
     gap: var(--e4);
   }
-  .navegador__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    outline: none;
-  }
   .navegador__botones {
     display: flex;
     flex-wrap: wrap;
@@ -570,14 +488,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
     align-items: center;
     gap: 12px;
   }
-  .muestra {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-  }
-  .muestra--respondida { background: var(--indigo); }
-  .muestra--pendiente { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink3); }
-  .muestra--actual { box-shadow: inset 0 0 0 3px var(--yellow-d); }
   .navegador__parcial {
     padding: var(--e3);
     border-radius: var(--radio-tarjeta);
@@ -588,9 +498,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
   }
 
   @media (max-width: 1099px) {
-    .rejilla {
-      grid-template-columns: minmax(0, 1fr);
-    }
     :global(.navegador) {
       position: static;
       order: -1;
@@ -628,14 +535,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
     }
   }
   @media (max-width: 599px) {
-    .cabeza__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
-    .pregunta__enunciado {
-      font-size: 1.375rem;
-      line-height: 1.875rem;
-    }
     .opciones :global(.opcion) {
       padding: var(--e3);
       font-size: var(--t-cuerpo);

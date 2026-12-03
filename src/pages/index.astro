@@ -48,33 +48,33 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
   seccion="cursos"
   simular={simular}
 >
-  <main id="contenido" tabindex="-1" class="portada-publica">
+  <main id="contenido" tabindex="-1" class="portada-publica outline-none">
     <h1 class="solo-lector" data-i18n="heroe.h1">{t('heroe.h1')}</h1>
 
     <!-- Encabezado: curso destacado -->
     <section class="heroe oscuro" aria-label={t('heroe.region')} data-i18n-attr="aria-label:heroe.region">
-      <div class="heroe__texto" data-destacado aria-busy="true">
+      <div class="heroe__texto flex flex-col gap-e4 max-w-140" data-destacado aria-busy="true">
         <div class="heroe__esqueleto" data-destacado-cargando aria-hidden="true">
-          <span class="skeleton sk sk--etiqueta"></span>
-          <span class="skeleton sk sk--titulo"></span>
-          <span class="skeleton sk sk--titulo sk--corto"></span>
-          <span class="skeleton sk sk--linea"></span>
-          <span class="skeleton sk sk--linea sk--corto"></span>
+          <span class="skeleton sk block sk--etiqueta w-35 h-7"></span>
+          <span class="skeleton sk block sk--titulo"></span>
+          <span class="skeleton sk block sk--titulo sk--corto"></span>
+          <span class="skeleton sk block sk--linea"></span>
+          <span class="skeleton sk block sk--linea sk--corto"></span>
         </div>
 
         <div class="heroe__contenido" data-destacado-contenido hidden>
           <Badge tono="lila"><span data-i18n="heroe.badge">{t('heroe.badge')}</span></Badge>
           <!-- Contenido del curso: portada.ts lo pinta en el idioma actual y ajusta el lang -->
-          <h2 class="heroe__titulo" lang="es" data-destacado-titulo></h2>
-          <p class="heroe__bajada" lang="es" data-destacado-descripcion></p>
+          <h2 class="heroe__titulo text-display font-extrabold tracking-display wrap-anywhere max-md:text-[length:2.5rem] max-md:leading-[3rem]" lang="es" data-destacado-titulo></h2>
+          <p class="heroe__bajada max-w-[64ch] text-[length:1.125rem] leading-[1.75rem] [color:rgb(255_255_255_/_0.85)]" lang="es" data-destacado-descripcion></p>
         </div>
 
         <div class="heroe__contenido" data-destacado-error hidden>
-          <h2 class="heroe__titulo" data-i18n="heroe.tituloRespaldo">{t('heroe.tituloRespaldo')}</h2>
+          <h2 class="heroe__titulo text-display font-extrabold tracking-display wrap-anywhere max-md:text-[length:2.5rem] max-md:leading-[3rem]" data-i18n="heroe.tituloRespaldo">{t('heroe.tituloRespaldo')}</h2>
           <EstadoParcial tono="oscuro" texto={t('heroe.parcial')} i18n claveTexto="heroe.parcial" multimodal />
         </div>
 
-        <div class="heroe__acciones">
+        <div class="heroe__acciones flex flex-wrap gap-e3">
           <span data-destacado-accion hidden>
             <BotonMultimodal
               variante="principal"
@@ -95,27 +95,27 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
 
       <!-- Ilustración decorativa (recuperada tras la Act. 18): oculta para el lector y sin foco; se oculta en < 900 px -->
       <div class="ilustracion" aria-hidden="true">
-        <svg class="ilustracion__montes" viewBox="0 0 440 300" preserveAspectRatio="xMidYMax meet" focusable="false">
+        <svg class="ilustracion__montes absolute inset-0 w-full h-full" viewBox="0 0 440 300" preserveAspectRatio="xMidYMax meet" focusable="false">
           <path class="monte monte--atras" d="M150 300 300 120 440 300Z" />
           <path class="monte" d="M0 300 80 205 120 240 205 130 245 175 305 98 360 160 380 145 440 300Z" />
           <path class="ilustracion__ruta" d="M30 282 C 90 260, 110 215, 150 200 S 200 160, 240 150 S 300 140, 330 110 S 380 60, 420 25" />
-          <circle class="ilustracion__punto ilustracion__punto--amarillo" cx="30" cy="282" r="8" />
-          <circle class="ilustracion__punto ilustracion__punto--lila" cx="240" cy="150" r="8" />
-          <circle class="ilustracion__punto ilustracion__punto--amarillo" cx="430" cy="140" r="4" />
+          <circle class="ilustracion__punto ilustracion__punto--amarillo fill-yellow" cx="30" cy="282" r="8" />
+          <circle class="ilustracion__punto ilustracion__punto--lila fill-ilus-lila" cx="240" cy="150" r="8" />
+          <circle class="ilustracion__punto ilustracion__punto--amarillo fill-yellow" cx="430" cy="140" r="4" />
         </svg>
-        <span class="chip chip--m1 siempre-claro"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 1</span>
-        <span class="chip chip--m4 siempre-claro"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 4</span>
+        <span class="chip chip--m1 left-[9%] bottom-[8%] siempre-claro"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 1</span>
+        <span class="chip chip--m4 left-1/2 top-[52%] siempre-claro"><span data-i18n="ilustracion.modulo">{t('ilustracion.modulo')}</span> 4</span>
         <span class="chip chip--cert siempre-claro" data-i18n="ilustracion.certificado">{t('ilustracion.certificado')}</span>
-        <span class="ilustracion__check"><Icono nombre="check" tamano={22} /></span>
+        <span class="ilustracion__check absolute right-[8%] top-[-2%] grid place-items-center w-10 h-10 rounded-[50%] bg-mint-acento text-indigo"><Icono nombre="check" tamano={22} /></span>
         <!-- Genérico a propósito ("Tu nombre", sin código): no debe parecer un certificado real -->
-        <div class="mini-cert siempre-claro">
-          <span class="mini-cert__cinta"></span>
-          <span class="mini-cert__ceja" data-i18n="ilustracion.aprobacion">{t('ilustracion.aprobacion')}</span>
-          <span class="mini-cert__nombre" data-i18n="ilustracion.nombre">{t('ilustracion.nombre')}</span>
-          <span class="mini-cert__raya"></span>
-          <span class="mini-cert__raya mini-cert__raya--corta"></span>
-          <span class="mini-cert__pie">
-            <svg class="mini-cert__qr" viewBox="0 0 7 7" focusable="false">
+        <div class="mini-cert absolute left-[14%] top-[-4%] flex flex-col gap-1.5 w-[44%] pt-4.5 pr-4 pb-3.5 pl-4 rounded-[4px] bg-papel text-ink [transform:rotate(-5deg)] siempre-claro">
+          <span class="mini-cert__cinta absolute left-[30%] -top-2 w-[32%] h-3.5 bg-mint-acento"></span>
+          <span class="mini-cert__ceja text-[length:10px] leading-[12px] text-ink2" data-i18n="ilustracion.aprobacion">{t('ilustracion.aprobacion')}</span>
+          <span class="mini-cert__nombre text-[length:12px] leading-[16px] font-extrabold wrap-anywhere" data-i18n="ilustracion.nombre">{t('ilustracion.nombre')}</span>
+          <span class="mini-cert__raya h-1 rounded-[2px] bg-papel-raya"></span>
+          <span class="mini-cert__raya h-1 rounded-[2px] bg-papel-raya mini-cert__raya--corta w-[60%]"></span>
+          <span class="mini-cert__pie flex justify-end mt-2.5">
+            <svg class="mini-cert__qr w-6.5 h-6.5" viewBox="0 0 7 7" focusable="false">
               <path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" fill="#17153B" />
               <path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#fff" />
             </svg>
@@ -128,11 +128,11 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     <ul class="beneficios">
       {
         BENEFICIOS.map((b) => (
-          <li class="beneficio">
-            <span class="beneficio__icono"><Icono nombre={b.icono} tamano={22} /></span>
-            <span class="beneficio__cuerpo">
-              <span class="beneficio__titulo" data-i18n={`beneficios.${b.id}.titulo`}>{t(`beneficios.${b.id}.titulo`)}</span>
-              <span class="beneficio__texto" data-i18n={`beneficios.${b.id}.texto`}>{t(`beneficios.${b.id}.texto`)}</span>
+          <li class="beneficio flex items-center gap-e3 p-e4 rounded-tarjeta bg-white">
+            <span class="beneficio__icono grid flex-none place-items-center w-12 h-12 rounded-[50%] bg-indigo-t text-indigo3"><Icono nombre={b.icono} tamano={22} /></span>
+            <span class="beneficio__cuerpo min-w-0">
+              <span class="beneficio__titulo block font-bold" data-i18n={`beneficios.${b.id}.titulo`}>{t(`beneficios.${b.id}.titulo`)}</span>
+              <span class="beneficio__texto block text-pequeno text-ink2" data-i18n={`beneficios.${b.id}.texto`}>{t(`beneficios.${b.id}.texto`)}</span>
             </span>
           </li>
         ))
@@ -141,25 +141,25 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
 
     <!-- Catálogo -->
     <section class="seccion" id="cursos" aria-labelledby="cursos-titulo" tabindex="-1">
-      <header class="seccion__encabezado">
-        <h2 class="seccion__titulo" id="cursos-titulo" data-i18n="catalogo.titulo">{t('catalogo.titulo')}</h2>
-        <p class="seccion__bajada" data-i18n="catalogo.bajada">{t('catalogo.bajada')}</p>
+      <header class="seccion__encabezado flex flex-col items-center gap-e2 text-center">
+        <h2 class="seccion__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display text-center wrap-anywhere max-md:text-h1 max-md:leading-[var(--lh-h1)]" id="cursos-titulo" data-i18n="catalogo.titulo">{t('catalogo.titulo')}</h2>
+        <p class="seccion__bajada max-w-[56ch] text-[length:1.125rem] leading-[1.75rem] text-ink2" data-i18n="catalogo.bajada">{t('catalogo.bajada')}</p>
       </header>
       <CatalogoCursos etiquetadoPor="cursos-titulo" i18n />
     </section>
 
     <!-- Así aprendes -->
     <section class="ciclo" id="como-funciona" aria-labelledby="ciclo-titulo" tabindex="-1">
-      <header class="seccion__encabezado">
-        <h2 class="seccion__titulo" id="ciclo-titulo" data-i18n="ciclo.titulo">{t('ciclo.titulo')}</h2>
-        <p class="seccion__bajada" data-i18n="ciclo.bajada">{t('ciclo.bajada')}</p>
+      <header class="seccion__encabezado flex flex-col items-center gap-e2 text-center">
+        <h2 class="seccion__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display text-center wrap-anywhere max-md:text-h1 max-md:leading-[var(--lh-h1)]" id="ciclo-titulo" data-i18n="ciclo.titulo">{t('ciclo.titulo')}</h2>
+        <p class="seccion__bajada max-w-[56ch] text-[length:1.125rem] leading-[1.75rem] text-ink2" data-i18n="ciclo.bajada">{t('ciclo.bajada')}</p>
       </header>
-      <ol class="ciclo__pasos">
+      <ol class="ciclo__pasos grid grid-cols-4 gap-e4 w-full max-w-288 my-0 mx-auto p-0 list-none max-lg:grid-cols-2 max-sm:grid-cols-[minmax(0,1fr)]">
         {
           CICLO.map((id) => (
-            <li class="ciclo__paso">
-              <h3 class="ciclo__nombre" data-i18n={`ciclo.${id}.titulo`}>{t(`ciclo.${id}.titulo`)}</h3>
-              <p class="ciclo__texto" data-i18n={`ciclo.${id}.texto`}>{t(`ciclo.${id}.texto`)}</p>
+            <li class="ciclo__paso flex flex-col gap-e1 p-e4 rounded-tarjeta bg-white">
+              <h3 class="ciclo__nombre text-h2 leading-[var(--lh-h2)] font-extrabold" data-i18n={`ciclo.${id}.titulo`}>{t(`ciclo.${id}.titulo`)}</h3>
+              <p class="ciclo__texto text-ink2" data-i18n={`ciclo.${id}.texto`}>{t(`ciclo.${id}.texto`)}</p>
             </li>
           ))
         }
@@ -168,16 +168,16 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
 
     <!-- Cómo obtengo mi certificado -->
     <section class="pasos" aria-labelledby="pasos-titulo">
-      <h2 class="seccion__titulo" id="pasos-titulo" data-i18n="pasos.titulo">{t('pasos.titulo')}</h2>
-      <ol class="pasos__lista">
+      <h2 class="seccion__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display text-center wrap-anywhere max-md:text-h1 max-md:leading-[var(--lh-h1)]" id="pasos-titulo" data-i18n="pasos.titulo">{t('pasos.titulo')}</h2>
+      <ol class="pasos__lista grid grid-cols-5 gap-e5 w-full m-0 p-0 list-none [counter-reset:paso] max-lg:grid-cols-3 max-md:grid-cols-2 max-md:gap-e3 max-sm:grid-cols-[minmax(0,1fr)]">
         {
           PASOS.map((p, i) => (
             <li class="paso-cert">
-              <span class="paso-cert__icono">
+              <span class="paso-cert__icono grid place-items-center w-16 h-16 rounded-[50%] bg-indigo text-blanco">
                 <Icono nombre={p.icono} tamano={26} />
               </span>
               <Badge tono="lila"><span data-i18n="pasos.paso" data-i18n-n={i + 1}>{t('pasos.paso', { n: i + 1 })}</span></Badge>
-              <span class="paso-cert__texto" data-i18n={p.clave}>{t(p.clave)}</span>
+              <span class="paso-cert__texto font-bold wrap-anywhere" data-i18n={p.clave}>{t(p.clave)}</span>
             </li>
           ))
         }
@@ -202,10 +202,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
 </script>
 
 <style>
-  .portada-publica {
-    outline: none;
-  }
-
   /* ─── Encabezado ───────────────────────────────────── */
   /* Texto a la izquierda e ilustración decorativa a la derecha (recuperada tras la Act. 18) */
   .heroe {
@@ -218,12 +214,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     background: var(--indigo);
     color: var(--blanco);
   }
-  .heroe__texto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    max-width: 560px;
-  }
   .heroe__contenido {
     display: flex;
     flex-direction: column;
@@ -235,31 +225,11 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
   [data-destacado-accion][hidden] {
     display: none;
   }
-  .heroe__titulo {
-    font-size: var(--t-display);
-    line-height: var(--lh-display);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    overflow-wrap: anywhere; /* Act. 17: solo parte palabras que no caben (quechua, estrés) */
-  }
-  .heroe__bajada {
-    max-width: 64ch;
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: rgb(255 255 255 / 0.85);
-  }
-  .heroe__acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3);
-  }
   .heroe__esqueleto {
     display: flex;
     flex-direction: column;
     gap: var(--e3);
   }
-  .sk { display: block; }
-  .sk--etiqueta { width: 140px; height: 28px; }
   .sk--titulo { width: 90%; height: 56px; }
   .sk--linea { width: 80%; height: 20px; }
   .sk--corto { width: 55%; }
@@ -270,12 +240,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     justify-self: end;
     width: min(100%, 460px);
     aspect-ratio: 440 / 300;
-  }
-  .ilustracion__montes {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
   }
   .monte {
     fill: var(--indigo2);
@@ -292,8 +256,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     stroke-dasharray: 1 8;
     stroke-linecap: round;
   }
-  .ilustracion__punto--amarillo { fill: var(--yellow); }
-  .ilustracion__punto--lila { fill: var(--ilus-lila); }
   /* Chips: ancho según el texto (sin ancho fijo) y hasta 2 líneas si no caben */
   .chip {
     position: absolute;
@@ -308,71 +270,7 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     line-height: var(--lh-nota);
     font-weight: 700;
   }
-  .chip--m1 { left: 9%; bottom: 8%; }
-  .chip--m4 { left: 50%; top: 52%; }
   .chip--cert { right: 4%; top: 16%; background: var(--yellow); }
-  .ilustracion__check {
-    position: absolute;
-    right: 8%;
-    top: -2%;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--mint-acento);
-    color: var(--indigo);
-  }
-  .mini-cert {
-    position: absolute;
-    left: 14%;
-    top: -4%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 44%;
-    padding: 18px 16px 14px;
-    border-radius: 4px;
-    background: var(--papel);
-    color: var(--ink); /* .siempre-claro: tinta oscura en todos los temas */
-    transform: rotate(-5deg);
-  }
-  .mini-cert__cinta {
-    position: absolute;
-    left: 30%;
-    top: -8px;
-    width: 32%;
-    height: 14px;
-    background: var(--mint-acento);
-  }
-  .mini-cert__ceja {
-    font-size: 10px;
-    line-height: 12px;
-    color: var(--ink2);
-  }
-  .mini-cert__nombre {
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 800;
-    overflow-wrap: anywhere;
-  }
-  .mini-cert__raya {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--papel-raya);
-  }
-  .mini-cert__raya--corta {
-    width: 60%;
-  }
-  .mini-cert__pie {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-  }
-  .mini-cert__qr {
-    width: 26px;
-    height: 26px;
-  }
 
   /* ─── Beneficios ───────────────────────────────────── */
   .beneficios {
@@ -384,37 +282,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     padding: 0;
     list-style: none;
   }
-  .beneficio {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .beneficio__cuerpo {
-    min-width: 0;
-  }
-  .beneficio__icono {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .beneficio__titulo {
-    display: block;
-    font-weight: 700;
-  }
-  .beneficio__texto {
-    display: block;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
-  }
 
   /* ─── Secciones ────────────────────────────────────── */
   .seccion {
@@ -424,27 +291,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     padding: 88px var(--e7) 104px;
     outline: none;
     scroll-margin-top: 72px;
-  }
-  .seccion__encabezado {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e2);
-    text-align: center;
-  }
-  .seccion__titulo {
-    font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-  .seccion__bajada {
-    max-width: 56ch;
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: var(--ink2);
   }
   .seccion :global(.filtros) {
     justify-content: center;
@@ -462,32 +308,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     scroll-margin-top: 72px;
   }
   /* Act. 18 (minimalismo): sin la rueda de cuadrantes (repetía la lista); queda solo la lista */
-  .ciclo__pasos {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--e4);
-    width: 100%;
-    max-width: 1152px;
-    margin: 0 auto;
-    padding: 0;
-    list-style: none;
-  }
-  .ciclo__paso {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .ciclo__nombre {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-  }
-  .ciclo__texto {
-    color: var(--ink2);
-  }
 
   /* ─── Pasos del certificado ────────────────────────── */
   .pasos {
@@ -497,16 +317,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     gap: var(--e5);
     padding: 88px var(--e7) 104px;
     background: var(--white);
-  }
-  .pasos__lista {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--e5);
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: paso;
   }
   .paso-cert {
     position: relative;
@@ -531,19 +341,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     border-right: 2.5px solid var(--indigo2);
     transform: translateY(-50%) rotate(45deg);
   }
-  .paso-cert__icono {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--indigo);
-    color: var(--blanco);
-  }
-  .paso-cert__texto {
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
   /* La insignia "Paso 1" puede pasar a 2 líneas con textos largos (Badge no lo permite por defecto) */
   .paso-cert :global(.badge) {
     max-width: 100%;
@@ -564,12 +361,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
       margin-left: var(--e4);
       margin-right: var(--e4);
     }
-    .ciclo__pasos {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .pasos__lista {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
     .paso-cert:nth-child(3)::after {
       display: none;
     }
@@ -584,10 +375,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     .ilustracion {
       display: none;
     }
-    .heroe__titulo {
-      font-size: 2.5rem;
-      line-height: 3rem;
-    }
     .beneficios {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--e3);
@@ -597,14 +384,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     .pasos {
       padding-top: var(--e6);
       padding-bottom: var(--e6);
-    }
-    .seccion__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
-    .pasos__lista {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--e3);
     }
     .paso-cert::after {
       display: none;
@@ -621,10 +400,6 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     .beneficios {
       margin-left: var(--e3);
       margin-right: var(--e3);
-    }
-    .ciclo__pasos,
-    .pasos__lista {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

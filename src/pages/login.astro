@@ -146,7 +146,7 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
     </form>
 
     <p class="acceso__pie">
-      {t('login.sinCuenta')} <a href={`/registro${sufijo}`} class="enlace--fuerte">{t('login.creaGratis')}</a>
+      {t('login.sinCuenta')} <a href={`/registro${sufijo}`} class="enlace--fuerte font-bold">{t('login.creaGratis')}</a>
     </p>
   </section>
 </Acceso>
@@ -181,9 +181,6 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
   .acceso__form :global(input[readonly]) {
     cursor: default;
     text-overflow: ellipsis;
-  }
-  .enlace--fuerte {
-    font-weight: 700;
   }
   @media (max-width: 420px) {
     .accion-campo {

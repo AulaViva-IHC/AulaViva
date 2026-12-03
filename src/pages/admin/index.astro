@@ -50,17 +50,17 @@ const CIFRAS = [
   <div class="adm" data-panel aria-busy="true">
     <section class="adm" data-region="contenido" aria-labelledby="cifras-titulo">
       <h2 class="solo-lector" id="cifras-titulo">{ta('panel.cifrasTitulo')}</h2>
-      <ul class="cifras">
+      <ul class="cifras grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-e3 m-0 p-0 list-none">
         {
           CIFRAS.map((c) => (
             <li>
               <a class="cifra" href={c.href} data-cifra-enlace={c.clave}>
-                <span class="cifra__icono" aria-hidden="true">
+                <span class="cifra__icono [grid-area:icono] grid place-items-center w-12 h-12 rounded-[50%] bg-indigo-t text-indigo3" aria-hidden="true">
                   <Icono nombre={c.icono} tamano={24} />
                 </span>
-                <span class="cifra__valor skeleton" data-valor={c.clave}>&nbsp;</span>
-                <span class="cifra__etiqueta">{c.etiqueta}</span>
-                <span class="cifra__detalle" data-detalle={c.clave} />
+                <span class="cifra__valor [grid-area:valor] min-w-[3ch] justify-self-start text-h1 leading-[var(--lh-h1)] font-extrabold tabular-nums skeleton" data-valor={c.clave}>&nbsp;</span>
+                <span class="cifra__etiqueta [grid-area:etiqueta] font-bold">{c.etiqueta}</span>
+                <span class="cifra__detalle [grid-area:detalle] text-ink2 text-(length:--t-pequeno)" data-detalle={c.clave} />
               </a>
             </li>
           ))
@@ -68,12 +68,12 @@ const CIFRAS = [
       </ul>
 
       <Tarjeta class="ultimos" aria-labelledby="ultimos-titulo">
-        <div class="ultimos__cabecera">
-          <h2 class="ultimos__titulo" id="ultimos-titulo" tabindex="-1">{ta('panel.ultimosTitulo')}</h2>
-          <a class="enlace ultimos__todos" href="/admin/certificados">{ta('panel.verTodos')}</a>
+        <div class="ultimos__cabecera flex flex-wrap items-center justify-between gap-e2">
+          <h2 class="ultimos__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="ultimos-titulo" tabindex="-1">{ta('panel.ultimosTitulo')}</h2>
+          <a class="enlace ultimos__todos inline-flex items-center min-h-11 font-semibold" href="/admin/certificados">{ta('panel.verTodos')}</a>
         </div>
         <ul class="ultimos__lista" data-ultimos>
-          {[0, 1, 2].map(() => <li class="skeleton ultimos__sk" aria-hidden="true" />)}
+          {[0, 1, 2].map(() => <li class="skeleton ultimos__sk block h-16 rounded-tarjeta" aria-hidden="true" />)}
         </ul>
         <p class="secundario" data-ultimos-vacio hidden>{ta('panel.ultimosVacio')}</p>
         <div class="ultimos__parcial" data-ultimos-error hidden>
@@ -119,14 +119,6 @@ const CIFRAS = [
 </script>
 
 <style>
-  .cifras {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-    gap: var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
   .cifra {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -151,57 +143,10 @@ const CIFRAS = [
     transform: scale(0.97);
     transition-duration: 40ms;
   }
-  .cifra__icono {
-    grid-area: icono;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .cifra__valor {
-    grid-area: valor;
-    min-width: 3ch;
-    justify-self: start;
-    font-size: var(--t-h1);
-    line-height: var(--lh-h1);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-  .cifra__etiqueta {
-    grid-area: etiqueta;
-    font-weight: 700;
-  }
-  .cifra__detalle {
-    grid-area: detalle;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
   .ultimos {
     display: flex;
     flex-direction: column;
     gap: var(--e3);
-  }
-  .ultimos__cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2);
-  }
-  .ultimos__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    outline: none;
-  }
-  .ultimos__todos {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
   }
   .ultimos__lista {
     display: flex;
@@ -210,11 +155,6 @@ const CIFRAS = [
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .ultimos__sk {
-    display: block;
-    height: 64px;
-    border-radius: var(--radio-tarjeta);
   }
   .ultimos__parcial {
     padding: var(--e3);

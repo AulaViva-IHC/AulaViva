@@ -41,17 +41,17 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       <!-- Columna izquierda -->
       <div class="listas">
         <section aria-labelledby="obtenidos-titulo">
-          <h2 class="listas__titulo" id="obtenidos-titulo" data-obtenidos-titulo>{t('certificados.obtenidos')}</h2>
+          <h2 class="listas__titulo text-ink2 text-[length:1.125rem] leading-[1.75rem] font-bold outline-none" id="obtenidos-titulo" data-obtenidos-titulo>{t('certificados.obtenidos')}</h2>
           <ul class="lista" data-obtenidos>
-            {[0, 1].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
+            {[0, 1].map(() => <li class="skeleton sk sk--fila h-22 rounded-tarjeta" aria-hidden="true" />)}
           </ul>
           <p class="lista__vacia" data-obtenidos-vacio hidden>{t('certificados.sinCertificados')}</p>
         </section>
 
         <section aria-labelledby="progreso-titulo">
-          <h2 class="listas__titulo" id="progreso-titulo" tabindex="-1" data-progreso-titulo>{t('certificados.enProgreso')}</h2>
+          <h2 class="listas__titulo text-ink2 text-[length:1.125rem] leading-[1.75rem] font-bold outline-none" id="progreso-titulo" tabindex="-1" data-progreso-titulo>{t('certificados.enProgreso')}</h2>
           <ul class="lista" data-progreso>
-            {[0, 1].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
+            {[0, 1].map(() => <li class="skeleton sk sk--fila h-22 rounded-tarjeta" aria-hidden="true" />)}
           </ul>
           <p class="lista__vacia" data-progreso-vacio hidden>{t('certificados.sinProgreso')}</p>
           <div class="lista__parcial" data-progreso-error hidden>
@@ -61,9 +61,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       </div>
 
       <!-- Columna derecha: vista del certificado -->
-      <section class="vista" aria-labelledby="vista-titulo">
+      <section class="vista flex flex-col gap-e3 min-w-0 max-lg:-order-1" aria-labelledby="vista-titulo">
         <h2 class="solo-lector" id="vista-titulo" tabindex="-1">{t('certificados.seleccionado')}</h2>
-        <div class="skeleton sk sk--certificado" data-vista-cargando aria-hidden="true"></div>
+        <div class="skeleton sk sk--certificado w-full aspect-[1.42_/_1] rounded-tarjeta" data-vista-cargando aria-hidden="true"></div>
 
         <div class="vista__contenido" data-vista hidden>
           <p class="aviso aviso--error" data-vista-anulado hidden>
@@ -71,8 +71,8 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             <span data-vista-anulado-texto></span>
           </p>
           <figure class="certificado" data-certificado>
-            <div class="certificado__hoja siempre-claro" lang="es">
-              <div class="certificado__cabeza">
+            <div class="certificado__hoja relative flex flex-col items-center gap-[1.6cqw] pt-[5cqw] pr-[6cqw] pb-[4.5cqw] pl-[6cqw] rounded-[2px] bg-papel text-ink text-center overflow-hidden siempre-claro" lang="es">
+              <div class="certificado__cabeza flex items-center justify-between w-full mb-[4cqw]">
                 <span class="certificado__logo">
                   <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                     <rect width="40" height="40" rx="8" fill="#FFD23F"></rect>
@@ -81,26 +81,26 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
                   </svg>
                   AulaViva
                 </span>
-                <span class="certificado__tipo">Certificado de aprobación</span>
+                <span class="certificado__tipo text-indigo3 text-[length:max(0.75rem,1.6cqw)] font-bold">Certificado de aprobación</span>
               </div>
-              <p class="certificado__otorga">Se otorga el presente certificado a</p>
-              <p class="certificado__nombre" data-c-nombre></p>
-              <p class="certificado__por">por haber aprobado el curso</p>
-              <p class="certificado__curso" data-c-curso></p>
-              <p class="certificado__fecha" data-c-fecha></p>
-              <div class="certificado__pie">
-                <span class="certificado__firma">Dirección académica</span>
-                <span class="certificado__sello" aria-hidden="true"><Icono nombre="medalla" tamano={40} /></span>
-                <span class="certificado__codigo">
-                  <span class="certificado__codigo-textos">
-                    <span class="certificado__etiqueta">Código</span>
-                    <span class="certificado__valor" data-c-codigo></span>
-                    <span class="certificado__url" data-c-url></span>
+              <p class="certificado__otorga text-ink2 text-[length:max(0.8125rem,1.9cqw)]">Se otorga el presente certificado a</p>
+              <p class="certificado__nombre text-[length:max(1.375rem,5cqw)] leading-[1.15] font-extrabold tracking-display wrap-anywhere" data-c-nombre></p>
+              <p class="certificado__por text-ink2 text-[length:max(0.8125rem,1.9cqw)]">por haber aprobado el curso</p>
+              <p class="certificado__curso text-indigo3 text-[length:max(1.0625rem,3.3cqw)] leading-[1.2] font-extrabold" data-c-curso></p>
+              <p class="certificado__fecha text-ink2 text-[length:max(0.8125rem,1.7cqw)]" data-c-fecha></p>
+              <div class="certificado__pie grid grid-cols-[1fr_auto_1fr] items-end gap-[3cqw] w-full mt-[6cqw] max-sm:grid-cols-[1fr_auto]">
+                <span class="certificado__firma justify-self-start min-w-[30%] pt-[1cqw] [box-shadow:inset_0_1px_0_var(--ink3)] text-ink2 text-[length:max(0.75rem,1.5cqw)] text-left">Dirección académica</span>
+                <span class="certificado__sello grid place-items-center w-[max(56px,11cqw)] h-[max(56px,11cqw)] rounded-[50%] bg-yellow [box-shadow:inset_0_0_0_2px_var(--ink)] text-ink max-sm:hidden" aria-hidden="true"><Icono nombre="medalla" tamano={40} /></span>
+                <span class="certificado__codigo flex justify-self-end items-end gap-[1.5cqw]">
+                  <span class="certificado__codigo-textos flex flex-col items-end">
+                    <span class="certificado__etiqueta text-ink2 text-[length:max(0.6875rem,1.4cqw)]">Código</span>
+                    <span class="certificado__valor text-[length:max(0.875rem,2.1cqw)] font-extrabold tracking-[0.12em]" data-c-codigo></span>
+                    <span class="certificado__url text-ink2 text-[length:max(0.6875rem,1.4cqw)]" data-c-url></span>
                   </span>
                   <span class="certificado__qr" role="img" data-c-qr></span>
                 </span>
               </div>
-              <span class="certificado__sello-anulado" data-c-anulado hidden>Anulado</span>
+              <span class="certificado__sello-anulado absolute left-1/2 top-1/2 py-[1cqw] px-[6cqw] rounded-control bg-red text-sobre-fuerte text-[length:max(1.25rem,5cqw)] font-extrabold tracking-[0.1em] uppercase [transform:translate(-50%,-50%)_rotate(-12deg)]" data-c-anulado hidden>Anulado</span>
             </div>
             <figcaption class="solo-lector" data-c-descripcion></figcaption>
           </figure>
@@ -211,13 +211,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     flex-direction: column;
     gap: 12px;
   }
-  .listas__titulo {
-    color: var(--ink2);
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 700;
-    outline: none;
-  }
   .lista {
     display: flex;
     flex-direction: column;
@@ -243,8 +236,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     background: var(--white);
   }
   .sk { display: block; }
-  .sk--fila { height: 88px; border-radius: var(--radio-tarjeta); }
-  .sk--certificado { width: 100%; aspect-ratio: 1.42 / 1; border-radius: var(--radio-tarjeta); }
   .sk[hidden] { display: none; }
 
   /* Certificado obtenido (botón que elige cuál ver) */
@@ -337,12 +328,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   }
 
   /* Vista del certificado */
-  .vista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    min-width: 0;
-  }
   .vista__contenido {
     display: flex;
     flex-direction: column;
@@ -359,26 +344,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     background: var(--indigo); /* Act. 18: marco sólido, sin la cinta diagonal con degradado */
     container-type: inline-size;
   }
-  .certificado__hoja {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.6cqw;
-    padding: 5cqw 6cqw 4.5cqw;
-    border-radius: 2px;
-    background: var(--papel); /* mismo papel que el PDF; Act. 18: sin la trama de cuadrícula; siempre claro */
-    color: var(--ink);
-    text-align: center;
-    overflow: hidden;
-  }
-  .certificado__cabeza {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin-bottom: 4cqw;
-  }
   .certificado__logo {
     display: inline-flex;
     align-items: center;
@@ -391,81 +356,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     width: max(28px, 4.4cqw);
     height: max(28px, 4.4cqw);
   }
-  .certificado__tipo {
-    color: var(--indigo3);
-    font-size: max(0.75rem, 1.6cqw);
-    font-weight: 700;
-  }
-  .certificado__otorga,
-  .certificado__por {
-    color: var(--ink2);
-    font-size: max(0.8125rem, 1.9cqw);
-  }
-  .certificado__nombre {
-    font-size: max(1.375rem, 5cqw);
-    line-height: 1.15;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    overflow-wrap: anywhere;
-  }
-  .certificado__curso {
-    color: var(--indigo3);
-    font-size: max(1.0625rem, 3.3cqw);
-    line-height: 1.2;
-    font-weight: 800;
-  }
-  .certificado__fecha {
-    color: var(--ink2);
-    font-size: max(0.8125rem, 1.7cqw);
-  }
-  .certificado__pie {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: end;
-    gap: 3cqw;
-    width: 100%;
-    margin-top: 6cqw;
-  }
-  .certificado__firma {
-    justify-self: start;
-    min-width: 30%;
-    padding-top: 1cqw;
-    box-shadow: inset 0 1px 0 var(--ink3);
-    color: var(--ink2);
-    font-size: max(0.75rem, 1.5cqw);
-    text-align: left;
-  }
-  .certificado__sello {
-    display: grid;
-    place-items: center;
-    width: max(56px, 11cqw);
-    height: max(56px, 11cqw);
-    border-radius: 50%;
-    background: var(--yellow);
-    box-shadow: inset 0 0 0 2px var(--ink);
-    color: var(--ink);
-  }
-  .certificado__codigo {
-    display: flex;
-    justify-self: end;
-    align-items: flex-end;
-    gap: 1.5cqw;
-  }
-  .certificado__codigo-textos {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
-  .certificado__etiqueta,
-  .certificado__url {
-    color: var(--ink2);
-    font-size: max(0.6875rem, 1.4cqw);
-  }
-  .certificado__valor {
-    font-size: max(0.875rem, 2.1cqw);
-    font-weight: 800;
-    letter-spacing: 0.12em;
-  }
   .certificado__qr {
     display: block;
     width: max(64px, 11cqw);
@@ -477,20 +367,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     display: block;
     width: 100%;
     height: 100%;
-  }
-  .certificado__sello-anulado {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    padding: 1cqw 6cqw;
-    border-radius: var(--radio-control);
-    background: var(--red);
-    color: var(--sobre-fuerte);
-    font-size: max(1.25rem, 5cqw);
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    transform: translate(-50%, -50%) rotate(-12deg);
   }
   .vista__acciones {
     display: grid;
@@ -519,9 +395,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     .certificados__rejilla {
       grid-template-columns: minmax(0, 1fr);
     }
-    .vista {
-      order: -1;
-    }
   }
   @media (max-width: 599px) {
     .vista__acciones {
@@ -529,12 +402,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     }
     .certificado {
       padding: 10px;
-    }
-    .certificado__pie {
-      grid-template-columns: 1fr auto;
-    }
-    .certificado__sello {
-      display: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {

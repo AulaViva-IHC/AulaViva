@@ -156,8 +156,8 @@ const FILTROS = [
 
   <Modal id="modal-eliminar" titulo={ta('cursos.eliminarTitulo')} icono="alerta">
     <p data-eliminar-texto></p>
-    <form class="confirmar-form" novalidate data-form-eliminar>
-      <div class="campo-confirmacion">
+    <form class="confirmar-form flex flex-col gap-e3 mt-e2 text-left" novalidate data-form-eliminar>
+      <div class="campo-confirmacion flex flex-col gap-e1">
         <Campo id="confirmar-eliminar" etiqueta={ta('cursos.eliminarCampo')} autocomplete="off" spellcheck="false" maxlength={8} required />
         <p class="coincide" data-coincide hidden><Icono nombre="check" tamano={16} />{ta('cursos.eliminarCoincide')}</p>
       </div>
@@ -229,18 +229,6 @@ const FILTROS = [
 </script>
 
 <style>
-  .confirmar-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    margin-top: var(--e2);
-    text-align: left;
-  }
-  .campo-confirmacion {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-  }
   :global(.fila__ver) {
     display: inline-flex;
     align-items: center;

@@ -26,7 +26,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
 <div class:list={['portada', `portada--${tamano}`, clase]} style={color ? `--portada: ${color}` : undefined} data-portada>
-  <span class="portada__icono" aria-hidden="true" data-portada-icono>
+  <span class="portada__icono absolute right-[9%] bottom-[13%] grid" aria-hidden="true" data-portada-icono>
     {icono && <Icono nombre={icono} tamano={tamano === 'mini' ? 28 : 40} />}
   </span>
   <span class="portada__etiqueta" data-portada-etiqueta>
@@ -50,12 +50,6 @@ const k = (clave: string) => (i18n ? clave : undefined);
   .portada--mini {
     aspect-ratio: 1.55 / 1;
     border-radius: var(--radio-tarjeta);
-  }
-  .portada__icono {
-    position: absolute;
-    right: 9%;
-    bottom: 13%;
-    display: grid;
   }
   .portada__etiqueta {
     position: absolute;

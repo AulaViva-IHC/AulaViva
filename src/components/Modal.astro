@@ -16,10 +16,10 @@ const { id, titulo, icono, tono = 'advertencia' } = Astro.props;
 ---
 
 <dialog class="modal" id={id} aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-texto`} data-modal>
-  <div class="modal__cuerpo">
+  <div class="modal__cuerpo flex flex-col gap-e3 pt-e6 pr-e6 pb-e5 pl-e6 max-sm:pt-e5 max-sm:pr-e4 max-sm:pb-e4 max-sm:pl-e4">
     {icono && <span class:list={['modal__icono', `modal__icono--${tono}`]} aria-hidden="true"><Icono nombre={icono} tamano={32} /></span>}
-    <h2 class="modal__titulo" id={`${id}-titulo`} data-modal-titulo>{titulo}</h2>
-    <div class="modal__texto" id={`${id}-texto`}>
+    <h2 class="modal__titulo text-[length:1.75rem] leading-[2.25rem] font-extrabold tracking-h1" id={`${id}-titulo`} data-modal-titulo>{titulo}</h2>
+    <div class="modal__texto flex flex-col gap-e3 text-ink2 text-[length:1.0625rem] leading-[1.625rem]" id={`${id}-texto`}>
       <slot />
     </div>
     <div class="modal__acciones">
@@ -96,12 +96,6 @@ const { id, titulo, icono, tono = 'advertencia' } = Astro.props;
       animation: modal-sale-quieto 150ms linear forwards !important;
     }
   }
-  .modal__cuerpo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e6) var(--e6) var(--e5);
-  }
   .modal__icono {
     display: grid;
     place-items: center;
@@ -115,20 +109,6 @@ const { id, titulo, icono, tono = 'advertencia' } = Astro.props;
   }
   .modal__icono--advertencia { background: var(--org-t); color: var(--org); }
   .modal__icono--info { background: var(--indigo-t); color: var(--indigo3); }
-  .modal__titulo {
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  .modal__texto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    color: var(--ink2);
-    font-size: 1.0625rem;
-    line-height: 1.625rem;
-  }
   .modal__acciones {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -139,9 +119,6 @@ const { id, titulo, icono, tono = 'advertencia' } = Astro.props;
     width: 100%;
   }
   @media (max-width: 599px) {
-    .modal__cuerpo {
-      padding: var(--e5) var(--e4) var(--e4);
-    }
     .modal__acciones {
       grid-template-columns: 1fr;
     }

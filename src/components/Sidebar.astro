@@ -39,7 +39,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
 ---
 
 <aside class="lateral oscuro" aria-label={t('app.menuPrincipal')} data-lateral data-texto-cerrando={t('app.cerrandoSesion')}>
-  <div class="lateral__franja">
+  <div class="lateral__franja flex items-center justify-between py-0 px-e2 max-md:p-0">
     <Logo tono="claro" href={inicio} />
     <button type="button" class="lateral__abrir" aria-expanded="false" aria-controls="menu-lateral" data-abrir-menu>
       <Icono nombre="menu" class="icono-abrir" />
@@ -50,7 +50,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
 
   <div class="lateral__cuerpo" id="menu-lateral">
     <nav aria-label={t('app.secciones')}>
-      <ul class="lateral__lista">
+      <ul class="lateral__lista flex flex-col gap-e1 m-0 p-0 list-none">
         {
           items.map((item) => (
             <li>
@@ -64,7 +64,7 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
       </ul>
     </nav>
 
-    <div class="lateral__pie">
+    <div class="lateral__pie flex flex-col gap-e3">
       <form method="post" action="/api/logout" data-salir>
         <button type="submit" class="lateral__item lateral__salir" data-estado="normal">
           <Icono nombre="salir" tamano={22} />
@@ -72,11 +72,11 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
           <span class="girador" aria-hidden="true"></span>
         </button>
       </form>
-      <div class="lateral__usuario">
-        <span class="lateral__avatar" aria-hidden="true">{iniciales(usuario.nombre)}</span>
-        <div class="lateral__datos">
-          <p class="lateral__nombre">{usuario.nombre}</p>
-          <p class="lateral__rol">{subtitulo}</p>
+      <div class="lateral__usuario flex items-center gap-3 p-e3 rounded-tarjeta bg-indigo2">
+        <span class="lateral__avatar grid place-items-center flex-none w-12 h-12 rounded-[50%] bg-yellow text-tinta font-extrabold" aria-hidden="true">{iniciales(usuario.nombre)}</span>
+        <div class="lateral__datos min-w-0">
+          <p class="lateral__nombre font-bold overflow-hidden [text-overflow:ellipsis] whitespace-nowrap">{usuario.nombre}</p>
+          <p class="lateral__rol text-pequeno [color:rgb(255_255_255_/_0.75)]">{subtitulo}</p>
         </div>
       </div>
     </div>
@@ -124,12 +124,6 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
     background: var(--indigo);
     color: var(--blanco);
   }
-  .lateral__franja {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 var(--e2);
-  }
   .lateral__abrir {
     display: none;
   }
@@ -141,14 +135,6 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
     gap: var(--e4);
     margin-top: var(--e5);
     min-height: 0;
-  }
-  .lateral__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
   .lateral__item {
     display: flex;
@@ -200,54 +186,12 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
     display: block;
   }
 
-  .lateral__pie {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-  .lateral__usuario {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--indigo2);
-  }
-  .lateral__avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--yellow);
-    color: var(--tinta);
-    font-weight: 800;
-  }
-  .lateral__datos {
-    min-width: 0;
-  }
-  .lateral__nombre {
-    font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .lateral__rol {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: rgb(255 255 255 / 0.75);
-  }
-
   /* ─── Móvil: franja con logo y botón "Menú" ─────────────── */
   @media (max-width: 899px) {
     .lateral {
       z-index: 20;
       height: auto;
       padding: 12px var(--e3);
-    }
-    .lateral__franja {
-      padding: 0;
     }
     .lateral__abrir {
       display: inline-flex;

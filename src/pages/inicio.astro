@@ -43,17 +43,17 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     <div class="rejilla" data-region="contenido">
       <Tarjeta class="continuar" aria-labelledby="continuar-curso">
         <div data-esqueleto aria-hidden="true" class="esqueleto">
-          <span class="skeleton sk sk--ceja"></span>
-          <span class="skeleton sk sk--titulo"></span>
-          <span class="skeleton sk sk--linea"></span>
-          <span class="skeleton sk sk--ruta"></span>
-          <span class="skeleton sk sk--boton"></span>
+          <span class="skeleton sk block sk--ceja w-50 h-5"></span>
+          <span class="skeleton sk block sk--titulo w-[70%] h-9"></span>
+          <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
+          <span class="skeleton sk block sk--ruta w-full h-24 mt-e3"></span>
+          <span class="skeleton sk block sk--boton w-50 h-14 mt-e3"></span>
         </div>
-        <div data-contenido hidden class="continuar__contenido">
-          <div class="continuar__textos">
-            <p class="ceja">{t('inicio.continua')}</p>
-            <h2 class="continuar__curso" id="continuar-curso" data-curso></h2>
-            <p class="continuar__clase" data-clase></p>
+        <div data-contenido hidden class="continuar__contenido flex flex-col gap-e5">
+          <div class="continuar__textos flex flex-col gap-e2">
+            <p class="ceja text-indigo3 font-bold">{t('inicio.continua')}</p>
+            <h2 class="continuar__curso text-h1 leading-[var(--lh-h1)] font-extrabold tracking-h1" id="continuar-curso" data-curso></h2>
+            <p class="continuar__clase text-[length:1.125rem] leading-[1.75rem] text-ink2" data-clase></p>
           </div>
           <ol class="ruta" aria-label={t('inicio.avanceModulos')} data-ruta></ol>
           <div>
@@ -67,15 +67,15 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
       </Tarjeta>
 
       <Tarjeta class="certificado" aria-labelledby="certificado-ceja">
-        <p class="ceja" id="certificado-ceja">{t('inicio.proximoCertificado')}</p>
-        <div data-esqueleto aria-hidden="true" class="esqueleto esqueleto--centro">
-          <span class="skeleton sk sk--anillo"></span>
-          <span class="skeleton sk sk--linea"></span>
+        <p class="ceja text-indigo3 font-bold" id="certificado-ceja">{t('inicio.proximoCertificado')}</p>
+        <div data-esqueleto aria-hidden="true" class="esqueleto esqueleto--centro items-center mt-e4">
+          <span class="skeleton sk block sk--anillo w-44 h-44 rounded-[50%]"></span>
+          <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
         </div>
-        <div data-contenido hidden class="certificado__contenido">
+        <div data-contenido hidden class="certificado__contenido flex flex-col items-center gap-e4 mt-e4 text-center">
           <div class="anillo" role="img" data-anillo>
             <svg viewBox="0 0 128 128" aria-hidden="true" focusable="false">
-              <circle cx="64" cy="64" r={RADIO} class="anillo__fondo"></circle>
+              <circle cx="64" cy="64" r={RADIO} class="anillo__fondo stroke-paper"></circle>
               <circle
                 cx="64"
                 cy="64"
@@ -86,14 +86,14 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
                 data-circunferencia={CIRCUNFERENCIA.toFixed(2)}
                 data-anillo-avance></circle>
             </svg>
-            <div class="anillo__texto" aria-hidden="true">
-              <span class="anillo__porcentaje" data-porcentaje></span>
-              <span class="anillo__clases" data-clases></span>
+            <div class="anillo__texto absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
+              <span class="anillo__porcentaje text-[length:2.5rem] leading-[3rem] font-extrabold tracking-h1" data-porcentaje></span>
+              <span class="anillo__clases text-pequeno text-ink2" data-clases></span>
             </div>
           </div>
-          <p class="certificado__curso" data-cert-curso></p>
+          <p class="certificado__curso text-[length:1.125rem] leading-[1.75rem] font-semibold" data-cert-curso></p>
         </div>
-        <p class="certificado__sin" data-cert-vacio hidden>
+        <p class="certificado__sin mt-e3 text-ink2" data-cert-vacio hidden>
           {t('inicio.terminaste')}
         </p>
       </Tarjeta>
@@ -104,12 +104,12 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
           {
             [0, 1, 2].map(() => (
               <li class="tarea">
-                <span class="skeleton sk sk--fecha" />
+                <span class="skeleton sk block sk--fecha w-14 h-4.5" />
                 <span class="tarea__textos">
-                  <span class="skeleton sk sk--linea" />
-                  <span class="skeleton sk sk--corta" />
+                  <span class="skeleton sk block sk--linea w-[85%] h-4.5" />
+                  <span class="skeleton sk block sk--corta w-[50%] h-4" />
                 </span>
-                <span class="skeleton sk sk--badge" />
+                <span class="skeleton sk block sk--badge w-26 h-8 rounded-full" />
               </li>
             ))
           }
@@ -127,14 +127,14 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
       </Tarjeta>
 
       <Tarjeta class="otros" aria-labelledby="otros-titulo">
-        <h2 class="otros__titulo" id="otros-titulo">{t('inicio.otros')}</h2>
+        <h2 class="otros__titulo text-h2 leading-[var(--lh-h2)] font-extrabold" id="otros-titulo">{t('inicio.otros')}</h2>
         <div data-esqueleto aria-hidden="true" class="esqueleto">
-          <span class="skeleton sk sk--linea"></span>
-          <span class="skeleton sk sk--barra"></span>
-          <span class="skeleton sk sk--linea"></span>
-          <span class="skeleton sk sk--barra"></span>
+          <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
+          <span class="skeleton sk block sk--barra w-full h-2.5 rounded-[5px] mb-e3"></span>
+          <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
+          <span class="skeleton sk block sk--barra w-full h-2.5 rounded-[5px] mb-e3"></span>
         </div>
-        <ul class="otros__lista" data-contenido data-otros hidden></ul>
+        <ul class="otros__lista flex flex-col gap-e4 m-0 p-0 list-none" data-contenido data-otros hidden></ul>
         <p class="secundario" data-otros-vacio hidden>
           {t('inicio.unico')}
         </p>
@@ -187,10 +187,6 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
   .rejilla[hidden] {
     display: none;
   }
-  .ceja {
-    color: var(--indigo3);
-    font-weight: 700;
-  }
 
   /* ─── Skeleton ─────────────────────────────────────────── */
   .esqueleto {
@@ -201,48 +197,12 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
   .esqueleto[hidden] {
     display: none;
   }
-  .esqueleto--centro {
-    align-items: center;
-    margin-top: var(--e4);
-  }
-  .sk { display: block; }
-  .sk--ceja { width: 200px; height: 20px; }
-  .sk--titulo { width: 70%; height: 36px; }
-  .sk--linea { width: 85%; height: 18px; }
-  .sk--corta { width: 50%; height: 16px; }
-  .sk--ruta { width: 100%; height: 96px; margin-top: var(--e3); }
-  .sk--boton { width: 200px; height: 56px; margin-top: var(--e3); }
-  .sk--anillo { width: 176px; height: 176px; border-radius: 50%; }
-  .sk--barra { width: 100%; height: 10px; border-radius: 5px; margin-bottom: var(--e3); }
-  .sk--fecha { width: 56px; height: 18px; }
-  .sk--badge { width: 104px; height: 32px; border-radius: 999px; }
 
   [data-contenido][hidden] {
     display: none !important;
   }
 
   /* ─── Continúa donde te quedaste ───────────────────────── */
-  .continuar__contenido {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e5);
-  }
-  .continuar__textos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-  }
-  .continuar__curso {
-    font-size: var(--t-h1);
-    line-height: var(--lh-h1);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  .continuar__clase {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: var(--ink2);
-  }
 
   .ruta {
     display: grid;
@@ -325,14 +285,6 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     display: flex;
     flex-direction: column;
   }
-  .certificado__contenido {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e4);
-    margin-top: var(--e4);
-    text-align: center;
-  }
   .anillo {
     position: relative;
     width: 192px;
@@ -347,41 +299,10 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     fill: none;
     stroke-width: 12;
   }
-  .anillo__fondo {
-    stroke: var(--paper);
-  }
   .anillo__avance {
     stroke: var(--indigo3);
     stroke-linecap: round;
     transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .anillo__texto {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .anillo__porcentaje {
-    font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  .anillo__clases {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
-  }
-  .certificado__curso {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 600;
-  }
-  .certificado__sin {
-    margin-top: var(--e3);
-    color: var(--ink2);
   }
 
   /* ─── Esta semana ──────────────────────────────────────── */
@@ -430,19 +351,6 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     display: flex;
     flex-direction: column;
     gap: var(--e4);
-  }
-  .otros__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-  }
-  .otros__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
   .otros :global(.otro__fila) {
     display: flex;

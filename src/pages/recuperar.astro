@@ -9,7 +9,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
 <Publico titulo={t('recuperar.titulo')}>
   <a slot="cabecera" href="/login">{t('recuperar.iniciarSesion')}</a>
-  <main class="contenido">
+  <main class="contenido max-w-140 my-0 mx-auto py-e6 px-e3">
     <section class="tarjeta">
       <h1 class="h1">{t('recuperar.h1')}</h1>
       <p class="secundario">{t('recuperar.texto')}</p>
@@ -26,11 +26,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </Publico>
 
 <style>
-  .contenido {
-    max-width: 560px;
-    margin: 0 auto;
-    padding: var(--e6) var(--e3);
-  }
   .tarjeta {
     display: flex;
     flex-direction: column;

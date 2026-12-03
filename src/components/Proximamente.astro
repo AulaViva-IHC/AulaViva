@@ -45,7 +45,7 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
     </App>
   ) : (
     <Publico titulo={titulo}>
-      <main class="publico">
+      <main class="publico flex flex-col gap-e4 max-w-220 my-0 mx-auto py-e6 px-e3">
         <h1 class="h1">{titulo}</h1>
         <Tarjeta>
           <EstadoVacio titulo={t('proximamente.titulo')} texto={texto} icono={icono}>
@@ -61,14 +61,6 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
 }
 
 <style>
-  .publico {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    max-width: 880px;
-    margin: 0 auto;
-    padding: var(--e6) var(--e3);
-  }
   .detalle {
     margin-bottom: var(--e3);
     font-weight: 600;

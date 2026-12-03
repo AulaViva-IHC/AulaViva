@@ -36,9 +36,9 @@ const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
 <div class:list={['parcial', `parcial--${tono}`, clase]} role="status" {...resto}>
-  <span class="parcial__icono"><Icono nombre="sin-conexion" tamano={20} /></span>
+  <span class="parcial__icono grid place-items-center w-10 h-10 rounded-[50%] bg-org-t text-org"><Icono nombre="sin-conexion" tamano={20} /></span>
   <div>
-    <p class="parcial__titulo" data-i18n={k('parcial.titulo')}>{t('parcial.titulo')}</p>
+    <p class="parcial__titulo font-bold" data-i18n={k('parcial.titulo')}>{t('parcial.titulo')}</p>
     <p class="parcial__texto" data-i18n={kTexto}>{texto}</p>
   </div>
   {
@@ -73,18 +73,6 @@ const k = (clave: string) => (i18n ? clave : undefined);
   }
   .parcial[hidden] {
     display: none;
-  }
-  .parcial__icono {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--org-t);
-    color: var(--org);
-  }
-  .parcial__titulo {
-    font-weight: 700;
   }
   .parcial__texto {
     font-size: var(--t-pequeno);

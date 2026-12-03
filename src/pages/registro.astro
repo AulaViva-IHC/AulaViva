@@ -172,7 +172,7 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
         </p>
       </div>
 
-      <div class="envio">
+      <div class="envio flex flex-col gap-e2">
         <BotonMultimodal
           variante="principal"
           tipo="submit"
@@ -196,7 +196,7 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
     </form>
 
     <p class="acceso__pie">
-      {t('registro.yaTienes')} <a href={`/login${sufijo}`} class="enlace--fuerte">{t('registro.iniciaSesion')}</a>
+      {t('registro.yaTienes')} <a href={`/login${sufijo}`} class="enlace--fuerte font-bold">{t('registro.iniciaSesion')}</a>
     </p>
   </section>
 </Acceso>
@@ -318,12 +318,6 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
     outline: 2px solid var(--red);
     outline-offset: 2px;
   }
-
-  .envio {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-  }
   .faltan {
     font-size: var(--t-pequeno);
     line-height: var(--lh-pequeno);
@@ -333,8 +327,5 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
   .faltan[data-listo] {
     color: var(--grn);
     font-weight: 600;
-  }
-  .enlace--fuerte {
-    font-weight: 700;
   }
 </style>

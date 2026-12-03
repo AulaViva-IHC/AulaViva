@@ -18,6 +18,9 @@
 @import './menu.css' layer(components);
 @import './contraste.css';
 
+/* hover: igual que :hover de siempre (Tailwind v4 lo limita a (hover: hover); el bucle perceptual §5.4 no cambia). */
+@custom-variant hover (&:hover);
+
 @theme inline {
   /* ─── Color: solo tokens (cambian con data-tema) ─── */
   --color-*: initial;

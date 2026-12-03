@@ -45,10 +45,10 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
 {
   href ? (
     <a href={href} class:list={clases} data-estado="normal" data-boton-enlace {...(resto as Record<string, unknown>)}>
-      <span class="boton__capa boton__contenido">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__contenido">
         <slot />
       </span>
-      <span class="boton__capa boton__cargando" aria-hidden="true">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__cargando" aria-hidden="true">
         <span class="girador" />
         <span data-texto-cargando data-i18n={claveCargando}>{textoCargando}</span>
       </span>
@@ -63,14 +63,14 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
       data-estado="normal"
       {...resto}
     >
-      <span class="boton__capa boton__contenido">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__contenido">
         <slot />
       </span>
-      <span class="boton__capa boton__cargando" aria-hidden="true">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__cargando" aria-hidden="true">
         <span class="girador" />
         <span data-texto-cargando data-i18n={claveCargando}>{textoCargando}</span>
       </span>
-      <span class="boton__capa boton__exito" aria-hidden="true">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__exito" aria-hidden="true">
         <Icono nombre="check" tamano={20} />
         <span data-texto-exito data-i18n={claveExito}>{textoExito}</span>
       </span>
@@ -153,12 +153,6 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
   .boton--secundario { background: var(--mint); }
 
   /* Capas superpuestas: el ancho no salta al cambiar de estado */
-  .boton__capa {
-    grid-area: capa;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-  }
   .boton__cargando,
   .boton__exito {
     visibility: hidden;

@@ -265,9 +265,9 @@ const CANALES = [
 
 <Publico titulo="Estados (desarrollo)">
   <span slot="cabecera" class="nota terciario">Solo en desarrollo</span>
-  <main class="contenido">
-    <header class="intro">
-      <p class="pequeno marca">AulaViva · UI Stack</p>
+  <main class="contenido pt-e5 pr-e5 pb-e6 pl-e5 max-[601px]:py-e4 max-[601px]:px-e3">
+    <header class="intro flex flex-col gap-e2 mb-e5">
+      <p class="pequeno marca text-indigo3 font-bold">AulaViva · UI Stack</p>
       {
         multimodal ? (
           <>
@@ -284,7 +284,7 @@ const CANALES = [
           </>
         )
       }
-      <nav class="pantallas" aria-label="Pantalla">
+      <nav class="pantallas flex flex-wrap gap-e2 mt-e2" aria-label="Pantalla">
         {
           Object.entries(PANTALLAS).map(([id, p]) => (
             <a href={`/estados?p=${id}`} class="variante" aria-current={id === clave ? 'page' : undefined}>
@@ -298,14 +298,14 @@ const CANALES = [
 
     {
       multimodal && (
-        <div class="mm">
-          <section class="mm__bloque" aria-labelledby="mm-demo-titulo">
+        <div class="mm flex flex-col gap-e4">
+          <section class="mm__bloque flex flex-col gap-e3 p-e4 rounded-tarjeta bg-white" aria-labelledby="mm-demo-titulo">
             <h2 class="h2" id="mm-demo-titulo">Pruébalo</h2>
             <p class="secundario pequeno">
               Con el ratón, con el teclado (Tab y luego Enter o Espacio) o con el dedo en un celular Android para sentir la vibración.
             </p>
-            <div class="mm__botones">
-              <div class="mm__caso">
+            <div class="mm__botones flex flex-wrap gap-e3">
+              <div class="mm__caso flex flex-col items-start gap-e2 p-e3 rounded-tarjeta bg-paper">
                 <Badge tono="verde">Éxito</Badge>
                 <BotonMultimodal
                   variante="principal"
@@ -318,7 +318,7 @@ const CANALES = [
                   Publicar curso
                 </BotonMultimodal>
               </div>
-              <div class="mm__caso">
+              <div class="mm__caso flex flex-col items-start gap-e2 p-e3 rounded-tarjeta bg-paper">
                 <Badge tono="rojo">Error</Badge>
                 <BotonMultimodal
                   variante="secundario"
@@ -330,7 +330,7 @@ const CANALES = [
                   Guardar
                 </BotonMultimodal>
               </div>
-              <div class="mm__caso">
+              <div class="mm__caso flex flex-col items-start gap-e2 p-e3 rounded-tarjeta bg-paper">
                 <Badge tono="neutro">Solo toque</Badge>
                 <BotonMultimodal variante="secundario" modo="toque" data-demo="toque">
                   Siguiente
@@ -341,9 +341,9 @@ const CANALES = [
             <p class="nota terciario" data-demo-registro aria-hidden="true">Pulsa un botón para ver cuándo se activó cada canal.</p>
           </section>
 
-          <section class="mm__bloque" aria-labelledby="mm-tabla-titulo">
+          <section class="mm__bloque flex flex-col gap-e3 p-e4 rounded-tarjeta bg-white" aria-labelledby="mm-tabla-titulo">
             <h2 class="h2" id="mm-tabla-titulo">Qué canal se activa y cuándo</h2>
-            <div class="tabla-envoltura" tabindex="0" role="region" aria-labelledby="mm-tabla-titulo">
+            <div class="tabla-envoltura overflow-x-auto" tabindex="0" role="region" aria-labelledby="mm-tabla-titulo">
               <table>
                 <thead>
                   <tr>
@@ -369,7 +369,7 @@ const CANALES = [
                 </tbody>
               </table>
             </div>
-            <ul class="mm__notas secundario pequeno">
+            <ul class="mm__notas flex flex-col gap-e1 pl-e4 secundario pequeno">
               <li>
                 Éxito y error llegan en la <strong>misma llamada</strong>: retroalimentar(boton, tipo) en src/scripts/multimodal.ts.
               </li>
@@ -405,8 +405,8 @@ const CANALES = [
                 data-marco={e.variantes ? 'variantes' : undefined}
               />
             </div>
-            <div class="estado__pie">
-              <h2 class="estado__titulo">
+            <div class="estado__pie flex flex-col gap-e2">
+              <h2 class="estado__titulo flex items-center gap-3 text-h2 leading-[var(--lh-h2)] font-extrabold">
                 <span class:list={['numero', e.n === 1 && 'numero--ideal']}>{e.n}</span>
                 {e.nombre}
               </h2>
@@ -485,25 +485,6 @@ const CANALES = [
 </script>
 
 <style>
-  .contenido {
-    padding: var(--e5) var(--e5) var(--e6);
-  }
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin-bottom: var(--e5);
-  }
-  .marca {
-    color: var(--indigo3);
-    font-weight: 700;
-  }
-  .pantallas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-    margin-top: var(--e2);
-  }
   .tira {
     display: flex;
     gap: var(--e4);
@@ -534,19 +515,6 @@ const CANALES = [
     transform: scale(0.3);
     transform-origin: 0 0;
     pointer-events: none;
-  }
-  .estado__pie {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-  }
-  .estado__titulo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
   }
   .numero {
     display: grid;
@@ -593,36 +561,6 @@ const CANALES = [
   .tira[hidden] {
     display: none;
   }
-  .mm {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-  .mm__bloque {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .mm__botones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3);
-  }
-  .mm__caso {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--e2);
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .tabla-envoltura {
-    overflow-x: auto;
-  }
   table {
     width: 100%;
     min-width: 760px;
@@ -649,16 +587,5 @@ const CANALES = [
   }
   tbody td:last-child {
     border-radius: 0 var(--radio-control) var(--radio-control) 0;
-  }
-  .mm__notas {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    padding-left: var(--e4);
-  }
-  @media (max-width: 600px) {
-    .contenido {
-      padding: var(--e4) var(--e3);
-    }
   }
 </style>

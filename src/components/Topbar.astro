@@ -17,11 +17,11 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<header class="barra">
-  <div class="barra__titulos">
+<header class="barra flex items-center justify-between flex-wrap gap-y-e3 gap-x-e4">
+  <div class="barra__titulos flex flex-col gap-e2 min-w-0 font-normal">
     <slot name="migas" />
-    <h1 class="barra__titulo" tabindex="-1" data-titulo-pagina>{titulo}</h1>
-    {Astro.slots.has('bajada') && <p class="barra__bajada"><slot name="bajada" /></p>}
+    <h1 class="barra__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-lg:text-h1 max-lg:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>{titulo}</h1>
+    {Astro.slots.has('bajada') && <p class="barra__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2"><slot name="bajada" /></p>}
   </div>
 
   <div class="barra__acciones">
@@ -69,7 +69,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     }
     {
       notificaciones && (
-        <a class="barra__campana" href="/notificaciones" aria-label={t('app.notificaciones')}>
+        <a class="barra__campana grid place-items-center flex-none w-14 h-14 rounded-control bg-white text-ink [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms]" href="/notificaciones" aria-label={t('app.notificaciones')}>
           <Icono nombre="campana" tamano={24} />
         </a>
       )
@@ -88,32 +88,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </script>
 
 <style>
-  .barra {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--e3) var(--e4);
-  }
-  .barra__titulos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    min-width: 0;
-    font-weight: 400; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
-  }
-  .barra__titulo {
-    font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
-  }
-  .barra__bajada {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: var(--ink2);
-  }
   .barra__acciones {
     display: flex;
     align-items: center;
@@ -260,32 +234,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   /* Sobre el fondo gris de la app, el botón del menú es blanco (como la campana) */
   .barra__acciones :global(.menu-op__boton:not(:hover, [aria-expanded='true'], [data-estado='exito'])) {
     background: var(--white);
-  }
-  .barra__campana {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 56px;
-    height: 56px;
-    border-radius: var(--radio-control);
-    background: var(--white);
-    color: var(--ink);
-    transition: transform var(--t-rapido) ease-out, box-shadow 120ms ease-out;
-  }
-  .barra__campana:hover {
-    transform: scale(1.02);
-    box-shadow: var(--sombra-2);
-  }
-  .barra__campana:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-
-  @media (max-width: 1199px) {
-    .barra__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
   }
   @media (max-width: 899px) {
     .barra__acciones {

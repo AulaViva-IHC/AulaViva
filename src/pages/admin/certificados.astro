@@ -150,7 +150,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
         <option value="">{ta('certificados.motivoElige')}</option>
         {MOTIVOS_ANULACION.map((m, i) => <option value={m}>{ta(`certificados.motivo${i + 1}`)}</option>)}
       </Campo>
-      <div class="campo-confirmacion">
+      <div class="campo-confirmacion flex flex-col gap-e1">
         <Campo
           id="confirmar-codigo"
           etiqueta={ta('certificados.codigoEtiqueta', { codigo: '' })}
@@ -218,10 +218,5 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
     gap: var(--e3);
     margin-top: var(--e2);
     text-align: left;
-  }
-  .campo-confirmacion {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
   }
 </style>

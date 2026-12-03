@@ -20,7 +20,7 @@ const { etiqueta, anterior, siguiente } = Astro.props;
     <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--atras" />
     <span>{anterior}</span>
   </button>
-  <p class="paginacion__estado" data-pagina-estado></p>
+  <p class="paginacion__estado m-0 text-ink2 text-pequeno font-bold text-center max-sm:-order-1 max-sm:flex-[1_1_100%]" data-pagina-estado></p>
   <button type="button" class="paginacion__boton" data-pagina-siguiente>
     <span>{siguiente}</span>
     <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--adelante" />
@@ -37,14 +37,6 @@ const { etiqueta, anterior, siguiente } = Astro.props;
   }
   .paginacion[hidden] {
     display: none;
-  }
-  .paginacion__estado {
-    margin: 0;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 700;
-    text-align: center;
   }
   .paginacion__boton {
     display: inline-flex;
@@ -82,13 +74,6 @@ const { etiqueta, anterior, siguiente } = Astro.props;
   }
   .paginacion :global(.paginacion__flecha--adelante) {
     transform: rotate(-90deg);
-  }
-  @media (max-width: 599px) {
-    /* Móvil: el estado arriba, ocupando la fila; los dos botones debajo */
-    .paginacion__estado {
-      order: -1;
-      flex: 1 1 100%;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .paginacion__boton:active {

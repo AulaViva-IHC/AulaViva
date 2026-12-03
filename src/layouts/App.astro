@@ -24,9 +24,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
 <Publico titulo={titulo} cabecera={false} simular={simular}>
   <a class="saltar" href="#contenido">{t('meta.saltar')}</a>
-  <div class="app">
+  <div class="app grid grid-cols-[296px_minmax(0,1fr)] min-h-screen min-h-dvh max-xl:grid-cols-[264px_minmax(0,1fr)] max-lg:grid-cols-[248px_minmax(0,1fr)] max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[auto_1fr]">
     <Sidebar menu={menu} activo={activo} usuario={usuario} />
-    <main class="app__principal" id="contenido" tabindex="-1">
+    <main class="app__principal flex flex-col gap-e5 min-w-0 pt-e5 pr-e6 pb-e6 pl-e6 outline-none max-xl:pt-e5 max-xl:pr-10 max-xl:pb-e6 max-xl:pl-10 max-lg:pt-e5 max-lg:pr-e4 max-lg:pb-e6 max-lg:pl-e4 max-md:gap-e4 max-md:pt-e4 max-md:pr-e3 max-md:pb-e6 max-md:pl-e3" id="contenido" tabindex="-1">
       {barraTema && <div class="app__barra menus-op"><MenuIdioma /><MenuTema /></div>}
       <slot />
     </main>
@@ -34,20 +34,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </Publico>
 
 <style>
-  .app {
-    display: grid;
-    grid-template-columns: 296px minmax(0, 1fr);
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-  .app__principal {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e5);
-    min-width: 0;
-    padding: var(--e5) var(--e6) var(--e6);
-    outline: none;
-  }
   .app__barra {
     display: flex;
     justify-content: flex-end;
@@ -68,31 +54,5 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   }
   .saltar:focus {
     top: var(--e3);
-  }
-  @media (max-width: 1599px) {
-    .app {
-      grid-template-columns: 264px minmax(0, 1fr);
-    }
-    .app__principal {
-      padding: var(--e5) 40px var(--e6);
-    }
-  }
-  @media (max-width: 1199px) {
-    .app {
-      grid-template-columns: 248px minmax(0, 1fr);
-    }
-    .app__principal {
-      padding: var(--e5) var(--e4) var(--e6);
-    }
-  }
-  @media (max-width: 899px) {
-    .app {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
-    }
-    .app__principal {
-      gap: var(--e4);
-      padding: var(--e4) var(--e3) var(--e6);
-    }
   }
 </style>

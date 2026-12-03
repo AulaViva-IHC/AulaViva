@@ -55,19 +55,19 @@ const k = (clave: string) => (i18n ? clave : undefined);
   lang={i18n ? idioma : undefined}
   data-i18n-lang={i18n ? '' : undefined}
 >
-  <div class="filtros">
-    <div class="filtros__categorias" role="group" aria-label={t('catalogo.categoria')} data-i18n-attr={i18n ? 'aria-label:catalogo.categoria' : undefined}>
-      <button type="button" class="filtro-categoria" aria-pressed="true" data-categoria="" data-i18n={k('catalogo.todos')}>{t('catalogo.todos')}</button>
+  <div class="filtros flex flex-wrap items-center justify-between gap-y-e3 gap-x-e4">
+    <div class="filtros__categorias flex gap-y-e1 gap-x-e4 flex-wrap max-[680px]:gap-y-e1 max-[680px]:gap-x-e3" role="group" aria-label={t('catalogo.categoria')} data-i18n-attr={i18n ? 'aria-label:catalogo.categoria' : undefined}>
+      <button type="button" class="filtro-categoria min-w-fit max-w-full min-h-control p-e1 leading-[1.25] text-center border-0 bg-transparent text-ink2 text-[length:1.0625rem] font-bold cursor-pointer [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:text-ink aria-pressed:text-ink aria-pressed:[box-shadow:inset_0_-3px_0_var(--ink)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="true" data-categoria="" data-i18n={k('catalogo.todos')}>{t('catalogo.todos')}</button>
       {
         CATEGORIAS.map((c) => (
-          <button type="button" class="filtro-categoria" aria-pressed="false" data-categoria={c.id} data-i18n={k(`catalogo.categorias.${c.id}`)}>
+          <button type="button" class="filtro-categoria min-w-fit max-w-full min-h-control p-e1 leading-[1.25] text-center border-0 bg-transparent text-ink2 text-[length:1.0625rem] font-bold cursor-pointer [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:text-ink aria-pressed:text-ink aria-pressed:[box-shadow:inset_0_-3px_0_var(--ink)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="false" data-categoria={c.id} data-i18n={k(`catalogo.categorias.${c.id}`)}>
             {t(`catalogo.categorias.${c.id}`)}
           </button>
         ))
       }
     </div>
-    <div class="filtros__niveles" role="group" aria-labelledby="filtro-nivel">
-      <span class="filtros__etiqueta" id="filtro-nivel" data-i18n={k('catalogo.nivel')}>{t('catalogo.nivel')}</span>
+    <div class="filtros__niveles flex flex-wrap items-center gap-e2" role="group" aria-labelledby="filtro-nivel">
+      <span class="filtros__etiqueta mr-e1 text-ink2 font-semibold" id="filtro-nivel" data-i18n={k('catalogo.nivel')}>{t('catalogo.nivel')}</span>
       <button type="button" class="filtro-nivel" aria-pressed="true" data-nivel="" data-i18n={k('catalogo.todos')}>{t('catalogo.todos')}</button>
       {
         NIVELES.map((n) => (
@@ -106,11 +106,11 @@ const k = (clave: string) => (i18n ? clave : undefined);
         <li class="curso curso--esqueleto" aria-hidden="true" data-esqueleto>
           <span class="skeleton sk-portada" />
           <span class="curso__cuerpo">
-            <span class="skeleton sk sk--titulo" />
-            <span class="skeleton sk sk--linea" />
-            <span class="skeleton sk sk--corta" />
-            <span class="skeleton sk sk--corta" />
-            <span class="skeleton sk sk--boton" />
+            <span class="skeleton sk block sk--titulo w-[75%] h-6.5" />
+            <span class="skeleton sk block sk--linea w-[90%] h-4" />
+            <span class="skeleton sk block sk--corta w-[45%] h-4" />
+            <span class="skeleton sk block sk--corta w-[45%] h-4" />
+            <span class="skeleton sk block sk--boton w-full h-12 mt-e3" />
           </span>
         </li>
       ))
@@ -198,57 +198,8 @@ const k = (clave: string) => (i18n ? clave : undefined);
   }
 
   /* ─── Filtros ────────────────────────────────────────── */
-  .filtros {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3) var(--e4);
-  }
-  .filtros__categorias {
-    display: flex;
-    gap: var(--e1) var(--e4);
-    flex-wrap: wrap;
-  }
   /* Act. 17: botones y chips con alto mínimo y ancho según el texto (nunca ancho fijo ni ellipsis):
      con un texto largo (quechua o ?i18n=estres) pasan a 2 líneas en vez de desbordar. */
-  .filtro-categoria {
-    min-width: fit-content;
-    max-width: 100%;
-    min-height: var(--alto-control);
-    padding: var(--e1) var(--e1);
-    line-height: 1.25;
-    text-align: center;
-    border: 0;
-    background: none;
-    color: var(--ink2);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: inset 0 -3px 0 transparent;
-    transition:
-      color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .filtro-categoria:hover {
-    color: var(--ink);
-  }
-  .filtro-categoria[aria-pressed='true'] {
-    color: var(--ink);
-    box-shadow: inset 0 -3px 0 var(--ink);
-  }
-  .filtros__niveles {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e2);
-  }
-  .filtros__etiqueta {
-    margin-right: var(--e1);
-    color: var(--ink2);
-    font-weight: 600;
-  }
   .filtro-nivel {
     min-width: fit-content;
     max-width: 100%;
@@ -277,7 +228,6 @@ const k = (clave: string) => (i18n ? clave : undefined);
     color: var(--indigo3);
     box-shadow: inset 0 0 0 2px var(--indigo3);
   }
-  .filtro-categoria:active,
   .filtro-nivel:active {
     transform: scale(0.97);
     transition-duration: 40ms;
@@ -390,13 +340,6 @@ const k = (clave: string) => (i18n ? clave : undefined);
     aspect-ratio: 2 / 1;
     border-radius: 0;
   }
-  .sk {
-    display: block;
-  }
-  .sk--titulo { width: 75%; height: 26px; }
-  .sk--linea { width: 90%; height: 16px; }
-  .sk--corta { width: 45%; height: 16px; }
-  .sk--boton { width: 100%; height: 48px; margin-top: var(--e3); }
 
   .catalogo__vacio {
     border-radius: var(--radio-tarjeta);
@@ -405,14 +348,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
   .catalogo__vacio[hidden] {
     display: none;
   }
-
-  @media (max-width: 679px) {
-    .filtros__categorias {
-      gap: var(--e1) var(--e3);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .filtro-categoria:active,
     .filtro-nivel:active {
       transform: none;
     }

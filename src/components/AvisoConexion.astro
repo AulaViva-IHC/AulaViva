@@ -24,13 +24,13 @@ const textos = [
 ---
 
 <div class="conexion" lang={idioma} data-i18n-lang data-conexion data-estado="sin-red" hidden>
-  <div class="conexion__caja">
+  <div class="conexion__caja flex flex-wrap items-center gap-y-e1 gap-x-e2 max-w-300 my-0 mx-auto text-pequeno">
     <span class="conexion__icono conexion__icono--sin-red"><Icono nombre="sin-conexion" tamano={20} /></span>
     <span class="conexion__icono conexion__icono--recuperada"><Icono nombre="check" tamano={20} /></span>
-    <div class="conexion__texto">
+    <div class="conexion__texto flex-1 min-w-[min(100%,240px)] text-ink">
       <p class="conexion__titulo" data-conexion-titulo>{t('conexion.sinRedTitulo')}</p>
       <p data-conexion-detalle>{t('conexion.sinRedTexto')}</p>
-      <p class="conexion__pendiente" data-conexion-pendiente hidden></p>
+      <p class="conexion__pendiente font-semibold" data-conexion-pendiente hidden></p>
     </div>
     <button type="button" class="conexion__boton" data-conexion-reintentar hidden>
       <Icono nombre="reintentar" tamano={18} />
@@ -66,16 +66,6 @@ const textos = [
   .conexion--sale {
     animation: conexion-sale var(--t-medio) var(--curva-salida) forwards;
   }
-  .conexion__caja {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e1) var(--e2);
-    max-width: 1200px;
-    margin: 0 auto;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-  }
   .conexion__icono {
     display: none;
     flex: none;
@@ -83,11 +73,6 @@ const textos = [
   .conexion[data-estado='sin-red'] .conexion__icono--sin-red,
   .conexion[data-estado='recuperada'] .conexion__icono--recuperada {
     display: inline-flex;
-  }
-  .conexion__texto {
-    flex: 1;
-    min-width: min(100%, 240px);
-    color: var(--ink);
   }
   .conexion__titulo {
     font-weight: 700;
@@ -97,9 +82,6 @@ const textos = [
   }
   .conexion[data-estado='recuperada'] .conexion__titulo {
     color: var(--grn);
-  }
-  .conexion__pendiente {
-    font-weight: 600;
   }
   .conexion__boton {
     display: inline-flex;

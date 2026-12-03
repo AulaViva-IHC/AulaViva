@@ -55,14 +55,14 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
           {
             [0, 1, 2].map(() => (
               <li class="mi-curso mi-curso--esqueleto" aria-hidden="true">
-                <span class="skeleton sk sk--portada" />
+                <span class="skeleton sk block sk--portada w-full aspect-[1.55_/_1] rounded-tarjeta" />
                 <span class="mi-curso__info">
-                  <span class="skeleton sk sk--etiquetas" />
-                  <span class="skeleton sk sk--titulo" />
-                  <span class="skeleton sk sk--linea" />
-                  <span class="skeleton sk sk--barra" />
+                  <span class="skeleton sk block sk--etiquetas w-45 h-7" />
+                  <span class="skeleton sk block sk--titulo w-[60%] h-7.5" />
+                  <span class="skeleton sk block sk--linea w-[70%] h-4.5" />
+                  <span class="skeleton sk block sk--barra w-full h-2.5 rounded-[5px] mt-e2" />
                 </span>
-                <span class="skeleton sk sk--boton" />
+                <span class="skeleton sk block sk--boton" />
               </li>
             ))
           }
@@ -82,10 +82,10 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
       <!-- Aviso del certificado (se pide aparte: si falla, estado parcial) -->
       <section class="aviso-cert oscuro" data-aviso-cert aria-labelledby="aviso-cert-titulo" hidden>
-        <span class="aviso-cert__icono" aria-hidden="true"><Icono nombre="medalla" tamano={30} /></span>
-        <div class="aviso-cert__textos">
-          <h2 class="aviso-cert__titulo" id="aviso-cert-titulo" tabindex="-1" data-aviso-cert-titulo></h2>
-          <p class="aviso-cert__texto" data-aviso-cert-texto></p>
+        <span class="aviso-cert__icono grid flex-none place-items-center w-18 h-18 rounded-[50%] bg-yellow text-tinta" aria-hidden="true"><Icono nombre="medalla" tamano={30} /></span>
+        <div class="aviso-cert__textos flex-1 min-w-0">
+          <h2 class="aviso-cert__titulo text-[length:1.25rem] leading-[1.75rem] font-bold" id="aviso-cert-titulo" tabindex="-1" data-aviso-cert-titulo></h2>
+          <p class="aviso-cert__texto [color:rgb(255_255_255_/_0.85)]" data-aviso-cert-texto></p>
         </div>
         <Boton variante="secundario" href="/certificados" data-aviso-cert-enlace>{t('misCursos.verCertificado')}</Boton>
       </section>
@@ -252,12 +252,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   }
 
   /* Skeleton */
-  .sk { display: block; }
-  .sk--portada { width: 100%; aspect-ratio: 1.55 / 1; border-radius: var(--radio-tarjeta); }
-  .sk--etiquetas { width: 180px; height: 28px; }
-  .sk--titulo { width: 60%; height: 30px; }
-  .sk--linea { width: 70%; height: 18px; }
-  .sk--barra { width: 100%; height: 10px; border-radius: 5px; margin-top: var(--e2); }
   .sk--boton { width: 168px; height: 56px; }
 
   /* ─── Aviso del certificado ─── */
@@ -272,28 +266,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   }
   .aviso-cert[hidden] {
     display: none;
-  }
-  .aviso-cert__icono {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: var(--yellow);
-    color: var(--tinta);
-  }
-  .aviso-cert__textos {
-    flex: 1;
-    min-width: 0;
-  }
-  .aviso-cert__titulo {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 700;
-  }
-  .aviso-cert__texto {
-    color: rgb(255 255 255 / 0.85);
   }
 
   @media (max-width: 1199px) {

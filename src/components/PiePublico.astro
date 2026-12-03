@@ -11,10 +11,10 @@ const ahora = new Date();
 ---
 
 <footer class="pie oscuro" lang={idioma} data-i18n-lang>
-  <div class="pie__marca">
+  <div class="pie__marca flex flex-col gap-e2 min-w-0">
     <Logo tono="claro" i18n />
-    <p class="pie__texto" data-i18n="pie.escuela">{t('pie.escuela')}</p>
-    <p class="pie__texto">
+    <p class="pie__texto text-pequeno [color:rgb(255_255_255_/_0.85)]" data-i18n="pie.escuela">{t('pie.escuela')}</p>
+    <p class="pie__texto text-pequeno [color:rgb(255_255_255_/_0.85)]">
       <span data-i18n="pie.actualizado">{t('pie.actualizado')}</span>:
       <time datetime={ahora.toISOString()} data-formato="fecha-hora">{formatearFechaHora(ahora, idioma)}</time>
     </p>
@@ -38,17 +38,6 @@ const ahora = new Date();
     padding: var(--e6) var(--e7);
     background: var(--indigo);
     color: var(--blanco);
-  }
-  .pie__marca {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    min-width: 0;
-  }
-  .pie__texto {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: rgb(255 255 255 / 0.85);
   }
   .pie__enlaces {
     display: flex;

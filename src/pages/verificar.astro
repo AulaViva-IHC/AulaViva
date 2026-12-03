@@ -48,19 +48,19 @@ const propsMarco = usuario
         <Fragment slot="bajada">{t('verificar.bajadaApp')}</Fragment>
       </Topbar>
     ) : (
-      <section class="heroe oscuro" aria-labelledby="titulo-verificar">
+      <section class="heroe flex flex-col items-center gap-e3 pt-e6 pr-e4 pb-32 pl-e4 bg-indigo text-blanco text-center oscuro" aria-labelledby="titulo-verificar">
         <Badge tono="lila">{t('verificar.publica')}</Badge>
-        <h1 class="heroe__titulo" id="titulo-verificar" tabindex="-1" data-titulo-pagina>{t('verificar.h1')}</h1>
-        <p class="heroe__texto">{t('verificar.texto')}</p>
+        <h1 class="heroe__titulo text-display font-extrabold tracking-display outline-none max-sm:text-[length:2.25rem] max-sm:leading-[2.75rem]" id="titulo-verificar" tabindex="-1" data-titulo-pagina>{t('verificar.h1')}</h1>
+        <p class="heroe__texto max-w-[46ch] text-[length:1.125rem] leading-[1.75rem] [color:rgb(255_255_255_/_0.85)]">{t('verificar.texto')}</p>
       </section>
     )
   }
 
   <div class:list={['verificar', usuario ? 'verificar--app' : 'verificar--publico']} data-verificar>
-    <div class="verificar__rejilla">
+    <div class="verificar__rejilla grid grid-cols-[minmax(0,1fr)_380px] gap-e4 items-stretch max-[1100px]:grid-cols-[minmax(0,1fr)]">
       <!-- Código -->
       <Tarjeta class="formulario">
-        <form class="formulario__form" novalidate data-conservar="verificar" data-form>
+        <form class="formulario__form flex flex-col gap-e4" novalidate data-conservar="verificar" data-form>
           <div class="formulario__fila">
             <Campo
               id="codigo"
@@ -75,7 +75,7 @@ const propsMarco = usuario
               placeholder="K7Q2M9XPD4"
               data-codigo
             >
-              <span slot="extra" class="formulario__cuenta" data-cuenta>{t('verificar.cuenta', { n: 0, total: 10 })}</span>
+              <span slot="extra" class="formulario__cuenta text-ink2 text-(length:--t-pequeno) tabular-nums" data-cuenta>{t('verificar.cuenta', { n: 0, total: 10 })}</span>
             </Campo>
             <BotonMultimodal
               variante="principal"
@@ -89,7 +89,7 @@ const propsMarco = usuario
               {t('verificar.verificar')}
             </BotonMultimodal>
           </div>
-          <p class="formulario__otros">
+          <p class="formulario__otros flex flex-wrap items-center gap-e2 text-ink2">
             <span>{t('verificar.otros')}</span>
             <Badge tono="neutro" icono="buscar">{t('verificar.noEncontrado')}</Badge>
             <Badge tono="rojo">{t('verificar.anulado')}</Badge>
@@ -100,21 +100,21 @@ const propsMarco = usuario
       <!-- Escáner -->
       <Tarjeta class="escaner" aria-labelledby="escaner-titulo">
         <h2 class="solo-lector" id="escaner-titulo">{t('verificar.escanerTitulo')}</h2>
-        <div class="escaner__visor" data-visor>
+        <div class="escaner__visor relative grid place-items-center w-50 h-50 before:[content:''] before:absolute before:inset-0 before:[background:linear-gradient(var(--yellow-d),var(--yellow-d))_left_top_/_36px_4px_no-repeat,linear-gradient(var(--yellow-d),var(--yellow-d))_left_top_/_4px_36px_no-repeat,linear-gradient(var(--yellow-d),var(--yellow-d))_right_top_/_36px_4px_no-repeat,linear-gradient(var(--yellow-d),var(--yellow-d))_right_top_/_4px_36px_no-repeat,linear-gradient(var(--yellow-d),var(--yellow-d))_left_bottom_/_36px_4px_no-repeat,linear-gradient(var(--yellow-d),var(--yellow-d))_left_bottom_/_4px_36px_no-repeat,linear-gradient(var(--yellow-d),var(--yellow-d))_right_bottom_/_36px_4px_no-repeat,linear-gradient(var(--yellow-d),var(--yellow-d))_right_bottom_/_4px_36px_no-repeat] before:pointer-events-none before:z-1" data-visor>
           <div class="escaner__ilustracion" data-ilustracion aria-hidden="true">
-            <svg viewBox="0 0 21 21" class="escaner__qr" focusable="false">
+            <svg viewBox="0 0 21 21" class="escaner__qr w-full h-full [shape-rendering:crispEdges]" focusable="false">
               <path
-                class="qr__modulo"
+                class="qr__modulo fill-ink"
                 d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM8 0h1v2H8zM10 1h2v1h-2zM9 3h3v1H9zM8 5h2v2H8zM11 5h1v3h-1zM8 8h5v1H8zM14 8h2v1h-2zM17 8h4v1h-4zM0 8h2v1H0zM3 8h3v1H3zM1 10h3v1H1zM5 9h2v3H5zM8 10h1v3H8zM10 10h3v1h-3zM14 10h1v2h-1zM16 10h3v1h-3zM20 10h1v3h-1zM10 12h2v2h-2zM13 13h3v1h-3zM17 12h2v2h-2zM8 14h1v3H8zM10 15h3v1h-3zM14 15h1v2h-1zM16 15h2v2h-2zM19 15h2v1h-2zM9 18h2v3H9zM12 17h2v2h-2zM15 18h3v1h-3zM19 18h2v3h-2zM12 20h3v1h-3zM16 20h2v1h-2z"
               ></path>
-              <path class="qr__hueco" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path>
-              <path class="qr__modulo" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"></path>
+              <path class="qr__hueco fill-white" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path>
+              <path class="qr__modulo fill-ink" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"></path>
             </svg>
           </div>
           <video class="escaner__video" playsinline muted data-video hidden aria-label={t('verificar.camara')}></video>
           <canvas data-lienzo hidden></canvas>
         </div>
-        <p class="escaner__estado" role="status" data-escaner-estado></p>
+        <p class="escaner__estado min-h-5 text-ink2 text-pequeno text-center empty:hidden" role="status" data-escaner-estado></p>
         <div class="escaner__parcial" data-escaner-error hidden>
           <EstadoParcial texto={t('verificar.escanerParcial')} multimodal />
         </div>
@@ -138,25 +138,25 @@ const propsMarco = usuario
       <h2 class="solo-lector" id="resultado-seccion">{t('verificar.resultado')}</h2>
 
       <!-- Vacío -->
-      <div class="pista" data-r="vacio">
-        <span class="pista__icono" aria-hidden="true"><Icono nombre="escudo" tamano={26} /></span>
-        <div class="pista__textos">
-          <p class="pista__titulo">{t('verificar.vacioTitulo')}</p>
-          <p class="pista__texto">{t('verificar.vacioTexto')}</p>
+      <div class="pista flex flex-wrap items-center gap-e3 p-e4 rounded-tarjeta bg-white" data-r="vacio">
+        <span class="pista__icono grid place-items-center w-14 h-14 rounded-[50%] bg-indigo-t text-indigo3" aria-hidden="true"><Icono nombre="escudo" tamano={26} /></span>
+        <div class="pista__textos flex-1 min-w-55">
+          <p class="pista__titulo font-bold">{t('verificar.vacioTitulo')}</p>
+          <p class="pista__texto text-ink2">{t('verificar.vacioTexto')}</p>
         </div>
       </div>
 
       <!-- Cargando -->
-      <div class="skeleton resultado-v__esqueleto" data-r="cargando" aria-hidden="true" hidden></div>
+      <div class="skeleton resultado-v__esqueleto h-65 rounded-tarjeta" data-r="cargando" aria-hidden="true" hidden></div>
 
       <!-- Válido / anulado / no encontrado -->
       <div class="veredicto" data-r="veredicto" hidden>
         <div class="veredicto__icono" aria-hidden="true">
           <span class="veredicto__circulo" data-veredicto-icono></span>
         </div>
-        <div class="veredicto__cuerpo">
+        <div class="veredicto__cuerpo flex flex-col gap-e2 py-e5 px-e6 max-sm:p-e4">
           <h3 class="veredicto__titulo" id="resultado-titulo" tabindex="-1" data-veredicto-titulo></h3>
-          <p class="veredicto__texto" data-veredicto-texto></p>
+          <p class="veredicto__texto text-ink2 text-[length:1.125rem]" data-veredicto-texto></p>
           <dl class="veredicto__datos" data-veredicto-datos></dl>
         </div>
       </div>
@@ -194,29 +194,6 @@ const propsMarco = usuario
   }
 
   /* ─── Encabezado público ─── */
-  .heroe {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e3);
-    padding: var(--e6) var(--e4) 128px;
-    background: var(--indigo);
-    color: var(--blanco);
-    text-align: center;
-  }
-  .heroe__titulo {
-    font-size: var(--t-display);
-    line-height: var(--lh-display);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
-  }
-  .heroe__texto {
-    max-width: 46ch;
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: rgb(255 255 255 / 0.85);
-  }
 
   .verificar {
     display: flex;
@@ -229,19 +206,8 @@ const propsMarco = usuario
     margin: -96px auto 0;
     padding: 0 var(--e7) 104px;
   }
-  .verificar__rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
-    gap: var(--e4);
-    align-items: stretch;
-  }
 
   /* Formulario */
-  .formulario__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
   .formulario__fila {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -265,18 +231,6 @@ const propsMarco = usuario
     margin-top: 28px; /* alineado con el campo, bajo la etiqueta */
     padding: 0 var(--e5);
   }
-  .formulario__cuenta {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-variant-numeric: tabular-nums;
-  }
-  .formulario__otros {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e2);
-    color: var(--ink2);
-  }
 
   /* Escáner */
   :global(.escaner) {
@@ -284,29 +238,6 @@ const propsMarco = usuario
     flex-direction: column;
     align-items: center;
     gap: var(--e3);
-  }
-  .escaner__visor {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 200px;
-    height: 200px;
-  }
-  .escaner__visor::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(var(--yellow-d), var(--yellow-d)) left top / 36px 4px no-repeat,
-      linear-gradient(var(--yellow-d), var(--yellow-d)) left top / 4px 36px no-repeat,
-      linear-gradient(var(--yellow-d), var(--yellow-d)) right top / 36px 4px no-repeat,
-      linear-gradient(var(--yellow-d), var(--yellow-d)) right top / 4px 36px no-repeat,
-      linear-gradient(var(--yellow-d), var(--yellow-d)) left bottom / 36px 4px no-repeat,
-      linear-gradient(var(--yellow-d), var(--yellow-d)) left bottom / 4px 36px no-repeat,
-      linear-gradient(var(--yellow-d), var(--yellow-d)) right bottom / 36px 4px no-repeat,
-      linear-gradient(var(--yellow-d), var(--yellow-d)) right bottom / 4px 36px no-repeat;
-    pointer-events: none;
-    z-index: 1;
   }
   .escaner__ilustracion {
     position: relative;
@@ -316,18 +247,7 @@ const propsMarco = usuario
   .escaner__ilustracion[hidden] {
     display: none;
   }
-  .escaner__qr {
-    width: 100%;
-    height: 100%;
-    shape-rendering: crispEdges;
-  }
   /* QR decorativo con tokens: tinta sobre superficie en claro; en oscuro se invierte (módulos claros) */
-  .qr__modulo {
-    fill: var(--ink);
-  }
-  .qr__hueco {
-    fill: var(--white);
-  }
   .escaner__video {
     width: 184px;
     height: 184px;
@@ -336,16 +256,6 @@ const propsMarco = usuario
     background: var(--indigo);
   }
   .escaner__video[hidden] {
-    display: none;
-  }
-  .escaner__estado {
-    min-height: 20px;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    text-align: center;
-  }
-  .escaner__estado:empty {
     display: none;
   }
   .escaner__parcial {
@@ -367,38 +277,6 @@ const propsMarco = usuario
   /* Resultado */
   .resultado-v [hidden] {
     display: none !important;
-  }
-  .pista {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e3);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .pista__icono {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .pista__textos {
-    flex: 1;
-    min-width: 220px;
-  }
-  .pista__titulo {
-    font-weight: 700;
-  }
-  .pista__texto {
-    color: var(--ink2);
-  }
-  .resultado-v__esqueleto {
-    height: 260px;
-    border-radius: var(--radio-tarjeta);
   }
 
   /* Veredicto: región de color (Gestalt: fondo, no borde) */
@@ -426,12 +304,6 @@ const propsMarco = usuario
     box-shadow: 0 0 0 14px rgb(22 101 52 / 0.18);
     color: var(--sobre-fuerte);
   }
-  .veredicto__cuerpo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    padding: var(--e5) var(--e6);
-  }
   .veredicto__titulo {
     color: var(--grn);
     font-size: 2.5rem;
@@ -439,10 +311,6 @@ const propsMarco = usuario
     font-weight: 800;
     letter-spacing: -0.03em;
     outline: none;
-  }
-  .veredicto__texto {
-    color: var(--ink2);
-    font-size: 1.125rem;
   }
   .veredicto__datos {
     display: grid;
@@ -468,9 +336,6 @@ const propsMarco = usuario
   .veredicto[data-tono='no-encontrado'] .veredicto__titulo { color: var(--ink); }
 
   @media (max-width: 1099px) {
-    .verificar__rejilla {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .veredicto {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -489,10 +354,6 @@ const propsMarco = usuario
     }
   }
   @media (max-width: 599px) {
-    .heroe__titulo {
-      font-size: 2.25rem;
-      line-height: 2.75rem;
-    }
     .verificar--publico {
       padding: 0 var(--e3) var(--e6);
     }
@@ -502,9 +363,6 @@ const propsMarco = usuario
     .formulario__fila :global(.formulario__boton) {
       margin-top: 0;
       width: 100%;
-    }
-    .veredicto__cuerpo {
-      padding: var(--e4);
     }
     .veredicto__titulo {
       font-size: var(--t-h1);

@@ -39,9 +39,9 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
   <div class="notificaciones" data-notificaciones aria-busy="true">
     <div class="notificaciones__rejilla" data-region="contenido">
       <Tarjeta class="bloque" aria-labelledby="vence-titulo">
-        <h2 class="bloque__titulo" id="vence-titulo" tabindex="-1">{t('notificaciones.vence')}</h2>
+        <h2 class="bloque__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="vence-titulo" tabindex="-1">{t('notificaciones.vence')}</h2>
         <ul class="lista" data-tareas>
-          {[0, 1, 2].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
+          {[0, 1, 2].map(() => <li class="skeleton sk block sk--fila h-18 rounded-tarjeta" aria-hidden="true" />)}
         </ul>
         <p class="secundario" data-tareas-vacio hidden>{t('notificaciones.nadaVence')}</p>
         <div class="bloque__parcial" data-tareas-error hidden>
@@ -50,8 +50,8 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
       </Tarjeta>
 
       <Tarjeta class="bloque" aria-labelledby="avisos-titulo">
-        <div class="bloque__cabecera">
-          <h2 class="bloque__titulo" id="avisos-titulo" tabindex="-1">{t('notificaciones.avisos')}</h2>
+        <div class="bloque__cabecera flex flex-wrap items-center justify-between gap-e2">
+          <h2 class="bloque__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="avisos-titulo" tabindex="-1">{t('notificaciones.avisos')}</h2>
           <span data-leer-caja hidden>
             <BotonMultimodal
               variante="secundario"
@@ -67,7 +67,7 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
           </span>
         </div>
         <ul class="lista" data-avisos>
-          {[0, 1].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
+          {[0, 1].map(() => <li class="skeleton sk block sk--fila h-18 rounded-tarjeta" aria-hidden="true" />)}
         </ul>
         <p class="secundario" data-avisos-vacio hidden>{t('notificaciones.sinAvisosNuevos')}</p>
         <p class="aviso aviso--error" role="alert" data-leer-error hidden>
@@ -143,19 +143,6 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
     flex-direction: column;
     gap: var(--e3);
   }
-  .bloque__cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2);
-  }
-  .bloque__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    outline: none;
-  }
   .bloque__parcial {
     padding: var(--e3);
     border-radius: var(--radio-tarjeta);
@@ -173,8 +160,6 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
     padding: 0;
     list-style: none;
   }
-  .sk { display: block; }
-  .sk--fila { height: 72px; border-radius: var(--radio-tarjeta); }
 
   .lista :global(.tarea) {
     display: flex;

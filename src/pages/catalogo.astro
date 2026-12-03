@@ -29,10 +29,10 @@ const TITULO = t('catalogoPagina.titulo');
     </App>
   ) : (
     <Publico titulo={TITULO} seccion="cursos" simular={simular}>
-      <main id="contenido" tabindex="-1" class="catalogo-publico">
-        <header class="catalogo-publico__encabezado">
-          <h1 class="catalogo-publico__titulo" id="titulo-catalogo">{TITULO}</h1>
-          <p class="catalogo-publico__bajada">{BAJADA}</p>
+      <main id="contenido" tabindex="-1" class="catalogo-publico flex flex-col gap-e5 max-w-360 my-0 mx-auto pt-e6 pr-e7 pb-26 pl-e7 outline-none max-lg:pt-e5 max-lg:pr-e4 max-lg:pb-e6 max-lg:pl-e4 max-sm:pt-e4 max-sm:pr-e3 max-sm:pb-e6 max-sm:pl-e3">
+        <header class="catalogo-publico__encabezado flex flex-col gap-e2">
+          <h1 class="catalogo-publico__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display" id="titulo-catalogo">{TITULO}</h1>
+          <p class="catalogo-publico__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2">{BAJADA}</p>
         </header>
         <CatalogoCursos destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} />
       </main>
@@ -40,40 +40,4 @@ const TITULO = t('catalogoPagina.titulo');
   )
 }
 
-<style>
-  .catalogo-publico {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e5);
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: var(--e6) var(--e7) 104px;
-    outline: none;
-  }
-  .catalogo-publico__encabezado {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-  }
-  .catalogo-publico__titulo {
-    font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
-  .catalogo-publico__bajada {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: var(--ink2);
-  }
-  @media (max-width: 1199px) {
-    .catalogo-publico {
-      padding: var(--e5) var(--e4) var(--e6);
-    }
-  }
-  @media (max-width: 599px) {
-    .catalogo-publico {
-      padding: var(--e4) var(--e3) var(--e6);
-    }
-  }
-</style>
+

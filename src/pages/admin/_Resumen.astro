@@ -18,9 +18,9 @@ const { ta } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
   <dl class="resumen__cifras" data-resumen-cifras>
     {
       cifras.map((c) => (
-        <div class="resumen__cifra">
+        <div class="resumen__cifra flex items-baseline gap-e1">
           <dt>{c.etiqueta}</dt>
-          <dd class="skeleton resumen__valor" data-cifra={c.clave}>&nbsp;</dd>
+          <dd class="skeleton resumen__valor order-1 min-w-[2ch] m-0 text-h2 leading-[var(--lh-h2)] font-extrabold tabular-nums" data-cifra={c.clave}>&nbsp;</dd>
         </div>
       ))
     }
@@ -46,24 +46,10 @@ const { ta } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
   [data-resumen-parcial][hidden] {
     display: none;
   }
-  .resumen__cifra {
-    display: flex;
-    align-items: baseline;
-    gap: var(--e1);
-  }
   dt {
     order: 2;
     color: var(--ink2);
     font-size: var(--t-pequeno);
-  }
-  .resumen__valor {
-    order: 1;
-    min-width: 2ch;
-    margin: 0;
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
   }
   :global(:root[data-tema='contraste']) .resumen {
     border: 2px solid var(--ac-borde);

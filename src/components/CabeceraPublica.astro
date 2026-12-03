@@ -33,7 +33,7 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
 ---
 
 <a class="saltar" href="#contenido" lang={idioma} data-i18n-lang data-i18n="meta.saltar">{t('meta.saltar')}</a>
-<header class="cabecera-publica" lang={idioma} data-i18n-lang>
+<header class="cabecera-publica sticky top-0 z-40 flex items-center gap-y-e3 gap-x-e4 flex-wrap min-h-18 py-e2 px-e7 bg-white max-lg:py-e2 max-lg:px-e4 max-md:static max-md:py-e2 max-md:px-e3" lang={idioma} data-i18n-lang>
   <Logo i18n />
   <nav class="cabecera-publica__nav" aria-label={t('nav.principal')} data-i18n-attr="aria-label:nav.principal">
     <ul>
@@ -48,7 +48,7 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
       }
     </ul>
   </nav>
-  <div class="cabecera-publica__cuenta">
+  <div class="cabecera-publica__cuenta flex flex-wrap items-center justify-end gap-e2 max-md:ml-auto max-[480px]:ml-0 max-[480px]:justify-start">
     <MenuIdioma />
     <MenuTema />
     {
@@ -69,18 +69,6 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
 </header>
 
 <style>
-  .cabecera-publica {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    gap: var(--e3) var(--e4);
-    flex-wrap: wrap;
-    min-height: 72px;
-    padding: var(--e2) var(--e7);
-    background: var(--white);
-  }
   .cabecera-publica__nav {
     margin-left: auto;
   }
@@ -117,13 +105,6 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     box-shadow: inset 0 -3px 0 var(--indigo3);
     border-radius: 0;
   }
-  .cabecera-publica__cuenta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--e2);
-  }
 
   .cabecera-publica__login {
     color: var(--ink);
@@ -142,20 +123,8 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
   .saltar:focus {
     top: var(--e3);
   }
-  @media (max-width: 1199px) {
-    .cabecera-publica {
-      padding: var(--e2) var(--e4);
-    }
-  }
   /* Móvil: el logo y la cuenta arriba; los enlaces en una segunda fila */
   @media (max-width: 899px) {
-    .cabecera-publica {
-      position: static;
-      padding: var(--e2) var(--e3);
-    }
-    .cabecera-publica__cuenta {
-      margin-left: auto;
-    }
     .cabecera-publica__nav {
       order: 3;
       width: 100%;
@@ -170,9 +139,5 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
       padding: 0 var(--e2);
     }
     /* Móvil: el selector ocupa su propia fila, debajo del logo */
-    .cabecera-publica__cuenta {
-      margin-left: 0;
-      justify-content: flex-start;
-    }
   }
 </style>
