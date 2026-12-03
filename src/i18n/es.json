@@ -51,7 +51,7 @@
     },
     "subtitulos": {
       "titulo": "Clases con subtítulos",
-      "texto": "Videos cortos con subtítulos y materiales."
+      "texto": "Videos cortos de YouTube con subtítulos."
     },
     "qr": {
       "titulo": "Certificado con QR",
@@ -880,10 +880,6 @@
   },
   "clase": {
     "descripcion": "Clase {codigo} de {curso}, del módulo «{modulo}». Video de {instructor} en YouTube.",
-    "materialGuia": "Guía: {clase}",
-    "materialGuiaDetalle": "Para leer o imprimir",
-    "materialPlantilla": "Plantilla de práctica",
-    "materialPlantillaDetalle": "Para completar",
     "titulo": "Clase",
     "noDisponible": "Clase no disponible",
     "errorTitulo": "No pudimos cargar esta clase",
@@ -898,8 +894,6 @@
     "modulo": "Módulo {n}",
     "subtitulos": "Subtítulos en español activados (los da YouTube). Puedes apagarlos con el botón de subtítulos del reproductor.",
     "ceja": "Módulo {modulo}, clase {codigo}",
-    "materiales": "Materiales de la clase",
-    "descarga": "{detalle} · descarga {tipo}",
     "abriendoClase": "Abriendo clase…",
     "anterior": "Clase anterior",
     "completada": "Clase completada",
@@ -1016,28 +1010,6 @@
     "aprobasteListo": "Aprobaste con {nota}/20. Tu certificado está listo.",
     "aprobasteConfirma": "Aprobaste con {nota}/20. Confirma tu nombre para obtener tu certificado.",
     "avisoSigue": "El aviso sigue sin cargar. Revisa tu conexión y vuelve a intentarlo."
-  },
-  "materiales": {
-    "moduloClase": "Módulo {modulo}, clase {codigo}",
-    "moduloClaseTitulo": "Módulo {modulo}, clase {codigo}: {titulo}",
-    "plantillaTitulo": "PLANTILLA DE PRÁCTICA",
-    "p1": "1. ¿Qué quiero lograr con esta práctica?",
-    "p2": "2. Pasos que seguí:",
-    "p3": "3. ¿Qué me costó y cómo lo resolví?",
-    "p4": "4. Una idea para aplicarlo en mi proyecto:",
-    "guia": "Guía: {clase}",
-    "aprovechar": "Cómo aprovechar esta clase",
-    "puntos": {
-      "1": "Mira el video completo con subtítulos; puedes pausarlo cuando quieras.",
-      "2": "Anota las dos ideas que te parezcan más útiles.",
-      "3": "Resuelve la plantilla de práctica de esta clase.",
-      "4": "Marca la clase como completada para guardar tu avance.",
-      "5": "Cuando completes el 100 % de las clases se habilita la evaluación final (nota mínima 14/20, 3 intentos)."
-    },
-    "pie": "Material de muestra del proyecto AulaViva (UNAMBA, 2026).",
-    "archivoClase": "clase",
-    "archivoGuia": "guia",
-    "archivoPlantilla": "plantilla"
   },
   "recuperar": {
     "titulo": "Recuperar contraseña",

@@ -17,7 +17,7 @@ const SIMULABLES = [
   '/inicio', '/api/inicio', '/api/esta-semana',
   '/mis-cursos', '/api/mis-cursos', '/api/certificado-listo',
   '/catalogo', '/api/mi-avance', '/cursos', '/api/inscripcion',
-  '/clase', '/api/indice', '/api/progreso', '/api/materiales',
+  '/clase', '/api/indice', '/api/progreso',
   '/evaluacion', '/api/evaluacion', '/resultado', '/api/resultado', '/api/perfil',
   '/certificados', '/api/certificados', '/notificaciones', '/api/notificaciones',
   // /verificar no está: en /estados se muestra la versión pública (10-verificar).

@@ -1,6 +1,6 @@
 ---
 // Clase · referencias/pantallas/06-clase.png
-// El servidor arma la clase (video embebido de YouTube con subtítulos, materiales y navegación). El índice del curso
+// El servidor arma la clase (video embebido de YouTube con subtítulos y navegación). El índice del curso
 // y el progreso se piden aparte (/api/indice):
 //   ideal    → todo cargó
 //   vacío    → no estás inscrito: "Ver el curso" (si la clase no existe: la 404 común, Act. 24)
@@ -52,11 +52,6 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const langEs = Astro.locals.idiomaUI === 'es' ? undefined : 'es';
 const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : t('clase.titulo');
 const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('§');
-/** "Guide: <título de la clase>": el título va con su propio lang (es contenido en español). */
-const partirNombre = (nombre: string): [string, string, string] => {
-  const i = vista ? nombre.indexOf(vista.clase.titulo) : -1;
-  return i < 0 || !vista ? [nombre, '', ''] : [nombre.slice(0, i), vista.clase.titulo, nombre.slice(i + vista.clase.titulo.length)];
-};
 ---
 
 <App titulo={titulo} activo="mis-cursos" simular={simular} barraTema>
@@ -132,23 +127,6 @@ const partirNombre = (nombre: string): [string, string, string] => {
             <p class="clase__descripcion max-w-[70ch] text-[length:1.125rem] leading-[1.75rem] text-ink2">{vista.clase.descripcion}</p>
           </header>
 
-          <section aria-labelledby="materiales-titulo">
-            <h2 class="solo-lector" id="materiales-titulo">{t('clase.materiales')}</h2>
-            <ul class="materiales">
-              {vista.materiales.map((m) => (
-                <li>
-                  <a class="material" href={m.url} download>
-                    <span class:list={['material__tipo', `material__tipo--${m.tipo.toLowerCase()}`]}>{m.tipo}</span>
-                    <span class="material__textos">
-                      <span class="material__nombre font-bold">{(() => { const [antes, titulo, despues] = partirNombre(m.nombre); return titulo ? <>{antes}<span lang={langEs}>{titulo}</span>{despues}</> : antes; })()}</span>
-                      <span class="material__detalle text-ink2 text-(length:--t-pequeno) font-medium">{t('clase.descarga', { detalle: m.detalle, tipo: m.tipo })}</span>
-                    </span>
-                    <Icono nombre="descargar" tamano={22} class="material__icono" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
 
           <div class="clase__acciones">
             {vista.anterior ? (
@@ -262,37 +240,6 @@ const partirNombre = (nombre: string): [string, string, string] => {
   }
   .video iframe {
     @apply block w-full h-full border-0;
-  }
-  /* Materiales */
-  .materiales {
-    @apply grid grid-cols-2 gap-e3 m-0 p-0 list-none;
-  }
-  .material {
-    @apply flex items-center gap-e3 min-h-22 p-e3 rounded-tarjeta bg-white text-ink;
-    transition:
-      transform var(--t-rapido) ease-out,
-      box-shadow 120ms ease-out;
-  }
-  .material:hover {
-    @apply no-underline;
-    transform: scale(1.02);
-    @apply shadow-2;
-  }
-  .material:active {
-    transform: scale(0.97);
-    @apply shadow-1;
-    transition-duration: 40ms;
-  }
-  .material__tipo {
-    @apply grid flex-none place-items-center w-14 h-14 rounded-control text-(length:--t-pequeno) font-extrabold;
-  }
-  .material__tipo--pdf { @apply bg-lila text-indigo-texto; }
-  .material__tipo--txt { @apply bg-mint text-grn; }
-  .material__textos {
-    @apply flex flex-1 flex-col min-w-0;
-  }
-  .material :global(.material__icono) {
-    @apply flex-none text-indigo3;
   }
   /* Navegación entre clases */
   .clase__acciones {
@@ -409,21 +356,12 @@ const partirNombre = (nombre: string): [string, string, string] => {
     }
   }
   @media (max-width: 599px) {
-    .materiales {
-      @apply grid-cols-[minmax(0,1fr)];
-    }
     .clase__acciones,
     .clase__avanzar {
       @apply flex-col-reverse items-stretch;
     }
     .clase__acciones :global(.boton) {
       @apply w-full;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .material:hover,
-    .material:active {
-      transform: none;
     }
   }
 }

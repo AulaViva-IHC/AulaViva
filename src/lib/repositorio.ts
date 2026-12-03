@@ -865,14 +865,6 @@ export async function crearCurso(datos: CursoNuevo, creadoPor: number): Promise<
 // ─── Clase ─────────────────────────────────────────────────────────
 // En MySQL: clases y progreso_clases (usuario_id, clase_id, completada_en).
 
-export interface Material {
-  id: 'guia' | 'plantilla';
-  nombre: string;
-  tipo: 'PDF' | 'TXT';
-  detalle: string;
-  url: string;
-}
-
 export interface ClaseVista {
   curso: { id: number; slug: string; titulo: string; tituloLang: Idioma };
   modulo: { numero: number; titulo: string };
@@ -882,7 +874,6 @@ export interface ClaseVista {
   completada: boolean;
   /** El video se ve embebido desde YouTube (con sus subtítulos); no se descarga. */
   video: { youtubeId: string };
-  materiales: Material[];
 }
 
 export interface IndiceCurso {
@@ -969,18 +960,8 @@ export async function claseParaEstudiante(
       siguiente: lista[i + 1] ?? null,
       completada,
       video: { youtubeId },
-      materiales: [
-        { id: 'guia', nombre: t(idiomaInterfaz(), 'clase.materialGuia', { clase: clase.titulo }), tipo: 'PDF', detalle: t(idiomaInterfaz(), 'clase.materialGuiaDetalle'), url: `/api/materiales/${clase.id}/guia` },
-        { id: 'plantilla', nombre: t(idiomaInterfaz(), 'clase.materialPlantilla'), tipo: 'TXT', detalle: t(idiomaInterfaz(), 'clase.materialPlantillaDetalle'), url: `/api/materiales/${clase.id}/plantilla` },
-      ],
     },
   };
-}
-
-/** Datos de una clase para sus materiales descargables. */
-export async function claseConCurso(claseId: number): Promise<{ curso: Curso; modulo: Modulo; clase: Clase } | null> {
-  const hallada = await buscarClase(claseId);
-  return hallada && { curso: hallada.curso, modulo: hallada.modulo, clase: hallada.clase };
 }
 
 /** Id de la evaluación final del curso (modulo_id NULL); null si el curso no tiene evaluación. */
