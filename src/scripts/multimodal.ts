@@ -14,43 +14,15 @@
 //   Progreso    "gotas de madera"      una gota cada 400 ms, de Re5 (0 %) a Re6 (100 %)    [8] cada 2 gotas
 // Clic al presionar cualquier control: Re6 senoidal pura (sin armónico), ~40 ms, muy suave + 10 ms.
 //
-// Sonido y vibración activos por defecto y sin interruptor visible en el sitio (§5.8). Única
-// excepción (Act. 14): /actividad-14 tiene "Sonido: activado / silenciado" (WCAG 1.4.2); la
-// preferencia se guarda en localStorage y se respeta aquí en todo el sitio (en silencio tampoco vibra).
+// Sonido y vibración siempre activos y sin interruptor (§5.8).
 // WCAG 1.4.2 no exige más: ningún sonido pasa de 1 s y todos responden a algo, nunca suenan solos
 // (las gotas de una carga automática solo suenan si esa carga tarda más de 1 s).
 import { ponerEstado, estaOcupado } from './boton';
 import { tx } from './textos';
 
 export type Retro = 'presionar' | 'exito' | 'exito-suave' | 'error' | 'cancelacion' | 'progreso';
-/** Las cuatro firmas de la Act. 14 (las que se distinguen a ciegas). */
-export type Firma = 'exito' | 'error' | 'cancelacion' | 'progreso';
 /** Modo del botón (data-multimodal): qué canales usa además del visual. */
 export type ModoMultimodal = 'toque' | 'exito-suave' | 'completo';
-
-// ─── Preferencia de sonido (solo se cambia desde /actividad-14) ──────
-export const CLAVE_SONIDO = 'aulaviva:sonido';
-// Si localStorage falla, el interruptor sigue valiendo durante la visita.
-let silencioMemoria: boolean | null = null;
-
-export function sonidoSilenciado(): boolean {
-  if (silencioMemoria !== null) return silencioMemoria;
-  try {
-    return localStorage.getItem(CLAVE_SONIDO) === 'silenciado';
-  } catch {
-    return false; // sin almacenamiento: sonido activo, como en el resto del sitio
-  }
-}
-
-export function guardarSilencio(silenciado: boolean): void {
-  silencioMemoria = silenciado;
-  try {
-    if (silenciado) localStorage.setItem(CLAVE_SONIDO, 'silenciado');
-    else localStorage.removeItem(CLAVE_SONIDO);
-  } catch {
-    /* sin almacenamiento: dura solo esta visita */
-  }
-}
 
 // ─── Háptico ────────────────────────────────────────────────────────
 export const VIBRACION: Record<Retro, number | number[]> = {
@@ -63,7 +35,7 @@ export const VIBRACION: Record<Retro, number | number[]> = {
 };
 
 function vibrar(tipo: Retro): void {
-  if (sonidoSilenciado() || !('vibrate' in navigator)) return; // escritorio, iOS…: no pasa nada
+  if (!('vibrate' in navigator)) return; // escritorio, iOS…: no pasa nada
   try {
     navigator.vibrate(VIBRACION[tipo]);
   } catch {
@@ -194,7 +166,6 @@ function programar(ctx: AudioContext, tipo: Earcon, porcentaje = 0): void {
 }
 
 function tocarEarcon(tipo: Earcon, porcentaje = 0): void {
-  if (sonidoSilenciado()) return;
   // Una gota no es un gesto del usuario: solo suena si el audio ya está activo. Si se encolara,
   // las gotas de una carga automática sonarían todas juntas en el primer clic.
   if (tipo === 'gota') {
@@ -210,32 +181,6 @@ function tocarEarcon(tipo: Earcon, porcentaje = 0): void {
     const ctx = audio;
     void ctx.resume().then(() => programar(ctx, tipo, porcentaje)).catch(() => {});
   }
-}
-
-/**
- * Solo la firma (sonido + vibración), sin tocar la interfaz: lo usan la matriz y la prueba
- * a ciegas de /actividad-14. Progreso = 6 gotas de 0 a 100 % (cada 400 ms) y la campanita final.
- * Devuelve cuánto dura, en ms.
- */
-export function reproducirFirma(firma: Firma): number {
-  desbloquearAudio();
-  if (firma !== 'progreso') {
-    tocarEarcon(firma);
-    vibrar(firma);
-    return { exito: 380, error: 420, cancelacion: 320 }[firma];
-  }
-  const pasos = [0, 20, 40, 60, 80, 100];
-  pasos.forEach((p, i) =>
-    window.setTimeout(() => {
-      tocarEarcon('gota', p);
-      if (i % 2 === 1) vibrar('progreso');
-    }, 60 + i * 400), // 60 ms: el audio termina de despertar con el gesto
-  );
-  window.setTimeout(() => {
-    tocarEarcon('exito');
-    vibrar('exito');
-  }, 60 + pasos.length * 400);
-  return pasos.length * 400 + 380;
 }
 
 // ─── Lector de pantalla ─────────────────────────────────────────────

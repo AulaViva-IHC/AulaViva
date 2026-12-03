@@ -12,7 +12,7 @@
 //   idiomaUI → el de la interfaz de la pantalla. El inglés cubre toda la aplicación; el quechua solo las
 //              pantallas de RUTAS_CON_QUECHUA: en las demás, con quechua elegido, la interfaz sale en español
 //              (lang="es") y los datos de los cursos siguen en quechua (lang="qu"). RUTAS_SOLO_ESPANOL
-//              (/estados, /actividad-14, /actividad-16) quedan en español en los tres idiomas.
+//              (/estados) quedan en español en los tres idiomas.
 //
 // Formatos regionales (zona America/Lima, con Intl):
 //   fecha  → es/qu DD/MM/AAAA · en MM/DD/YYYY (en-US)
@@ -37,7 +37,7 @@ export const LOCALE: Record<Idioma, string> = { es: 'es-PE', qu: 'es-PE', en: 'e
 /** Pantallas con la interfaz traducida al quechua (las demás salen en español si se elige quechua). */
 export const RUTAS_CON_QUECHUA = ['/'];
 /** Pantallas que quedan solo en español en cualquier idioma (desarrollo y actividades del curso). */
-export const RUTAS_SOLO_ESPANOL = ['/estados', '/actividad-14', '/actividad-16'];
+export const RUTAS_SOLO_ESPANOL = ['/estados'];
 
 type Diccionario = { [clave: string]: string | Diccionario };
 const DICCIONARIOS: Record<Idioma, Diccionario> = { es, qu, en };

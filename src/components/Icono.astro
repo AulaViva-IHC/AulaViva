@@ -7,9 +7,9 @@ export type NombreIcono =
   | 'casa' | 'libro' | 'cuadricula' | 'medalla' | 'escudo' | 'campana' | 'buscar'
   | 'historial' | 'play' | 'subir' | 'mas' | 'chevron' | 'arrastre' | 'guardar'
   | 'codigo' | 'pluma' | 'grafico' | 'chat' | 'usuarios' | 'menu' | 'cerrar'
-  | 'red' | 'chispa' | 'subtitulos' | 'nivel' | 'usuario-mas' | 'pantalla' | 'portapapeles' | 'lapiz'
-  | 'descargar' | 'enlace' | 'enviar' | 'estrella' | 'escanear' | 'circulo' | 'punto'
-  | 'deshacer' | 'sonido' | 'silencio' | 'calendario' | 'moneda' | 'contraste' | 'teclado';
+  | 'red' | 'chispa' | 'subtitulos' | 'nivel' | 'usuario-mas' | 'pantalla' | 'portapapeles'
+  | 'descargar' | 'enlace' | 'enviar' | 'estrella' | 'escanear' | 'punto'
+  | 'deshacer' | 'calendario' | 'moneda' | 'contraste' | 'teclado';
 
 interface Props {
   nombre: NombreIcono;
@@ -71,12 +71,8 @@ const trazos: Record<NombreIcono, string> = {
   enviar: '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4 18-7Z"/>',
   estrella: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
   escanear: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>',
-  circulo: '<circle cx="12" cy="12" r="8.5"/>',
   punto: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/>',
-  lapiz: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
   deshacer: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-  sonido: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4v-5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
-  silencio: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4v-5Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
 };
 ---
 
