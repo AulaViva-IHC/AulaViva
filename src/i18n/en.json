@@ -27,9 +27,18 @@
     "verificar": "Verify a certificate",
     "iniciarSesion": "Log in",
     "crearCuenta": "Sign up",
-    "irInicio": "Go to my Home",
     "abriendo": "Opening…",
-    "principal": "Main"
+    "principal": "Main",
+    "inicio": "Home"
+  },
+  "cuenta": {
+    "menu": "Your account",
+    "panel": "My dashboard",
+    "misCursos": "My courses",
+    "certificados": "My certificates",
+    "admin": "Administration",
+    "salir": "Sign out",
+    "saliendo": "Signing out…"
   },
   "heroe": {
     "badge": "Featured course",

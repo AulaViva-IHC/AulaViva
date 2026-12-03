@@ -1,7 +1,8 @@
 ---
 // Cabecera pública (01-catalogo, 02-detalle, 10-verificar): logo, 3 enlaces y la cuenta.
 // Ley de Hick: aquí no hay botón amarillo; la acción principal es la de cada página.
-// Sin sesión: "Iniciar sesión" (enlace) y "Crear cuenta" (secundario). Con sesión: "Ir a mi Inicio".
+// Sin sesión: "Iniciar sesión" (enlace) y "Crear cuenta" (secundario). Con sesión: "Inicio" (lleva al panel
+// del rol; el logo lleva a la portada) y el menú de la cuenta (MenuUsuario) a la derecha.
 // Act. 17: selector de idioma antes de la cuenta; textos con data-i18n.
 // Menú de idioma (MenuIdioma) y, junto a él, el menú "Tema" (MenuTema: Claro / Oscuro / Alto contraste).
 // Al cambiar de tema nada se mueve: los bordes se dibujan con box-shadow inset (contraste.css) y
@@ -10,6 +11,7 @@ import Logo from './Logo.astro';
 import Boton from './Boton.astro';
 import MenuIdioma from './MenuIdioma.astro';
 import MenuTema from './MenuTema.astro';
+import MenuUsuario from './MenuUsuario.astro';
 import { destinoPorRol } from '../lib/auth';
 import { traductor } from '../i18n';
 
@@ -53,9 +55,10 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     <MenuTema />
     {
       usuario ? (
-        <Boton variante="secundario" href={destinoPorRol(usuario)} textoCargando={t('nav.abriendo')} claveCargando="nav.abriendo">
-          <span data-i18n="nav.irInicio">{t('nav.irInicio')}</span>
-        </Boton>
+        <>
+          <a href={destinoPorRol(usuario)} class="cabecera-publica__enlace cabecera-publica__login" data-i18n="nav.inicio">{t('nav.inicio')}</a>
+          <MenuUsuario />
+        </>
       ) : (
         <>
           <a href="/login" class="cabecera-publica__enlace cabecera-publica__login" data-i18n="nav.iniciarSesion">{t('nav.iniciarSesion')}</a>

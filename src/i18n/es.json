@@ -27,9 +27,18 @@
     "verificar": "Verificar certificado",
     "iniciarSesion": "Iniciar sesión",
     "crearCuenta": "Crear cuenta",
-    "irInicio": "Ir a mi Inicio",
     "abriendo": "Abriendo…",
-    "principal": "Principal"
+    "principal": "Principal",
+    "inicio": "Inicio"
+  },
+  "cuenta": {
+    "menu": "Tu cuenta",
+    "panel": "Mi panel",
+    "misCursos": "Mis cursos",
+    "certificados": "Mis certificados",
+    "admin": "Administración",
+    "salir": "Cerrar sesión",
+    "saliendo": "Cerrando sesión…"
   },
   "heroe": {
     "badge": "Curso destacado",

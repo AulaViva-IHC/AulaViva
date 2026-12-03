@@ -1,0 +1,81 @@
+---
+// Menú de la cuenta, a la derecha de las cabeceras cuando hay sesión: avatar con iniciales + nombre ▾ →
+// Mi panel, Mis cursos, Mis certificados (estudiante) o Administración (admin) y Cerrar sesión.
+// Mismo aspecto que los menús de idioma y tema (src/styles/menu.css, cubierto por contraste.css) y teclado
+// de "menu button" (src/scripts/menu-usuario.ts). Va en el idioma elegido, como los otros menús.
+import Icono, { type NombreIcono } from './Icono.astro';
+import { iniciales } from '../lib/validacion';
+import { traductor } from '../i18n';
+
+interface Props {
+  /** Prefijo de los id (por si hubiera dos menús en la misma página). */
+  id?: string;
+}
+const { id = 'cuenta' } = Astro.props;
+const usuario = Astro.locals.usuario;
+const { idioma, estres } = Astro.locals;
+const t = traductor(idioma, estres);
+const esAdmin = usuario?.rol === 'admin';
+const OPCIONES: { clave: string; href: string; icono: NombreIcono }[] = esAdmin
+  ? [{ clave: 'cuenta.admin', href: '/admin', icono: 'cuadricula' }]
+  : [
+      { clave: 'cuenta.panel', href: '/inicio', icono: 'casa' },
+      { clave: 'cuenta.misCursos', href: '/mis-cursos', icono: 'libro' },
+      { clave: 'cuenta.certificados', href: '/certificados', icono: 'medalla' },
+    ];
+---
+
+{
+  usuario && (
+    <div class="menu-op menu-usuario" lang={idioma} data-i18n-lang data-menu-usuario>
+      <button
+        type="button"
+        class="menu-op__boton menu-usuario__boton min-h-11 ps-1.5"
+        id={`${id}-boton`}
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls={`${id}-menu`}
+        data-menu-boton
+      >
+        <span class="menu-usuario__avatar grid place-items-center flex-none w-8 h-8 rounded-[50%] bg-yellow text-tinta text-nota font-extrabold" aria-hidden="true">
+          {iniciales(usuario.nombre)}
+        </span>
+        <span class="solo-lector" data-i18n="cuenta.menu">{t('cuenta.menu')}</span>
+        <span class="menu-usuario__nombre max-w-[18ch] overflow-hidden [text-overflow:ellipsis] max-sm:sr-only" lang="es">{usuario.nombre}</span>
+        <span class="menu-op__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
+      </button>
+      <ul class="menu-op__lista" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>
+        {
+          OPCIONES.map((o) => (
+            <li role="none">
+              <a role="menuitem" tabindex="-1" class="menu-op__opcion no-underline hover:no-underline" href={o.href}>
+                <Icono nombre={o.icono} tamano={18} />
+                <span data-i18n={o.clave}>{t(o.clave)}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li role="none">
+          <form method="post" action="/api/logout" class="m-0" data-salir-menu>
+            <button
+              type="submit"
+              role="menuitem"
+              tabindex="-1"
+              class="menu-op__opcion w-full border-0 bg-transparent [font-family:inherit] text-start"
+              data-texto-cerrando={t('cuenta.saliendo')}
+              data-i18n-attr="data-texto-cerrando:cuenta.saliendo"
+            >
+              <Icono nombre="salir" tamano={18} />
+              <span data-texto-salir data-i18n="cuenta.salir">{t('cuenta.salir')}</span>
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  )
+}
+
+<script>
+  import { iniciarMenuUsuario } from '../scripts/menu-usuario';
+  for (const grupo of document.querySelectorAll<HTMLElement>('[data-menu-usuario]')) iniciarMenuUsuario(grupo);
+</script>

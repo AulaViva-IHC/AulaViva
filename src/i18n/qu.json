@@ -27,9 +27,18 @@
     "verificar": "Yachay qillqata chiqanchay",
     "iniciarSesion": "Yaykuy",
     "crearCuenta": "Cuentaykita kamay",
-    "irInicio": "Qallariyniyman riy",
     "abriendo": "Kichachkan…",
-    "principal": "Hatun ñan"
+    "principal": "Hatun ñan",
+    "inicio": "Qallariy"
+  },
+  "cuenta": {
+    "menu": "Cuentayki",
+    "panel": "Panelniy",
+    "misCursos": "Yachayniykuna",
+    "certificados": "Yachay qillqaykuna",
+    "admin": "Kamachiy",
+    "salir": "Lluqsiy",
+    "saliendo": "Lluqsichkan…"
   },
   "heroe": {
     "badge": "Akllasqa yachay",

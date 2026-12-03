@@ -105,7 +105,7 @@
 
 /* ─── 4. Borde sólido de 2 px en controles, chips, tarjetas y pestañas ───────────── */
 :root[data-tema='contraste'] :is(
-    .boton, button:not(.enlace, .lateral__item, .ver-password, .lateral__abrir), .campo__control,
+    .boton, button:not(.enlace, .lateral__item, .ver-password, .lateral__abrir, .menu-op__opcion), .campo__control,
     .buscador__control, .tarjeta, .badge, .filtro-categoria, .filtro-nivel, .categoria,
     .pestanas__pestana, .pestana, .opcion, .num, .obtenido, .en-progreso, .curso, .barra__campana,
     .modal, .senal, .buscador__panel, .pista, .veredicto, .beneficio, .ciclo__paso, .paso-cert, .aviso,

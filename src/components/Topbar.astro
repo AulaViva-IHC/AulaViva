@@ -2,10 +2,11 @@
 // Barra superior de las páginas con menú lateral: título (h1) y, a la derecha,
 // el buscador con sugerencias y búsquedas recientes (referencia 04b-inicio-buscador).
 // Ranuras: "migas" (ruta sobre el título), "bajada" (texto bajo el título) y "acciones" (a la derecha).
-// Menús de idioma y "Tema" (Claro / Oscuro / Alto contraste) siempre a la derecha.
+// Menús de idioma, "Tema" (Claro / Oscuro / Alto contraste) y de la cuenta siempre a la derecha.
 import Icono from './Icono.astro';
 import MenuIdioma from './MenuIdioma.astro';
 import MenuTema from './MenuTema.astro';
+import MenuUsuario from './MenuUsuario.astro';
 import { traductor } from '../i18n';
 
 interface Props {
@@ -78,6 +79,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     <div class="menus-op">
       <MenuIdioma />
       <MenuTema />
+      <MenuUsuario />
     </div>
   </div>
 </header>

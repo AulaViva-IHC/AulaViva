@@ -12,6 +12,7 @@ import PiePublico from '../components/PiePublico.astro';
 import MenuTema from '../components/MenuTema.astro';
 import { RUTAS_CON_QUECHUA, traductor } from '../i18n';
 import MenuIdioma from '../components/MenuIdioma.astro';
+import MenuUsuario from '../components/MenuUsuario.astro';
 
 interface Props {
   titulo: string;
@@ -96,6 +97,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
             <slot name="cabecera" />
             <MenuIdioma />
             <MenuTema />
+            <MenuUsuario />
           </div>
         </header>
       )

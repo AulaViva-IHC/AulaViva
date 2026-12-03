@@ -35,12 +35,11 @@ const MENUS: Record<Menu, { id: string; texto: string; href: string; icono: Nomb
 };
 const items = MENUS[menu];
 const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
-const inicio = menu === 'admin' ? '/admin' : '/inicio';
 ---
 
 <aside class="lateral oscuro" aria-label={t('app.menuPrincipal')} data-lateral data-texto-cerrando={t('app.cerrandoSesion')}>
   <div class="lateral__franja flex items-center justify-between py-0 px-e2 max-md:p-0">
-    <Logo tono="claro" href={inicio} />
+    <Logo tono="claro" href="/" />
     <button type="button" class="lateral__abrir" aria-expanded="false" aria-controls="menu-lateral" data-abrir-menu>
       <Icono nombre="menu" class="icono-abrir" />
       <Icono nombre="cerrar" class="icono-cerrar" />
