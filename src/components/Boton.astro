@@ -116,25 +116,15 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
 </script>
 
 <style>
+  @layer components {
+  @reference '../styles/tema.css';
+  @layer components {
   .boton {
-    position: relative;
-    display: inline-grid;
+    @apply relative inline-grid;
     grid-template-areas: 'capa';
-    place-items: center;
-    min-height: var(--alto-control);
-    padding: 0 var(--e4);
-    border: 0;
-    border-radius: var(--radio-control);
-    font-size: var(--t-cuerpo);
-    line-height: var(--lh-cuerpo);
-    font-weight: 700;
-    color: var(--ink);
-    text-decoration: none;
-    cursor: pointer;
-    overflow: hidden;
-    user-select: none;
+    @apply place-items-center min-h-control py-0 px-e4 border-0 rounded-control text-cuerpo font-bold text-ink no-underline cursor-pointer overflow-hidden select-none;
     -webkit-tap-highlight-color: transparent;
-    box-shadow: var(--sombra-1);
+    @apply shadow-1;
     transition:
       transform var(--t-rapido) var(--curva-estandar),
       box-shadow var(--t-rapido) var(--curva-estandar),
@@ -142,53 +132,45 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
       color var(--t-rapido) var(--curva-estandar);
   }
   .boton:hover {
-    text-decoration: none;
+    @apply no-underline;
   }
   .boton--bloque {
-    display: grid;
-    width: 100%;
+    @apply grid w-full;
   }
-
-  .boton--principal { background: var(--yellow); color: var(--tinta); } /* texto oscuro en todos los temas */
-  .boton--secundario { background: var(--mint); }
-
+  .boton--principal { @apply bg-yellow text-tinta; }
+  /* texto oscuro en todos los temas */
+  .boton--secundario { @apply bg-mint; }
   /* Capas superpuestas: el ancho no salta al cambiar de estado */
   .boton__cargando,
   .boton__exito {
-    visibility: hidden;
+    @apply invisible;
   }
-
   /* 0 ms · hover: crece 2 % y sube la sombra */
   .boton[data-estado='normal']:not(:disabled, [aria-disabled='true']):hover {
     transform: scale(1.02);
-    box-shadow: var(--sombra-2);
+    @apply shadow-2;
   }
   /* < 50 ms · clic: se hunde a 97 % y oscurece */
   .boton[data-estado='normal']:not(:disabled, [aria-disabled='true']):active {
     transform: scale(0.97);
-    box-shadow: var(--sombra-1);
+    @apply shadow-1;
     transition-duration: var(--t-instante);
   }
-  .boton--principal[data-estado='normal']:active { background: var(--yellow-d); }
-  .boton--secundario[data-estado='normal']:active { background: var(--mint-d); }
-
+  .boton--principal[data-estado='normal']:active { @apply bg-yellow-d; }
+  .boton--secundario[data-estado='normal']:active { @apply bg-mint-d; }
   /* 50 ms · procesando: giro + micro barra */
   .boton[data-estado='cargando'] {
-    cursor: progress;
+    @apply cursor-progress;
   }
   .boton[data-estado='cargando'] .boton__contenido,
   .boton[data-estado='exito'] .boton__contenido {
-    visibility: hidden;
+    @apply invisible;
   }
   .boton[data-estado='cargando'] .boton__cargando {
-    visibility: visible;
+    @apply visible;
   }
   .boton__barra {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 3px;
+    @apply absolute left-0 bottom-0 w-full h-[3px];
     background: rgb(23 21 59 / 0.45);
     transform: scaleX(0);
     transform-origin: left;
@@ -196,39 +178,32 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
   .boton[data-estado='cargando'] .boton__barra {
     animation: micro-barra 1.6s ease-out forwards;
   }
-
   /* 200 ms · listo (Act. 23): cambio en su sitio, sin rebote ni pulso.
      El fondo pasa a verde con la curva estándar y el check aparece con opacidad. */
   .boton[data-estado='exito'] {
-    background: var(--grn-t);
-    color: var(--grn);
-    cursor: default;
+    @apply bg-grn-t text-grn cursor-default;
     transition:
       background-color var(--t-medio) var(--curva-estandar),
       color var(--t-medio) var(--curva-estandar);
   }
   .boton[data-estado='exito'] .boton__exito {
-    visibility: visible;
+    @apply visible;
     animation: aparecer-en-sitio var(--t-medio) var(--curva-estandar);
   }
-
   /* 200 ms · error: sacudida corta (el mensaje va en el campo) */
   .boton[data-estado='error'] {
     animation: sacudida 320ms ease-in-out;
   }
-
   .boton:disabled,
   .boton[aria-disabled='true'][data-estado='normal'] {
-    background: var(--paper);
-    color: var(--ink3);
-    box-shadow: none;
-    cursor: not-allowed;
+    @apply bg-paper text-ink3 shadow-none cursor-not-allowed;
   }
-
   @media (prefers-reduced-motion: reduce) {
     .boton:hover,
     .boton:active {
       transform: none !important;
     }
   }
+}
+}
 </style>

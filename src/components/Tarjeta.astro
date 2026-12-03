@@ -17,20 +17,21 @@ const { como: Etiqueta = 'section', tono = 'blanca', class: clase, ...resto } = 
 </Etiqueta>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .tarjeta {
-    min-width: 0;
-    padding: var(--e5);
-    border-radius: var(--radio-tarjeta);
+    @apply min-w-0 p-e5 rounded-tarjeta;
   }
   .tarjeta[hidden] {
-    display: none;
+    @apply hidden;
   }
-  .tarjeta--blanca { background: var(--white); }
-  .tarjeta--gris { background: var(--paper); }
-  .tarjeta--oscura { background: var(--indigo); color: var(--blanco); }
+  .tarjeta--blanca { @apply bg-white; }
+  .tarjeta--gris { @apply bg-paper; }
+  .tarjeta--oscura { @apply bg-indigo text-blanco; }
   @media (max-width: 600px) {
     .tarjeta {
-      padding: var(--e4);
+      @apply p-e4;
     }
   }
+}
 </style>

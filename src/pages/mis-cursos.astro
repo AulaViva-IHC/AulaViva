@@ -153,153 +153,103 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .mis-cursos,
   .mis-cursos__contenido {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .mis-cursos__contenido[hidden] {
-    display: none;
+    @apply hidden;
   }
   .panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    border-radius: var(--radio-control);
+    @apply flex flex-col gap-e3 rounded-control;
   }
   .panel[hidden] {
-    display: none;
+    @apply hidden;
   }
   .panel :global(.panel__vacio:not([hidden])) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
+    @apply flex flex-col gap-e2;
   }
   .lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-e3 m-0 p-0 list-none;
   }
   .lista[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   /* ─── Fila de curso ─── */
   .lista :global(.mi-curso),
   .mi-curso {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--e5);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply grid grid-cols-[240px_minmax(0,1fr)_auto] items-center gap-e5 p-e4 rounded-tarjeta bg-white;
   }
   .lista :global(.mi-curso__info),
   .mi-curso__info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    min-width: 0;
+    @apply flex flex-col gap-e2 min-w-0;
   }
   .lista :global(.mi-curso__etiquetas) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
+    @apply flex flex-wrap gap-e2;
   }
   .lista :global(.mi-curso__etiquetas .badge) {
-    border-radius: var(--radio-control);
+    @apply rounded-control;
   }
   .lista :global(.mi-curso__titulo) {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    @apply text-h2 leading-[var(--lh-h2)] font-extrabold tracking-h2;
   }
   .lista :global(.mi-curso__clase) {
-    color: var(--ink2);
+    @apply text-ink2;
   }
   .lista :global(.mi-curso__avance) {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    margin-top: var(--e1);
+    @apply flex items-center gap-e3 mt-e1;
   }
   .lista :global(.mi-curso__avance .progreso) {
-    flex: 1;
+    @apply flex-1;
   }
   .lista :global(.mi-curso__porcentaje) {
-    flex: none;
-    font-weight: 700;
+    @apply flex-none font-bold;
   }
   .lista :global(.mi-curso__acciones) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--e2);
+    @apply flex flex-col items-end gap-e2;
   }
   .lista :global(.mi-curso__acciones .boton) {
-    min-width: 168px;
+    @apply min-w-42;
   }
   .lista :global(.mi-curso__hace) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
+    @apply text-ink2 text-pequeno;
   }
-
   /* Skeleton */
-  .sk--boton { width: 168px; height: 56px; }
-
+  .sk--boton { @apply w-42 h-14; }
   /* ─── Aviso del certificado ─── */
   .aviso-cert {
-    display: flex;
-    align-items: center;
-    gap: var(--e4);
-    padding: var(--e5);
-    border-radius: var(--radio-tarjeta);
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply flex items-center gap-e4 p-e5 rounded-tarjeta bg-indigo text-blanco;
   }
   .aviso-cert[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   @media (max-width: 1199px) {
     .lista :global(.mi-curso),
     .mi-curso {
-      grid-template-columns: 180px minmax(0, 1fr);
-      gap: var(--e3) var(--e4);
+      @apply grid-cols-[180px_minmax(0,1fr)] gap-y-e3 gap-x-e4;
     }
     .lista :global(.mi-curso__acciones),
     .mi-curso > .sk--boton {
-      grid-column: 2;
-      flex-direction: row-reverse;
-      justify-content: flex-end;
-      align-items: center;
+      @apply col-[2] flex-row-reverse justify-end items-center;
     }
   }
   @media (max-width: 679px) {
     .lista :global(.mi-curso),
     .mi-curso {
-      grid-template-columns: minmax(0, 1fr);
-      padding: var(--e3);
+      @apply grid-cols-[minmax(0,1fr)] p-e3;
     }
     .lista :global(.mi-curso__acciones),
     .mi-curso > .sk--boton {
-      grid-column: 1;
-      flex-direction: column;
-      align-items: stretch;
+      @apply col-[1] flex-col items-stretch;
     }
     .lista :global(.mi-curso__hace) {
-      text-align: center;
+      @apply text-center;
     }
     .aviso-cert {
-      flex-wrap: wrap;
-      padding: var(--e4);
+      @apply flex-wrap p-e4;
     }
   }
+}
 </style>

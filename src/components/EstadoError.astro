@@ -77,15 +77,13 @@ const kBoton = (clave: string) => (i18n ? clave : undefined);
 </div>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .error {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e2);
-    padding: var(--e5) var(--e3);
-    text-align: center;
+    @apply flex flex-col items-center gap-e2 py-e5 px-e3 text-center;
   }
   .error[hidden] {
-    display: none;
+    @apply hidden;
   }
+}
 </style>

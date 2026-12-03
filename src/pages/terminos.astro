@@ -22,21 +22,16 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </Publico>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .contenido {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    max-width: 720px;
-    margin: 0 auto;
-    padding: var(--e6) var(--e3);
-    outline: none;
+    @apply flex flex-col gap-e4 max-w-180 my-0 mx-auto py-e6 px-e3 outline-none;
   }
   .contenido :global(.texto) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
+    @apply flex flex-col gap-e2;
   }
   .contenido :global(.texto h2:not(:first-child)) {
-    margin-top: var(--e3);
+    @apply mt-e3;
   }
+}
 </style>

@@ -184,192 +184,137 @@ const propsMarco = usuario
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .verificar-pagina {
-    display: flex;
-    flex-direction: column;
-    outline: none;
+    @apply flex flex-col outline-none;
   }
   .verificar-pagina:has(.verificar--app) {
-    gap: var(--e5);
+    @apply gap-e5;
   }
-
   /* ─── Encabezado público ─── */
-
   .verificar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    outline: none;
+    @apply flex flex-col gap-e4 outline-none;
   }
   .verificar--publico {
-    max-width: 1280px;
-    margin: -96px auto 0;
-    padding: 0 var(--e7) 104px;
+    @apply max-w-320 -mt-24 mr-auto mb-0 ml-auto pt-0 pr-e7 pb-26 pl-e7;
   }
-
   /* Formulario */
   .formulario__fila {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 12px var(--e3);
+    @apply grid grid-cols-[minmax(0,1fr)_auto] items-start gap-y-3 gap-x-e3;
   }
   .formulario__fila :global(.campo-codigo input) {
-    height: 64px;
+    @apply h-16;
     font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    @apply font-extrabold tracking-[0.2em] uppercase;
   }
   .formulario__fila :global(.campo-codigo input::placeholder) {
-    color: var(--ink3);
-    font-weight: 600;
-    letter-spacing: 0.2em;
+    @apply text-ink3 font-semibold tracking-[0.2em];
   }
-  .formulario__fila :global(.formulario__boton) {
-    min-height: 64px;
-    margin-top: 28px; /* alineado con el campo, bajo la etiqueta */
-    padding: 0 var(--e5);
+  .formulario__fila :global(.formulario__boton) { @apply min-h-16 mt-7; /* alineado con el campo, bajo la etiqueta */
+    @apply py-0 px-e5;
   }
-
   /* Escáner */
   :global(.escaner) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e3);
+    @apply flex flex-col items-center gap-e3;
   }
   .escaner__ilustracion {
-    position: relative;
-    width: 128px;
-    height: 128px;
+    @apply relative w-32 h-32;
   }
   .escaner__ilustracion[hidden] {
-    display: none;
+    @apply hidden;
   }
   /* QR decorativo con tokens: tinta sobre superficie en claro; en oscuro se invierte (módulos claros) */
   .escaner__video {
-    width: 184px;
-    height: 184px;
-    border-radius: var(--radio-control);
-    object-fit: cover;
-    background: var(--indigo);
+    @apply w-46 h-46 rounded-control object-cover bg-indigo;
   }
   .escaner__video[hidden] {
-    display: none;
+    @apply hidden;
   }
   .escaner__parcial {
-    width: 100%;
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
+    @apply w-full p-e3 rounded-tarjeta bg-paper;
   }
   .escaner__parcial[hidden],
   [data-escanear-caja][hidden],
   [data-detener-caja][hidden] {
-    display: none;
+    @apply hidden;
   }
   [data-escanear-caja],
   [data-detener-caja] {
-    width: 100%;
+    @apply w-full;
   }
-
   /* Resultado */
   .resultado-v [hidden] {
-    display: none !important;
+    @apply hidden!;
   }
-
   /* Veredicto: región de color (Gestalt: fondo, no borde) */
   .veredicto {
-    display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply grid grid-cols-[280px_minmax(0,1fr)] overflow-hidden rounded-tarjeta bg-white;
     animation: aparecer var(--t-medio) ease-out;
   }
   .veredicto__icono {
-    display: grid;
-    place-items: center;
-    padding: var(--e5);
-    background: var(--grn-t);
+    @apply grid place-items-center p-e5 bg-grn-t;
   }
   .veredicto__circulo {
-    display: grid;
-    place-items: center;
-    width: 132px;
-    height: 132px;
-    border-radius: 50%;
-    background: var(--grn);
+    @apply grid place-items-center w-33 h-33 rounded-[50%] bg-grn;
     box-shadow: 0 0 0 14px rgb(22 101 52 / 0.18);
-    color: var(--sobre-fuerte);
+    @apply text-sobre-fuerte;
   }
   .veredicto__titulo {
-    color: var(--grn);
+    @apply text-grn;
     font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
+    @apply leading-[3rem] font-extrabold tracking-display outline-none;
   }
   .veredicto__datos {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--e3) var(--e4);
-    margin: var(--e4) 0 0;
+    @apply grid grid-cols-4 gap-y-e3 gap-x-e4 mt-e4 mr-0 mb-0 ml-0;
   }
   .veredicto__datos :global(dt) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
+    @apply text-ink2 text-(length:--t-pequeno);
   }
   .veredicto__datos :global(dd) {
-    margin: var(--e1) 0 0;
+    @apply mt-e1 mr-0 mb-0 ml-0;
     font-size: 1.125rem;
-    font-weight: 700;
-    overflow-wrap: anywhere;
+    @apply font-bold wrap-anywhere;
   }
-  .veredicto[data-tono='anulado'] .veredicto__icono { background: var(--red-t); }
-  .veredicto[data-tono='anulado'] .veredicto__circulo { background: var(--red); box-shadow: 0 0 0 14px rgb(155 28 28 / 0.15); }
-  .veredicto[data-tono='anulado'] .veredicto__titulo { color: var(--red); }
-  .veredicto[data-tono='no-encontrado'] .veredicto__icono { background: var(--paper); }
-  .veredicto[data-tono='no-encontrado'] .veredicto__circulo { background: var(--ink2); box-shadow: 0 0 0 14px rgb(75 74 99 / 0.15); }
-  .veredicto[data-tono='no-encontrado'] .veredicto__titulo { color: var(--ink); }
-
+  .veredicto[data-tono='anulado'] .veredicto__icono { @apply bg-red-t; }
+  .veredicto[data-tono='anulado'] .veredicto__circulo { @apply bg-red; box-shadow: 0 0 0 14px rgb(155 28 28 / 0.15); }
+  .veredicto[data-tono='anulado'] .veredicto__titulo { @apply text-red; }
+  .veredicto[data-tono='no-encontrado'] .veredicto__icono { @apply bg-paper; }
+  .veredicto[data-tono='no-encontrado'] .veredicto__circulo { @apply bg-ink2; box-shadow: 0 0 0 14px rgb(75 74 99 / 0.15); }
+  .veredicto[data-tono='no-encontrado'] .veredicto__titulo { @apply text-ink; }
   @media (max-width: 1099px) {
     .veredicto {
-      grid-template-columns: minmax(0, 1fr);
+      @apply grid-cols-[minmax(0,1fr)];
     }
     .veredicto__icono {
-      padding: var(--e4);
+      @apply p-e4;
     }
     .veredicto__circulo {
-      width: 96px;
-      height: 96px;
+      @apply w-24 h-24;
     }
     .veredicto__datos {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      @apply grid-cols-2;
     }
     .verificar--publico {
-      padding: 0 var(--e4) var(--e6);
+      @apply pt-0 pr-e4 pb-e6 pl-e4;
     }
   }
   @media (max-width: 599px) {
     .verificar--publico {
-      padding: 0 var(--e3) var(--e6);
+      @apply pt-0 pr-e3 pb-e6 pl-e3;
     }
     .formulario__fila {
-      grid-template-columns: minmax(0, 1fr);
+      @apply grid-cols-[minmax(0,1fr)];
     }
     .formulario__fila :global(.formulario__boton) {
-      margin-top: 0;
-      width: 100%;
+      @apply mt-0 w-full;
     }
     .veredicto__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
+      @apply text-h1 leading-[var(--lh-h1)];
     }
     .veredicto__datos {
-      grid-template-columns: minmax(0, 1fr);
+      @apply grid-cols-[minmax(0,1fr)];
     }
   }
+}
 </style>

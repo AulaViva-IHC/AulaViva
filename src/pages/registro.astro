@@ -206,126 +206,77 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   /* Medidor de seguridad: siempre con texto (nunca solo color) */
   .medidor {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    @apply flex items-center gap-3;
   }
   .medidor__barras {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--e1);
-    width: 120px;
-    flex: none;
+    @apply grid grid-cols-[repeat(3,1fr)] gap-e1 w-30 flex-none;
   }
   .medidor__barras span {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--paper);
+    @apply h-1.5 rounded-[3px] bg-paper;
     transition: background-color var(--t-medio) ease-out;
   }
   .medidor__texto {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 600;
-    color: var(--ink3);
+    @apply text-pequeno font-semibold text-ink3;
   }
-  .medidor[data-nivel='1'] .medidor__barras span:nth-child(-n + 1) { background: var(--red); }
-  .medidor[data-nivel='2'] .medidor__barras span:nth-child(-n + 2) { background: var(--org); }
+  .medidor[data-nivel='1'] .medidor__barras span:nth-child(-n + 1) { @apply bg-red; }
+  .medidor[data-nivel='2'] .medidor__barras span:nth-child(-n + 2) { @apply bg-org; }
   .medidor[data-nivel='3'] .medidor__barras span,
-  .medidor[data-nivel='4'] .medidor__barras span { background: var(--grn); }
-  .medidor[data-nivel='1'] .medidor__texto { color: var(--red); }
-  .medidor[data-nivel='2'] .medidor__texto { color: var(--org); }
+  .medidor[data-nivel='4'] .medidor__barras span { @apply bg-grn; }
+  .medidor[data-nivel='1'] .medidor__texto { @apply text-red; }
+  .medidor[data-nivel='2'] .medidor__texto { @apply text-org; }
   .medidor[data-nivel='3'] .medidor__texto,
-  .medidor[data-nivel='4'] .medidor__texto { color: var(--grn); }
-
+  .medidor[data-nivel='4'] .medidor__texto { @apply text-grn; }
   .requisitos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2) var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-wrap gap-y-e2 gap-x-e3 m-0 p-0 list-none;
   }
   .requisito {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
+    @apply inline-flex items-center gap-1.5 text-pequeno text-ink3;
     transition: color var(--t-medio) ease-out;
   }
   .requisito__icono {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--paper);
-    color: transparent;
+    @apply grid place-items-center w-5 h-5 rounded-[50%] bg-paper text-transparent;
     transition:
       background-color var(--t-medio) ease-out,
       color var(--t-medio) ease-out;
   }
   .requisito[data-cumple='true'] {
-    color: var(--grn);
-    font-weight: 600;
+    @apply text-grn font-semibold;
   }
   .requisito[data-cumple='true'] .requisito__icono {
-    background: var(--grn-t);
-    color: var(--grn);
+    @apply bg-grn-t text-grn;
   }
-
   /* Casilla de términos: 24 px, foco índigo */
   .casilla-grupo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
+    @apply flex flex-col gap-e2;
   }
   .casilla {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    cursor: pointer;
+    @apply flex items-start gap-3 cursor-pointer;
   }
   .casilla input {
-    flex: none;
-    width: 24px;
-    height: 24px;
-    margin: 0;
-    accent-color: var(--indigo3);
-    cursor: pointer;
+    @apply flex-none w-6 h-6 m-0 accent-indigo3 cursor-pointer;
   }
   .casilla__error {
-    display: none;
-    gap: 6px;
-    align-items: flex-start;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 500;
-    color: var(--red);
+    @apply hidden gap-1.5 items-start text-pequeno font-medium text-red;
   }
   .casilla__error :global(svg) {
-    flex: none;
-    margin-top: 2px;
+    @apply flex-none mt-0.5;
   }
   .casilla-grupo.is-error .casilla__error {
-    display: flex;
+    @apply flex;
   }
   .casilla-grupo.is-error .casilla input {
     outline: 2px solid var(--red);
     outline-offset: 2px;
   }
   .faltan {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
-    text-align: center;
+    @apply text-pequeno text-ink2 text-center;
   }
   .faltan[data-listo] {
-    color: var(--grn);
-    font-weight: 600;
+    @apply text-grn font-semibold;
   }
+}
 </style>

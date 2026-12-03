@@ -34,25 +34,18 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </Publico>
 
 <style>
-  .app__barra {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: calc(var(--e3) - var(--e5)); /* más cerca del contenido que el resto de bloques */
+  @reference '../styles/tema.css';
+  @layer components {
+  .app__barra { @apply flex justify-end mb-[calc(var(--e3)_-_var(--e5))]; /* más cerca del contenido que el resto de bloques */
   }
   .app__barra :global(.menu-op__boton:not(:hover, [aria-expanded='true'], [data-estado='exito'])) {
-    background: var(--white);
+    @apply bg-white;
   }
   .saltar {
-    position: absolute;
-    left: var(--e3);
-    top: -100px;
-    z-index: 50;
-    padding: 12px var(--e3);
-    border-radius: var(--radio-control);
-    background: var(--yellow);
-    color: var(--tinta);
+    @apply absolute left-e3 -top-25 z-50 py-3 px-e3 rounded-control bg-yellow text-tinta;
   }
   .saltar:focus {
-    top: var(--e3);
+    @apply top-e3;
   }
+}
 </style>

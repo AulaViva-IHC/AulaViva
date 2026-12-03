@@ -200,153 +200,96 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
 </script>
 
 <style>
+  @reference '../../styles/tema.css';
+  @layer components {
   /* Act. 23 · aviso de envío: el mensaje y, si ya se envió, el enlace a Resultado debajo */
   .envio-error__textos {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--e1);
+    @apply flex flex-col items-start gap-e1;
   }
   .envio-error__textos .enlace[hidden] {
-    display: none;
+    @apply hidden;
   }
   .evaluacion,
   .evaluacion__contenido {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .evaluacion__contenido[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   /* Cabecera */
   .cabeza__datos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
+    @apply flex flex-wrap gap-e2;
   }
   .cabeza__datos[hidden] {
-    display: none;
+    @apply hidden;
   }
   .cabeza__datos :global(.badge) {
-    min-height: 44px;
-    padding: var(--e2) var(--e3);
-    font-size: var(--t-cuerpo);
+    @apply min-h-11 py-e2 px-e3 text-(length:--t-cuerpo);
   }
-
   /* Pregunta */
   :global(.pregunta) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .esqueleto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
   .esqueleto[hidden],
   .pregunta__form[hidden] {
-    display: none;
+    @apply hidden;
   }
   .pregunta__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .guardado {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    font-size: var(--t-pequeno);
-    font-weight: 700;
-    color: var(--ink2);
+    @apply inline-flex items-center gap-1.5 min-h-8 text-(length:--t-pequeno) font-bold text-ink2;
   }
   .guardado[data-estado='guardada'] {
-    color: var(--grn);
+    @apply text-grn;
     animation: aparecer var(--t-medio) ease-out;
   }
   .guardado :global(.girador) {
-    width: 14px;
-    height: 14px;
-    border-width: 2px;
+    @apply w-3.5 h-3.5 border-2;
   }
   .opciones {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
-
   /* Act. 18 · atajos de teclado: ayuda breve + interruptor (recordado en este dispositivo) */
   .atajos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2) var(--e3);
-    margin-bottom: var(--e3);
+    @apply flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3 mb-e3;
   }
   .atajos__ayuda {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 600;
+    @apply text-ink2 text-pequeno font-semibold;
   }
   .atajos__ayuda[hidden] {
-    display: none;
+    @apply hidden;
   }
   .atajos__interruptor {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: fit-content;
-    min-height: 44px;
-    margin-left: auto;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 700;
-    cursor: pointer;
+    @apply inline-flex items-center gap-1.5 min-w-fit min-h-11 ml-auto py-0 px-3 border-0 rounded-control bg-paper text-ink text-pequeno font-bold cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
   .atajos__interruptor:hover {
-    background: var(--indigo-t);
+    @apply bg-indigo-t;
   }
   .atajos__interruptor:active {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
   .atajos__interruptor[aria-pressed='true'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
+    @apply bg-indigo-t text-indigo3;
     box-shadow: inset 0 0 0 2px var(--indigo3);
   }
   .atajos__interruptor[data-estado='exito'] {
-    background: var(--grn-t);
-    color: var(--grn);
+    @apply bg-grn-t text-grn;
     box-shadow: inset 0 0 0 2px var(--grn);
   }
   /* Opción: relleno gris, sin borde; seleccionada → fondo de selección + check (Gestalt §5.5) */
   /* Toda la fila es el <label>: se pulsa en cualquier punto (mín. 48 px; aquí 72) */
   .opciones :global(.opcion) {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    min-height: 72px;
-    padding: var(--e3) var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
+    @apply relative flex items-center gap-e3 min-h-18 py-e3 px-e4 rounded-tarjeta bg-paper;
     font-size: 1.125rem;
-    cursor: pointer;
+    @apply cursor-pointer;
     transition:
       transform var(--t-rapido) ease-out,
       background-color var(--t-rapido) ease-out,
@@ -354,106 +297,68 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
   }
   .opciones :global(.opcion:hover) {
     transform: scale(1.01);
-    box-shadow: var(--sombra-2);
+    @apply shadow-2;
   }
   .opciones :global(.opcion:active) {
     transform: scale(0.98);
     transition-duration: 40ms;
   }
   .opciones :global(.opcion input) {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
+    @apply absolute opacity-[0] pointer-events-none;
   }
   .opciones :global(.opcion:has(input:focus-visible)) {
     outline: 4px solid var(--foco);
     outline-offset: 2px;
   }
   .opciones :global(.opcion__letra) {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radio-control);
-    background: var(--white);
-    font-weight: 800;
+    @apply grid flex-none place-items-center w-12 h-12 rounded-control bg-white font-extrabold;
   }
   .opciones :global(.opcion__texto) {
-    flex: 1;
+    @apply flex-1;
   }
   /* Número del atajo dentro de la opción (se oculta si los atajos están desactivados) */
   .opciones :global(.opcion__atajo) {
-    display: grid;
-    flex: none;
-    place-items: center;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 var(--e2);
-    border-radius: var(--radio-control);
-    background: var(--white);
-    color: var(--ink2);
+    @apply grid flex-none place-items-center min-w-8 h-8 py-0 px-e2 rounded-control bg-white text-ink2;
     font-family: inherit;
-    font-size: var(--t-pequeno);
-    font-weight: 800;
+    @apply text-(length:--t-pequeno) font-extrabold;
   }
   .evaluacion[data-atajos='no'] :global(.opcion__atajo) {
-    display: none;
+    @apply hidden;
   }
   .opciones :global(.opcion__check) {
-    display: none;
-    color: var(--indigo3);
+    @apply hidden text-indigo3;
   }
   .opciones :global(.opcion:has(input:checked)) {
-    background: var(--indigo-t);
+    @apply bg-indigo-t;
     box-shadow: inset 0 0 0 2px var(--indigo3);
-    font-weight: 700;
+    @apply font-bold;
   }
   .opciones :global(.opcion:has(input:checked) .opcion__letra) {
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply bg-indigo text-blanco;
   }
   .opciones :global(.opcion:has(input:checked) .opcion__check) {
-    display: grid;
+    @apply grid;
   }
   .pregunta__nav {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e3);
+    @apply flex justify-between gap-e3;
   }
   .pregunta__nav :global(.pregunta__enviar) {
-    display: none;
+    @apply hidden;
   }
   [data-guardado-error] .enlace {
-    margin-left: auto;
-    white-space: nowrap;
+    @apply ml-auto whitespace-nowrap;
   }
-
   /* Navegador de preguntas */
   :global(.navegador) {
-    position: sticky;
-    top: var(--e4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply sticky top-e4 flex flex-col gap-e4;
   }
   .navegador__botones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    @apply flex flex-wrap gap-3;
   }
   .navegador__botones :global(.num) {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--paper);
-    color: var(--ink);
+    @apply grid place-items-center w-16 h-16 border-0 rounded-control bg-paper text-ink;
     font-size: 1.25rem;
-    font-weight: 800;
-    cursor: pointer;
+    @apply font-extrabold cursor-pointer;
     transition:
       transform var(--t-rapido) ease-out,
       box-shadow var(--t-rapido) ease-out;
@@ -466,8 +371,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
     transition-duration: 40ms;
   }
   .navegador__botones :global(.num[data-respondida]) {
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply bg-indigo text-blanco;
   }
   .navegador__botones :global(.num[aria-current='step']) {
     box-shadow:
@@ -475,32 +379,20 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
       0 0 0 6px var(--yellow-d);
   }
   .leyenda {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--ink2);
+    @apply flex flex-col gap-e2 m-0 p-0 list-none text-ink2;
   }
   .leyenda li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    @apply flex items-center gap-3;
   }
   .navegador__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
+    @apply p-e3 rounded-tarjeta bg-paper;
   }
   .navegador__parcial[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   @media (max-width: 1099px) {
     :global(.navegador) {
-      position: static;
-      order: -1;
+      @apply static -order-1;
     }
   }
   /* Act. 18 · una mano: en ≤ 640 px la barra Anterior / Siguiente / Enviar queda fija abajo, al
@@ -510,38 +402,25 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
       scroll-padding-bottom: 152px;
     }
     .pregunta__nav {
-      position: sticky;
-      bottom: 0;
-      z-index: 5;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--e2);
-      margin: 0 calc(-1 * var(--e4)) calc(-1 * var(--e4));
-      padding: 12px var(--e4);
-      border-radius: 0 0 var(--radio-tarjeta) var(--radio-tarjeta);
-      background: var(--white);
+      @apply sticky bottom-0 z-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-e2 mt-0 -mx-e4 -mb-e4 py-3 px-e4 rounded-[0_0_var(--radio-tarjeta)_var(--radio-tarjeta)] bg-white;
       box-shadow: inset 0 2px 0 var(--paper); /* separa la barra del contenido que pasa por debajo */
     }
     .pregunta__nav :global(.boton) {
-      width: 100%;
-      padding: 0 12px;
+      @apply w-full py-0 px-3;
     }
     .pregunta__nav :global(.pregunta__enviar) {
-      display: inline-grid;
-      grid-column: 1 / -1;
+      @apply inline-grid col-span-full;
     }
     :global(.navegador__enviar) {
-      display: none !important;
+      @apply hidden!;
     }
   }
   @media (max-width: 599px) {
     .opciones :global(.opcion) {
-      padding: var(--e3);
-      font-size: var(--t-cuerpo);
+      @apply p-e3 text-(length:--t-cuerpo);
     }
     .navegador__botones :global(.num) {
-      width: 52px;
-      height: 52px;
+      @apply w-13 h-13;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -553,4 +432,5 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
       transform: none;
     }
   }
+}
 </style>

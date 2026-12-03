@@ -88,161 +88,104 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .barra__acciones {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    flex: 0 1 auto;
+    @apply flex items-center gap-e3 flex-[0_1_auto];
   }
-
   /* ─── Buscador ────────────────────────────────────────── */
   .buscador {
-    position: relative;
-    width: min(440px, 100%);
+    @apply relative w-[min(440px,100%)];
   }
-  .buscador__control {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 56px;
-    padding: 0 var(--e3);
-    border: 2px solid var(--borde-control);
-    border-radius: var(--radio-control);
-    background: var(--white); /* sobre el fondo gris de la app, la región es blanca */
+  .buscador__control { @apply flex items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white; /* sobre el fondo gris de la app, la región es blanca */
     transition:
       border-color var(--t-rapido) ease-out,
       box-shadow var(--t-rapido) ease-out;
   }
   .buscador__control:has(input:focus) {
-    border-color: var(--indigo3);
-    box-shadow: var(--anillo);
+    @apply border-indigo3 shadow-anillo;
   }
   .buscador__control :global(.buscador__lupa) {
-    flex: none;
-    color: var(--ink2);
+    @apply flex-none text-ink2;
   }
   .buscador input {
-    flex: 1;
-    min-width: 0;
-    height: 48px;
-    border: 0;
-    background: transparent;
+    @apply flex-1 min-w-0 h-12 border-0 bg-transparent;
     font: inherit;
-    color: var(--ink);
-    outline: none;
+    @apply text-ink outline-none;
   }
   .buscador input::placeholder {
-    color: var(--ink3);
-    opacity: 1;
+    @apply text-ink3 opacity-[1];
   }
-  .buscador__panel {
-    position: absolute;
-    z-index: 30;
-    top: calc(100% + var(--e2));
-    left: 0;
-    right: 0;
-    padding: var(--e2);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-    box-shadow: var(--sombra-2); /* elevación solo porque flota sobre la página */
+  .buscador__panel { @apply absolute z-30 top-[calc(100%_+_var(--e2))] left-0 right-0 p-e2 rounded-tarjeta bg-white shadow-2; /* elevación solo porque flota sobre la página */
     animation: aparecer var(--t-medio) ease-out;
   }
   .buscador__panel[hidden] {
-    display: none;
+    @apply hidden;
   }
   .buscador__lista {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply m-0 p-0 list-none;
   }
   .buscador__lista :global(.buscador__grupo) {
-    padding: 12px var(--e3) var(--e1);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
+    @apply pt-3 pr-e3 pb-e1 pl-e3 text-pequeno text-ink3;
   }
   .buscador__lista :global(.buscador__grupo + .buscador__grupo),
   .buscador__lista :global([role='option'] + .buscador__grupo) {
-    margin-top: var(--e2);
+    @apply mt-e2;
   }
   .buscador__lista :global([role='option']) {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 48px;
-    padding: 0 var(--e3);
-    border-radius: var(--radio-control);
-    color: var(--ink);
-    cursor: pointer;
+    @apply flex items-center gap-3 min-h-12 py-0 px-e3 rounded-control text-ink cursor-pointer;
     transition: background-color var(--t-rapido) ease-out;
   }
   .buscador__lista :global([role='option'] svg) {
-    flex: none;
-    color: var(--ink2);
+    @apply flex-none text-ink2;
   }
   .buscador__lista :global([role='option']:hover) {
-    background: var(--paper);
+    @apply bg-paper;
   }
   .buscador__lista :global([role='option'][aria-selected='true']) {
-    background: var(--indigo-t);
+    @apply bg-indigo-t;
   }
   .buscador__lista :global([role='option'][aria-selected='true'] svg) {
-    color: var(--indigo3);
+    @apply text-indigo3;
   }
   .buscador__lista :global(.opcion__texto) {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
+    @apply flex-1 min-w-0 overflow-hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply whitespace-nowrap;
   }
   .buscador__lista :global(.opcion__texto strong) {
-    font-weight: 800;
+    @apply font-extrabold;
   }
   .buscador__lista :global(.opcion__tipo) {
-    flex: none;
-    font-size: var(--t-pequeno);
-    color: var(--ink3);
+    @apply flex-none text-(length:--t-pequeno) text-ink3;
   }
   /* Auditoría AA: ink3 sobre indigo-t da 4,08:1; en la opción activa se usa ink2 (7:1). */
   .buscador__lista :global([role="option"][aria-selected="true"] .opcion__tipo) {
-    color: var(--ink2);
+    @apply text-ink2;
   }
   .buscador__lista :global(.buscador__nota) {
-    display: flex;
-    align-items: center;
-    gap: var(--e2);
-    padding: 12px var(--e3);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
+    @apply flex items-center gap-e2 py-3 px-e3 text-pequeno text-ink2;
   }
   .buscador__pie[hidden] {
-    display: none;
+    @apply hidden;
   }
   .buscador__pie {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3);
-    padding: var(--e2) var(--e3) var(--e1);
+    @apply flex items-center justify-between gap-e3 pt-e2 pr-e3 pb-e1 pl-e3;
   }
   .buscador__pie .enlace {
-    min-height: 40px;
+    @apply min-h-10;
   }
-
   /* Sobre el fondo gris de la app, el botón del menú es blanco (como la campana) */
   .barra__acciones :global(.menu-op__boton:not(:hover, [aria-expanded='true'], [data-estado='exito'])) {
-    background: var(--white);
+    @apply bg-white;
   }
   @media (max-width: 899px) {
     .barra__acciones {
-      flex: 1 1 100%;
-      flex-wrap: wrap;
+      @apply flex-[1_1_100%] flex-wrap;
     }
     .buscador {
-      flex: 1;
-      width: auto;
+      @apply flex-1 w-auto;
     }
   }
+}
 </style>

@@ -191,166 +191,105 @@ const k = (clave: string) => (i18n ? clave : undefined);
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .catalogo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
-
   /* ─── Filtros ────────────────────────────────────────── */
   /* Act. 17: botones y chips con alto mínimo y ancho según el texto (nunca ancho fijo ni ellipsis):
      con un texto largo (quechua o ?i18n=estres) pasan a 2 líneas en vez de desbordar. */
-  .filtro-nivel {
-    min-width: fit-content;
-    max-width: 100%;
-    min-height: 40px;
-    padding: var(--e1) var(--e3);
-    line-height: 1.25;
-    text-align: center;
-    border: 0;
-    border-radius: 999px;
-    background: var(--white); /* sobre el fondo gris de la página */
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-weight: 700;
-    cursor: pointer;
+  .filtro-nivel { @apply min-w-fit max-w-full min-h-10 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white; /* sobre el fondo gris de la página */
+    @apply text-ink2 text-pequeno font-bold cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       color var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
   .filtro-nivel:hover {
-    background: var(--indigo-t);
-    color: var(--ink);
+    @apply bg-indigo-t text-ink;
   }
   .filtro-nivel[aria-pressed='true'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
+    @apply bg-indigo-t text-indigo3;
     box-shadow: inset 0 0 0 2px var(--indigo3);
   }
   .filtro-nivel:active {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
-
   .busqueda {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e2) var(--e3);
-    padding: 12px var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply flex flex-wrap items-center gap-y-e2 gap-x-e3 py-3 px-e3 rounded-tarjeta bg-white;
   }
   .busqueda[hidden] {
-    display: none;
+    @apply hidden;
   }
   .busqueda .enlace {
-    min-height: 32px;
+    @apply min-h-8;
   }
-
   .catalogo__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply p-e3 rounded-tarjeta bg-white;
   }
-
   /* ─── Rejilla de cursos ──────────────────────────────── */
   /* 3 columnas en escritorio, 2 en tableta, 1 en móvil, sin media queries: cada tarjeta mide al menos 300 px */
   .rejilla {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: var(--e4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-e4 m-0 p-0 list-none;
   }
   .rejilla[hidden] {
-    display: none;
+    @apply hidden;
   }
   .rejilla :global(.curso) {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply flex flex-col min-w-0 overflow-hidden rounded-tarjeta bg-white;
   }
   .rejilla :global(.curso__cuerpo),
   .curso__cuerpo {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--e2);
-    padding: var(--e4);
+    @apply flex flex-1 flex-col gap-e2 p-e4;
   }
   .rejilla :global(.curso__titulo) {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    overflow-wrap: anywhere; /* solo parte palabras que no caben en la tarjeta */
+    font-size: 1.25rem; @apply leading-[1.75rem] font-extrabold tracking-h2 wrap-anywhere; /* solo parte palabras que no caben en la tarjeta */
   }
   .rejilla :global(.curso__resumen) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
+    @apply text-ink2 text-pequeno;
   }
   .rejilla :global(.curso__datos) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    margin: var(--e1) 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
+    @apply flex flex-col gap-e1 mt-e1 mr-0 mb-0 ml-0 p-0 list-none text-pequeno;
   }
   .rejilla :global(.curso__datos li) {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--e2);
+    @apply flex items-start gap-e2;
   }
   .rejilla :global(.curso__datos li[hidden]) {
-    display: none;
+    @apply hidden;
   }
   .rejilla :global(.curso__datos svg) {
-    flex: none;
-    margin-top: 1px;
-    color: var(--ink2);
+    @apply flex-none mt-[1px] text-ink2;
   }
   .rejilla :global(.curso__avance) {
-    margin-top: var(--e1);
+    @apply mt-e1;
   }
   .rejilla :global(.curso__avance[hidden]) {
-    display: none;
+    @apply hidden;
   }
   /* El botón siempre al pie de la tarjeta, al menos a 16 px de los datos */
   .rejilla :global(.curso__boton) {
-    margin-top: auto;
+    @apply mt-auto;
   }
   .rejilla :global(.curso__datos),
   .rejilla :global(.curso__avance) {
-    margin-bottom: var(--e3);
+    @apply mb-e3;
   }
-
   /* Skeleton */
   .curso--esqueleto .sk-portada {
-    display: block;
-    aspect-ratio: 2 / 1;
-    border-radius: 0;
+    @apply block aspect-[2_/_1] rounded-none;
   }
-
   .catalogo__vacio {
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply rounded-tarjeta bg-white;
   }
   .catalogo__vacio[hidden] {
-    display: none;
+    @apply hidden;
   }
   @media (prefers-reduced-motion: reduce) {
     .filtro-nivel:active {
       transform: none;
     }
   }
+}
 </style>

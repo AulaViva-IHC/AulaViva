@@ -113,45 +113,22 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .lateral {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    padding: var(--e5) var(--e3) var(--e3);
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply sticky top-0 flex flex-col h-screen h-dvh pt-e5 pr-e3 pb-e3 pl-e3 bg-indigo text-blanco;
   }
   .lateral__abrir {
-    display: none;
+    @apply hidden;
   }
   .lateral__cuerpo {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--e4);
-    margin-top: var(--e5);
-    min-height: 0;
+    @apply flex flex-1 flex-col justify-between gap-e4 mt-e5 min-h-0;
   }
   .lateral__item {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    width: 100%;
-    min-height: 56px;
-    padding: 0 var(--e3);
-    border: 0;
-    border-radius: var(--radio-tarjeta);
-    background: transparent;
+    @apply flex items-center gap-e3 w-full min-h-14 py-0 px-e3 border-0 rounded-tarjeta bg-transparent;
     color: rgb(255 255 255 / 0.82);
     font-size: 1.0625rem;
-    font-weight: 500;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
+    @apply font-medium text-left no-underline cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       color var(--t-rapido) ease-out,
@@ -160,85 +137,62 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
   /* Bucle perceptual: 0 ms hover (fondo), < 50 ms clic (se hunde) */
   .lateral__item:hover {
     background: rgb(255 255 255 / 0.08);
-    color: var(--blanco);
-    text-decoration: none;
+    @apply text-blanco no-underline;
   }
   .lateral__item:active {
     transform: scale(0.97);
     transition-duration: var(--t-instante);
   }
   .lateral__item[aria-current='page'] {
-    background: var(--indigo2);
-    color: var(--blanco);
-    font-weight: 700;
+    @apply bg-indigo2 text-blanco font-bold;
   }
   .lateral__item[aria-current='page'] :global(svg) {
-    color: var(--yellow);
+    @apply text-yellow;
   }
   .lateral__salir .girador {
-    display: none;
-    margin-left: auto;
+    @apply hidden ml-auto;
   }
   .lateral__salir[data-estado='cargando'] {
-    cursor: progress;
+    @apply cursor-progress;
   }
   .lateral__salir[data-estado='cargando'] .girador {
-    display: block;
+    @apply block;
   }
-
   /* ─── Móvil: franja con logo y botón "Menú" ─────────────── */
   @media (max-width: 899px) {
     .lateral {
-      z-index: 20;
-      height: auto;
-      padding: 12px var(--e3);
+      @apply z-20 h-auto py-3 px-e3;
     }
     .lateral__abrir {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--e2);
-      min-height: var(--alto-control);
-      padding: 0 var(--e3);
-      border: 0;
-      border-radius: var(--radio-control);
-      background: var(--indigo2);
-      color: var(--blanco);
-      font-weight: 600;
-      cursor: pointer;
+      @apply inline-flex items-center gap-e2 min-h-control py-0 px-e3 border-0 rounded-control bg-indigo2 text-blanco font-semibold cursor-pointer;
     }
     .lateral__abrir :global(.icono-cerrar),
     .lateral__abrir[aria-expanded='true'] :global(.icono-abrir) {
-      display: none;
+      @apply hidden;
     }
     .lateral__abrir[aria-expanded='true'] :global(.icono-cerrar) {
-      display: block;
+      @apply block;
     }
     /* Act. 23 · El menú se despliega hacia abajo: la fila del cuerpo pasa de 0fr a 1fr.
        Abre en 250 ms con la curva de entrada y se recoge en 180 ms con la de salida (más corta).
        Cerrado queda con visibility: hidden (nadie llega a él con Tab ni lector de pantalla);
        al cerrar, visibility cambia recién cuando termina de recogerse. */
     .lateral {
-      display: grid;
-      grid-template-rows: auto 0fr;
+      @apply grid grid-rows-[auto_0fr];
       transition: grid-template-rows 180ms var(--curva-salida);
     }
     .lateral:has([aria-expanded='true']) {
-      grid-template-rows: auto 1fr;
+      @apply grid-rows-[auto_1fr];
       transition: grid-template-rows 250ms var(--curva-entrada);
     }
     .lateral__cuerpo {
-      overflow: hidden;
-      margin-top: 0;
-      padding-top: var(--e3);
-      visibility: hidden;
-      opacity: 0;
+      @apply overflow-hidden mt-0 pt-e3 invisible opacity-[0];
       transition:
         opacity 180ms var(--curva-salida),
         visibility 0s linear 180ms;
     }
     .lateral:has([aria-expanded='true']) .lateral__cuerpo {
-      visibility: visible;
-      opacity: 1;
+      @apply visible opacity-[1];
       transition:
         opacity 250ms var(--curva-entrada),
         visibility 0s;
@@ -269,4 +223,5 @@ const inicio = menu === 'admin' ? '/admin' : '/inicio';
         visibility 0s !important;
     }
   }
+}
 </style>

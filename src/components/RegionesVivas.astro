@@ -27,43 +27,32 @@ import Icono from './Icono.astro';
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .senal {
-    position: fixed;
-    left: 50%;
-    bottom: var(--e4);
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    gap: var(--e1);
-    max-width: calc(100vw - 32px);
-    padding: 12px var(--e3);
-    border-radius: var(--radio-control);
-    background: var(--indigo);
-    color: var(--blanco);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 600;
+    @apply fixed left-1/2 bottom-e4 z-60 flex items-center gap-e1 max-w-[calc(100vw_-_32px)] py-3 px-e3 rounded-control bg-indigo text-blanco text-pequeno font-semibold;
     transform: translateX(-50%);
     box-shadow: 0 8px 24px rgb(23 21 59 / 0.24); /* flota sobre la página */
     animation: senal-entra 160ms ease-out;
-    pointer-events: none;
+    @apply pointer-events-none;
   }
   .senal[hidden] {
-    display: none;
+    @apply hidden;
   }
   .senal__icono {
-    display: none;
-    color: var(--yellow);
+    @apply hidden text-yellow;
   }
   .senal[data-tipo='cancelacion'] .senal__icono--cancelacion,
   .senal[data-tipo='progreso'] .senal__icono--progreso {
-    display: inline-flex;
-  }
-  @keyframes senal-entra {
-    from { opacity: 0; transform: translate(-50%, 8px); }
-    to { opacity: 1; transform: translate(-50%, 0); }
+    @apply inline-flex;
   }
   @media (prefers-reduced-motion: reduce) {
     .senal { animation: none; }
+  }
+}
+
+  @keyframes senal-entra {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
   }
 </style>

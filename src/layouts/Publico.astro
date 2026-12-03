@@ -107,19 +107,14 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
 </html>
 
 <style>
-  .cabecera {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3);
-    min-height: 72px;
-    padding: var(--e3) var(--e5);
-    background: var(--white);
-    font-weight: 400; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
+  @reference '../styles/tema.css';
+  @layer components {
+  .cabecera { @apply flex items-center justify-between gap-e3 min-h-18 py-e3 px-e5 bg-white font-normal; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
   }
   @media (max-width: 600px) {
     .cabecera {
-      padding: var(--e3);
+      @apply p-e3;
     }
   }
+}
 </style>

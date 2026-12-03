@@ -69,26 +69,18 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
 </header>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .cabecera-publica__nav {
-    margin-left: auto;
+    @apply ml-auto;
   }
   .cabecera-publica__nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-wrap gap-e1 m-0 p-0 list-none;
   }
   .cabecera-publica__enlace {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--alto-control);
-    padding: 0 var(--e3);
-    border-radius: var(--radio-control);
-    color: var(--ink2);
+    @apply inline-flex items-center min-h-control py-0 px-e3 rounded-control text-ink2;
     /* 700 en los dos modos: al activar Alto contraste el texto no cambia de ancho */
-    font-weight: 700;
+    @apply font-bold;
     box-shadow: inset 0 -3px 0 transparent;
     transition:
       color var(--t-rapido) ease-out,
@@ -96,48 +88,36 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
       background-color var(--t-rapido) ease-out;
   }
   .cabecera-publica__enlace:hover {
-    text-decoration: none;
-    color: var(--ink);
-    background: var(--paper);
+    @apply no-underline text-ink bg-paper;
   }
   .cabecera-publica__enlace[aria-current='page'] {
-    color: var(--indigo3);
+    @apply text-indigo3;
     box-shadow: inset 0 -3px 0 var(--indigo3);
-    border-radius: 0;
+    @apply rounded-none;
   }
-
   .cabecera-publica__login {
-    color: var(--ink);
-    font-weight: 700;
+    @apply text-ink font-bold;
   }
   .saltar {
-    position: absolute;
-    left: var(--e3);
-    top: -100px;
-    z-index: 50;
-    padding: 12px var(--e3);
-    border-radius: var(--radio-control);
-    background: var(--yellow);
-    color: var(--tinta);
+    @apply absolute left-e3 -top-25 z-50 py-3 px-e3 rounded-control bg-yellow text-tinta;
   }
   .saltar:focus {
-    top: var(--e3);
+    @apply top-e3;
   }
   /* Móvil: el logo y la cuenta arriba; los enlaces en una segunda fila */
   @media (max-width: 899px) {
     .cabecera-publica__nav {
-      order: 3;
-      width: 100%;
-      margin-left: 0;
+      @apply order-3 w-full ml-0;
     }
     .cabecera-publica__enlace {
-      padding: 0 12px;
+      @apply py-0 px-3;
     }
   }
   @media (max-width: 479px) {
     .cabecera-publica__login {
-      padding: 0 var(--e2);
+      @apply py-0 px-e2;
     }
     /* Móvil: el selector ocupa su propia fila, debajo del logo */
   }
+}
 </style>

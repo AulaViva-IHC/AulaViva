@@ -202,191 +202,118 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   /* ─── Encabezado ───────────────────────────────────── */
   /* Texto a la izquierda e ilustración decorativa a la derecha (recuperada tras la Act. 18) */
   .heroe {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--e5);
-    align-items: center;
-    min-height: 480px;
-    padding: var(--e6) var(--e7) 104px;
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-e5 items-center min-h-120 pt-e6 pr-e7 pb-26 pl-e7 bg-indigo text-blanco;
   }
   .heroe__contenido {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--e3);
+    @apply flex flex-col items-start gap-e3;
   }
   .heroe__contenido[hidden],
   .heroe__esqueleto[hidden],
   [data-destacado-accion][hidden] {
-    display: none;
+    @apply hidden;
   }
   .heroe__esqueleto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
-  .sk--titulo { width: 90%; height: 56px; }
-  .sk--linea { width: 80%; height: 20px; }
-  .sk--corto { width: 55%; }
-
+  .sk--titulo { @apply w-[90%] h-14; }
+  .sk--linea { @apply w-[80%] h-5; }
+  .sk--corto { @apply w-[55%]; }
   /* Ilustración (decorativa: aria-hidden, sin foco) */
   .ilustracion {
-    position: relative;
-    justify-self: end;
-    width: min(100%, 460px);
-    aspect-ratio: 440 / 300;
+    @apply relative justify-self-end w-[min(100%,460px)] aspect-[440_/_300];
   }
   .monte {
-    fill: var(--indigo2);
+    @apply fill-indigo2;
     stroke: rgb(255 255 255 / 0.85);
     stroke-width: 1.5;
   }
   .monte--atras {
-    fill: var(--ilus-monte);
+    @apply fill-ilus-monte;
   }
   .ilustracion__ruta {
-    fill: none;
-    stroke: var(--mint-acento);
+    @apply fill-none stroke-mint-acento;
     stroke-width: 3;
     stroke-dasharray: 1 8;
     stroke-linecap: round;
   }
   /* Chips: ancho según el texto (sin ancho fijo) y hasta 2 líneas si no caben */
   .chip {
-    position: absolute;
-    min-width: fit-content;
-    max-width: 48%;
-    text-align: center;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--lila);
-    color: var(--ink);
-    font-size: var(--t-nota);
-    line-height: var(--lh-nota);
-    font-weight: 700;
+    @apply absolute min-w-fit max-w-[48%] text-center py-0.5 px-2.5 rounded-full bg-lila text-ink text-nota font-bold;
   }
-  .chip--cert { right: 4%; top: 16%; background: var(--yellow); }
-
+  .chip--cert { @apply right-[4%] top-[16%] bg-yellow; }
   /* ─── Beneficios ───────────────────────────────────── */
   .beneficios {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--e4);
-    margin: -56px var(--e7) 0;
-    padding: 0;
-    list-style: none;
+    @apply relative grid grid-cols-3 gap-e4 -mt-14 mr-e7 mb-0 ml-e7 p-0 list-none;
   }
-
   /* ─── Secciones ────────────────────────────────────── */
   .seccion {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e5);
-    padding: 88px var(--e7) 104px;
-    outline: none;
+    @apply flex flex-col gap-e5 pt-22 pr-e7 pb-26 pl-e7 outline-none;
     scroll-margin-top: 72px;
   }
   .seccion :global(.filtros) {
-    justify-content: center;
-    flex-direction: column;
+    @apply justify-center flex-col;
   }
-
   /* ─── Así aprendes ─────────────────────────────────── */
   .ciclo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e6);
-    padding: 88px var(--e7);
-    background: var(--indigo-t);
-    outline: none;
+    @apply flex flex-col gap-e6 py-22 px-e7 bg-indigo-t outline-none;
     scroll-margin-top: 72px;
   }
   /* Act. 18 (minimalismo): sin la rueda de cuadrantes (repetía la lista); queda solo la lista */
-
   /* ─── Pasos del certificado ────────────────────────── */
   .pasos {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e5);
-    padding: 88px var(--e7) 104px;
-    background: var(--white);
+    @apply flex flex-col items-center gap-e5 pt-22 pr-e7 pb-26 pl-e7 bg-white;
   }
   .paso-cert {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: var(--e4) var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    text-align: center;
+    @apply relative flex flex-col items-center gap-3 py-e4 px-e3 rounded-tarjeta bg-paper text-center;
   }
   /* Flecha entre pasos (decorativa) */
   .paso-cert:not(:last-child)::after {
     content: '';
-    position: absolute;
-    right: -21px;
-    top: 50%;
-    width: 9px;
-    height: 9px;
-    border-top: 2.5px solid var(--indigo2);
-    border-right: 2.5px solid var(--indigo2);
+    @apply absolute right-[-21px] top-1/2 w-[9px] h-[9px] border-t-[2.5px] border-t-indigo2 border-r-[2.5px] border-r-indigo2;
     transform: translateY(-50%) rotate(45deg);
   }
   /* La insignia "Paso 1" puede pasar a 2 líneas con textos largos (Badge no lo permite por defecto) */
   .paso-cert :global(.badge) {
-    max-width: 100%;
-    white-space: normal;
-    text-align: center;
+    @apply max-w-full whitespace-normal text-center;
   }
-
   /* ─── Responsive ───────────────────────────────────── */
   @media (max-width: 1199px) {
     .heroe,
     .seccion,
     .ciclo,
     .pasos {
-      padding-left: var(--e4);
-      padding-right: var(--e4);
+      @apply pl-e4 pr-e4;
     }
     .beneficios {
-      margin-left: var(--e4);
-      margin-right: var(--e4);
+      @apply ml-e4 mr-e4;
     }
     .paso-cert:nth-child(3)::after {
-      display: none;
+      @apply hidden;
     }
   }
   @media (max-width: 899px) {
     /* Pantallas angostas: la ilustración no cabe junto al texto; se oculta y el texto usa todo el ancho */
     .heroe {
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
-      padding-top: var(--e5);
+      @apply grid-cols-[minmax(0,1fr)] min-h-0 pt-e5;
     }
     .ilustracion {
-      display: none;
+      @apply hidden;
     }
     .beneficios {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--e3);
+      @apply grid-cols-[minmax(0,1fr)] gap-e3;
     }
     .seccion,
     .ciclo,
     .pasos {
-      padding-top: var(--e6);
-      padding-bottom: var(--e6);
+      @apply pt-e6 pb-e6;
     }
     .paso-cert::after {
-      display: none;
+      @apply hidden;
     }
   }
   @media (max-width: 599px) {
@@ -394,12 +321,11 @@ const PASOS: { clave: string; icono: NombreIcono }[] = [
     .seccion,
     .ciclo,
     .pasos {
-      padding-left: var(--e3);
-      padding-right: var(--e3);
+      @apply pl-e3 pr-e3;
     }
     .beneficios {
-      margin-left: var(--e3);
-      margin-right: var(--e3);
+      @apply ml-e3 mr-e3;
     }
   }
+}
 </style>

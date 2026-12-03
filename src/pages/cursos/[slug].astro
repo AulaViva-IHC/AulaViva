@@ -380,24 +380,20 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
 </script>
 
 <style>
+  @reference '../../styles/tema.css';
+  @layer components {
   .detalle {
-    outline: none;
+    @apply outline-none;
   }
   .detalle--publico {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 var(--e7) 104px;
+    @apply max-w-360 my-0 mx-auto pt-0 pr-e7 pb-26 pl-e7;
   }
   :global(.detalle__estado) {
-    margin: var(--e6) auto 0;
-    max-width: 880px;
+    @apply mt-e6 mr-auto mb-0 ml-auto max-w-220;
   }
-
   /* ─── Rejilla: encabezado oscuro + columna lateral que lo cruza ─── */
   .detalle__fondo {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    background: var(--indigo);
+    @apply col-span-full row-[1] bg-indigo;
   }
   /* Público: el fondo ocupa todo el ancho de la ventana sin crear desplazamiento lateral */
   .detalle--publico .detalle__fondo {
@@ -405,287 +401,175 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
     clip-path: inset(0 -100vmax);
   }
   .detalle--app .detalle__fondo {
-    border-radius: var(--radio-tarjeta);
+    @apply rounded-tarjeta;
   }
   /* Encima del fondo (que con clip-path se pinta en la capa de posicionados) */
   .detalle__heroe,
   .detalle__lateral {
-    position: relative;
-    z-index: 1;
+    @apply relative z-1;
   }
   .detalle__heroe {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--e3);
-    padding: var(--e5) 0 var(--e6);
-    color: var(--blanco);
+    @apply col-[1] row-[1] flex flex-col items-start gap-e3 pt-e5 pr-0 pb-e6 pl-0 text-blanco;
   }
   .detalle--app .detalle__heroe {
-    grid-column: 1 / -1;
-    padding: var(--e5);
+    @apply col-span-full p-e5;
   }
   .detalle__lateral {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
-    gap: var(--e6);
-    padding-top: 96px;
+    @apply col-[2] row-[1_/_span_2] flex flex-col gap-e6 pt-24;
   }
   .detalle--app .detalle__lateral {
-    grid-row: 2;
-    padding-top: var(--e5);
+    @apply row-[2] pt-e5;
   }
-
   /* Migas */
   .migas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e1) var(--e2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--t-pequeno);
+    @apply flex flex-wrap items-center gap-y-e1 gap-x-e2 m-0 p-0 list-none text-(length:--t-pequeno);
   }
   .migas li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
+    @apply inline-flex items-center gap-e2;
   }
   .migas li + li::before {
     content: '›';
     color: rgb(255 255 255 / 0.7);
   }
   .migas a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
+    @apply inline-flex items-center min-h-8;
     color: rgb(255 255 255 / 0.85);
-    font-weight: 500;
+    @apply font-medium;
   }
   .migas [aria-current] {
-    font-weight: 700;
+    @apply font-bold;
   }
   .hechos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3) var(--e5);
-    margin: var(--e3) 0 0;
-    padding: 0;
-    list-style: none;
-    font-weight: 600;
+    @apply flex flex-wrap gap-y-e3 gap-x-e5 mt-e3 mr-0 mb-0 ml-0 p-0 list-none font-semibold;
   }
   .hechos li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
+    @apply inline-flex items-center gap-e2;
   }
-  .hechos :global(svg) {
-    flex: none; /* Act. 18: el icono toma el color del texto (sin acento decorativo) */
+  .hechos :global(svg) { @apply flex-none; /* Act. 18: el icono toma el color del texto (sin acento decorativo) */
   }
-
   /* ─── Tarjeta de inscripción ─── */
   .inscripcion {
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply overflow-hidden rounded-tarjeta bg-white;
   }
   .inscripcion__estado,
   .inscripcion__esqueleto {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    @apply flex flex-col gap-3;
   }
   /* Act. 23 · curso deshabilitado: título en negrita y la explicación debajo */
   .inscripcion__cerrada-texto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
+    @apply flex flex-col gap-e1;
   }
   .inscripcion__cerrada-texto strong {
-    outline: none;
+    @apply outline-none;
   }
   .inscripcion__estado[hidden],
   .inscripcion__esqueleto[hidden] {
-    display: none;
+    @apply hidden;
   }
   .incluye {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-3 m-0 p-0 list-none;
   }
   .incluye li {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
+    @apply flex items-start gap-3;
   }
   .incluye :global(svg) {
-    flex: none;
-    margin-top: 2px;
-    color: var(--grn);
+    @apply flex-none mt-0.5 text-grn;
   }
   .avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--lila);
-    color: var(--ink);
-    font-weight: 700;
+    @apply grid flex-none place-items-center w-12 h-12 rounded-[50%] bg-lila text-ink font-bold;
   }
   .avatar--grande {
-    width: 72px;
-    height: 72px;
+    @apply w-18 h-18;
     font-size: 1.5rem;
   }
-
   /* ─── Cómo apruebas ─── */
-
   /* ─── Paneles ─── */
   .panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    border-radius: var(--radio-control);
+    @apply flex flex-col gap-e3 rounded-control;
   }
   .panel[hidden] {
-    display: none;
+    @apply hidden;
   }
   .instructor {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
+    @apply flex items-center gap-e3;
   }
   .pasos-aprobar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: 0;
-    padding: var(--e4) var(--e4) var(--e4) var(--e6);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply flex flex-col gap-e2 m-0 pt-e4 pr-e4 pb-e4 pl-e6 rounded-tarjeta bg-white;
   }
   .pasos-aprobar li::marker {
-    font-weight: 700;
+    @apply font-bold;
   }
-
   /* Temario: módulos colapsables */
   .temario {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
   .modulo {
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply overflow-hidden rounded-tarjeta bg-white;
   }
   .modulo__resumen {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    min-height: 88px;
-    padding: var(--e3) var(--e4);
-    cursor: pointer;
-    list-style: none;
+    @apply flex items-center gap-e3 min-h-22 py-e3 px-e4 cursor-pointer list-none;
     transition: background-color var(--t-rapido) ease-out;
   }
   .modulo__resumen::-webkit-details-marker {
-    display: none;
+    @apply hidden;
   }
   .modulo__resumen:hover {
-    background: var(--tinte-1);
+    @apply bg-tinte-1;
   }
   .modulo__numero {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radio-control);
-    background: var(--indigo-t);
-    color: var(--indigo-texto);
+    @apply grid flex-none place-items-center w-12 h-12 rounded-control bg-indigo-t text-indigo-texto;
     font-size: 1.125rem;
-    font-weight: 800;
+    @apply font-extrabold;
   }
   .modulo[open] .modulo__numero {
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply bg-indigo text-blanco;
   }
   .modulo__textos {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
+    @apply flex flex-1 flex-col min-w-0;
   }
   .modulo :global(.modulo__flecha) {
-    flex: none;
+    @apply flex-none;
     transition: transform var(--t-medio) ease-out;
   }
   .modulo[open] :global(.modulo__flecha) {
     transform: rotate(180deg);
   }
   .clases {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    margin: 0;
-    padding: var(--e2) var(--e4) var(--e4) 88px;
-    list-style: none;
-    background: var(--white);
+    @apply flex flex-col gap-e1 m-0 pt-e2 pr-e4 pb-e4 pl-22 list-none bg-white;
   }
   .clase-fila {
-    display: grid;
-    grid-template-columns: 20px 40px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--e2);
-    min-height: 48px;
-    padding: 0 var(--e3);
-    border-radius: var(--radio-control);
-    background: var(--paper);
+    @apply grid grid-cols-[20px_40px_minmax(0,1fr)_auto] items-center gap-e2 min-h-12 py-0 px-e3 rounded-control bg-paper;
   }
   .clase-fila :global(.clase-fila__icono) {
-    color: var(--indigo3);
+    @apply text-indigo3;
   }
-
   /* ─── Responsive ─── */
   @media (max-width: 1199px) {
     .detalle--publico {
-      padding: 0 var(--e4) var(--e6);
+      @apply pt-0 pr-e4 pb-e6 pl-e4;
     }
   }
   @media (max-width: 999px) {
     .detalle__heroe {
-      grid-column: 1;
+      @apply col-[1];
     }
     .detalle__lateral,
     .detalle--app .detalle__lateral {
-      grid-column: 1;
-      grid-row: 2;
-      padding-top: var(--e4);
+      @apply col-[1] row-[2] pt-e4;
     }
   }
   @media (max-width: 599px) {
     .detalle--publico {
-      padding: 0 var(--e3) var(--e6);
+      @apply pt-0 pr-e3 pb-e6 pl-e3;
     }
     .detalle--app .detalle__heroe {
-      padding: var(--e4);
+      @apply p-e4;
     }
     .clases {
-      padding: var(--e2) var(--e3) var(--e3);
+      @apply pt-e2 pr-e3 pb-e3 pl-e3;
     }
     .clase-fila {
-      grid-template-columns: 20px 36px minmax(0, 1fr);
+      @apply grid-cols-[20px_36px_minmax(0,1fr)];
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -693,4 +577,5 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
       transition: none;
     }
   }
+}
 </style>

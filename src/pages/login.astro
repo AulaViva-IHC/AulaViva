@@ -156,36 +156,27 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--yellow);
-    color: var(--tinta);
-    font-size: var(--t-nota);
-    font-weight: 800;
+    @apply grid place-items-center flex-none w-8 h-8 rounded-[50%] bg-yellow text-tinta text-(length:--t-nota) font-extrabold;
   }
   .avatar[hidden],
   .accion-campo[hidden],
   [data-sugerido][hidden] {
-    display: none;
+    @apply hidden;
   }
   .accion-campo {
-    flex: none;
-    min-height: 40px;
-    padding: 0 12px;
+    @apply flex-none min-h-10 py-0 px-3;
   }
   .acceso__form :global(input[readonly]) {
-    cursor: default;
+    @apply cursor-default;
     text-overflow: ellipsis;
   }
   @media (max-width: 420px) {
     .accion-campo {
-      padding: 0 var(--e2);
-      font-size: var(--t-pequeno);
+      @apply py-0 px-e2 text-(length:--t-pequeno);
     }
   }
+}
 </style>

@@ -29,42 +29,31 @@ const ahora = new Date();
 </footer>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .pie {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--e4);
-    padding: var(--e6) var(--e7);
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply flex flex-wrap items-end justify-between gap-e4 py-e6 px-e7 bg-indigo text-blanco;
   }
   .pie__enlaces {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e1) var(--e4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-wrap gap-y-e1 gap-x-e4 m-0 p-0 list-none;
   }
   .pie__enlaces a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--alto-control);
+    @apply inline-flex items-center min-h-control;
     color: rgb(255 255 255 / 0.9);
-    font-weight: 500;
+    @apply font-medium;
   }
   .pie__enlaces a:hover {
-    color: var(--blanco);
+    @apply text-blanco;
   }
   @media (max-width: 1199px) {
     .pie {
-      padding: var(--e6) var(--e4);
+      @apply py-e6 px-e4;
     }
   }
   @media (max-width: 600px) {
     .pie {
-      padding: var(--e5) var(--e3);
+      @apply py-e5 px-e3;
     }
   }
+}
 </style>

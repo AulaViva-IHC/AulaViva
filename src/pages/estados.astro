@@ -485,107 +485,67 @@ const CANALES = [
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .tira {
-    display: flex;
-    gap: var(--e4);
-    overflow-x: auto;
-    padding-bottom: var(--e3);
+    @apply flex gap-e4 overflow-x-auto pb-e3;
     scroll-snap-type: x mandatory;
   }
   .estado {
-    flex: none;
-    width: 432px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex-none w-108 flex flex-col gap-e3;
     scroll-snap-align: start;
   }
   /* La pantalla de escritorio (1440 × 900) reducida al 30 % */
   .marco {
-    width: 432px;
-    height: 270px;
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply w-108 h-67.5 overflow-hidden rounded-tarjeta bg-white;
   }
   .marco iframe {
-    width: 1440px;
-    height: 900px;
-    border: 0;
+    @apply w-360 h-225 border-0;
     transform: scale(0.3);
     transform-origin: 0 0;
-    pointer-events: none;
+    @apply pointer-events-none;
   }
   .numero {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-    font-size: var(--t-cuerpo);
+    @apply grid place-items-center w-10 h-10 rounded-[50%] bg-indigo-t text-indigo3 text-(length:--t-cuerpo);
   }
   .numero--ideal {
-    background: var(--yellow);
-    color: var(--tinta);
+    @apply bg-yellow text-tinta;
   }
   .variantes {
-    display: flex;
-    gap: var(--e2);
-    flex-wrap: wrap;
+    @apply flex gap-e2 flex-wrap;
   }
   .variante {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--white);
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
+    @apply inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer;
   }
   .variante:hover {
-    text-decoration: none;
+    @apply no-underline;
   }
   .variante[aria-pressed='true'],
   .variante[aria-current='page'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
+    @apply bg-indigo-t text-indigo3;
   }
   /* ─── Multimodal ─────────────────────────────── */
   .tira[hidden] {
-    display: none;
+    @apply hidden;
   }
   table {
-    width: 100%;
-    min-width: 760px;
+    @apply w-full min-w-190;
     border-collapse: separate;
     border-spacing: 0 var(--e1);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    text-align: left;
+    @apply text-pequeno text-left;
   }
   thead th {
-    padding: 0 var(--e3) var(--e1);
-    color: var(--ink2);
-    font-weight: 600;
+    @apply pt-0 pr-e3 pb-e1 pl-e3 text-ink2 font-semibold;
   }
   tbody th,
   tbody td {
-    padding: 12px var(--e3);
-    background: var(--paper);
-    vertical-align: top;
+    @apply py-3 px-e3 bg-paper align-top;
   }
   tbody th {
-    font-weight: 700;
-    border-radius: var(--radio-control) 0 0 var(--radio-control);
+    @apply font-bold rounded-[var(--radio-control)_0_0_var(--radio-control)];
   }
   tbody td:last-child {
-    border-radius: 0 var(--radio-control) var(--radio-control) 0;
+    @apply rounded-[0_var(--radio-control)_var(--radio-control)_0];
   }
+}
 </style>

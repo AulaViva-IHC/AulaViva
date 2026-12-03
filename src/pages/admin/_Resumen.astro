@@ -31,27 +31,23 @@ const { ta } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
 </section>
 
 <style>
+  @reference '../../styles/tema.css';
+  @layer components {
   .resumen {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply p-e3 rounded-tarjeta bg-white;
   }
   .resumen__cifras {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3) var(--e5);
-    margin: 0;
+    @apply flex flex-wrap gap-y-e3 gap-x-e5 m-0;
   }
   .resumen__cifras[hidden],
   [data-resumen-parcial][hidden] {
-    display: none;
+    @apply hidden;
   }
   dt {
-    order: 2;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
+    @apply order-2 text-ink2 text-(length:--t-pequeno);
   }
   :global(:root[data-tema='contraste']) .resumen {
     border: 2px solid var(--ac-borde);
   }
+}
 </style>

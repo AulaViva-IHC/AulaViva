@@ -40,162 +40,120 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </ol>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .stepper {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex items-center gap-e3 m-0 p-0 list-none;
   }
   .stepper__paso {
-    display: flex;
-    flex: 1 1 0;
-    align-items: center;
-    gap: var(--e3);
-    min-width: 0;
+    @apply flex flex-[1_1_0] items-center gap-e3 min-w-0;
   }
   .stepper__paso:last-child {
-    flex: 0 0 auto;
+    @apply flex-none;
   }
   /* Conector al siguiente paso: índigo si este paso ya se completó */
   .stepper__paso:not(:last-child)::after {
     content: '';
-    flex: 1;
-    min-width: var(--e3);
-    height: 4px;
-    border-radius: 2px;
-    background: var(--paper);
+    @apply flex-1 min-w-e3 h-1 rounded-[2px] bg-paper;
     transition: background-color var(--t-medio) ease-out;
   }
   .stepper__paso[data-estado='completado']:not(:last-child)::after {
-    background: var(--indigo);
+    @apply bg-indigo;
   }
   .stepper__boton {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: var(--e1);
-    border: 0;
-    border-radius: var(--radio-tarjeta);
-    background: none;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
+    @apply flex items-center gap-3 min-w-0 p-e1 border-0 rounded-tarjeta bg-transparent text-inherit text-left cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
   .stepper__boton:not(:disabled):hover {
-    background: var(--paper);
+    @apply bg-paper;
   }
   .stepper__boton:not(:disabled):active {
     transform: scale(0.97);
   }
   .stepper__boton:disabled {
-    cursor: default;
+    @apply cursor-default;
   }
   .stepper__circulo {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--paper);
-    color: var(--ink3);
+    @apply grid place-items-center flex-none w-14 h-14 rounded-[50%] bg-paper text-ink3;
     font-size: 1.125rem;
-    font-weight: 800;
+    @apply font-extrabold;
     transition:
       background-color var(--t-medio) ease-out,
       box-shadow var(--t-medio) ease-out;
   }
   .stepper__circulo :global(.stepper__check) {
-    display: none;
+    @apply hidden;
   }
   .stepper__paso[data-estado='completado'] .stepper__circulo {
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply bg-indigo text-blanco;
   }
   .stepper__paso[data-estado='completado'] .stepper__numero {
-    display: none;
+    @apply hidden;
   }
   .stepper__paso[data-estado='completado'] .stepper__circulo :global(.stepper__check) {
-    display: block;
+    @apply block;
   }
   .stepper__paso[data-estado='actual'] .stepper__circulo {
-    background: var(--yellow);
-    color: var(--tinta);
+    @apply bg-yellow text-tinta;
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--yellow) 30%, var(--white));
   }
   .stepper__textos {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+    @apply flex flex-col min-w-0;
   }
   .stepper__nombre {
     font-size: 1.125rem;
-    line-height: 1.5rem;
-    font-weight: 600;
-    white-space: nowrap;
+    @apply leading-[1.5rem] font-semibold whitespace-nowrap;
   }
   .stepper__estado {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
+    @apply text-pequeno text-ink3;
   }
   .stepper__paso[data-estado='completado'] .stepper__estado {
-    color: var(--grn);
+    @apply text-grn;
   }
   .stepper__paso[data-estado='actual'] .stepper__estado {
-    color: var(--ink);
-    font-weight: 700;
+    @apply text-ink font-bold;
   }
-
   @media (max-width: 1599px) {
     .stepper__circulo {
-      width: 48px;
-      height: 48px;
+      @apply w-12 h-12;
     }
     .stepper__nombre {
-      font-size: var(--t-cuerpo);
+      @apply text-(length:--t-cuerpo);
     }
   }
   @media (max-width: 1299px) {
     .stepper__circulo {
-      width: 44px;
-      height: 44px;
+      @apply w-11 h-11;
     }
     .stepper__nombre {
-      font-size: var(--t-cuerpo);
+      @apply text-(length:--t-cuerpo);
     }
   }
   /* En pantallas angostas solo se ve el nombre del paso actual */
   @media (max-width: 899px) {
     .stepper {
-      gap: var(--e2);
+      @apply gap-e2;
     }
     .stepper__paso,
     .stepper__paso:last-child {
-      flex: 0 0 auto;
+      @apply flex-none;
     }
     .stepper__paso[data-estado='actual'] {
-      flex: 1 1 auto;
+      @apply flex-auto;
     }
     /* Auditoría (WCAG 1.4.10 Reflow): el nombre largo se parte en dos líneas en vez de montarse sobre los círculos. */
     .stepper__paso[data-estado='actual'] .stepper__nombre {
-      white-space: normal;
+      @apply whitespace-normal;
     }
     .stepper__paso:not(:last-child)::after {
-      display: none;
+      @apply hidden;
     }
     .stepper__paso:not([data-estado='actual']) .stepper__textos {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
+      @apply absolute w-[1px] h-[1px] overflow-hidden;
       clip: rect(0 0 0 0);
     }
   }
+}
 </style>

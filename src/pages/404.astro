@@ -96,46 +96,25 @@ const Principal = usuario ? 'div' : 'main';
 </Marco>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .no-encontrado {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 880px;
-    margin: 0 auto;
+    @apply flex flex-col w-full max-w-220 my-0 mx-auto;
   }
   main.no-encontrado {
-    padding: var(--e6) var(--e3);
+    @apply py-e6 px-e3;
   }
   .no-encontrado__ruta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: baseline;
-    gap: var(--e1);
-    max-width: 100%;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
+    @apply flex flex-wrap justify-center items-baseline gap-e1 max-w-full text-ink2 text-pequeno;
   }
   .no-encontrado__ruta code {
-    max-width: 100%;
-    padding: 2px var(--e1);
-    border-radius: 4px;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--t-pequeno);
-    overflow-wrap: anywhere;
+    @apply max-w-full py-0.5 px-e1 rounded-[4px] bg-paper text-ink text-(length:--t-pequeno) wrap-anywhere;
   }
   .no-encontrado__lista {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--e2);
-    margin: var(--e3) 0 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-wrap justify-center gap-e2 mt-e3 mr-0 mb-0 ml-0 p-0 list-none;
   }
   .no-encontrado__lista :global(.boton) {
-    min-width: fit-content;
+    @apply min-w-fit;
   }
+}
 </style>

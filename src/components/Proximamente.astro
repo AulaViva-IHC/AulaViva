@@ -61,8 +61,10 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
 }
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .detalle {
-    margin-bottom: var(--e3);
-    font-weight: 600;
+    @apply mb-e3 font-semibold;
   }
+}
 </style>

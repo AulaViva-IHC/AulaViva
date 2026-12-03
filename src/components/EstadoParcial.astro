@@ -65,26 +65,22 @@ const k = (clave: string) => (i18n ? clave : undefined);
 </div>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .parcial {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--e2) var(--e3);
-    align-items: start;
+    @apply grid grid-cols-[auto_1fr] gap-y-e2 gap-x-e3 items-start;
   }
   .parcial[hidden] {
-    display: none;
+    @apply hidden;
   }
   .parcial__texto {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
+    @apply text-pequeno text-ink2;
   }
   .parcial--oscuro .parcial__texto {
     color: rgb(255 255 255 / 0.8);
   }
   .parcial :global(.boton) {
-    grid-column: 2;
-    justify-self: start;
-    min-height: 40px;
+    @apply col-[2] justify-self-start min-h-10;
   }
+}
 </style>

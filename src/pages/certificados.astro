@@ -192,216 +192,139 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .certificados__rejilla {
-    display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: var(--e5);
-    align-items: start;
+    @apply grid grid-cols-[400px_minmax(0,1fr)] gap-e5 items-start;
   }
   .certificados__rejilla[hidden] {
-    display: none;
+    @apply hidden;
   }
   .listas {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e5);
+    @apply flex flex-col gap-e5;
   }
   .listas section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    @apply flex flex-col gap-3;
   }
   .lista {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-3 m-0 p-0 list-none;
   }
   .lista[hidden],
   .lista__vacia[hidden],
   .lista__parcial[hidden] {
-    display: none;
+    @apply hidden;
   }
   .lista__vacia {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-    color: var(--ink2);
+    @apply p-e3 rounded-tarjeta bg-white text-ink2;
   }
   .lista__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply p-e3 rounded-tarjeta bg-white;
   }
-  .sk { display: block; }
-  .sk[hidden] { display: none; }
-
+  .sk { @apply block; }
+  .sk[hidden] { @apply hidden; }
   /* Certificado obtenido (botón que elige cuál ver) */
   .lista :global(.obtenido) {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--e3);
-    width: 100%;
-    min-height: 88px;
-    padding: var(--e3);
-    border: 0;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-    color: var(--ink);
-    text-align: left;
-    cursor: pointer;
+    @apply grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-e3 w-full min-h-22 p-e3 border-0 rounded-tarjeta bg-white text-ink text-left cursor-pointer;
     transition:
       transform var(--t-rapido) ease-out,
       box-shadow 120ms ease-out;
   }
   .lista :global(.obtenido:hover) {
     transform: scale(1.02);
-    box-shadow: var(--sombra-2);
+    @apply shadow-2;
   }
   .lista :global(.obtenido:active) {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
   .lista :global(.obtenido[aria-pressed='true']) {
-    background: var(--indigo-t);
+    @apply bg-indigo-t;
     box-shadow: inset 0 0 0 2px var(--indigo3);
   }
   .lista :global(.obtenido__icono) {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    border-radius: var(--radio-control);
-    color: var(--blanco);
+    @apply grid place-items-center w-14 h-14 rounded-control text-blanco;
   }
   .lista :global(.obtenido__textos) {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+    @apply flex flex-col min-w-0;
   }
   .lista :global(.obtenido__titulo) {
-    overflow: hidden;
-    font-weight: 700;
+    @apply overflow-hidden font-bold;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply whitespace-nowrap;
   }
   .lista :global(.obtenido__fecha) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
+    @apply text-ink2 text-(length:--t-pequeno);
   }
   .lista :global(.obtenido[aria-pressed='true'] .obtenido__fecha) {
-    color: var(--ink2);
+    @apply text-ink2;
   }
-
   /* En progreso */
   .lista :global(.en-progreso) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    padding: var(--e3) var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-    color: var(--ink);
+    @apply flex flex-col gap-e2 py-e3 px-e4 rounded-tarjeta bg-white text-ink;
     transition: transform var(--t-rapido) ease-out;
   }
   .lista :global(.en-progreso:hover) {
-    text-decoration: none;
+    @apply no-underline;
     transform: scale(1.02);
   }
   .lista :global(.en-progreso__fila) {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e2);
-    font-weight: 700;
+    @apply flex justify-between gap-e2 font-bold;
   }
   .lista :global(.en-progreso__porcentaje) {
-    color: var(--ink2);
-    font-weight: 500;
+    @apply text-ink2 font-medium;
   }
   .lista :global(.en-progreso__falta) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-weight: 500;
+    @apply text-ink2 text-(length:--t-pequeno) font-medium;
   }
-
   /* Vista del certificado */
   .vista__contenido {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .vista__contenido[hidden],
   .vista__contenido [hidden] {
-    display: none;
+    @apply hidden;
   }
-  .certificado {
-    margin: 0;
-    padding: 18px;
-    border-radius: var(--radio-tarjeta);
-    background: var(--indigo); /* Act. 18: marco sólido, sin la cinta diagonal con degradado */
+  .certificado { @apply m-0 p-4.5 rounded-tarjeta bg-indigo; /* Act. 18: marco sólido, sin la cinta diagonal con degradado */
     container-type: inline-size;
   }
   .certificado__logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 1.2cqw;
+    @apply inline-flex items-center gap-[1.2cqw];
     font-size: max(1rem, 2.8cqw);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    @apply font-extrabold tracking-h1;
   }
   .certificado__logo svg {
-    width: max(28px, 4.4cqw);
-    height: max(28px, 4.4cqw);
+    @apply w-[max(28px,4.4cqw)] h-[max(28px,4.4cqw)];
   }
   .certificado__qr {
-    display: block;
-    width: max(64px, 11cqw);
-    height: max(64px, 11cqw);
-    padding: 4px;
-    background: var(--white);
+    @apply block w-[max(64px,11cqw)] h-[max(64px,11cqw)] p-1 bg-white;
   }
   .certificado__qr :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
+    @apply block w-full h-full;
   }
   .vista__acciones {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--e3);
+    @apply grid grid-cols-3 gap-e3;
   }
   .vista__acciones :global(.boton) {
-    width: 100%;
-    min-height: 56px;
+    @apply w-full min-h-14;
   }
   .copiar-manual {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
+    @apply flex flex-col gap-e2;
   }
   .copiar-manual input {
-    min-height: var(--alto-control);
-    padding: 0 var(--e3);
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--white);
+    @apply min-h-control py-0 px-e3 border-0 rounded-control bg-white;
     font: inherit;
   }
-
   @media (max-width: 1199px) {
     .certificados__rejilla {
-      grid-template-columns: minmax(0, 1fr);
+      @apply grid-cols-[minmax(0,1fr)];
     }
   }
   @media (max-width: 599px) {
     .vista__acciones {
-      grid-template-columns: minmax(0, 1fr);
+      @apply grid-cols-[minmax(0,1fr)];
     }
     .certificado {
-      padding: 10px;
+      @apply p-2.5;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -411,4 +334,5 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       transform: none;
     }
   }
+}
 </style>

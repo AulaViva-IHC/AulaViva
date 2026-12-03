@@ -29,24 +29,18 @@ const icono = iconoPropio ?? iconos[tono];
 </span>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: var(--e1) 12px;
-    border-radius: 999px;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 700;
-    white-space: nowrap;
+    @apply inline-flex items-center gap-1.5 min-h-8 py-e1 px-3 rounded-full text-pequeno font-bold whitespace-nowrap;
   }
-  .badge--rojo { background: var(--red-t); color: var(--red); }
-  .badge--naranja { background: var(--org-t); color: var(--org); }
-  .badge--verde { background: var(--grn-t); color: var(--grn); }
-  .badge--sugerido { background: var(--mint); color: var(--grn); min-height: 24px; padding: 2px 10px; font-size: var(--t-nota); line-height: var(--lh-nota); }
-  .badge--lila { background: var(--lila); color: var(--ink); }
-  .badge--neutro { background: var(--paper); color: var(--ink2); }
-  .badge--destacado { background: var(--yellow); color: var(--tinta); }
-  .badge--nuevo { background: var(--mint); color: var(--grn); }
+  .badge--rojo { @apply bg-red-t text-red; }
+  .badge--naranja { @apply bg-org-t text-org; }
+  .badge--verde { @apply bg-grn-t text-grn; }
+  .badge--sugerido { @apply bg-mint text-grn min-h-6 py-0.5 px-2.5 text-nota; }
+  .badge--lila { @apply bg-lila text-ink; }
+  .badge--neutro { @apply bg-paper text-ink2; }
+  .badge--destacado { @apply bg-yellow text-tinta; }
+  .badge--nuevo { @apply bg-mint text-grn; }
+}
 </style>

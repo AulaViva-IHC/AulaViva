@@ -24,23 +24,21 @@ const etiqueta = traductor(i18n ? Astro.locals.idioma : (Astro.locals.idiomaUI ?
 </a>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
+    @apply inline-flex items-center gap-3;
     font-size: 1.625rem;
-    line-height: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    text-decoration: none;
+    @apply leading-[2rem] font-extrabold tracking-h1 no-underline;
   }
   .logo:hover {
-    text-decoration: none;
+    @apply no-underline;
   }
   .logo--claro {
-    color: var(--blanco);
+    @apply text-blanco;
   }
   .logo--oscuro {
-    color: var(--ink);
+    @apply text-ink;
   }
+}
 </style>

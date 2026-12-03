@@ -119,24 +119,19 @@ const CIFRAS = [
 </script>
 
 <style>
+  @reference '../../styles/tema.css';
+  @layer components {
   .cifra {
-    display: grid;
-    grid-template-columns: auto 1fr;
+    @apply grid grid-cols-[auto_1fr];
     grid-template-areas:
       'icono valor'
       'icono etiqueta'
       'icono detalle';
-    column-gap: var(--e3);
-    align-items: center;
-    height: 100%;
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-    color: var(--ink);
+    @apply gap-x-e3 items-center h-full p-e4 rounded-tarjeta bg-white text-ink;
     transition: transform var(--t-rapido) ease-out;
   }
   .cifra:hover {
-    text-decoration: none;
+    @apply no-underline;
     transform: scale(1.02);
   }
   .cifra:active {
@@ -144,45 +139,26 @@ const CIFRAS = [
     transition-duration: 40ms;
   }
   .ultimos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
   .ultimos__lista {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-3 m-0 p-0 list-none;
   }
   .ultimos__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
+    @apply p-e3 rounded-tarjeta bg-paper;
   }
   .ultimos__lista :global(.ultimo) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e2) var(--e4);
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
+    @apply flex flex-wrap items-center gap-y-e2 gap-x-e4 p-e3 rounded-tarjeta bg-paper;
   }
   .ultimos__lista :global(.ultimo__textos) {
-    display: flex;
-    flex: 1 1 240px;
-    flex-direction: column;
-    min-width: 0;
+    @apply flex flex-[1_1_240px] flex-col min-w-0;
   }
   .ultimos__lista :global(.ultimo__nombre) {
-    font-weight: 700;
+    @apply font-bold;
   }
   .ultimos__lista :global(.ultimo__curso),
   .ultimos__lista :global(.ultimo__fecha) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
+    @apply text-ink2 text-(length:--t-pequeno);
   }
   :global(:root[data-tema='contraste']) .cifra,
   :global(:root[data-tema='contraste']) .ultimos__lista :global(.ultimo),
@@ -195,4 +171,5 @@ const CIFRAS = [
       transform: none;
     }
   }
+}
 </style>

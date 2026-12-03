@@ -178,239 +178,163 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 2.35fr) minmax(280px, 1fr);
-    gap: var(--e5);
-    align-items: stretch;
+    @apply grid grid-cols-[minmax(0,2.35fr)_minmax(280px,1fr)] gap-e5 items-stretch;
   }
   .rejilla[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   /* ─── Skeleton ─────────────────────────────────────────── */
   .esqueleto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
   .esqueleto[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   [data-contenido][hidden] {
-    display: none !important;
+    @apply hidden!;
   }
-
   /* ─── Continúa donde te quedaste ───────────────────────── */
-
   .ruta {
-    display: grid;
+    @apply grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply m-0 p-0 list-none;
   }
   .ruta :global(.paso) {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e1);
-    text-align: center;
+    @apply relative flex flex-col items-center gap-e1 text-center;
   }
   /* Conector con el paso anterior: índigo si ya se avanzó, gris si no */
   .ruta :global(.paso + .paso)::before {
     content: '';
-    position: absolute;
-    top: 26px;
-    right: 50%;
-    width: 100%;
-    height: 4px;
-    background: var(--paper);
+    @apply absolute top-6.5 right-1/2 w-full h-1 bg-paper;
   }
   .ruta :global(.paso[data-linea='hecha'])::before {
-    background: var(--indigo3);
+    @apply bg-indigo3;
   }
   .ruta :global(.paso__circulo) {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    margin-bottom: var(--e2);
-    border-radius: 50%;
-    background: var(--paper);
-    color: var(--ink3);
+    @apply relative z-1 grid place-items-center w-14 h-14 mb-e2 rounded-[50%] bg-paper text-ink3;
   }
   .ruta :global(.paso[data-estado='completado'] .paso__circulo) {
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply bg-indigo text-blanco;
   }
   .ruta :global(.paso[data-estado='en-curso'] .paso__circulo) {
-    background: var(--yellow);
+    @apply bg-yellow;
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--yellow) 30%, var(--white));
   }
   .ruta :global(.paso[data-estado='en-curso'] .paso__circulo)::after {
     content: '';
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--tinta);
+    @apply w-4 h-4 rounded-[50%] bg-tinta;
   }
   .ruta :global(.paso__textos) {
-    display: flex;
-    flex-direction: column;
+    @apply flex flex-col;
   }
   .ruta :global(.paso__nombre) {
-    font-weight: 600;
+    @apply font-semibold;
   }
   .ruta :global(.paso__estado) {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
+    @apply text-pequeno text-ink3;
   }
   .ruta :global(.paso[data-estado='completado'] .paso__estado) {
-    color: var(--grn);
+    @apply text-grn;
   }
   .ruta :global(.paso[data-estado='en-curso'] .paso__estado) {
-    color: var(--ink);
-    font-weight: 700;
+    @apply text-ink font-bold;
   }
-
   /* ─── Próximo certificado ──────────────────────────────── */
   .certificado {
-    display: flex;
-    flex-direction: column;
+    @apply flex flex-col;
   }
   .anillo {
-    position: relative;
-    width: 192px;
-    height: 192px;
+    @apply relative w-48 h-48;
   }
   .anillo svg {
-    width: 100%;
-    height: 100%;
+    @apply w-full h-full;
     transform: rotate(-90deg);
   }
   .anillo circle {
-    fill: none;
+    @apply fill-none;
     stroke-width: 12;
   }
   .anillo__avance {
-    stroke: var(--indigo3);
+    @apply stroke-indigo3;
     stroke-linecap: round;
     transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-
   /* ─── Esta semana ──────────────────────────────────────── */
   .semana {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
-  .semana__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4); /* proximidad: cada entrega se separa por espacio, sin líneas */
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .semana__lista { @apply flex flex-col gap-e4; /* proximidad: cada entrega se separa por espacio, sin líneas */
+    @apply m-0 p-0 list-none;
   }
   .semana__lista[hidden] {
-    display: none;
+    @apply hidden;
   }
   .semana :global(.tarea) {
-    display: grid;
-    grid-template-columns: 72px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--e3);
+    @apply grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-e3;
   }
   .semana :global(.tarea__fecha) {
-    font-weight: 600;
+    @apply font-semibold;
   }
   .semana :global(.tarea__textos) {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    @apply flex flex-col gap-0.5 min-w-0;
   }
   .semana :global(.tarea__titulo) {
     font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 600;
+    @apply leading-[1.75rem] font-semibold;
   }
   .semana :global(.tarea__curso) {
-    color: var(--ink2);
+    @apply text-ink2;
   }
-
   /* ─── Tus otros cursos ─────────────────────────────────── */
   .otros {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .otros :global(.otro__fila) {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--e3);
-    margin-bottom: var(--e2);
+    @apply flex items-baseline justify-between gap-e3 mb-e2;
   }
   .otros :global(.otro__titulo) {
     font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 600;
+    @apply leading-[1.75rem] font-semibold;
   }
   .otros :global(.otro__porcentaje) {
-    flex: none;
-    font-weight: 600;
+    @apply flex-none font-semibold;
   }
   .otros :global(.barra) {
-    height: 10px;
-    border-radius: 5px;
-    background: var(--paper);
-    overflow: hidden;
+    @apply h-2.5 rounded-[5px] bg-paper overflow-hidden;
   }
   .otros :global(.barra__avance) {
-    height: 100%;
-    border-radius: 5px;
-    background: var(--indigo3);
+    @apply h-full rounded-[5px] bg-indigo3;
     transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-
   @media (max-width: 1099px) {
     .rejilla {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--e4);
+      @apply grid-cols-[minmax(0,1fr)] gap-e4;
     }
   }
   @media (max-width: 600px) {
     .ruta {
       grid-auto-flow: row;
-      gap: var(--e3);
+      @apply gap-e3;
     }
     .ruta :global(.paso) {
-      flex-direction: row;
-      text-align: left;
-      gap: var(--e3);
+      @apply flex-row text-left gap-e3;
     }
     .ruta :global(.paso + .paso)::before {
-      display: none;
+      @apply hidden;
     }
     .ruta :global(.paso__circulo) {
-      width: 40px;
-      height: 40px;
-      margin: 0;
-      flex: none;
+      @apply w-10 h-10 m-0 flex-none;
     }
     .semana :global(.tarea) {
-      grid-template-columns: minmax(0, 1fr) auto;
+      @apply grid-cols-[minmax(0,1fr)_auto];
     }
     .semana :global(.tarea__fecha) {
-      grid-column: 1 / -1;
+      @apply col-span-full;
     }
   }
+}
 </style>

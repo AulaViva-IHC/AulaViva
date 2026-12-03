@@ -89,49 +89,39 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   /* Ruta ilustrada (decorativa) */
   .ruta__camino {
-    fill: none;
+    @apply fill-none;
     stroke: #bfe9e2;
     stroke-width: 5;
     stroke-linecap: round;
     stroke-dasharray: 0 16;
   }
   .ruta__check {
-    fill: none;
-    stroke: var(--blanco);
+    @apply fill-none stroke-blanco;
     stroke-width: 3.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .ruta__meta {
-    fill: var(--indigo2);
-    stroke: var(--indigo3);
+    @apply fill-indigo2 stroke-indigo3;
     stroke-width: 3;
   }
   .semana {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--indigo2);
+    @apply flex flex-col gap-e3 p-e4 rounded-tarjeta bg-indigo2;
   }
   .semana__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-e2 m-0 p-0 list-none;
   }
   .semana__lista[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   @media (max-width: 899px) {
     .semana {
-      display: none;
+      @apply hidden;
     }
   }
+}
 </style>

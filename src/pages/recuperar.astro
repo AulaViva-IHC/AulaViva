@@ -26,21 +26,16 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </Publico>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .tarjeta {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    padding: var(--e5);
-    background: var(--white);
-    border-radius: var(--radio-tarjeta);
+    @apply flex flex-col gap-e4 p-e5 bg-white rounded-tarjeta;
   }
   .tarjeta h1 + p {
-    margin-top: calc(var(--e2) - var(--e4));
+    @apply mt-[calc(var(--e2)_-_var(--e4))];
   }
   .volver {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-    align-self: flex-start;
+    @apply inline-flex items-center gap-e2 self-start;
   }
+}
 </style>

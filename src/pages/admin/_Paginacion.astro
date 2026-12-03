@@ -28,45 +28,31 @@ const { etiqueta, anterior, siguiente } = Astro.props;
 </nav>
 
 <style>
+  @reference '../../styles/tema.css';
+  @layer components {
   .paginacion {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2) var(--e3);
+    @apply flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3;
   }
   .paginacion[hidden] {
-    display: none;
+    @apply hidden;
   }
   .paginacion__boton {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e1);
-    min-width: fit-content;
-    min-height: var(--alto-control);
-    padding: 0 var(--e3);
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--mint);
-    color: var(--ink);
+    @apply inline-flex items-center gap-e1 min-w-fit min-h-control py-0 px-e3 border-0 rounded-control bg-mint text-ink;
     font: inherit;
-    font-weight: 700;
-    cursor: pointer;
+    @apply font-bold cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
   .paginacion__boton:hover {
-    background: var(--mint-d);
+    @apply bg-mint-d;
   }
   .paginacion__boton:active {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
   .paginacion__boton[aria-disabled='true'] {
-    background: var(--white);
-    color: var(--ink3);
-    cursor: not-allowed;
+    @apply bg-white text-ink3 cursor-not-allowed;
     transform: none;
   }
   .paginacion :global(.paginacion__flecha--atras) {
@@ -80,4 +66,5 @@ const { etiqueta, anterior, siguiente } = Astro.props;
       transform: none;
     }
   }
+}
 </style>

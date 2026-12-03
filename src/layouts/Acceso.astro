@@ -48,139 +48,92 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </Publico>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .acceso {
-    display: grid;
-    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
-    min-height: 100vh;
-    min-height: 100dvh;
+    @apply grid grid-cols-[minmax(0,44fr)_minmax(0,56fr)] min-h-screen min-h-dvh;
   }
-
   /* Pestañas: la línea inferior marca la pestaña activa (no divide regiones) */
   .pestana {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--alto-control);
+    @apply relative inline-flex items-center min-h-control;
     font-size: 1.125rem;
-    font-weight: 700;
-    color: var(--ink3);
-    text-decoration: none;
+    @apply font-bold text-ink3 no-underline;
     transition: color var(--t-rapido) ease-out;
   }
   .pestana:hover {
-    color: var(--ink);
-    text-decoration: none;
+    @apply text-ink no-underline;
   }
   .pestana[aria-current='page'] {
-    color: var(--ink);
+    @apply text-ink;
   }
   .pestana[aria-current='page']::after {
     content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--ink);
+    @apply absolute left-0 right-0 bottom-0 h-[3px] rounded-[2px] bg-ink;
   }
-
   /* ─── Estilos compartidos por login y registro ───────────── */
   .acceso :global(.acceso__seccion) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .acceso :global(.acceso__encabezado) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
+    @apply flex flex-col gap-e2;
   }
   .acceso :global(.acceso__titulo) {
-    font-size: var(--t-h1);
-    line-height: var(--lh-h1);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    @apply text-h1 leading-[var(--lh-h1)] font-extrabold tracking-h1;
   }
-  .acceso :global(.acceso__form) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4); /* 24 px entre grupos */
+  .acceso :global(.acceso__form) { @apply flex flex-col gap-e4; /* 24 px entre grupos */
   }
   .acceso :global(.acceso__enviar) {
-    margin-top: var(--e2);
+    @apply mt-e2;
   }
   .acceso :global(.aviso__titulo) {
-    font-weight: 700;
+    @apply font-bold;
   }
   .acceso :global(.aviso-red) {
-    flex-wrap: wrap;
+    @apply flex-wrap;
   }
   .acceso :global(.aviso-red__texto) {
-    flex: 1;
-    min-width: 200px;
+    @apply flex-1 min-w-50;
   }
   .acceso :global(.aviso-red .boton) {
-    min-height: 40px;
-    margin-left: auto;
+    @apply min-h-10 ml-auto;
   }
   .acceso :global(.grupo-password) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
+    @apply flex flex-col gap-e2;
   }
   .acceso :global(.ver-password) {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radio-control);
-    background: none;
-    color: var(--ink2);
-    cursor: pointer;
+    @apply grid place-items-center flex-none w-10 h-10 p-0 border-0 rounded-control bg-transparent text-ink2 cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
   .acceso :global(.ver-password:hover) {
-    background: var(--indigo-t);
+    @apply bg-indigo-t;
   }
   .acceso :global(.ver-password:active) {
     transform: scale(0.97);
   }
   .acceso :global(.ver-password .icono-ocultar),
   .acceso :global(.ver-password[aria-pressed='true'] .icono-ver) {
-    display: none;
+    @apply hidden;
   }
   .acceso :global(.ver-password[aria-pressed='true'] .icono-ocultar) {
-    display: block;
+    @apply block;
   }
   .acceso :global(.mayus) {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 600;
-    color: var(--org);
+    @apply flex items-center gap-1.5 text-pequeno font-semibold text-org;
   }
   .acceso :global(.mayus:empty) {
-    display: none;
+    @apply hidden;
   }
   .acceso :global(.acceso__pie) {
-    text-align: center;
-    color: var(--ink2);
+    @apply text-center text-ink2;
   }
-
   /* ─── Móvil: el panel se reduce a una franja con el logo ── */
   @media (max-width: 899px) {
     .acceso {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
+      @apply grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr];
     }
     /* Una columna: el menú "Tema" va en su propia fila arriba a la derecha (sin tapar las pestañas) */
   }
+}
 </style>

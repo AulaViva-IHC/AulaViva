@@ -419,258 +419,167 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
 </script>
 
 <style>
+  @reference '../../../styles/tema.css';
+  @layer components {
   .migas {
-    display: flex;
-    align-items: center;
-    gap: var(--e2);
-    color: var(--ink2);
+    @apply flex items-center gap-e2 text-ink2;
   }
   .migas a {
-    color: var(--ink2);
-    font-weight: 500;
+    @apply text-ink2 font-medium;
   }
   .migas :global(.migas__flecha) {
     transform: rotate(-90deg);
   }
   .migas [aria-current] {
-    color: var(--ink);
-    font-weight: 700;
+    @apply text-ink font-bold;
   }
   .crear__stepper {
-    padding: var(--e4) var(--e5);
+    @apply py-e4 px-e5;
   }
-
   .crear {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: var(--e5);
-    align-items: start;
+    @apply grid grid-cols-[minmax(0,1fr)_360px] gap-e5 items-start;
   }
   @media (max-width: 1599px) {
     .crear {
-      grid-template-columns: minmax(0, 1fr) 320px;
+      @apply grid-cols-[minmax(0,1fr)_320px];
     }
   }
-  .crear__tarjeta {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e5);
-    overflow: hidden; /* la transición deslizante no se sale de la tarjeta */
+  .crear__tarjeta { @apply flex flex-col gap-e5 overflow-hidden; /* la transición deslizante no se sale de la tarjeta */
     container-type: inline-size;
   }
   /* Si el pie no cabe en una fila, "Paso X de 4" se oculta: ya está sobre el título del paso */
   @container (max-width: 760px) {
     .pie__paso {
-      display: none;
+      @apply hidden;
     }
   }
-
   /* ─── Pasos ─────────────────────────────────────────────── */
-  .paso {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4); /* 24 px entre grupos */
+  .paso { @apply flex flex-col gap-e4; /* 24 px entre grupos */
   }
   .paso[hidden],
   .publicado[hidden] {
-    display: none;
+    @apply hidden;
   }
   .paso__encabezado {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
+    @apply flex flex-col gap-e2;
   }
   .paso__encabezado h2 {
-    outline: none;
+    @apply outline-none;
   }
-  .fila {
-    display: grid;
-    gap: var(--e3); /* 16 px entre campos de una fila */
-    align-items: start;
+  .fila { @apply grid gap-e3; /* 16 px entre campos de una fila */
+    @apply items-start;
   }
-  .fila[hidden] { display: none; }
-
+  .fila[hidden] { @apply hidden; }
   /* Grupos que no son <Campo> (radios, archivos) con la misma proximidad */
   .grupo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
+    @apply flex flex-col gap-e2 min-w-0 m-0 p-0 border-0;
   }
   .ayuda {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
+    @apply text-pequeno text-ink3;
   }
   .crear :global(.error-grupo) {
-    display: none;
-    gap: 6px;
-    align-items: flex-start;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 500;
-    color: var(--red);
+    @apply hidden gap-1.5 items-start text-pequeno font-medium text-red;
   }
   .crear :global(.error-grupo svg) {
-    flex: none;
-    margin-top: 2px;
+    @apply flex-none mt-0.5;
   }
   .crear :global(.is-error > .error-grupo),
   .crear :global(.error-grupo.is-visible) {
-    display: flex;
+    @apply flex;
   }
-
   /* ─── Categorías: 4 tarjetas (Hick) ─────────────────────── */
   .categorias {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--e3);
+    @apply grid grid-cols-4 gap-e3;
   }
   .categoria {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 72px;
-    padding: 12px var(--e3);
-    border: 2px solid transparent;
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: 500;
-    cursor: pointer;
+    @apply flex items-center gap-3 min-h-18 py-3 px-e3 border-2 border-transparent rounded-tarjeta bg-paper text-ink font-medium cursor-pointer;
     transition:
       transform var(--t-rapido) ease-out,
       box-shadow 120ms ease-out,
       background-color 120ms ease-out;
   }
   .categoria :global(svg) {
-    flex: none;
-    color: var(--indigo3);
+    @apply flex-none text-indigo3;
   }
   .categoria:hover {
     transform: scale(1.02);
-    box-shadow: var(--sombra-2);
+    @apply shadow-2;
   }
   .categoria:active {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
   .categoria:has(input:checked) {
-    background: var(--indigo-t);
-    color: var(--indigo3);
-    font-weight: 700;
+    @apply bg-indigo-t text-indigo3 font-bold;
   }
   .categoria:has(input:focus-visible) {
-    border-color: var(--indigo3);
-    box-shadow: var(--anillo);
+    @apply border-indigo3 shadow-anillo;
   }
   :global(.is-error) .categoria {
-    border-color: var(--red);
+    @apply border-red;
   }
-
   /* ─── Subir archivos ───────────────────────────────────── */
   .subida {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--e2);
-    min-height: var(--alto-control);
-    padding: 0 12px;
-    border: 2px solid var(--borde-control);
-    border-radius: var(--radio-control);
-    background: var(--paper);
-    color: var(--indigo3);
-    font-weight: 700;
-    text-align: center;
-    cursor: pointer;
+    @apply flex items-center justify-center gap-e2 min-h-control py-0 px-3 border-2 border-borde-control rounded-control bg-paper text-indigo3 font-bold text-center cursor-pointer;
     transition:
       transform var(--t-rapido) ease-out,
       box-shadow 120ms ease-out;
   }
   .subida--ancha {
-    min-height: 64px;
+    @apply min-h-16;
   }
   .subida:hover {
     transform: scale(1.02);
-    box-shadow: var(--sombra-2);
+    @apply shadow-2;
   }
   .subida:active {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
   .subida:has(input:focus-visible) {
-    border-color: var(--indigo3);
-    box-shadow: var(--anillo);
+    @apply border-indigo3 shadow-anillo;
   }
   .subida[data-lleno] {
-    background: var(--grn-t);
-    color: var(--grn);
+    @apply bg-grn-t text-grn;
   }
   .subida span {
-    overflow: hidden;
+    @apply overflow-hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply whitespace-nowrap;
   }
   :global(.is-error) > .subida {
-    border-color: var(--red);
+    @apply border-red;
   }
-
   /* ─── Paso 2: módulos y clases (región común con fondo, sin bordes) ── */
   .modulos,
   .preguntas {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-e3 m-0 p-0 list-none;
   }
   .modulos :global(.modulo),
   .preguntas :global(.pregunta) {
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
+    @apply rounded-tarjeta bg-paper;
   }
   .modulos :global(.modulo[data-abierto]) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e4);
+    @apply flex flex-col gap-e3 p-e4;
   }
   .modulos :global(.cabecera),
   .preguntas :global(.cabecera) {
-    display: flex;
-    align-items: center;
-    gap: var(--e2);
+    @apply flex items-center gap-e2;
   }
   .modulos :global(.modulo:not([data-abierto]) > .cabecera),
   .preguntas :global(.pregunta:not([data-abierto]) > .cabecera) {
-    padding: var(--e2) var(--e3) var(--e2) var(--e2);
+    @apply pt-e2 pr-e3 pb-e2 pl-e2;
   }
   .modulos :global(.alternar),
   .preguntas :global(.alternar) {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--e3);
-    min-width: 0;
-    min-height: 56px;
-    padding: var(--e1) var(--e2);
-    border: 0;
-    border-radius: var(--radio-control);
-    background: none;
-    color: var(--ink);
-    text-align: left;
-    cursor: pointer;
+    @apply flex flex-1 items-center gap-e3 min-w-0 min-h-14 py-e1 px-e2 border-0 rounded-control bg-transparent text-ink text-left cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
   .modulos :global(.alternar:hover),
   .preguntas :global(.alternar:hover) {
-    background: var(--tinte-1);
+    @apply bg-tinte-1;
   }
   .modulos :global(.alternar:active),
   .preguntas :global(.alternar:active) {
@@ -678,43 +587,29 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
   }
   .modulos :global(.alternar__textos),
   .preguntas :global(.alternar__textos) {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
+    @apply flex flex-1 flex-col min-w-0;
   }
   .modulos :global(.alternar__titulo),
   .preguntas :global(.alternar__titulo) {
     font-size: 1.125rem;
-    line-height: 1.5rem;
-    font-weight: 600;
-    overflow: hidden;
+    @apply leading-[1.5rem] font-semibold overflow-hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    @apply whitespace-nowrap;
   }
   .modulos :global(.alternar__sub),
   .preguntas :global(.alternar__sub) {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
+    @apply flex items-center gap-1.5 text-pequeno text-ink2;
   }
   .modulos :global(.alternar__sub[data-error]),
   .preguntas :global(.alternar__sub[data-error]) {
-    color: var(--red);
-    font-weight: 600;
+    @apply text-red font-semibold;
   }
   .modulos :global(.alternar__cuenta) {
-    flex: none;
-    font-size: var(--t-pequeno);
-    color: var(--ink3);
+    @apply flex-none text-(length:--t-pequeno) text-ink3;
   }
   .modulos :global(.alternar__flecha),
   .preguntas :global(.alternar__flecha) {
-    flex: none;
-    color: var(--ink2);
+    @apply flex-none text-ink2;
     transition: transform var(--t-medio) ease-out;
   }
   .modulos :global([aria-expanded='true'] .alternar__flecha),
@@ -722,400 +617,260 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
     transform: rotate(180deg);
   }
   .modulos :global(.numero) {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radio-control);
-    background: var(--indigo);
-    color: var(--blanco);
-    font-weight: 800;
+    @apply grid place-items-center flex-none w-10 h-10 rounded-control bg-indigo text-blanco font-extrabold;
   }
   .modulos :global(.asa),
   .preguntas :global(.asa) {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 32px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radio-control);
-    background: none;
-    color: var(--ink3);
-    cursor: grab;
+    @apply grid place-items-center flex-none w-8 h-10 p-0 border-0 rounded-control bg-transparent text-ink3 cursor-grab;
     transition: background-color var(--t-rapido) ease-out;
   }
   .modulos :global(.asa:hover),
   .preguntas :global(.asa:hover) {
-    background: var(--tinte-2);
-    color: var(--ink);
+    @apply bg-tinte-2 text-ink;
   }
   .modulos :global(.asa:active) {
-    cursor: grabbing;
+    @apply cursor-grabbing;
   }
   .modulos :global([data-arrastrando]) {
-    opacity: 0.5;
+    @apply opacity-[0.5];
   }
   .modulos :global([data-destino]) {
     box-shadow: inset 0 3px 0 var(--indigo3);
   }
-
   .modulos :global(.clases) {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-3 m-0 p-0 list-none;
   }
   /* Dentro del módulo (gris), cada clase es una tarjeta blanca */
   .modulos :global(.clase) {
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
+    @apply rounded-tarjeta bg-white;
   }
   .modulos :global(.clase > .cabecera) {
-    padding: var(--e2) var(--e3) var(--e2) var(--e2);
+    @apply pt-e2 pr-e3 pb-e2 pl-e2;
   }
   .modulos :global(.clase[data-abierto]) {
-    padding-bottom: var(--e4);
+    @apply pb-e4;
   }
   .modulos :global(.clase[data-abierto] .editor-clase) {
-    padding: var(--e2) var(--e4) 0;
+    @apply pt-e2 pr-e4 pb-0 pl-e4;
   }
-
   .editor-clase {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
+    @apply flex flex-col gap-e4;
   }
   .enlace--quitar {
-    align-self: flex-start;
-    min-height: 40px;
-    color: var(--red);
+    @apply self-start min-h-10 text-red;
   }
-
   /* ─── Paso 3: reglas y preguntas ───────────────────────── */
   .reglas__resumen {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3);
+    @apply flex items-center justify-between gap-e3;
   }
   .reglas__resumen .enlace {
-    min-height: 40px;
+    @apply min-h-10;
   }
   .preguntas :global(.pregunta[data-abierto]) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e3) var(--e4) var(--e4);
+    @apply flex flex-col gap-e3 pt-e3 pr-e4 pb-e4 pl-e4;
   }
   .opciones {
-    gap: 12px;
+    @apply gap-3;
   }
-  .opcion {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    min-height: 56px;
-    padding: 0 var(--e3);
-    border: 2px solid var(--borde-control);
-    border-radius: var(--radio-control);
-    background: var(--white); /* dentro de la región gris */
+  .opcion { @apply grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white; /* dentro de la región gris */
     transition: background-color var(--t-rapido) ease-out;
   }
   .opcion:has([data-correcta]:checked) {
-    background: var(--indigo-t);
+    @apply bg-indigo-t;
   }
   .opcion:has(.opcion__texto:focus) {
-    border-color: var(--indigo3);
-    box-shadow: var(--anillo);
+    @apply border-indigo3 shadow-anillo;
   }
   .opcion:has(.opcion__texto[aria-invalid='true']) {
-    border-color: var(--red);
+    @apply border-red;
   }
   .opcion input[type='radio'] {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-    accent-color: var(--indigo3);
-    cursor: pointer;
+    @apply w-5.5 h-5.5 m-0 accent-indigo3 cursor-pointer;
   }
   .opcion__letra {
-    font-weight: 800;
-    cursor: text;
+    @apply font-extrabold cursor-text;
   }
   .opcion__texto {
-    min-width: 0;
-    height: 48px;
-    border: 0;
-    background: transparent;
+    @apply min-w-0 h-12 border-0 bg-transparent;
     font: inherit;
-    color: var(--ink);
-    outline: none;
+    @apply text-ink outline-none;
   }
   .opcion__texto::placeholder {
-    color: var(--ink3);
+    @apply text-ink3;
   }
   /* Auditoría AA: ink3 sobre indigo-t da 4,08:1; en la opción correcta se usa ink2. */
   .opcion:has([data-correcta]:checked) .opcion__texto::placeholder {
-    color: var(--ink2);
+    @apply text-ink2;
   }
   .opcion__correcta {
-    visibility: hidden;
-    font-size: var(--t-pequeno);
-    font-weight: 700;
-    color: var(--indigo3);
+    @apply invisible text-(length:--t-pequeno) font-bold text-indigo3;
   }
   .opcion:has([data-correcta]:checked) .opcion__correcta {
-    visibility: visible;
+    @apply visible;
   }
-
   /* ─── Paso 4: resumen y sugeridos ──────────────────────── */
   .resumen__fila {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    padding: var(--e3) var(--e4) var(--e3) var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
+    @apply flex items-center gap-e3 pt-e3 pr-e4 pb-e3 pl-e3 rounded-tarjeta bg-paper;
   }
   .resumen__icono {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--grn-t);
-    color: var(--grn);
+    @apply grid place-items-center flex-none w-12 h-12 rounded-[50%] bg-grn-t text-grn;
   }
   .resumen__icono :global(.resumen__alerta),
   .resumen__fila[data-ok='false'] .resumen__icono :global(.resumen__check) {
-    display: none;
+    @apply hidden;
   }
   .resumen__fila[data-ok='false'] .resumen__icono {
-    background: var(--org-t);
-    color: var(--org);
+    @apply bg-org-t text-org;
   }
   .resumen__fila[data-ok='false'] .resumen__icono :global(.resumen__alerta) {
-    display: block;
+    @apply block;
   }
   .resumen__fila[data-ok='false'] [data-resumen-texto] {
-    color: var(--org);
-    font-weight: 600;
+    @apply text-org font-semibold;
   }
   .resumen__editar {
-    min-height: 40px;
-    padding: 0 var(--e2);
+    @apply min-h-10 py-0 px-e2;
   }
   .sugeridos [data-sugerido][hidden] {
-    display: none;
+    @apply hidden;
   }
   .aviso-red {
-    flex-wrap: wrap;
+    @apply flex-wrap;
   }
   .aviso-red :global(.boton) {
-    min-height: 40px;
-    margin-left: auto;
+    @apply min-h-10 ml-auto;
   }
-
   /* ─── Publicado ────────────────────────────────────────── */
   .publicado {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e2);
-    padding: var(--e5) 0;
-    text-align: center;
+    @apply flex flex-col items-center gap-e2 py-e5 px-0 text-center;
   }
   .publicado h2 {
-    outline: none;
+    @apply outline-none;
   }
   .publicado p {
-    max-width: 52ch;
-    margin-bottom: var(--e3);
+    @apply max-w-[52ch] mb-e3;
   }
-
   /* Act. 23 · aviso de clases sin video o subtítulos (paso 2 naranja, paso 4 rojo) con "Ir a la clase" */
   .aviso-media {
-    flex-wrap: wrap;
-    align-items: center;
+    @apply flex-wrap items-center;
   }
   .aviso-media .enlace {
-    min-height: 40px;
-    padding: 0 var(--e2);
+    @apply min-h-10 py-0 px-e2;
   }
-
   .aviso-borrador,
   .deshacer {
-    align-items: center;
+    @apply items-center;
   }
   .aviso-borrador p,
   .deshacer p {
-    flex: 1;
+    @apply flex-1;
   }
   .aviso-borrador .enlace,
   .deshacer .enlace {
-    min-height: 40px;
-    padding: 0 var(--e2);
+    @apply min-h-10 py-0 px-e2;
   }
-
   /* ─── Pie: Anterior · Paso X de 4 · Guardar borrador · Siguiente ── */
-  .pie {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-top: var(--e3); /* proximidad: el pie se separa por espacio, sin línea */
+  .pie { @apply flex items-center flex-wrap gap-3 pt-e3; /* proximidad: el pie se separa por espacio, sin línea */
   }
   .pie[hidden] {
-    display: none;
+    @apply hidden;
   }
   .pie__cancelar {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--alto-control);
-    padding: 0 var(--e2);
+    @apply inline-flex items-center min-h-control py-0 px-e2;
   }
   .pie__cancelar[hidden] {
-    display: none;
+    @apply hidden;
   }
   .pie__paso {
-    color: var(--ink2);
-    white-space: nowrap;
+    @apply text-ink2 whitespace-nowrap;
   }
   .pie__der {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-left: auto;
+    @apply flex flex-wrap gap-3 ml-auto;
   }
-  .pie :global(.boton) {
-    padding: 0 20px; /* misma variante de botón; solo más compacto para que el pie quepa en una fila */
+  .pie :global(.boton) { @apply py-0 px-5; /* misma variante de botón; solo más compacto para que el pie quepa en una fila */
   }
   .pie :global(.boton[hidden]) {
-    display: none;
+    @apply hidden;
   }
-
   /* ─── Columna de ayuda ─────────────────────────────────── */
   .ayuda-paso {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    @apply flex flex-col gap-3;
   }
   .ayuda-paso :global(.ayuda-paso__icono) {
-    color: var(--yellow);
+    @apply text-yellow;
   }
   .lado-resumen {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
   .cifras {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
+    @apply flex flex-col gap-3 m-0;
   }
   .cifras div {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e3);
+    @apply flex justify-between gap-e3;
   }
   .cifras dt {
-    color: var(--ink2);
+    @apply text-ink2;
   }
   .cifras dd {
-    margin: 0;
-    font-weight: 700;
+    @apply m-0 font-bold;
   }
   .lista-preguntas {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-e1 m-0 p-0 list-none;
   }
   .lista-preguntas :global(button) {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 44px;
-    padding: 0 var(--e2);
-    border: 0;
-    border-radius: var(--radio-control);
-    background: none;
-    color: var(--ink);
+    @apply flex items-center gap-3 w-full min-h-11 py-0 px-e2 border-0 rounded-control bg-transparent text-ink;
     font-size: 1.0625rem;
-    text-align: left;
-    cursor: pointer;
+    @apply text-left cursor-pointer;
     transition: background-color var(--t-rapido) ease-out;
   }
   .lista-preguntas :global(button:hover) {
-    background: var(--paper);
+    @apply bg-paper;
   }
   .lista-preguntas :global(.cuadro) {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radio-control);
-    background: var(--paper);
-    color: var(--ink2);
-    font-weight: 800;
+    @apply grid place-items-center w-8 h-8 rounded-control bg-paper text-ink2 font-extrabold;
   }
   .lista-preguntas :global([data-estado='lista'] .cuadro) {
-    background: var(--indigo);
-    color: var(--blanco);
+    @apply bg-indigo text-blanco;
   }
   .lista-preguntas :global([data-estado='editando'] .cuadro) {
-    background: var(--yellow);
-    color: var(--tinta);
+    @apply bg-yellow text-tinta;
   }
   .lista-preguntas :global([data-estado='incompleta'] .cuadro) {
-    background: var(--org-t);
-    color: var(--org);
+    @apply bg-org-t text-org;
   }
-
   @media (max-width: 1299px) {
     .crear {
-      grid-template-columns: minmax(0, 1fr) 280px;
+      @apply grid-cols-[minmax(0,1fr)_280px];
     }
     .categorias {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      @apply grid-cols-2;
     }
   }
   @media (max-width: 1099px) {
     .crear {
-      grid-template-columns: minmax(0, 1fr);
+      @apply grid-cols-[minmax(0,1fr)];
     }
     .lado-resumen {
-      display: none;
+      @apply hidden;
     }
   }
   @media (max-width: 700px) {
     .crear__stepper {
-      padding: var(--e3);
+      @apply p-e3;
     }
     .pie__der {
-      width: 100%;
-      margin-left: 0;
+      @apply w-full ml-0;
     }
     .pie__der :global(.boton) {
-      flex: 1 1 100%;
+      @apply flex-[1_1_100%];
     }
     .modulos :global(.modulo[data-abierto]),
     .preguntas :global(.pregunta[data-abierto]) {
-      padding: var(--e3);
+      @apply p-e3;
     }
     .modulos :global(.clase[data-abierto] .editor-clase) {
-      padding: var(--e2) var(--e3) 0;
+      @apply pt-e2 pr-e3 pb-0 pl-e3;
     }
   }
+}
 </style>

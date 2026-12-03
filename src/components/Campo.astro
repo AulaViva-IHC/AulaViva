@@ -50,127 +50,89 @@ const atributos = resto as Record<string, unknown>;
 </div>
 
 <style>
-  .campo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2); /* proximidad: etiqueta a 8 px de su campo */
-    min-width: 0;
+  @reference '../styles/tema.css';
+  @layer components {
+  .campo { @apply flex flex-col gap-e2; /* proximidad: etiqueta a 8 px de su campo */
+    @apply min-w-0;
   }
   label {
-    font-weight: 600;
+    @apply font-semibold;
   }
-  .campo__control {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: var(--alto-control);
-    padding: 0 var(--e1) 0 var(--e3);
-    background: var(--paper);
-    border: 2px solid var(--borde-control); /* transparente en claro (§5); 4:1 en oscuro */
-    border-radius: var(--radio-control);
+  .campo__control { @apply relative flex items-center gap-3 min-h-control pt-0 pr-e1 pb-0 pl-e3 bg-paper border-2 border-borde-control; /* transparente en claro (§5); 4:1 en oscuro */
+    @apply rounded-control;
     transition:
       border-color var(--t-rapido) ease-out,
       box-shadow var(--t-rapido) ease-out,
       background-color var(--t-rapido) ease-out;
   }
   .campo--sobre-gris .campo__control {
-    background: var(--white);
+    @apply bg-white;
   }
   .campo__control:has(:is(input, textarea, select):focus) {
-    border-color: var(--indigo3);
-    box-shadow: var(--anillo);
+    @apply border-indigo3 shadow-anillo;
   }
   input,
   textarea,
   select {
-    flex: 1;
-    min-width: 0;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    @apply flex-1 min-w-0 h-11 p-0 border-0 bg-transparent;
     font: inherit;
-    color: var(--ink);
-    outline: none;
+    @apply text-ink outline-none;
   }
   textarea {
-    height: auto;
-    min-height: 96px;
-    padding: 10px 0;
-    resize: vertical;
+    @apply h-auto min-h-24 py-2.5 px-0 resize-y;
   }
   .campo--textarea .campo__control {
-    align-items: stretch;
-    padding-right: var(--e3);
+    @apply items-stretch pr-e3;
   }
   select {
     appearance: none;
-    padding-right: 36px;
-    cursor: pointer;
+    @apply pr-9 cursor-pointer;
   }
   .campo--select .campo__control {
-    padding-right: 0;
+    @apply pr-0;
   }
   .campo__control :global(.campo__flecha) {
-    position: absolute;
-    right: 14px;
-    pointer-events: none;
-    color: var(--ink2);
+    @apply absolute right-3.5 pointer-events-none text-ink2;
   }
   input::placeholder,
   textarea::placeholder {
-    color: var(--ink3);
-    opacity: 1;
+    @apply text-ink3 opacity-[1];
   }
   input:-webkit-autofill {
     -webkit-box-shadow: inset 0 0 0 100px var(--paper);
     -webkit-text-fill-color: var(--ink);
   }
   .campo__ayuda {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
+    @apply text-pequeno text-ink3;
   }
   .campo__ayuda[hidden] {
-    display: none;
+    @apply hidden;
   }
   .campo__error {
-    display: flex;
-    gap: 6px;
-    align-items: flex-start;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 500;
-    color: var(--red);
+    @apply flex gap-1.5 items-start text-pequeno font-medium text-red;
   }
   .campo__error :global(.campo__error-icono) {
-    flex: none;
-    margin-top: 2px;
-    display: none;
+    @apply flex-none mt-0.5 hidden;
   }
   .campo:not(.is-error) .campo__error {
     /* vacío pero presente: aria-live necesita el nodo en el DOM */
-    margin-top: calc(var(--e2) * -1);
+    @apply mt-[calc(var(--e2)_*_-1)];
   }
-
   /* Error: borde rojo y mensaje que dice qué hacer */
   .campo.is-error .campo__control {
-    border-color: var(--red);
+    @apply border-red;
   }
   .campo.is-error .campo__control:has(:is(input, textarea, select):focus) {
     box-shadow: 0 0 0 4px var(--red-t);
   }
   .campo.is-error :global(.campo__error-icono) {
-    display: block;
+    @apply block;
   }
-
   .campo:has(:is(input, textarea, select):disabled) .campo__control {
-    color: var(--ink3);
-    cursor: not-allowed;
+    @apply text-ink3 cursor-not-allowed;
   }
   :is(input, textarea, select):disabled {
-    color: var(--ink3);
-    cursor: not-allowed;
+    @apply text-ink3 cursor-not-allowed;
   }
+}
 </style>

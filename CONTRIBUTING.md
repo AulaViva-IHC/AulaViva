@@ -83,6 +83,16 @@ git switch estudiante
 4. Pide el `CLAUDE.md` (no está en git) y ponlo en la raíz del proyecto.
 5. Cuentas de prueba: `gbarreto@correo.com` / `Aulaviva2026!` (estudiante), `admin@aulaviva.pe` / `Admin2026!` (administrador) y los 1000 estudiantes generados (p. ej. `renzo.rojas@correo.com`) con `Estudiante2026!`.
 
+## Estilos: Tailwind CSS v4 con los tokens
+
+El proyecto usa **Tailwind CSS v4** con su plugin oficial de Vite (`@tailwindcss/vite`, configurado en `astro.config.mjs`). La entrada es `src/styles/global.css` (se importa en `src/layouts/Publico.astro`).
+
+- **Los tokens mandan.** Los colores, tamaños de texto, espacios, radios y sombras están en `src/styles/tokens.css` como variables CSS, una vez por tema (Claro, Oscuro en `tokens.css`; Alto contraste en `contraste.css`). `src/styles/tema.css` los expone a Tailwind con `@theme inline`, así `bg-paper` significa `background: var(--paper)` y el color cambia solo cuando cambia `<html data-tema>` (menú "Tema", cookie `tema`).
+- **Solo existen las utilidades de los tokens:** la paleta y los tamaños por defecto de Tailwind están desactivados (`bg-blue-500` o `text-sm` no generan nada). No uses `dark:` ni colores en hexadecimal en las clases.
+- **Ejemplos:** `bg-white text-ink rounded-tarjeta p-e4` (tarjeta), `bg-yellow text-tinta min-h-control rounded-control` (acción principal), `text-h2`, `text-pequeno text-ink2`, `gap-e3` (16 px) o `gap-2` (8 px), `shadow-1`, `max-md:flex-col` (menos de 900 px).
+- **Lo que no es una utilidad suelta** (estados que cambia JavaScript, selectores entre elementos, animaciones, el certificado) va en el `<style>` del componente dentro de `@layer components`, con `@apply` y `@reference '../styles/tema.css';` al inicio del bloque.
+- Antes de subir: `npm run build` y `npx astro check` sin errores, y revisa la pantalla en los 3 temas.
+
 ## CLAUDE.md
 
 `CLAUDE.md` está en `.gitignore`, así que no viaja por git. **Cuando se actualice, se pasa la copia** a quien lo necesite para trabajar con las mismas reglas.

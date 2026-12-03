@@ -212,11 +212,10 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 </script>
 
 <style>
+  @reference '../../styles/tema.css';
+  @layer components {
   .anular {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    margin-top: var(--e2);
-    text-align: left;
+    @apply flex flex-col gap-e3 mt-e2 text-left;
   }
+}
 </style>

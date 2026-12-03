@@ -53,27 +53,16 @@ const { pestanas, activa = pestanas[0]?.id, etiqueta, class: clase } = Astro.pro
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .pestanas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--e4);
-    overflow-x: auto;
+    @apply flex flex-wrap gap-y-0 gap-x-e4 overflow-x-auto;
     box-shadow: inset 0 -1px 0 var(--indigo-t);
   }
   .pestanas__pestana {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-    min-height: var(--alto-control);
-    padding: 0 var(--e1);
-    border: 0;
-    background: none;
-    color: var(--ink2);
+    @apply inline-flex items-center gap-e2 min-h-control py-0 px-e1 border-0 bg-transparent text-ink2;
     font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
+    @apply leading-[1.75rem] font-bold whitespace-nowrap cursor-pointer;
     box-shadow: inset 0 -3px 0 transparent;
     transition:
       color var(--t-rapido) ease-out,
@@ -81,37 +70,29 @@ const { pestanas, activa = pestanas[0]?.id, etiqueta, class: clase } = Astro.pro
       transform var(--t-rapido) ease-out;
   }
   .pestanas__pestana:hover {
-    color: var(--ink);
+    @apply text-ink;
   }
   .pestanas__pestana:active {
     transform: scale(0.97);
     transition-duration: 40ms;
   }
   .pestanas__pestana[aria-selected='true'] {
-    color: var(--ink);
+    @apply text-ink;
     box-shadow: inset 0 -3px 0 var(--ink);
   }
   .pestanas__contador {
-    display: inline-grid;
-    place-items: center;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 var(--e2);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
+    @apply inline-grid place-items-center min-w-7 h-7 py-0 px-e2 rounded-full bg-paper text-ink2 text-(length:--t-pequeno);
   }
   .pestanas__pestana[aria-selected='true'] .pestanas__contador {
-    background: var(--indigo-t);
-    color: var(--indigo3);
+    @apply bg-indigo-t text-indigo3;
   }
   .pestanas__contador[hidden] {
-    display: none;
+    @apply hidden;
   }
   @media (prefers-reduced-motion: reduce) {
     .pestanas__pestana:active {
       transform: none;
     }
   }
+}
 </style>

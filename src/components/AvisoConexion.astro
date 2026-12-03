@@ -47,77 +47,54 @@ const textos = [
 </script>
 
 <style>
+  @reference '../styles/tema.css';
+  @layer components {
   .conexion {
-    position: sticky;
-    top: 0;
-    z-index: 70;
-    padding: var(--e1) var(--e3);
-    background: var(--org-t);
-    color: var(--org);
+    @apply sticky top-0 z-70 py-e1 px-e3 bg-org-t text-org;
     animation: conexion-entra var(--t-medio) var(--curva-entrada);
   }
   .conexion[data-estado='recuperada'] {
-    background: var(--grn-t);
-    color: var(--grn);
+    @apply bg-grn-t text-grn;
   }
   .conexion[hidden] {
-    display: none;
+    @apply hidden;
   }
   .conexion--sale {
     animation: conexion-sale var(--t-medio) var(--curva-salida) forwards;
   }
   .conexion__icono {
-    display: none;
-    flex: none;
+    @apply hidden flex-none;
   }
   .conexion[data-estado='sin-red'] .conexion__icono--sin-red,
   .conexion[data-estado='recuperada'] .conexion__icono--recuperada {
-    display: inline-flex;
+    @apply inline-flex;
   }
   .conexion__titulo {
-    font-weight: 700;
+    @apply font-bold;
   }
   .conexion[data-estado='sin-red'] .conexion__titulo {
-    color: var(--org);
+    @apply text-org;
   }
   .conexion[data-estado='recuperada'] .conexion__titulo {
-    color: var(--grn);
+    @apply text-grn;
   }
   .conexion__boton {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e1);
-    min-height: 44px;
-    min-width: fit-content;
-    padding: 0 var(--e3);
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--yellow);
-    color: var(--tinta);
+    @apply inline-flex items-center gap-e1 min-h-11 min-w-fit py-0 px-e3 border-0 rounded-control bg-yellow text-tinta;
     font: inherit;
-    font-weight: 700;
-    cursor: pointer;
+    @apply font-bold cursor-pointer;
     transition:
       background-color var(--t-rapido) ease-out,
       transform var(--t-rapido) ease-out;
   }
   .conexion__boton[hidden] {
-    display: none;
+    @apply hidden;
   }
   .conexion__boton:hover {
     transform: scale(1.02);
   }
   .conexion__boton:active {
     transform: scale(0.97);
-    background: var(--yellow-d);
-  }
-  @keyframes conexion-entra {
-    from { opacity: 0; transform: translateY(-100%); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes conexion-sale {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-100%); }
+    @apply bg-yellow-d;
   }
   @media (prefers-reduced-motion: reduce) {
     .conexion,
@@ -133,5 +110,16 @@ const textos = [
   /* Que el aviso sticky no tape el elemento con foco (WCAG 2.4.11). */
   :global(html:has(.conexion:not([hidden]))) {
     scroll-padding-top: 96px;
+  }
+}
+
+  @keyframes conexion-entra {
+    from { opacity: 0; transform: translateY(-100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+@keyframes conexion-sale {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-100%); }
   }
 </style>

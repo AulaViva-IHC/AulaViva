@@ -229,11 +229,10 @@ const FILTROS = [
 </script>
 
 <style>
+  @reference '../../../styles/tema.css';
+  @layer components {
   :global(.fila__ver) {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--alto-control);
-    padding: 0 var(--e2);
-    font-weight: 600;
+    @apply inline-flex items-center min-h-control py-0 px-e2 font-semibold;
   }
+}
 </style>

@@ -197,135 +197,84 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 </script>
 
 <style>
+  @reference '../../styles/tema.css';
+  @layer components {
   .resultado {
-    display: flex;
-    flex-direction: column;
-    max-width: 1080px;
-    width: 100%;
-    margin: 0 auto;
+    @apply flex flex-col max-w-270 w-full my-0 mx-auto;
   }
   :global(.resultado__tarjeta) {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e4);
-    padding: var(--e6) var(--e7) !important;
-    overflow: hidden;
-    text-align: center;
+    @apply relative flex flex-col items-center gap-e4 py-e6! px-e7! overflow-hidden text-center;
   }
-  .sk { display: inline-block; vertical-align: middle; }
-  .sk[hidden] { display: none; }
-
+  .sk { @apply inline-block align-middle; }
+  .sk[hidden] { @apply hidden; }
   /* Anillo de la nota */
   .anillo {
-    position: relative;
-    width: 220px;
-    height: 220px;
+    @apply relative w-55 h-55;
   }
   .anillo svg {
-    width: 100%;
-    height: 100%;
+    @apply w-full h-full;
     transform: rotate(-90deg);
   }
   .anillo__fondo {
-    fill: none;
-    stroke: var(--paper);
+    @apply fill-none stroke-paper;
     stroke-width: 18;
   }
   .anillo__avance {
-    fill: none;
-    stroke: var(--indigo3);
+    @apply fill-none stroke-indigo3;
     stroke-width: 18;
     stroke-linecap: round;
     transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .anillo[data-tono='bajo'] .anillo__avance {
-    stroke: var(--red);
+    @apply stroke-red;
   }
-
   .resultado__veredicto[hidden],
   [data-badge-aprobado][hidden],
   [data-badge-desaprobado][hidden] {
-    display: none;
+    @apply hidden;
   }
   .resultado__veredicto :global(.badge) {
-    min-height: 44px;
-    padding: var(--e2) var(--e4);
+    @apply min-h-11 py-e2 px-e4;
     font-size: 1.125rem;
   }
   .cifra {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    padding: var(--e3) var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    text-align: left;
+    @apply flex flex-col gap-e1 py-e3 px-e4 rounded-tarjeta bg-paper text-left;
   }
   .cifra dt {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
+    @apply text-ink2 text-(length:--t-pequeno);
   }
   .cifra dd {
-    margin: 0;
+    @apply m-0;
     font-size: 1.75rem;
-    line-height: 2.25rem;
-    font-weight: 800;
+    @apply leading-[2.25rem] font-extrabold;
   }
-
   /* Para mejorar tu nota: región común con fondo (§5.5), un enlace por clase */
   .repasar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    width: 100%;
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    text-align: left;
+    @apply flex flex-col gap-e2 w-full p-e4 rounded-tarjeta bg-paper text-left;
   }
   .repasar[hidden] {
-    display: none;
+    @apply hidden;
   }
   .repasar__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: var(--e1) 0 0;
-    padding: 0;
-    list-style: none;
+    @apply flex flex-col gap-e2 mt-e1 mr-0 mb-0 ml-0 p-0 list-none;
   }
   .repasar__lista :global(a) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    min-height: 48px;
-    padding: var(--e2) var(--e3);
-    border-radius: var(--radio-control);
-    background: var(--white);
-    color: var(--indigo3);
-    font-weight: 700;
-    text-decoration: none;
-    overflow-wrap: anywhere;
+    @apply flex flex-col gap-e1 min-h-12 py-e2 px-e3 rounded-control bg-white text-indigo3 font-bold no-underline wrap-anywhere;
     transition: transform 120ms ease, box-shadow 120ms ease;
   }
   .repasar__lista :global(a:hover) {
     transform: scale(1.02);
-    box-shadow: var(--sombra-2);
+    @apply shadow-2;
   }
   .repasar__lista :global(a:active) {
     transform: scale(0.97);
   }
   /* Solo la línea de la clase va subrayada (es lo que dice a dónde lleva el enlace) */
   .repasar__lista :global(.repasar__clase) {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    @apply underline underline-offset-[3px];
   }
   .repasar__lista :global(.repasar__fallo) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-weight: 400;
+    @apply text-ink2 text-(length:--t-pequeno) font-normal;
   }
   @media (prefers-reduced-motion: reduce) {
     .repasar__lista :global(a),
@@ -335,73 +284,54 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       transition: background-color 120ms ease;
     }
   }
-
   .acciones {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--e3);
-    margin-top: var(--e3);
+    @apply flex flex-wrap justify-center gap-e3 mt-e3;
   }
   .acciones [hidden] {
-    display: none;
+    @apply hidden;
   }
   .acciones :global(.boton) {
-    min-height: 56px;
-    padding: 0 var(--e5);
+    @apply min-h-14 py-0 px-e5;
     font-size: 1.125rem;
   }
   .acciones__parcial {
-    width: 100%;
-    max-width: 560px;
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    text-align: left;
+    @apply w-full max-w-140 p-e3 rounded-tarjeta bg-paper text-left;
   }
   .acciones__parcial[hidden] {
-    display: none;
+    @apply hidden;
   }
-
   /* Modal */
   .confirmar,
   .corregir {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
+    @apply flex flex-col gap-e3;
   }
   .confirmar[hidden],
   .corregir[hidden] {
-    display: none;
+    @apply hidden;
   }
   .modal-acciones {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--e3);
-    margin-top: var(--e2);
+    @apply grid grid-cols-[1fr_1fr] gap-e3 mt-e2;
   }
   .modal-acciones :global(.boton) {
-    width: 100%;
+    @apply w-full;
   }
-
   @media (max-width: 899px) {
     :global(.resultado__tarjeta) {
-      padding: var(--e5) var(--e4) !important;
+      @apply py-e5! px-e4!;
     }
   }
   @media (max-width: 599px) {
     .modal-acciones {
-      grid-template-columns: 1fr;
+      @apply grid-cols-[1fr];
     }
     .modal-acciones > :global(:last-child) {
-      order: -1;
+      @apply -order-1;
     }
     .acciones {
-      flex-direction: column-reverse;
-      width: 100%;
+      @apply flex-col-reverse w-full;
     }
     .acciones :global(.boton) {
-      width: 100%;
+      @apply w-full;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -409,4 +339,5 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       transition: none;
     }
   }
+}
 </style>
