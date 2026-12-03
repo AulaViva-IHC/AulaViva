@@ -1,0 +1,122 @@
+/* AulaViva · Entrada de estilos (Tailwind CSS v4 con el plugin @tailwindcss/vite)
+   La fuente de verdad del diseño son los tokens de tokens.css (variables CSS). Aquí solo se exponen a Tailwind con
+   @theme inline: cada utilidad apunta a la variable (bg-paper → var(--paper)), así que los temas Claro, Oscuro y
+   Alto contraste siguen cambiando solo con <html data-tema> (cookie "tema"): nunca con dark: ni con colores fijos.
+   Se borra la paleta, las tipografías, los radios y las sombras por defecto de Tailwind: bg-blue-500 o
+   rounded-xl no existen; solo los tokens.
+   Capas: theme → base (reinicio propio de base.css, sin el preflight de Tailwind) → components (animaciones,
+   menús y piezas que pinta JavaScript) → utilities. contraste.css va sin capa y al final: el Alto contraste
+   manda sobre todo lo demás (usa !important a propósito, ver CLAUDE.md §11 · Act. 18). */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@import './tokens.css';
+@import './base.css' layer(base);
+@import './animaciones.css' layer(components);
+@import './menu.css' layer(components);
+@import './contraste.css';
+
+@theme inline {
+  /* ─── Color: solo tokens (cambian con data-tema) ─── */
+  --color-*: initial;
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-paper: var(--paper);
+  --color-white: var(--white);
+  --color-indigo: var(--indigo);
+  --color-indigo2: var(--indigo2);
+  --color-indigo3: var(--indigo3);
+  --color-indigo-t: var(--indigo-t);
+  --color-indigo-texto: var(--indigo-texto);
+  --color-yellow: var(--yellow);
+  --color-yellow-d: var(--yellow-d);
+  --color-yellow-t: var(--yellow-t);
+  --color-mint: var(--mint);
+  --color-mint-d: var(--mint-d);
+  --color-mint-acento: var(--mint-acento);
+  --color-lila: var(--lila);
+  --color-red: var(--red);
+  --color-red-t: var(--red-t);
+  --color-org: var(--org);
+  --color-org-t: var(--org-t);
+  --color-grn: var(--grn);
+  --color-grn-t: var(--grn-t);
+  --color-blanco: var(--blanco);
+  --color-tinta: var(--tinta);
+  --color-papel: var(--papel);
+  --color-papel-raya: var(--papel-raya);
+  --color-ilus-monte: var(--ilus-monte);
+  --color-ilus-lila: var(--ilus-lila);
+  --color-sobre-fuerte: var(--sobre-fuerte);
+  --color-borde-control: var(--borde-control);
+  --color-borde-campo: var(--borde-campo);
+  --color-borde-suave: var(--borde-suave);
+  --color-sk-brillo: var(--sk-brillo);
+  --color-tinte-1: var(--tinte-1);
+  --color-tinte-2: var(--tinte-2);
+  --color-foco: var(--foco);
+
+  /* ─── Tipografía: escala de CLAUDE.md §4 (tamaño / alto de línea; los títulos con su peso y tracking) ─── */
+  --font-*: initial;
+  --font-sans: var(--fuente);
+  --text-*: initial;
+  --text-display: var(--t-display);
+  --text-display--line-height: var(--lh-display);
+  --text-h1: var(--t-h1);
+  --text-h1--line-height: var(--lh-h1);
+  --text-h2: var(--t-h2);
+  --text-h2--line-height: var(--lh-h2);
+  --text-cuerpo: var(--t-cuerpo);
+  --text-cuerpo--line-height: var(--lh-cuerpo);
+  --text-pequeno: var(--t-pequeno);
+  --text-pequeno--line-height: var(--lh-pequeno);
+  --text-nota: var(--t-nota);
+  --text-nota--line-height: var(--lh-nota);
+  --tracking-*: initial;
+  --tracking-display: -0.03em;
+  --tracking-h1: -0.02em;
+  --tracking-h2: -0.01em;
+
+  /* ─── Espaciado: rejilla de 8 px. p-e3 = var(--e3) = 16 px; la escala numérica sale de --e1 (p-2 = 8 px) ─── */
+  --spacing: var(--e1);
+  --spacing-e1: var(--e1);
+  --spacing-e2: var(--e2);
+  --spacing-e3: var(--e3);
+  --spacing-e4: var(--e4);
+  --spacing-e5: var(--e5);
+  --spacing-e6: var(--e6);
+  --spacing-e7: var(--e7);
+  --spacing-control: var(--alto-control); /* h-control / min-h-control = 48 px */
+
+  /* ─── Forma y elevación ─── */
+  --radius-*: initial;
+  --radius-control: var(--radio-control);
+  --radius-tarjeta: var(--radio-tarjeta);
+  --shadow-*: initial;
+  --shadow-1: var(--sombra-1);
+  --shadow-2: var(--sombra-2);
+  --shadow-anillo: var(--anillo);
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
+  /* ─── Movimiento (bucle perceptual §5.4 y Motion Spec) ─── */
+  --ease-*: initial;
+  --ease-entrada: var(--curva-entrada);
+  --ease-salida: var(--curva-salida);
+  --ease-estandar: var(--curva-estandar);
+  --animate-*: initial;
+  --animate-girar: girar 700ms linear infinite;
+  --animate-sacudida: sacudida 320ms ease-in-out;
+  --animate-aparecer: aparecer var(--t-medio) ease-out;
+
+  /* ─── Puntos de quiebre (las pantallas se diseñan de escritorio a móvil: se usan con max-*) ─── */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1200px;
+  --breakpoint-xl: 1600px;
+}

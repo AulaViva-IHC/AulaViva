@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   output: 'server',
@@ -9,4 +10,6 @@ export default defineConfig({
   // usamos el comportamiento clásico para que los textos se vean como se escriben.
   compressHTML: true,
   server: { port: 4321 },
+  // Tailwind CSS v4 con su plugin oficial de Vite; la entrada es src/styles/global.css (importada en Publico.astro).
+  vite: { plugins: [tailwindcss()] },
 });
