@@ -35,7 +35,7 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
       <Topbar titulo={titulo} />
       <Tarjeta>
         <EstadoVacio titulo={t('proximamente.titulo')} texto={texto} icono={icono}>
-          {detalle && <p class="detalle">{detalle}</p>}
+          {detalle && <p class="detalle mb-e3 font-semibold">{detalle}</p>}
           <Boton variante="principal" href={volver} textoCargando={t('comun.volviendo')}>
             <Icono nombre="flecha-izq" tamano={18} />
             {textoVolver}
@@ -45,11 +45,11 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
     </App>
   ) : (
     <Publico titulo={titulo}>
-      <main class="publico">
+      <main class="publico flex flex-col gap-e4 max-w-220 my-0 mx-auto py-e6 px-e3">
         <h1 class="h1">{titulo}</h1>
         <Tarjeta>
           <EstadoVacio titulo={t('proximamente.titulo')} texto={texto} icono={icono}>
-            {detalle && <p class="detalle">{detalle}</p>}
+            {detalle && <p class="detalle mb-e3 font-semibold">{detalle}</p>}
             <Boton variante="principal" href={volver} textoCargando={t('comun.abriendo')}>
               {textoVolver}
             </Boton>
@@ -59,18 +59,3 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
     </Publico>
   )
 }
-
-<style>
-  .publico {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    max-width: 880px;
-    margin: 0 auto;
-    padding: var(--e6) var(--e3);
-  }
-  .detalle {
-    margin-bottom: var(--e3);
-    font-weight: 600;
-  }
-</style>

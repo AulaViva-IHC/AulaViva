@@ -20,7 +20,6 @@ import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { textosAdmin } from './_textos';
-import './_admin.css';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
@@ -47,36 +46,36 @@ const CIFRAS = [
     </span>
   </Topbar>
 
-  <div class="adm" data-panel aria-busy="true">
-    <section class="adm" data-region="contenido" aria-labelledby="cifras-titulo">
+  <div class="adm [&_.migas]:flex [&_.migas]:flex-wrap [&_.migas]:items-center [&_.migas]:gap-e2 [&_.migas]:m-0 [&_.migas]:p-0 [&_.migas]:list-none [&_.migas]:text-ink2 [&.adm_.migas_a]:text-ink2 [&_.migas_a]:font-medium [&.adm_.migas_[aria-current]]:text-ink [&_.migas_[aria-current]]:font-bold [&.adm]:flex flex-col [&.adm]:gap-e4 [&_[hidden]]:hidden! [&_[data-accion-crear][hidden]]:hidden! [&.adm_.faltan]:m-0 [&.adm_.faltan]:text-ink2 [&_.faltan]:text-pequeno [&.adm_.faltan:empty]:hidden [&.adm.adm_.faltan[data-listo]]:text-grn [&.adm_.faltan[data-listo]]:font-semibold [&.adm_.casilla]:flex [&.adm_.casilla]:items-start [&.adm_.casilla]:gap-3 [&_.casilla]:py-3 [&_.casilla]:px-e3 [&_.casilla]:rounded-control [&_.casilla]:bg-paper [&_.casilla]:cursor-pointer [&_.casilla_input]:flex-none [&_.casilla_input]:w-5.5 [&_.casilla_input]:h-5.5 [&_.casilla_input]:mt-[1px] [&_.casilla_input]:mr-0 [&_.casilla_input]:mb-0 [&_.casilla_input]:ml-0 [&_.casilla_input]:accent-indigo3 [:root[data-tema=contraste]_&_.casilla]:[border:2px_solid_var(--ac-borde)]" data-panel aria-busy="true">
+    <section class="adm [&_.migas]:flex [&_.migas]:flex-wrap [&_.migas]:items-center [&_.migas]:gap-e2 [&_.migas]:m-0 [&_.migas]:p-0 [&_.migas]:list-none [&_.migas]:text-ink2 [&.adm_.migas_a]:text-ink2 [&_.migas_a]:font-medium [&.adm_.migas_[aria-current]]:text-ink [&_.migas_[aria-current]]:font-bold [&.adm]:flex flex-col [&.adm]:gap-e4 [&_[hidden]]:hidden! [&_[data-accion-crear][hidden]]:hidden! [&.adm_.faltan]:m-0 [&.adm_.faltan]:text-ink2 [&_.faltan]:text-pequeno [&.adm_.faltan:empty]:hidden [&.adm.adm_.faltan[data-listo]]:text-grn [&.adm_.faltan[data-listo]]:font-semibold [&.adm_.casilla]:flex [&.adm_.casilla]:items-start [&.adm_.casilla]:gap-3 [&_.casilla]:py-3 [&_.casilla]:px-e3 [&_.casilla]:rounded-control [&_.casilla]:bg-paper [&_.casilla]:cursor-pointer [&_.casilla_input]:flex-none [&_.casilla_input]:w-5.5 [&_.casilla_input]:h-5.5 [&_.casilla_input]:mt-[1px] [&_.casilla_input]:mr-0 [&_.casilla_input]:mb-0 [&_.casilla_input]:ml-0 [&_.casilla_input]:accent-indigo3 [:root[data-tema=contraste]_&_.casilla]:[border:2px_solid_var(--ac-borde)]" data-region="contenido" aria-labelledby="cifras-titulo">
       <h2 class="solo-lector" id="cifras-titulo">{ta('panel.cifrasTitulo')}</h2>
-      <ul class="cifras">
+      <ul class="cifras grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-e3 m-0 p-0 list-none">
         {
           CIFRAS.map((c) => (
             <li>
-              <a class="cifra" href={c.href} data-cifra-enlace={c.clave}>
-                <span class="cifra__icono" aria-hidden="true">
+              <a class="cifra grid grid-cols-[auto_1fr] [grid-template-areas:'icono_valor'_'icono_etiqueta'_'icono_detalle'] gap-x-e3 items-center h-full p-e4 rounded-tarjeta bg-white text-ink [transition:transform_var(--t-rapido)_ease-out] hover:no-underline hover:[transform:scale(1.02)] active:[transform:scale(0.97)] active:[transition-duration:40ms] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)] motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]" href={c.href} data-cifra-enlace={c.clave}>
+                <span class="cifra__icono [grid-area:icono] grid place-items-center w-12 h-12 rounded-[50%] bg-indigo-t text-indigo3" aria-hidden="true">
                   <Icono nombre={c.icono} tamano={24} />
                 </span>
-                <span class="cifra__valor skeleton" data-valor={c.clave}>&nbsp;</span>
-                <span class="cifra__etiqueta">{c.etiqueta}</span>
-                <span class="cifra__detalle" data-detalle={c.clave} />
+                <span class="cifra__valor [grid-area:valor] min-w-[3ch] justify-self-start text-h1 leading-[var(--lh-h1)] font-extrabold tabular-nums skeleton" data-valor={c.clave}>&nbsp;</span>
+                <span class="cifra__etiqueta [grid-area:etiqueta] font-bold">{c.etiqueta}</span>
+                <span class="cifra__detalle [grid-area:detalle] text-ink2 text-(length:--t-pequeno)" data-detalle={c.clave} />
               </a>
             </li>
           ))
         }
       </ul>
 
-      <Tarjeta class="ultimos" aria-labelledby="ultimos-titulo">
-        <div class="ultimos__cabecera">
-          <h2 class="ultimos__titulo" id="ultimos-titulo" tabindex="-1">{ta('panel.ultimosTitulo')}</h2>
-          <a class="enlace ultimos__todos" href="/admin/certificados">{ta('panel.verTodos')}</a>
+      <Tarjeta class="ultimos [&.ultimos]:flex [&.ultimos]:flex-col [&.ultimos]:gap-e3" aria-labelledby="ultimos-titulo">
+        <div class="ultimos__cabecera flex flex-wrap items-center justify-between gap-e2">
+          <h2 class="ultimos__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="ultimos-titulo" tabindex="-1">{ta('panel.ultimosTitulo')}</h2>
+          <a class="enlace ultimos__todos inline-flex items-center min-h-11 font-semibold" href="/admin/certificados">{ta('panel.verTodos')}</a>
         </div>
-        <ul class="ultimos__lista" data-ultimos>
-          {[0, 1, 2].map(() => <li class="skeleton ultimos__sk" aria-hidden="true" />)}
+        <ul class="ultimos__lista flex flex-col gap-3 m-0 p-0 list-none" data-ultimos>
+          {[0, 1, 2].map(() => <li class="skeleton ultimos__sk block h-16 rounded-tarjeta" aria-hidden="true" />)}
         </ul>
         <p class="secundario" data-ultimos-vacio hidden>{ta('panel.ultimosVacio')}</p>
-        <div class="ultimos__parcial" data-ultimos-error hidden>
+        <div class="ultimos__parcial p-e3 rounded-tarjeta bg-paper [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" data-ultimos-error hidden>
           <EstadoParcial texto={ta('panel.ultimosParcial')} multimodal />
         </div>
       </Tarjeta>
@@ -98,13 +97,13 @@ const CIFRAS = [
   <p class="solo-lector" aria-live="polite" data-anuncio></p>
 
   <template data-plantilla="ultimo">
-    <li class="ultimo">
-      <span class="ultimo__textos">
-        <span class="ultimo__nombre" data-estudiante></span>
-        <span class="ultimo__curso" data-curso></span>
+    <li class="ultimo [.ultimos\_\_lista_&]:flex [.ultimos\_\_lista_&]:flex-wrap [.ultimos\_\_lista_&]:items-center [.ultimos\_\_lista_&]:gap-y-e2 [.ultimos\_\_lista_&]:gap-x-e4 [.ultimos\_\_lista_&]:p-e3 [.ultimos\_\_lista_&]:rounded-tarjeta [.ultimos\_\_lista_&]:bg-paper [:root[data-tema=contraste]_.ultimos\_\_lista_&]:[border:2px_solid_var(--ac-borde)]">
+      <span class="ultimo__textos [.ultimos\_\_lista_&]:flex [.ultimos\_\_lista_&]:flex-[1_1_240px] [.ultimos\_\_lista_&]:flex-col [.ultimos\_\_lista_&]:min-w-0">
+        <span class="ultimo__nombre [.ultimos\_\_lista_&]:font-bold" data-estudiante></span>
+        <span class="ultimo__curso [.ultimos\_\_lista_&]:text-ink2 [.ultimos\_\_lista_&]:text-(length:--t-pequeno)" data-curso></span>
       </span>
-      <span class="codigo ultimo__codigo" data-codigo></span>
-      <span class="ultimo__fecha" data-fecha></span>
+      <span class="codigo ultimo__codigo tabular-nums font-extrabold tracking-[0.08em]" data-codigo></span>
+      <span class="ultimo__fecha [.ultimos\_\_lista_&]:text-ink2 [.ultimos\_\_lista_&]:text-(length:--t-pequeno)" data-fecha></span>
       <span data-estado></span>
     </li>
   </template>
@@ -117,142 +116,3 @@ const CIFRAS = [
 <script>
   import '../../scripts/admin-panel';
 </script>
-
-<style>
-  .cifras {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-    gap: var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .cifra {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-areas:
-      'icono valor'
-      'icono etiqueta'
-      'icono detalle';
-    column-gap: var(--e3);
-    align-items: center;
-    height: 100%;
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-    color: var(--ink);
-    transition: transform var(--t-rapido) ease-out;
-  }
-  .cifra:hover {
-    text-decoration: none;
-    transform: scale(1.02);
-  }
-  .cifra:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .cifra__icono {
-    grid-area: icono;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .cifra__valor {
-    grid-area: valor;
-    min-width: 3ch;
-    justify-self: start;
-    font-size: var(--t-h1);
-    line-height: var(--lh-h1);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-  .cifra__etiqueta {
-    grid-area: etiqueta;
-    font-weight: 700;
-  }
-  .cifra__detalle {
-    grid-area: detalle;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
-  .ultimos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-  .ultimos__cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2);
-  }
-  .ultimos__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    outline: none;
-  }
-  .ultimos__todos {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
-  }
-  .ultimos__lista {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ultimos__sk {
-    display: block;
-    height: 64px;
-    border-radius: var(--radio-tarjeta);
-  }
-  .ultimos__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .ultimos__lista :global(.ultimo) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e2) var(--e4);
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .ultimos__lista :global(.ultimo__textos) {
-    display: flex;
-    flex: 1 1 240px;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .ultimos__lista :global(.ultimo__nombre) {
-    font-weight: 700;
-  }
-  .ultimos__lista :global(.ultimo__curso),
-  .ultimos__lista :global(.ultimo__fecha) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
-  :global(:root[data-tema='contraste']) .cifra,
-  :global(:root[data-tema='contraste']) .ultimos__lista :global(.ultimo),
-  :global(:root[data-tema='contraste']) .ultimos__parcial {
-    border: 2px solid var(--ac-borde);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cifra:hover,
-    .cifra:active {
-      transform: none;
-    }
-  }
-</style>

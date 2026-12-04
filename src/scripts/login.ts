@@ -1,6 +1,6 @@
 // Login en el navegador: correo recordado, validación al salir del campo,
 // mostrar contraseña, Bloq Mayús, envío con bucle perceptual y bloqueo con
-// cuenta regresiva. "Esta semana" vive en src/scripts/esta-semana.ts.
+// cuenta regresiva. "AulaViva hoy" (cifras del panel) vive en src/scripts/cifras-acceso.ts.
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { mostrarError, limpiarError, tieneError } from './campo';

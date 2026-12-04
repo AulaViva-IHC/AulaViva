@@ -12,36 +12,9 @@ interface Props {
 const { titulo, texto, icono = 'libro', class: clase } = Astro.props;
 ---
 
-<div class:list={['vacio', clase]}>
-  <span class="vacio__icono"><Icono nombre={icono} tamano={28} /></span>
+<div class:list={['vacio flex flex-col items-center gap-e2 py-e5 px-e3 text-center', clase]}>
+  <span class="vacio__icono grid place-items-center w-16 h-16 mb-e2 rounded-[50%] bg-indigo-t text-indigo3"><Icono nombre={icono} tamano={28} /></span>
   <h2 class="h2">{titulo}</h2>
-  <p class="secundario vacio__texto">{texto}</p>
-  <div class="vacio__accion"><slot /></div>
+  <p class="secundario vacio__texto max-w-[46ch]">{texto}</p>
+  <div class="vacio__accion mt-e3"><slot /></div>
 </div>
-
-<style>
-  .vacio {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e2);
-    padding: var(--e5) var(--e3);
-    text-align: center;
-  }
-  .vacio__icono {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    margin-bottom: var(--e2);
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .vacio__texto {
-    max-width: 46ch;
-  }
-  .vacio__accion {
-    margin-top: var(--e3);
-  }
-</style>

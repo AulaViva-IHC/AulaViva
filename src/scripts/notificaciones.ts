@@ -1,13 +1,17 @@
 // Notificaciones con los 5 estados reales (ver el comentario de src/pages/notificaciones.astro).
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
-import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, semaforo, simulacion } from './util';
+import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { tx } from './textos';
 
-interface Tarea {
+interface Pendiente {
+  tipo: 'evaluacion' | 'clase';
+  etiqueta: string;
   titulo: string;
+  tituloLang: string;
   curso: string;
-  venceEnDias: number;
+  cursoLang: string;
+  href: string;
 }
 interface Aviso {
   id: string;
@@ -35,7 +39,7 @@ const leerCaja = $<HTMLElement>('[data-leer-caja]', raiz);
 const leer = $<HTMLButtonElement>('[data-leer]', raiz);
 const leerError = $<HTMLElement>('[data-leer-error]', raiz);
 
-let tareas: Tarea[] | null = null;
+let tareas: Pendiente[] | null = null;
 let avisos: Aviso[] | null = null;
 
 function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
@@ -52,15 +56,23 @@ function revisarVacio(): void {
   }
 }
 
-function pintarTareas(lista: Tarea[]): void {
+/** Contenido de la base con su lang (las clases están en español; el curso puede venir traducido). */
+function conLang(el: HTMLElement, lang: string): HTMLElement {
+  if (lang !== document.documentElement.lang) el.lang = lang;
+  return el;
+}
+
+function pintarTareas(lista: Pendiente[]): void {
   listaTareas.replaceChildren(
     ...lista.map((t) => {
       const f = plantilla('tarea');
-      $<HTMLElement>('[data-titulo]', f).textContent = t.titulo;
-      $<HTMLElement>('[data-curso]', f).textContent = t.curso;
-      const { tono, texto } = semaforo(t.venceEnDias); // siempre con texto (§5.7)
-      const badge = plantilla(`t-${tono}`);
-      $<HTMLElement>('[data-badge-texto]', badge).textContent = texto;
+      const titulo = $<HTMLAnchorElement>('[data-titulo]', f);
+      titulo.textContent = t.titulo;
+      titulo.href = t.href;
+      conLang(titulo, t.tituloLang);
+      conLang($<HTMLElement>('[data-curso]', f), t.cursoLang).textContent = t.curso;
+      const badge = plantilla(`t-${t.tipo}`); // siempre con icono y texto (§5.7)
+      $<HTMLElement>('[data-badge-texto]', badge).textContent = t.etiqueta;
       $<HTMLElement>('[data-badge]', f).append(badge);
       return f;
     }),
@@ -132,15 +144,15 @@ async function cargarTareas(reintento = false): Promise<boolean> {
   if (simular === 'cargando') return false;
   const inicio = performance.now();
   try {
-    const { respuesta, datos } = await pedirJSON<{ tareas: Tarea[] }>(`/api/esta-semana${sufijo}`);
+    const { respuesta, datos } = await pedirJSON<{ pendientes: Pendiente[] }>(`/api/esta-semana${sufijo}`);
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
-      retroalimentar(reconectar, 'exito', tx('notificaciones.entregasCargadas'));
+      retroalimentar(reconectar, 'exito', tx('notificaciones.pendienteCargado'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reconectar, 'normal');
     }
-    tareas = datos.tareas;
+    tareas = datos.pendientes;
     tareasError.hidden = true;
     pintarTareas(tareas);
     revisarVacio();
@@ -149,7 +161,7 @@ async function cargarTareas(reintento = false): Promise<boolean> {
     await completarCarga(inicio);
     listaTareas.hidden = true;
     tareasError.hidden = false;
-    if (reintento) retroalimentar(reconectar, 'error', tx('notificaciones.entregasSiguen'));
+    if (reintento) retroalimentar(reconectar, 'error', tx('notificaciones.pendienteSigue'));
     return false;
   }
 }

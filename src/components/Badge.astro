@@ -1,6 +1,6 @@
 ---
-// Etiqueta. El semáforo siempre lleva icono + texto, nunca solo color:
-//   rojo "Vence hoy" · naranja "En 2 días" · verde "En 4 días"
+// Etiqueta. Los tonos de estado siempre llevan icono + texto, nunca solo color:
+//   rojo "Anulado" · naranja "Evaluación pendiente" · verde "Aprobado" / "Válido"
 // "sugerido" marca valores por defecto inteligentes; "neutro" informa sin urgencia.
 // "destacado" (amarillo) y "nuevo" (menta) son las etiquetas de los cursos del catálogo.
 import Icono, { type NombreIcono } from './Icono.astro';
@@ -23,30 +23,7 @@ const iconos: Partial<Record<TonoBadge, NombreIcono>> = {
 const icono = iconoPropio ?? iconos[tono];
 ---
 
-<span class:list={['badge', `badge--${tono}`, clase]} {...resto}>
+<span class:list={['badge inline-flex items-center gap-1.5 min-h-8 py-e1 px-3 rounded-full text-pequeno font-bold whitespace-nowrap [&.badge--rojo]:bg-red-t [&.badge--rojo]:text-red [&.badge--naranja]:bg-org-t [&.badge--naranja]:text-org [&.badge--verde]:bg-grn-t [&.badge--verde]:text-grn [&.badge--sugerido]:bg-mint [&.badge--sugerido]:text-grn [&.badge--sugerido]:min-h-6 [&.badge--sugerido]:py-0.5 [&.badge--sugerido]:px-2.5 [&.badge--sugerido]:text-nota [&.badge--lila]:bg-lila [&.badge--lila]:text-ink [&.badge--neutro]:bg-paper [&.badge--neutro]:text-ink2 [&.badge--destacado]:bg-yellow [&.badge--destacado]:text-tinta [&.badge--nuevo]:bg-mint [&.badge--nuevo]:text-grn', `badge--${tono}`, clase]} {...resto}>
   {icono && <Icono nombre={icono} tamano={16} />}
   <span data-badge-texto><slot /></span>
 </span>
-
-<style>
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: var(--e1) 12px;
-    border-radius: 999px;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .badge--rojo { background: var(--red-t); color: var(--red); }
-  .badge--naranja { background: var(--org-t); color: var(--org); }
-  .badge--verde { background: var(--grn-t); color: var(--grn); }
-  .badge--sugerido { background: var(--mint); color: var(--grn); min-height: 24px; padding: 2px 10px; font-size: var(--t-nota); line-height: var(--lh-nota); }
-  .badge--lila { background: var(--lila); color: var(--ink); }
-  .badge--neutro { background: var(--paper); color: var(--ink2); }
-  .badge--destacado { background: var(--yellow); color: var(--tinta); }
-  .badge--nuevo { background: var(--mint); color: var(--grn); }
-</style>

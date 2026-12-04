@@ -1,4 +1,7 @@
-/* AulaViva · Estilos base */
+/* AulaViva · Capa base de Tailwind (global.css la importa con layer(base); no se usa el preflight de Tailwind).
+   Reinicio mínimo, estilos de los elementos y las pocas clases del sistema de diseño que se repiten en todas
+   las pantallas (títulos, avisos, skeleton, barra de progreso). Todo con @apply de los tokens: cualquier
+   utilidad del marcado las corrige, porque la capa utilities va después. */
 *,
 *::before,
 *::after {
@@ -10,35 +13,24 @@ html {
 }
 
 body {
-  margin: 0;
-  font-family: var(--fuente);
-  font-size: var(--t-cuerpo);
-  line-height: var(--lh-cuerpo);
-  color: var(--ink);
-  background: var(--paper);
-  -webkit-font-smoothing: antialiased;
+  @apply m-0 font-sans text-cuerpo text-ink bg-paper antialiased;
 }
 
 h1, h2, h3, p {
-  margin: 0;
+  @apply m-0;
 }
 
-.display { font-size: var(--t-display); line-height: var(--lh-display); font-weight: 800; letter-spacing: -0.03em; }
-.h1 { font-size: var(--t-h1); line-height: var(--lh-h1); font-weight: 800; letter-spacing: -0.02em; }
-.h2 { font-size: var(--t-h2); line-height: var(--lh-h2); font-weight: 700; letter-spacing: -0.01em; }
-.pequeno { font-size: var(--t-pequeno); line-height: var(--lh-pequeno); }
-.nota { font-size: var(--t-nota); line-height: var(--lh-nota); }
-.secundario { color: var(--ink2); }
-.terciario { color: var(--ink3); }
+/* Escala tipográfica (CLAUDE.md §4) */
+.display { @apply text-display font-extrabold tracking-display; }
+.h1 { @apply text-h1 font-extrabold tracking-h1; }
+.h2 { @apply text-h2 font-bold tracking-h2; }
+.pequeno { @apply text-pequeno; }
+.nota { @apply text-nota; }
+.secundario { @apply text-ink2; }
+.terciario { @apply text-ink3; }
 
 a {
-  color: var(--indigo3);
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 2px;
-}
-a:hover {
-  text-decoration: underline;
+  @apply text-indigo3 font-semibold no-underline rounded-[2px] hover:underline;
 }
 
 button {
@@ -47,8 +39,7 @@ button {
 
 /* Foco visible solo con teclado: anillo índigo de 4 px */
 :focus-visible {
-  outline: 4px solid var(--foco);
-  outline-offset: 2px;
+  @apply outline-4 outline-solid outline-foco outline-offset-2;
 }
 /* Sobre fondos oscuros el anillo es amarillo para mantener el contraste */
 .oscuro {
@@ -57,66 +48,44 @@ button {
 
 /* Botón con aspecto de enlace (acciones terciarias) */
 .enlace {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--indigo3);
-  font-weight: 600;
-  cursor: pointer;
-  border-radius: 2px;
-}
-.enlace:hover {
-  text-decoration: underline;
+  @apply p-0 border-0 bg-transparent bg-none text-indigo3 font-semibold cursor-pointer rounded-[2px] hover:underline;
 }
 
 .solo-lector {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+  @apply sr-only;
 }
 
 /* Aviso en región común (fondo, sin borde) */
 .aviso {
-  display: flex;
-  gap: var(--e2);
-  align-items: flex-start;
-  padding: var(--e3);
-  border-radius: var(--radio-tarjeta);
-  font-size: var(--t-pequeno);
-  line-height: var(--lh-pequeno);
+  @apply flex gap-e2 items-start p-e3 rounded-tarjeta text-pequeno [&>svg]:flex-none [&>svg]:mt-px [&[hidden]]:hidden;
 }
-.aviso > svg { flex: none; margin-top: 1px; }
-.aviso--info { background: var(--mint); color: var(--ink); }
-.aviso--error { background: var(--red-t); color: var(--red); }
-.aviso--advertencia { background: var(--org-t); color: var(--org); }
-.aviso[hidden] { display: none; }
+.aviso--info { @apply bg-mint text-ink; }
+.aviso--error { @apply bg-red-t text-red; }
+.aviso--advertencia { @apply bg-org-t text-org; }
 
-/* Skeleton */
+/* Skeleton: brillo que recorre el bloque (quieto con movimiento reducido) */
 .skeleton {
-  display: block;
-  border-radius: var(--radio-control);
-  background: var(--paper);
+  @apply block rounded-control bg-paper bg-[linear-gradient(90deg,var(--paper)_30%,var(--sk-brillo)_50%,var(--paper)_70%)] bg-size-[300%_100%] animate-brillo motion-reduce:animate-none!;
 }
+.oscuro .skeleton {
+  @apply bg-[linear-gradient(90deg,rgb(255_255_255_/_0.08)_30%,rgb(255_255_255_/_0.16)_50%,rgb(255_255_255_/_0.08)_70%)];
+}
+
+/* Indicador giratorio (botones en “cargando”); con movimiento reducido queda quieto y atenuado */
+.girador {
+  @apply size-[18px] rounded-full border-[2.5px] border-solid border-current border-r-transparent animate-girar motion-reduce:animate-none! motion-reduce:border-r-current motion-reduce:opacity-60;
+}
+
+/* Animaciones que pone el JavaScript (campo con error, avisos, cambio de paso) */
+.anima-sacudida { @apply animate-sacudida; }
+.anima-aparecer { @apply animate-aparecer; }
+.anima-entra-der { @apply animate-entra-der; }
+.anima-entra-izq { @apply animate-entra-izq; }
 
 /* Barra de progreso (Mis cursos, detalle del curso). El ancho del avance lo pone la página. */
 .progreso {
-  display: block;
-  height: 10px;
-  border-radius: 5px;
-  background: var(--paper);
-  overflow: hidden;
+  @apply block h-2.5 rounded-[5px] bg-paper overflow-hidden;
 }
 .progreso__avance {
-  display: block;
-  width: 0;
-  height: 100%;
-  border-radius: 5px;
-  background: var(--indigo3);
-  transition: width 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @apply block w-0 h-full rounded-[5px] bg-indigo3 [transition:width_600ms_cubic-bezier(0.2,0.8,0.2,1)];
 }

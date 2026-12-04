@@ -23,16 +23,16 @@ const textos = [
 ] as const;
 ---
 
-<div class="conexion" lang={idioma} data-i18n-lang data-conexion data-estado="sin-red" hidden>
-  <div class="conexion__caja">
-    <span class="conexion__icono conexion__icono--sin-red"><Icono nombre="sin-conexion" tamano={20} /></span>
-    <span class="conexion__icono conexion__icono--recuperada"><Icono nombre="check" tamano={20} /></span>
-    <div class="conexion__texto">
-      <p class="conexion__titulo" data-conexion-titulo>{t('conexion.sinRedTitulo')}</p>
+<div class="conexion sticky top-0 z-70 py-e1 px-e3 bg-org-t text-org [animation:conexion-entra_var(--t-medio)_var(--curva-entrada)] [&[data-estado=recuperada]]:bg-grn-t [&[data-estado=recuperada]]:text-grn [&[hidden]]:hidden [&.conexion--sale]:[animation:conexion-sale_var(--t-medio)_var(--curva-salida)_forwards] motion-reduce:[&.conexion.conexion]:[animation:none] motion-reduce:[&.conexion--sale]:[animation:none]" lang={idioma} data-i18n-lang data-conexion data-estado="sin-red" hidden>
+  <div class="conexion__caja flex flex-wrap items-center gap-y-e1 gap-x-e2 max-w-300 my-0 mx-auto text-pequeno">
+    <span class="conexion__icono conexion__icono--sin-red hidden flex-none [.conexion[data-estado=sin-red]_&]:inline-flex"><Icono nombre="sin-conexion" tamano={20} /></span>
+    <span class="conexion__icono conexion__icono--recuperada hidden flex-none [.conexion[data-estado=recuperada]_&]:inline-flex"><Icono nombre="check" tamano={20} /></span>
+    <div class="conexion__texto flex-1 min-w-[min(100%,240px)] text-ink">
+      <p class="conexion__titulo font-bold [.conexion[data-estado=sin-red]_&]:text-org [.conexion[data-estado=recuperada]_&.conexion\_\_titulo]:text-grn" data-conexion-titulo>{t('conexion.sinRedTitulo')}</p>
       <p data-conexion-detalle>{t('conexion.sinRedTexto')}</p>
-      <p class="conexion__pendiente" data-conexion-pendiente hidden></p>
+      <p class="conexion__pendiente font-semibold" data-conexion-pendiente hidden></p>
     </div>
-    <button type="button" class="conexion__boton" data-conexion-reintentar hidden>
+    <button type="button" class="conexion__boton inline-flex items-center gap-e1 min-h-11 min-w-fit py-0 px-e3 border-0 rounded-control bg-yellow text-tinta [font-family:inherit] [font-size:inherit] [line-height:inherit] [font-style:inherit] font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] [&[hidden]]:hidden hover:[transform:scale(1.02)] active:[transform:scale(0.97)] active:bg-yellow-d motion-reduce:[transform:none] motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]" data-conexion-reintentar hidden>
       <Icono nombre="reintentar" tamano={18} />
       <span data-conexion-reintentar-texto>{t('conexion.reintentarPendiente')}</span>
     </button>
@@ -45,111 +45,3 @@ const textos = [
 <script>
   import '../scripts/conexion';
 </script>
-
-<style>
-  .conexion {
-    position: sticky;
-    top: 0;
-    z-index: 70;
-    padding: var(--e1) var(--e3);
-    background: var(--org-t);
-    color: var(--org);
-    animation: conexion-entra var(--t-medio) var(--curva-entrada);
-  }
-  .conexion[data-estado='recuperada'] {
-    background: var(--grn-t);
-    color: var(--grn);
-  }
-  .conexion[hidden] {
-    display: none;
-  }
-  .conexion--sale {
-    animation: conexion-sale var(--t-medio) var(--curva-salida) forwards;
-  }
-  .conexion__caja {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e1) var(--e2);
-    max-width: 1200px;
-    margin: 0 auto;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-  }
-  .conexion__icono {
-    display: none;
-    flex: none;
-  }
-  .conexion[data-estado='sin-red'] .conexion__icono--sin-red,
-  .conexion[data-estado='recuperada'] .conexion__icono--recuperada {
-    display: inline-flex;
-  }
-  .conexion__texto {
-    flex: 1;
-    min-width: min(100%, 240px);
-    color: var(--ink);
-  }
-  .conexion__titulo {
-    font-weight: 700;
-  }
-  .conexion[data-estado='sin-red'] .conexion__titulo {
-    color: var(--org);
-  }
-  .conexion[data-estado='recuperada'] .conexion__titulo {
-    color: var(--grn);
-  }
-  .conexion__pendiente {
-    font-weight: 600;
-  }
-  .conexion__boton {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e1);
-    min-height: 44px;
-    min-width: fit-content;
-    padding: 0 var(--e3);
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--yellow);
-    color: var(--tinta);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .conexion__boton[hidden] {
-    display: none;
-  }
-  .conexion__boton:hover {
-    transform: scale(1.02);
-  }
-  .conexion__boton:active {
-    transform: scale(0.97);
-    background: var(--yellow-d);
-  }
-  @keyframes conexion-entra {
-    from { opacity: 0; transform: translateY(-100%); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes conexion-sale {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-100%); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .conexion,
-    .conexion--sale {
-      animation: none;
-    }
-    .conexion__boton,
-    .conexion__boton:hover,
-    .conexion__boton:active {
-      transform: none;
-    }
-  }
-  /* Que el aviso sticky no tape el elemento con foco (WCAG 2.4.11). */
-  :global(html:has(.conexion:not([hidden]))) {
-    scroll-padding-top: 96px;
-  }
-</style>

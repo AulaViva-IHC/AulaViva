@@ -23,162 +23,28 @@ const describe = [ayuda && idAyuda, idError].filter(Boolean).join(' ');
 const atributos = resto as Record<string, unknown>;
 ---
 
-<div class:list={['campo', `campo--${como}`, sobreGris && 'campo--sobre-gris', clase]} data-campo>
-  <div class="campo__cabecera">
-    <label for={id}>{etiqueta}</label>
+<div class:list={['campo flex flex-col gap-e2 min-w-0', `campo--${como}`, sobreGris && 'campo--sobre-gris', clase]} data-campo>
+  <div class="campo__cabecera flex items-center justify-between flex-wrap gap-y-e1 gap-x-e3 min-h-[var(--lh-cuerpo)]">
+    <label for={id} class="font-semibold">{etiqueta}</label>
     <slot name="extra" />
   </div>
-  <div class="campo__control">
+  <div class="campo__control relative flex items-center gap-3 min-h-control pt-0 pr-e1 pb-0 pl-e3 bg-paper border-2 border-borde-control rounded-control [transition:border-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out] [.campo--sobre-gris_&]:bg-white [&:has(:is(input,_textarea,_select):focus)]:border-indigo3 [&:has(:is(input,_textarea,_select):focus)]:shadow-anillo [.campo--textarea_&]:items-stretch [.campo--textarea_&]:pr-e3 [.campo--select_&.campo\_\_control]:pr-0 [.campo.is-error_&]:border-red [.campo.is-error_&:has(:is(input,_textarea,_select):focus)]:[box-shadow:0_0_0_4px_var(--red-t)] [.campo:has(:is(input,_textarea,_select):disabled)_&]:text-ink3 [.campo:has(:is(input,_textarea,_select):disabled)_&]:cursor-not-allowed">
     <slot name="antes" />
-    {como === 'input' && <input id={id} type={type} aria-describedby={describe} {...atributos} />}
-    {como === 'textarea' && <textarea id={id} rows={rows} aria-describedby={describe} {...atributos} />}
+    {como === 'input' && <input id={id} type={type} class="flex-1 min-w-0 border-0 bg-transparent [font:inherit] text-ink outline-none placeholder:text-ink3 placeholder:opacity-100 disabled:text-ink3 disabled:cursor-not-allowed h-11 p-0 [&:-webkit-autofill]:[-webkit-box-shadow:inset_0_0_0_100px_var(--paper)] [&:-webkit-autofill]:[-webkit-text-fill-color:var(--ink)]" aria-describedby={describe} {...atributos} />}
+    {como === 'textarea' && <textarea id={id} rows={rows} class="flex-1 min-w-0 border-0 bg-transparent [font:inherit] text-ink outline-none placeholder:text-ink3 placeholder:opacity-100 disabled:text-ink3 disabled:cursor-not-allowed h-auto min-h-24 py-2.5 px-0 resize-y" aria-describedby={describe} {...atributos} />}
     {
       como === 'select' && (
-        <select id={id} aria-describedby={describe} {...atributos}>
+        <select id={id} class="flex-1 min-w-0 border-0 bg-transparent [font:inherit] text-ink outline-none placeholder:text-ink3 placeholder:opacity-100 disabled:text-ink3 disabled:cursor-not-allowed h-11 py-0 pl-0 pr-9 cursor-pointer [appearance:none]" aria-describedby={describe} {...atributos}>
           <slot />
         </select>
       )
     }
-    {como === 'select' && <Icono nombre="chevron" class="campo__flecha" />}
+    {como === 'select' && <Icono nombre="chevron" class="campo__flecha [.campo\_\_control_&.campo\_\_flecha]:absolute [.campo\_\_control_&.campo\_\_flecha]:right-3.5 [.campo\_\_control_&.campo\_\_flecha]:pointer-events-none [.campo\_\_control_&.campo\_\_flecha]:text-ink2" />}
     <slot name="despues" />
   </div>
-  {ayuda && <p class="campo__ayuda" id={idAyuda} data-ayuda>{ayuda}</p>}
-  <p class="campo__error" id={idError} aria-live="polite">
-    <Icono nombre="alerta" tamano={16} class="campo__error-icono" />
+  {ayuda && <p class="campo__ayuda text-pequeno text-ink3 [&[hidden]]:hidden" id={idAyuda} data-ayuda>{ayuda}</p>}
+  <p class="campo__error flex gap-1.5 items-start text-pequeno font-medium text-red [.campo:not(.is-error)_&]:mt-[calc(var(--e2)_*_-1)]" id={idError} aria-live="polite">
+    <Icono nombre="alerta" tamano={16} class="campo__error-icono [.campo\_\_error_&.campo\_\_error-icono]:flex-none [.campo\_\_error_&.campo\_\_error-icono]:mt-0.5 [.campo\_\_error_&.campo\_\_error-icono]:hidden [.campo.is-error_&.campo\_\_error-icono]:block" />
     <span data-mensaje></span>
   </p>
 </div>
-
-<style>
-  .campo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2); /* proximidad: etiqueta a 8 px de su campo */
-    min-width: 0;
-  }
-  .campo__cabecera {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--e1) var(--e3);
-    min-height: var(--lh-cuerpo);
-  }
-  label {
-    font-weight: 600;
-  }
-  .campo__control {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: var(--alto-control);
-    padding: 0 var(--e1) 0 var(--e3);
-    background: var(--paper);
-    border: 2px solid var(--borde-control); /* transparente en claro (§5); 4:1 en oscuro */
-    border-radius: var(--radio-control);
-    transition:
-      border-color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out,
-      background-color var(--t-rapido) ease-out;
-  }
-  .campo--sobre-gris .campo__control {
-    background: var(--white);
-  }
-  .campo__control:has(:is(input, textarea, select):focus) {
-    border-color: var(--indigo3);
-    box-shadow: var(--anillo);
-  }
-  input,
-  textarea,
-  select {
-    flex: 1;
-    min-width: 0;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    color: var(--ink);
-    outline: none;
-  }
-  textarea {
-    height: auto;
-    min-height: 96px;
-    padding: 10px 0;
-    resize: vertical;
-  }
-  .campo--textarea .campo__control {
-    align-items: stretch;
-    padding-right: var(--e3);
-  }
-  select {
-    appearance: none;
-    padding-right: 36px;
-    cursor: pointer;
-  }
-  .campo--select .campo__control {
-    padding-right: 0;
-  }
-  .campo__control :global(.campo__flecha) {
-    position: absolute;
-    right: 14px;
-    pointer-events: none;
-    color: var(--ink2);
-  }
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--ink3);
-    opacity: 1;
-  }
-  input:-webkit-autofill {
-    -webkit-box-shadow: inset 0 0 0 100px var(--paper);
-    -webkit-text-fill-color: var(--ink);
-  }
-  .campo__ayuda {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
-  }
-  .campo__ayuda[hidden] {
-    display: none;
-  }
-  .campo__error {
-    display: flex;
-    gap: 6px;
-    align-items: flex-start;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 500;
-    color: var(--red);
-  }
-  .campo__error :global(.campo__error-icono) {
-    flex: none;
-    margin-top: 2px;
-    display: none;
-  }
-  .campo:not(.is-error) .campo__error {
-    /* vacío pero presente: aria-live necesita el nodo en el DOM */
-    margin-top: calc(var(--e2) * -1);
-  }
-
-  /* Error: borde rojo y mensaje que dice qué hacer */
-  .campo.is-error .campo__control {
-    border-color: var(--red);
-  }
-  .campo.is-error .campo__control:has(:is(input, textarea, select):focus) {
-    box-shadow: 0 0 0 4px var(--red-t);
-  }
-  .campo.is-error :global(.campo__error-icono) {
-    display: block;
-  }
-
-  .campo:has(:is(input, textarea, select):disabled) .campo__control {
-    color: var(--ink3);
-    cursor: not-allowed;
-  }
-  :is(input, textarea, select):disabled {
-    color: var(--ink3);
-    cursor: not-allowed;
-  }
-</style>

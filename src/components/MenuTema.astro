@@ -1,6 +1,6 @@
 ---
 // Menú "Tema: Claro ▾" → Claro / Oscuro / Alto contraste (menuitemradio). Mismo diseño y teclado que el
-// menú de idioma (src/styles/menu.css + src/scripts/menu-opciones.ts). Reemplaza al interruptor
+// menú de idioma (mismas utilidades de Tailwind + src/scripts/menu-opciones.ts). Reemplaza al interruptor
 // "Alto contraste" de la Act. 18: el alto contraste es ahora una opción de este menú, con todo lo que hacía.
 // Al elegir se aplica al instante (src/scripts/tema.ts), guarda la cookie tema=claro|oscuro|contraste
 // (1 año) y confirma con la firma de Éxito. Sin cookie decide el sistema (prefers-contrast / prefers-color-scheme).
@@ -20,14 +20,20 @@ const { idioma, estres, tema } = Astro.locals;
 const t = traductor(idioma, estres);
 const k = (clave: string) => clave;
 // Sin cookie el servidor no sabe qué eligió el sistema: marca "Claro" y tema.ts lo corrige al cargar
-// (el valor del botón lo pone menu.css desde <html data-tema>, sin parpadeo).
+// (el valor del botón sale de <html data-tema> con las clases de VISIBLE, sin parpadeo).
 const elegido = tema ?? 'claro';
+// Valor visible del botón según <html data-tema> (CSS, sin esperar al script: sin parpadeo).
+const VISIBLE: Record<string, string> = {
+  claro: '[:root:not([data-tema])_&]:visible [:root[data-tema=claro]_&]:visible',
+  oscuro: '[:root[data-tema=oscuro]_&]:visible',
+  contraste: '[:root[data-tema=contraste]_&]:visible',
+};
 ---
 
-<div class="menu-op" lang={idioma} data-i18n-lang data-menu-op="tema">
+<div class="menu-op relative" lang={idioma} data-i18n-lang data-menu-op="tema">
   <button
     type="button"
-    class="menu-op__boton"
+    class="menu-op__boton inline-flex items-center gap-1.5 min-w-fit min-h-11 py-0 px-3 border-0 rounded-control bg-paper text-ink text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t [&[aria-expanded=true]]:bg-indigo-t active:[transform:scale(0.97)] active:[transition-duration:40ms] [&[data-estado=exito]]:bg-grn-t [&[data-estado=exito]]:text-grn [&[data-estado=exito]]:[box-shadow:inset_0_0_0_2px_var(--grn)] motion-reduce:active:[transform:none]"
     id={`${id}-boton`}
     aria-haspopup="menu"
     aria-expanded="false"
@@ -37,16 +43,16 @@ const elegido = tema ?? 'claro';
     data-i18n-attr="data-etiqueta:tema.etiqueta"
   >
     <span><span data-i18n={k('tema.etiqueta')}>{t('tema.etiqueta')}</span>:</span>
-    <span class="menu-op__valores">
-      {TEMAS.map((v) => <span data-tema-valor={v} data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>)}
+    <span class="menu-op__valores inline-grid text-start [&>*]:[grid-area:1_/_1] [&>*]:invisible">
+      {TEMAS.map((v) => <span class={VISIBLE[v]} data-tema-valor={v} data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>)}
     </span>
-    <span class="menu-op__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
+    <span class="menu-op__flecha inline-grid [transition:transform_var(--t-rapido)_ease-out] [.menu-op\_\_boton[aria-expanded=true]_&]:[transform:rotate(180deg)] motion-reduce:[.menu-op\_\_boton[aria-expanded=true]_&]:[transform:none]" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
   </button>
-  <ul class="menu-op__lista" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>
+  <ul class="menu-op__lista absolute right-0 top-[calc(100%_+_4px)] z-45 flex flex-col gap-0.5 min-w-full max-w-[calc(100vw_-_2_*_var(--e3))] m-0 p-1 list-none rounded-control bg-white [box-shadow:var(--sombra-2),inset_0_0_0_1px_var(--borde-suave)] [&[hidden]]:hidden" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>
     {
       TEMAS.map((v) => (
-        <li class="menu-op__opcion" role="menuitemradio" tabindex="-1" aria-checked={v === elegido ? 'true' : 'false'} data-menu-opcion={v}>
-          <span class="menu-op__check" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
+        <li class="menu-op__opcion flex items-center gap-1.5 min-h-11 py-0 px-3 rounded-control text-ink2 text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out] hover:bg-paper hover:text-ink focus:bg-paper focus:text-ink focus-visible:[outline-offset:-3px] [&[aria-checked=true]]:bg-indigo-t [&[aria-checked=true]]:text-indigo3" role="menuitemradio" tabindex="-1" aria-checked={v === elegido ? 'true' : 'false'} data-menu-opcion={v}>
+          <span class="menu-op__check inline-grid invisible [.menu-op\_\_opcion[aria-checked=true]_&]:visible" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
           <span data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>
         </li>
       ))

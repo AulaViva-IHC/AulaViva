@@ -122,15 +122,15 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
           </button>
         </Campo>
 
-        <div class="medidor" data-medidor data-nivel="0">
-          <span class="medidor__barras" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="medidor__texto" id="medidor-texto" data-medidor-texto>{t('registro.niveles.0')}</span>
+        <div class="medidor flex items-center gap-3" data-medidor data-nivel="0">
+          <span class="medidor__barras grid grid-cols-[repeat(3,1fr)] gap-e1 w-30 flex-none [&_span]:h-1.5 [&_span]:rounded-[3px] [&_span]:bg-paper [&_span]:[transition:background-color_var(--t-medio)_ease-out] [.medidor[data-nivel='1']_&_span:nth-child(-n+1)]:bg-red [.medidor[data-nivel='2']_&_span:nth-child(-n+2)]:bg-org [.medidor[data-nivel='3']_&_span]:bg-grn [.medidor[data-nivel='4']_&_span]:bg-grn" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="medidor__texto text-pequeno font-semibold text-ink3 [.medidor[data-nivel='1']_&]:text-red [.medidor[data-nivel='2']_&]:text-org [.medidor[data-nivel='3']_&]:text-grn [.medidor[data-nivel='4']_&]:text-grn" id="medidor-texto" data-medidor-texto>{t('registro.niveles.0')}</span>
         </div>
-        <ul class="requisitos" id="requisitos" aria-label={t('registro.necesita')}>
+        <ul class="requisitos flex flex-wrap gap-y-e2 gap-x-e3 m-0 p-0 list-none" id="requisitos" aria-label={t('registro.necesita')}>
           {
             REQUISITOS_PASSWORD.map((r) => (
-              <li class="requisito" data-requisito={r.id} data-cumple="false">
-                <span class="requisito__icono" aria-hidden="true"><Icono nombre="check" tamano={14} /></span>
+              <li class="requisito inline-flex items-center gap-1.5 text-pequeno text-ink3 [transition:color_var(--t-medio)_ease-out] [&[data-cumple=true]]:text-grn [&[data-cumple=true]]:font-semibold" data-requisito={r.id} data-cumple="false">
+                <span class="requisito__icono grid place-items-center w-5 h-5 rounded-[50%] bg-paper text-transparent [transition:background-color_var(--t-medio)_ease-out,color_var(--t-medio)_ease-out] [.requisito[data-cumple=true]_&]:bg-grn-t [.requisito[data-cumple=true]_&]:text-grn" aria-hidden="true"><Icono nombre="check" tamano={14} /></span>
                 {t(`validacion.requisitos.${r.id}`)}
                 <span class="solo-lector" data-requisito-estado>{t('registro.pendiente')}</span>
               </li>
@@ -159,20 +159,20 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
         <p class="mayus" aria-live="polite" data-mayus="confirmacion"></p>
       </div>
 
-      <div class="casilla-grupo" data-campo>
-        <label class="casilla">
+      <div class="casilla-grupo flex flex-col gap-e2" data-campo>
+        <label class="casilla flex items-start gap-3 cursor-pointer [&_input]:flex-none [&_input]:w-6 [&_input]:h-6 [&_input]:m-0 [&_input]:accent-indigo3 [&_input]:cursor-pointer [.casilla-grupo.is-error_&_input]:[outline:2px_solid_var(--red)] [.casilla-grupo.is-error_&_input]:[outline-offset:2px]">
           <input type="checkbox" id="terminos" name="terminos" aria-describedby="terminos-error" required />
           <span>
             {t('registro.acepto')} <a href="/terminos" target="_blank" rel="noopener">{t('registro.terminosEnlace')}</a>
           </span>
         </label>
-        <p class="casilla__error" id="terminos-error" aria-live="polite">
+        <p class="casilla__error hidden gap-1.5 items-start text-pequeno font-medium text-red [&_svg]:flex-none [&_svg]:mt-0.5 [.casilla-grupo.is-error_&]:flex" id="terminos-error" aria-live="polite">
           <Icono nombre="alerta" tamano={16} />
           <span data-mensaje></span>
         </p>
       </div>
 
-      <div class="envio">
+      <div class="envio flex flex-col gap-e2">
         <BotonMultimodal
           variante="principal"
           tipo="submit"
@@ -188,7 +188,7 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
         >
           {t('registro.enviar')}
         </BotonMultimodal>
-        <p class="faltan" id="faltan" data-faltan>
+        <p class="faltan text-pequeno text-ink2 text-center [&[data-listo]]:text-grn [&[data-listo]]:font-semibold" id="faltan" data-faltan>
           {t('registro.faltaInicial')}
         </p>
       </div>
@@ -196,7 +196,7 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
     </form>
 
     <p class="acceso__pie">
-      {t('registro.yaTienes')} <a href={`/login${sufijo}`} class="enlace--fuerte">{t('registro.iniciaSesion')}</a>
+      {t('registro.yaTienes')} <a href={`/login${sufijo}`} class="enlace--fuerte font-bold">{t('registro.iniciaSesion')}</a>
     </p>
   </section>
 </Acceso>
@@ -204,137 +204,3 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
 <script>
   import '../scripts/registro';
 </script>
-
-<style>
-  /* Medidor de seguridad: siempre con texto (nunca solo color) */
-  .medidor {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .medidor__barras {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--e1);
-    width: 120px;
-    flex: none;
-  }
-  .medidor__barras span {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--paper);
-    transition: background-color var(--t-medio) ease-out;
-  }
-  .medidor__texto {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 600;
-    color: var(--ink3);
-  }
-  .medidor[data-nivel='1'] .medidor__barras span:nth-child(-n + 1) { background: var(--red); }
-  .medidor[data-nivel='2'] .medidor__barras span:nth-child(-n + 2) { background: var(--org); }
-  .medidor[data-nivel='3'] .medidor__barras span,
-  .medidor[data-nivel='4'] .medidor__barras span { background: var(--grn); }
-  .medidor[data-nivel='1'] .medidor__texto { color: var(--red); }
-  .medidor[data-nivel='2'] .medidor__texto { color: var(--org); }
-  .medidor[data-nivel='3'] .medidor__texto,
-  .medidor[data-nivel='4'] .medidor__texto { color: var(--grn); }
-
-  .requisitos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2) var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .requisito {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
-    transition: color var(--t-medio) ease-out;
-  }
-  .requisito__icono {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--paper);
-    color: transparent;
-    transition:
-      background-color var(--t-medio) ease-out,
-      color var(--t-medio) ease-out;
-  }
-  .requisito[data-cumple='true'] {
-    color: var(--grn);
-    font-weight: 600;
-  }
-  .requisito[data-cumple='true'] .requisito__icono {
-    background: var(--grn-t);
-    color: var(--grn);
-  }
-
-  /* Casilla de términos: 24 px, foco índigo */
-  .casilla-grupo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-  }
-  .casilla {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    cursor: pointer;
-  }
-  .casilla input {
-    flex: none;
-    width: 24px;
-    height: 24px;
-    margin: 0;
-    accent-color: var(--indigo3);
-    cursor: pointer;
-  }
-  .casilla__error {
-    display: none;
-    gap: 6px;
-    align-items: flex-start;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 500;
-    color: var(--red);
-  }
-  .casilla__error :global(svg) {
-    flex: none;
-    margin-top: 2px;
-  }
-  .casilla-grupo.is-error .casilla__error {
-    display: flex;
-  }
-  .casilla-grupo.is-error .casilla input {
-    outline: 2px solid var(--red);
-    outline-offset: 2px;
-  }
-
-  .envio {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-  }
-  .faltan {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
-    text-align: center;
-  }
-  .faltan[data-listo] {
-    color: var(--grn);
-    font-weight: 600;
-  }
-  .enlace--fuerte {
-    font-weight: 700;
-  }
-</style>

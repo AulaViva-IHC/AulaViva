@@ -47,7 +47,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
 <div
-  class="catalogo"
+  class="catalogo flex flex-col gap-e4"
   data-catalogo
   data-sesion={conSesion ? '' : undefined}
   data-destacado-principal={destacadoPrincipal ? '' : undefined}
@@ -55,23 +55,23 @@ const k = (clave: string) => (i18n ? clave : undefined);
   lang={i18n ? idioma : undefined}
   data-i18n-lang={i18n ? '' : undefined}
 >
-  <div class="filtros">
-    <div class="filtros__categorias" role="group" aria-label={t('catalogo.categoria')} data-i18n-attr={i18n ? 'aria-label:catalogo.categoria' : undefined}>
-      <button type="button" class="filtro-categoria" aria-pressed="true" data-categoria="" data-i18n={k('catalogo.todos')}>{t('catalogo.todos')}</button>
+  <div class="filtros flex flex-wrap items-center justify-between gap-y-e3 gap-x-e4">
+    <div class="filtros__categorias flex gap-y-e1 gap-x-e4 flex-wrap max-[680px]:gap-y-e1 max-[680px]:gap-x-e3" role="group" aria-label={t('catalogo.categoria')} data-i18n-attr={i18n ? 'aria-label:catalogo.categoria' : undefined}>
+      <button type="button" class="filtro-categoria min-w-fit max-w-full min-h-control p-e1 leading-[1.25] text-center border-0 bg-transparent text-ink2 text-[length:1.0625rem] font-bold cursor-pointer [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:text-ink aria-pressed:text-ink aria-pressed:[box-shadow:inset_0_-3px_0_var(--ink)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="true" data-categoria="" data-i18n={k('catalogo.todos')}>{t('catalogo.todos')}</button>
       {
         CATEGORIAS.map((c) => (
-          <button type="button" class="filtro-categoria" aria-pressed="false" data-categoria={c.id} data-i18n={k(`catalogo.categorias.${c.id}`)}>
+          <button type="button" class="filtro-categoria min-w-fit max-w-full min-h-control p-e1 leading-[1.25] text-center border-0 bg-transparent text-ink2 text-[length:1.0625rem] font-bold cursor-pointer [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:text-ink aria-pressed:text-ink aria-pressed:[box-shadow:inset_0_-3px_0_var(--ink)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="false" data-categoria={c.id} data-i18n={k(`catalogo.categorias.${c.id}`)}>
             {t(`catalogo.categorias.${c.id}`)}
           </button>
         ))
       }
     </div>
-    <div class="filtros__niveles" role="group" aria-labelledby="filtro-nivel">
-      <span class="filtros__etiqueta" id="filtro-nivel" data-i18n={k('catalogo.nivel')}>{t('catalogo.nivel')}</span>
-      <button type="button" class="filtro-nivel" aria-pressed="true" data-nivel="" data-i18n={k('catalogo.todos')}>{t('catalogo.todos')}</button>
+    <div class="filtros__niveles flex flex-wrap items-center gap-e2" role="group" aria-labelledby="filtro-nivel">
+      <span class="filtros__etiqueta mr-e1 text-ink2 font-semibold" id="filtro-nivel" data-i18n={k('catalogo.nivel')}>{t('catalogo.nivel')}</span>
+      <button type="button" class="filtro-nivel min-w-fit max-w-full min-h-10 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white text-ink2 text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t hover:text-ink [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="true" data-nivel="" data-i18n={k('catalogo.todos')}>{t('catalogo.todos')}</button>
       {
         NIVELES.map((n) => (
-          <button type="button" class="filtro-nivel" aria-pressed="false" data-nivel={n.id} data-i18n={k(`catalogo.niveles.${n.id}`)}>
+          <button type="button" class="filtro-nivel min-w-fit max-w-full min-h-10 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white text-ink2 text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t hover:text-ink [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="false" data-nivel={n.id} data-i18n={k(`catalogo.niveles.${n.id}`)}>
             {t(`catalogo.niveles.${n.id}`)}
           </button>
         ))
@@ -79,16 +79,16 @@ const k = (clave: string) => (i18n ? clave : undefined);
     </div>
   </div>
 
-  <p class="busqueda" data-busqueda hidden>
+  <p class="busqueda flex flex-wrap items-center gap-y-e2 gap-x-e3 py-3 px-e3 rounded-tarjeta bg-white [&[hidden]]:hidden" data-busqueda hidden>
     <Icono nombre="buscar" tamano={18} />
     <span><span data-i18n={k('catalogo.resultadosPara')}>{t('catalogo.resultadosPara')}</span> “<strong data-busqueda-texto></strong>”</span>
-    <button type="button" class="enlace" data-quitar-busqueda data-i18n={k('catalogo.quitarBusqueda')}>{t('catalogo.quitarBusqueda')}</button>
+    <button type="button" class="enlace [.busqueda_&]:min-h-8" data-quitar-busqueda data-i18n={k('catalogo.quitarBusqueda')}>{t('catalogo.quitarBusqueda')}</button>
   </p>
 
   {
     conSesion && (
       <EstadoParcial
-        class="catalogo__parcial"
+        class="catalogo__parcial [&.catalogo\_\_parcial]:p-e3 [&.catalogo\_\_parcial.catalogo\_\_parcial]:rounded-tarjeta [&.catalogo\_\_parcial.catalogo\_\_parcial]:bg-white"
         texto={t('catalogo.avanceParcial')}
         i18n={i18n}
         claveTexto={k('catalogo.avanceParcial')}
@@ -100,17 +100,17 @@ const k = (clave: string) => (i18n ? clave : undefined);
   }
 
   <!-- Ideal + cargando (skeleton) -->
-  <ul class="rejilla" data-rejilla aria-labelledby={etiquetadoPor} aria-busy="true">
+  <ul class="rejilla grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-e4 m-0 p-0 list-none [&[hidden]]:hidden" data-rejilla aria-labelledby={etiquetadoPor} aria-busy="true">
     {
       [0, 1, 2, 3, 4, 5].map(() => (
-        <li class="curso curso--esqueleto" aria-hidden="true" data-esqueleto>
-          <span class="skeleton sk-portada" />
-          <span class="curso__cuerpo">
-            <span class="skeleton sk sk--titulo" />
-            <span class="skeleton sk sk--linea" />
-            <span class="skeleton sk sk--corta" />
-            <span class="skeleton sk sk--corta" />
-            <span class="skeleton sk sk--boton" />
+        <li class="curso curso--esqueleto [.rejilla_&]:flex [.rejilla_&]:flex-col [.rejilla_&]:min-w-0 [.rejilla_&]:overflow-hidden [.rejilla_&]:rounded-tarjeta [.rejilla_&]:bg-white" aria-hidden="true" data-esqueleto>
+          <span class="skeleton sk-portada [.curso--esqueleto_&]:block [.curso--esqueleto_&]:aspect-[2_/_1] [.curso--esqueleto_&]:rounded-none" />
+          <span class="curso__cuerpo [.rejilla_&]:flex [.rejilla_&]:flex-1 [.rejilla_&]:flex-col [.rejilla_&]:gap-e2 [.rejilla_&]:p-e4 flex flex-1 flex-col gap-e2 p-e4">
+            <span class="skeleton sk block sk--titulo w-[75%] h-6.5" />
+            <span class="skeleton sk block sk--linea w-[90%] h-4" />
+            <span class="skeleton sk block sk--corta w-[45%] h-4" />
+            <span class="skeleton sk block sk--corta w-[45%] h-4" />
+            <span class="skeleton sk block sk--boton w-full h-12 mt-e3" />
           </span>
         </li>
       ))
@@ -118,7 +118,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
   </ul>
 
   <!-- Vacío: ningún curso con estos filtros (el script pone el título y el texto en el idioma actual) -->
-  <div class="catalogo__vacio" data-region="vacio" hidden>
+  <div class="catalogo__vacio rounded-tarjeta bg-white [&[hidden]]:hidden" data-region="vacio" hidden>
     <EstadoVacio titulo={t('catalogo.vacioTitulo')} texto={t('catalogo.vacioTexto')} icono="buscar">
       <Boton
         variante={destacadoPrincipal ? 'principal' : 'secundario'}
@@ -135,7 +135,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
   </div>
 
   <!-- Error: no cargó la lista -->
-  <div class="catalogo__vacio" data-region="error" hidden>
+  <div class="catalogo__vacio rounded-tarjeta bg-white [&[hidden]]:hidden" data-region="error" hidden>
     <EstadoError
       titulo={t('catalogo.errorTitulo')}
       texto={t('error.texto')}
@@ -151,25 +151,25 @@ const k = (clave: string) => (i18n ? clave : undefined);
 
   <!-- Plantillas que usa el script -->
   <template data-plantilla="curso">
-    <li class="curso">
+    <li class="curso [.rejilla_&]:flex [.rejilla_&]:flex-col [.rejilla_&]:min-w-0 [.rejilla_&]:overflow-hidden [.rejilla_&]:rounded-tarjeta [.rejilla_&]:bg-white">
       <PortadaCurso />
-      <div class="curso__cuerpo">
+      <div class="curso__cuerpo [.rejilla_&]:flex [.rejilla_&]:flex-1 [.rejilla_&]:flex-col [.rejilla_&]:gap-e2 [.rejilla_&]:p-e4 flex flex-1 flex-col gap-e2 p-e4">
         <!-- Contenido del curso: catalogo.ts lo pinta en el idioma actual y ajusta el lang -->
-        <TituloCurso class="curso__titulo" lang="es" data-titulo></TituloCurso>
-        <p class="curso__resumen" lang="es" data-resumen></p>
-        <ul class="curso__datos">
+        <TituloCurso class="curso__titulo [.rejilla_&.curso\_\_titulo]:text-[length:1.25rem] [.rejilla_&.curso\_\_titulo]:leading-[1.75rem] [.rejilla_&.curso\_\_titulo]:font-extrabold [.rejilla_&.curso\_\_titulo]:tracking-h2 [.rejilla_&.curso\_\_titulo]:wrap-anywhere" lang="es" data-titulo></TituloCurso>
+        <p class="curso__resumen [.rejilla_&]:text-ink2 [.rejilla_&]:text-pequeno" lang="es" data-resumen></p>
+        <ul class="curso__datos [.rejilla_&]:flex [.rejilla_&]:flex-col [.rejilla_&]:gap-e1 [.rejilla_&]:mt-e1 [.rejilla_&]:mr-0 [.rejilla_&]:mb-0 [.rejilla_&]:ml-0 [.rejilla_&]:p-0 [.rejilla_&]:list-none [.rejilla_&]:text-pequeno [.rejilla_&_li]:flex [.rejilla_&_li]:items-start [.rejilla_&_li]:gap-e2 [.rejilla_&_li[hidden]]:hidden [.rejilla_&_svg]:flex-none [.rejilla_&_svg]:mt-[1px] [.rejilla_&_svg]:text-ink2 [.rejilla_&]:mb-e3">
           <li><Icono nombre="libro" tamano={18} /><span data-clases></span></li>
           <li><Icono nombre="reloj" tamano={18} /><span data-horas></span></li>
           <li><Icono nombre="nivel" tamano={18} /><span data-nivel></span></li>
           <li data-inicio-fila><Icono nombre="calendario" tamano={18} /><span data-inicio></span></li>
           <li><Icono nombre="moneda" tamano={18} /><span data-precio></span></li>
         </ul>
-        <p class="curso__avance" data-avance hidden></p>
+        <p class="curso__avance [.rejilla_&]:mt-e1 [.rejilla_&[hidden]]:hidden [.rejilla_&]:mb-e3" data-avance hidden></p>
         <Boton
           variante="secundario"
           href="#"
           bloque
-          class="curso__boton"
+          class="curso__boton [.rejilla_&.curso\_\_boton]:mt-auto"
           textoCargando={t('heroe.abriendoCurso')}
           claveCargando={k('heroe.abriendoCurso')}
           data-ver
@@ -189,232 +189,3 @@ const k = (clave: string) => (i18n ? clave : undefined);
 <script>
   import '../scripts/catalogo';
 </script>
-
-<style>
-  .catalogo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-
-  /* ─── Filtros ────────────────────────────────────────── */
-  .filtros {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3) var(--e4);
-  }
-  .filtros__categorias {
-    display: flex;
-    gap: var(--e1) var(--e4);
-    flex-wrap: wrap;
-  }
-  /* Act. 17: botones y chips con alto mínimo y ancho según el texto (nunca ancho fijo ni ellipsis):
-     con un texto largo (quechua o ?i18n=estres) pasan a 2 líneas en vez de desbordar. */
-  .filtro-categoria {
-    min-width: fit-content;
-    max-width: 100%;
-    min-height: var(--alto-control);
-    padding: var(--e1) var(--e1);
-    line-height: 1.25;
-    text-align: center;
-    border: 0;
-    background: none;
-    color: var(--ink2);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: inset 0 -3px 0 transparent;
-    transition:
-      color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .filtro-categoria:hover {
-    color: var(--ink);
-  }
-  .filtro-categoria[aria-pressed='true'] {
-    color: var(--ink);
-    box-shadow: inset 0 -3px 0 var(--ink);
-  }
-  .filtros__niveles {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e2);
-  }
-  .filtros__etiqueta {
-    margin-right: var(--e1);
-    color: var(--ink2);
-    font-weight: 600;
-  }
-  .filtro-nivel {
-    min-width: fit-content;
-    max-width: 100%;
-    min-height: 40px;
-    padding: var(--e1) var(--e3);
-    line-height: 1.25;
-    text-align: center;
-    border: 0;
-    border-radius: 999px;
-    background: var(--white); /* sobre el fondo gris de la página */
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .filtro-nivel:hover {
-    background: var(--indigo-t);
-    color: var(--ink);
-  }
-  .filtro-nivel[aria-pressed='true'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
-    box-shadow: inset 0 0 0 2px var(--indigo3);
-  }
-  .filtro-categoria:active,
-  .filtro-nivel:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-
-  .busqueda {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e2) var(--e3);
-    padding: 12px var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .busqueda[hidden] {
-    display: none;
-  }
-  .busqueda .enlace {
-    min-height: 32px;
-  }
-
-  .catalogo__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-
-  /* ─── Rejilla de cursos ──────────────────────────────── */
-  /* 3 columnas en escritorio, 2 en tableta, 1 en móvil, sin media queries: cada tarjeta mide al menos 300 px */
-  .rejilla {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: var(--e4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .rejilla[hidden] {
-    display: none;
-  }
-  .rejilla :global(.curso) {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .rejilla :global(.curso__cuerpo),
-  .curso__cuerpo {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--e2);
-    padding: var(--e4);
-  }
-  .rejilla :global(.curso__titulo) {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    overflow-wrap: anywhere; /* solo parte palabras que no caben en la tarjeta */
-  }
-  .rejilla :global(.curso__resumen) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-  }
-  .rejilla :global(.curso__datos) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    margin: var(--e1) 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-  }
-  .rejilla :global(.curso__datos li) {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--e2);
-  }
-  .rejilla :global(.curso__datos li[hidden]) {
-    display: none;
-  }
-  .rejilla :global(.curso__datos svg) {
-    flex: none;
-    margin-top: 1px;
-    color: var(--ink2);
-  }
-  .rejilla :global(.curso__avance) {
-    margin-top: var(--e1);
-  }
-  .rejilla :global(.curso__avance[hidden]) {
-    display: none;
-  }
-  /* El botón siempre al pie de la tarjeta, al menos a 16 px de los datos */
-  .rejilla :global(.curso__boton) {
-    margin-top: auto;
-  }
-  .rejilla :global(.curso__datos),
-  .rejilla :global(.curso__avance) {
-    margin-bottom: var(--e3);
-  }
-
-  /* Skeleton */
-  .curso--esqueleto .sk-portada {
-    display: block;
-    aspect-ratio: 2 / 1;
-    border-radius: 0;
-  }
-  .sk {
-    display: block;
-  }
-  .sk--titulo { width: 75%; height: 26px; }
-  .sk--linea { width: 90%; height: 16px; }
-  .sk--corta { width: 45%; height: 16px; }
-  .sk--boton { width: 100%; height: 48px; margin-top: var(--e3); }
-
-  .catalogo__vacio {
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .catalogo__vacio[hidden] {
-    display: none;
-  }
-
-  @media (max-width: 679px) {
-    .filtros__categorias {
-      gap: var(--e1) var(--e3);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .filtro-categoria:active,
-    .filtro-nivel:active {
-      transform: none;
-    }
-  }
-</style>

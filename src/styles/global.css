@@ -1,0 +1,19 @@
+/* AulaViva · Entrada de estilos (Tailwind CSS v4 con el plugin @tailwindcss/vite; se importa en Publico.astro)
+   La fuente de verdad del diseño son los tokens de tokens.css (variables CSS); tema.css los expone a Tailwind
+   con @theme inline (bg-paper → var(--paper)), así que los temas Claro, Oscuro y Alto contraste siguen cambiando
+   solo con <html data-tema> (cookie "tema"): nunca con dark: ni con colores fijos.
+   Capas: theme → base (reinicio y clases del sistema de diseño de base.css, sin el preflight de Tailwind) →
+   components (solo los @keyframes de animaciones.css) → utilities. Los componentes no llevan <style>. contraste.css va sin capa y al
+   final: el Alto contraste manda sobre todo lo demás (usa !important a propósito, ver CLAUDE.md §11 · Act. 18). */
+@layer theme, base, components, utilities;
+
+@import './tema.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@import './tokens.css';
+@import './base.css' layer(base);
+@import './animaciones.css' layer(components);
+@import './contraste.css';
+
+/* hover: igual que :hover de siempre (Tailwind v4 lo limita a (hover: hover); el bucle perceptual §5.4 no cambia). */
+@custom-variant hover (&:hover);

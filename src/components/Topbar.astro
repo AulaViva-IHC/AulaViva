@@ -2,10 +2,11 @@
 // Barra superior de las páginas con menú lateral: título (h1) y, a la derecha,
 // el buscador con sugerencias y búsquedas recientes (referencia 04b-inicio-buscador).
 // Ranuras: "migas" (ruta sobre el título), "bajada" (texto bajo el título) y "acciones" (a la derecha).
-// Menús de idioma y "Tema" (Claro / Oscuro / Alto contraste) siempre a la derecha.
+// Menús de idioma, "Tema" (Claro / Oscuro / Alto contraste) y de la cuenta siempre a la derecha.
 import Icono from './Icono.astro';
 import MenuIdioma from './MenuIdioma.astro';
 import MenuTema from './MenuTema.astro';
+import MenuUsuario from './MenuUsuario.astro';
 import { traductor } from '../i18n';
 
 interface Props {
@@ -17,20 +18,20 @@ const { titulo, buscador = false, notificaciones = false } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<header class="barra">
-  <div class="barra__titulos">
+<header class="barra flex items-center justify-between flex-wrap gap-y-e3 gap-x-e4">
+  <div class="barra__titulos flex flex-col gap-e2 min-w-0 font-normal">
     <slot name="migas" />
-    <h1 class="barra__titulo" tabindex="-1" data-titulo-pagina>{titulo}</h1>
-    {Astro.slots.has('bajada') && <p class="barra__bajada"><slot name="bajada" /></p>}
+    <h1 class="barra__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-lg:text-h1 max-lg:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>{titulo}</h1>
+    {Astro.slots.has('bajada') && <p class="barra__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2"><slot name="bajada" /></p>}
   </div>
 
-  <div class="barra__acciones">
+  <div class="barra__acciones flex items-center gap-e3 flex-[0_1_auto] [&_.menu-op\_\_boton:not(:hover,_[aria-expanded=true],_[data-estado=exito])]:bg-white max-md:flex-[1_1_100%] max-md:flex-wrap">
     {
       buscador && (
-        <div class="buscador" data-buscador>
-          <form class="buscador__control" role="search" action="/catalogo" method="get" data-buscador-form>
+        <div class="buscador relative w-[min(440px,100%)] [&_input]:flex-1 [&_input]:min-w-0 [&_input]:h-12 [&_input]:border-0 [&_input]:bg-transparent [&_input]:[font:inherit] [&_input]:text-ink [&_input]:outline-none [&_input::placeholder]:text-ink3 [&_input::placeholder]:opacity-[1] max-md:flex-1 max-md:w-auto" data-buscador>
+          <form class="buscador__control flex items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white [transition:border-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&:has(input:focus)]:border-indigo3 [&:has(input:focus)]:shadow-anillo" role="search" action="/catalogo" method="get" data-buscador-form>
             <label for="buscar" class="solo-lector">{t('buscador.etiqueta')}</label>
-            <Icono nombre="buscar" class="buscador__lupa" />
+            <Icono nombre="buscar" class="buscador__lupa [.buscador\_\_control_&.buscador\_\_lupa]:flex-none [.buscador\_\_control_&.buscador\_\_lupa]:text-ink2" />
             <input
               id="buscar"
               name="q"
@@ -52,11 +53,11 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             {t('buscador.ayuda')}
           </p>
 
-          <div class="buscador__panel" data-panel hidden>
-            <ul id="buscar-lista" role="listbox" aria-label={t('buscador.lista')} class="buscador__lista" data-lista />
-            <div class="buscador__pie" data-pie hidden>
+          <div class="buscador__panel absolute z-30 top-[calc(100%_+_var(--e2))] left-0 right-0 p-e2 rounded-tarjeta bg-white shadow-2 [animation:aparecer_var(--t-medio)_ease-out] [&[hidden]]:hidden" data-panel hidden>
+            <ul id="buscar-lista" role="listbox" aria-label={t('buscador.lista')} class="buscador__lista m-0 p-0 list-none [&_.buscador\_\_grupo]:pt-3 [&_.buscador\_\_grupo]:pr-e3 [&_.buscador\_\_grupo]:pb-e1 [&_.buscador\_\_grupo]:pl-e3 [&_.buscador\_\_grupo]:text-pequeno [&_.buscador\_\_grupo]:text-ink3 [&_.buscador\_\_grupo+.buscador\_\_grupo]:mt-e2 [&_[role=option]+.buscador\_\_grupo]:mt-e2 [&_[role=option]]:flex [&_[role=option]]:items-center [&_[role=option]]:gap-3 [&_[role=option]]:min-h-12 [&_[role=option]]:py-0 [&_[role=option]]:px-e3 [&_[role=option]]:rounded-control [&_[role=option]]:text-ink [&_[role=option]]:cursor-pointer [&_[role=option]]:[transition:background-color_var(--t-rapido)_ease-out] [&_[role=option]_svg]:flex-none [&.buscador\_\_lista.buscador\_\_lista_[role=option]_svg]:text-ink2 [&_[role=option]:hover]:bg-paper [&_[role=option][aria-selected=true]]:bg-indigo-t [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_svg]:text-indigo3 [&_.opcion\_\_texto]:flex-1 [&_.opcion\_\_texto]:min-w-0 [&_.opcion\_\_texto]:overflow-hidden [&_.opcion\_\_texto]:[text-overflow:ellipsis] [&_.opcion\_\_texto]:whitespace-nowrap [&_.opcion\_\_texto_strong]:font-extrabold [&_.opcion\_\_tipo]:flex-none [&_.opcion\_\_tipo]:text-(length:--t-pequeno) [&.buscador\_\_lista_.opcion\_\_tipo]:text-ink3 [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_.opcion\_\_tipo]:text-ink2 [&.buscador\_\_lista_.buscador\_\_nota]:flex [&.buscador\_\_lista_.buscador\_\_nota]:items-center [&.buscador\_\_lista_.buscador\_\_nota]:gap-e2 [&.buscador\_\_lista_.buscador\_\_nota]:py-3 [&.buscador\_\_lista_.buscador\_\_nota]:px-e3 [&.buscador\_\_lista_.buscador\_\_nota]:text-pequeno [&.buscador\_\_lista.buscador\_\_lista_.buscador\_\_nota]:text-ink2" data-lista />
+            <div class="buscador__pie [&[hidden]]:hidden flex items-center justify-between gap-e3 pt-e2 pr-e3 pb-e1 pl-e3" data-pie hidden>
               <span class="nota terciario" data-pie-texto>{t('buscador.ultimas', { n: 3 })}</span>
-              <button type="button" class="enlace" data-borrar-historial>{t('buscador.borrar')}</button>
+              <button type="button" class="enlace [.buscador\_\_pie_&]:min-h-10" data-borrar-historial>{t('buscador.borrar')}</button>
             </div>
           </div>
           <p class="solo-lector" aria-live="polite" data-anuncio-buscador />
@@ -69,15 +70,16 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     }
     {
       notificaciones && (
-        <a class="barra__campana" href="/notificaciones" aria-label={t('app.notificaciones')}>
+        <a class="barra__campana grid place-items-center flex-none w-14 h-14 rounded-control bg-white text-ink [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms]" href="/notificaciones" aria-label={t('app.notificaciones')}>
           <Icono nombre="campana" tamano={24} />
         </a>
       )
     }
     <slot name="acciones" />
-    <div class="menus-op">
+    <div class="menus-op flex flex-wrap items-center justify-end gap-e2">
       <MenuIdioma />
       <MenuTema />
+      <MenuUsuario />
     </div>
   </div>
 </header>
@@ -86,215 +88,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   // Solo actúa si la página tiene buscador.
   import '../scripts/buscador';
 </script>
-
-<style>
-  .barra {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--e3) var(--e4);
-  }
-  .barra__titulos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    min-width: 0;
-    font-weight: 400; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
-  }
-  .barra__titulo {
-    font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
-  }
-  .barra__bajada {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: var(--ink2);
-  }
-  .barra__acciones {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    flex: 0 1 auto;
-  }
-
-  /* ─── Buscador ────────────────────────────────────────── */
-  .buscador {
-    position: relative;
-    width: min(440px, 100%);
-  }
-  .buscador__control {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 56px;
-    padding: 0 var(--e3);
-    border: 2px solid var(--borde-control);
-    border-radius: var(--radio-control);
-    background: var(--white); /* sobre el fondo gris de la app, la región es blanca */
-    transition:
-      border-color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out;
-  }
-  .buscador__control:has(input:focus) {
-    border-color: var(--indigo3);
-    box-shadow: var(--anillo);
-  }
-  .buscador__control :global(.buscador__lupa) {
-    flex: none;
-    color: var(--ink2);
-  }
-  .buscador input {
-    flex: 1;
-    min-width: 0;
-    height: 48px;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    color: var(--ink);
-    outline: none;
-  }
-  .buscador input::placeholder {
-    color: var(--ink3);
-    opacity: 1;
-  }
-  .buscador__panel {
-    position: absolute;
-    z-index: 30;
-    top: calc(100% + var(--e2));
-    left: 0;
-    right: 0;
-    padding: var(--e2);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-    box-shadow: var(--sombra-2); /* elevación solo porque flota sobre la página */
-    animation: aparecer var(--t-medio) ease-out;
-  }
-  .buscador__panel[hidden] {
-    display: none;
-  }
-  .buscador__lista {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .buscador__lista :global(.buscador__grupo) {
-    padding: 12px var(--e3) var(--e1);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
-  }
-  .buscador__lista :global(.buscador__grupo + .buscador__grupo),
-  .buscador__lista :global([role='option'] + .buscador__grupo) {
-    margin-top: var(--e2);
-  }
-  .buscador__lista :global([role='option']) {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 48px;
-    padding: 0 var(--e3);
-    border-radius: var(--radio-control);
-    color: var(--ink);
-    cursor: pointer;
-    transition: background-color var(--t-rapido) ease-out;
-  }
-  .buscador__lista :global([role='option'] svg) {
-    flex: none;
-    color: var(--ink2);
-  }
-  .buscador__lista :global([role='option']:hover) {
-    background: var(--paper);
-  }
-  .buscador__lista :global([role='option'][aria-selected='true']) {
-    background: var(--indigo-t);
-  }
-  .buscador__lista :global([role='option'][aria-selected='true'] svg) {
-    color: var(--indigo3);
-  }
-  .buscador__lista :global(.opcion__texto) {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .buscador__lista :global(.opcion__texto strong) {
-    font-weight: 800;
-  }
-  .buscador__lista :global(.opcion__tipo) {
-    flex: none;
-    font-size: var(--t-pequeno);
-    color: var(--ink3);
-  }
-  /* Auditoría AA: ink3 sobre indigo-t da 4,08:1; en la opción activa se usa ink2 (7:1). */
-  .buscador__lista :global([role="option"][aria-selected="true"] .opcion__tipo) {
-    color: var(--ink2);
-  }
-  .buscador__lista :global(.buscador__nota) {
-    display: flex;
-    align-items: center;
-    gap: var(--e2);
-    padding: 12px var(--e3);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink2);
-  }
-  .buscador__pie[hidden] {
-    display: none;
-  }
-  .buscador__pie {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3);
-    padding: var(--e2) var(--e3) var(--e1);
-  }
-  .buscador__pie .enlace {
-    min-height: 40px;
-  }
-
-  /* Sobre el fondo gris de la app, el botón del menú es blanco (como la campana) */
-  .barra__acciones :global(.menu-op__boton:not(:hover, [aria-expanded='true'], [data-estado='exito'])) {
-    background: var(--white);
-  }
-  .barra__campana {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 56px;
-    height: 56px;
-    border-radius: var(--radio-control);
-    background: var(--white);
-    color: var(--ink);
-    transition: transform var(--t-rapido) ease-out, box-shadow 120ms ease-out;
-  }
-  .barra__campana:hover {
-    transform: scale(1.02);
-    box-shadow: var(--sombra-2);
-  }
-  .barra__campana:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-
-  @media (max-width: 1199px) {
-    .barra__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
-  }
-  @media (max-width: 899px) {
-    .barra__acciones {
-      flex: 1 1 100%;
-      flex-wrap: wrap;
-    }
-    .buscador {
-      flex: 1;
-      width: auto;
-    }
-  }
-</style>

@@ -8,7 +8,7 @@ import { COOKIE_TEMA, temaDeCookies } from './lib/tema';
 import { conContexto } from './lib/contexto';
 
 // Páginas que exigen sesión (las APIs privadas revisan la sesión por su cuenta y responden 401).
-const PRIVADAS = ['/inicio', '/mis-cursos', '/certificados', '/clase', '/evaluacion', '/resultado', '/notificaciones', '/actividad-14', '/actividad-16', '/admin'];
+const PRIVADAS = ['/inicio', '/mis-cursos', '/certificados', '/clase', '/evaluacion', '/resultado', '/notificaciones', '/admin'];
 // Con sesión no tiene sentido verlas: se va directo al inicio del rol.
 const SOLO_SIN_SESION = ['/login', '/registro'];
 // Solo en desarrollo: /estados muestra estas pantallas (y sus APIs) dentro de iframes sin
@@ -17,10 +17,9 @@ const SIMULABLES = [
   '/inicio', '/api/inicio', '/api/esta-semana',
   '/mis-cursos', '/api/mis-cursos', '/api/certificado-listo',
   '/catalogo', '/api/mi-avance', '/cursos', '/api/inscripcion',
-  '/clase', '/api/indice', '/api/progreso', '/api/materiales',
+  '/clase', '/api/indice', '/api/progreso',
   '/evaluacion', '/api/evaluacion', '/resultado', '/api/resultado', '/api/perfil',
   '/certificados', '/api/certificados', '/notificaciones', '/api/notificaciones',
-  '/actividad-14', '/actividad-16', // Act. 14 y 16 (para auditar con Lighthouse sin iniciar sesión)
   // /verificar no está: en /estados se muestra la versión pública (10-verificar).
 ];
 // Fase 7: las pantallas del administrador en /estados usan el administrador de prueba.
@@ -53,8 +52,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Así el servidor pinta la página ya traducida y no hay parpadeo al cargar.
   const idioma = context.cookies.get(COOKIE_IDIOMA)?.value;
   context.locals.idioma = esIdioma(idioma) ? idioma : IDIOMA_POR_DEFECTO;
-  // Idioma de la interfaz de esta pantalla: el inglés en toda la app; el quechua solo donde hay traducción
-  // (en las demás pantallas la interfaz sale en español y los datos de los cursos siguen en quechua).
+  // Idioma de la interfaz de esta pantalla: el elegido (es, qu o en), salvo /estados (solo español).
   context.locals.idiomaUI = idiomaDeInterfaz(context.locals.idioma, pathname);
   // Prueba de estrés de traducciones (solo desarrollo): ?i18n=estres alarga cada texto un 35 %.
   context.locals.estres = import.meta.env.DEV && searchParams.get('i18n') === 'estres';

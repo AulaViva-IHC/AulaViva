@@ -20,7 +20,7 @@ interface Props {
 const { pestanas, activa = pestanas[0]?.id, etiqueta, class: clase } = Astro.props;
 ---
 
-<div class:list={['pestanas', clase]} role="tablist" aria-label={etiqueta} data-pestanas>
+<div class:list={['pestanas flex flex-wrap gap-y-0 gap-x-e4 overflow-x-auto [box-shadow:inset_0_-1px_0_var(--indigo-t)]', clase]} role="tablist" aria-label={etiqueta} data-pestanas>
   {
     pestanas.map((p) => {
       const seleccionada = p.id === activa;
@@ -29,7 +29,7 @@ const { pestanas, activa = pestanas[0]?.id, etiqueta, class: clase } = Astro.pro
           type="button"
           role="tab"
           id={`pestana-${p.id}`}
-          class="pestanas__pestana"
+          class="pestanas__pestana inline-flex items-center gap-e2 min-h-control py-0 px-e1 border-0 bg-transparent text-ink2 text-[length:1.125rem] leading-[1.75rem] font-bold whitespace-nowrap cursor-pointer [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:text-ink active:[transform:scale(0.97)] active:[transition-duration:40ms] [&[aria-selected=true]]:text-ink [&[aria-selected=true]]:[box-shadow:inset_0_-3px_0_var(--ink)] motion-reduce:active:[transform:none]"
           aria-selected={seleccionada ? 'true' : 'false'}
           aria-controls={`panel-${p.id}`}
           tabindex={seleccionada ? 0 : -1}
@@ -37,7 +37,7 @@ const { pestanas, activa = pestanas[0]?.id, etiqueta, class: clase } = Astro.pro
         >
           <span>{p.texto}</span>
           {p.contador !== undefined && (
-            <span class="pestanas__contador" data-contador hidden={p.contador === null}>
+            <span class="pestanas__contador inline-grid place-items-center min-w-7 h-7 py-0 px-e2 rounded-full bg-paper text-ink2 text-(length:--t-pequeno) [.pestanas\_\_pestana[aria-selected=true]_&]:bg-indigo-t [.pestanas\_\_pestana[aria-selected=true]_&]:text-indigo3 [&[hidden]]:hidden" data-contador hidden={p.contador === null}>
               {p.contador ?? ''}
             </span>
           )}
@@ -51,67 +51,3 @@ const { pestanas, activa = pestanas[0]?.id, etiqueta, class: clase } = Astro.pro
   import { iniciarPestanas } from '../scripts/pestanas';
   iniciarPestanas();
 </script>
-
-<style>
-  .pestanas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--e4);
-    overflow-x: auto;
-    box-shadow: inset 0 -1px 0 var(--indigo-t);
-  }
-  .pestanas__pestana {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-    min-height: var(--alto-control);
-    padding: 0 var(--e1);
-    border: 0;
-    background: none;
-    color: var(--ink2);
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    box-shadow: inset 0 -3px 0 transparent;
-    transition:
-      color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .pestanas__pestana:hover {
-    color: var(--ink);
-  }
-  .pestanas__pestana:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .pestanas__pestana[aria-selected='true'] {
-    color: var(--ink);
-    box-shadow: inset 0 -3px 0 var(--ink);
-  }
-  .pestanas__contador {
-    display: inline-grid;
-    place-items: center;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 var(--e2);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
-  .pestanas__pestana[aria-selected='true'] .pestanas__contador {
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .pestanas__contador[hidden] {
-    display: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pestanas__pestana:active {
-      transform: none;
-    }
-  }
-</style>

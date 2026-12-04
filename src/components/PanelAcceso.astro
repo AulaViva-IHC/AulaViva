@@ -1,11 +1,10 @@
 ---
 // Panel índigo de las pantallas de acceso (login y registro), referencia 03-iniciar-sesion:
-// logo, mensaje, ruta ilustrada (decorativa, recuperada tras la Act. 18) y la tarjeta "Esta semana" con su semáforo.
-// "Esta semana" se carga aparte (src/scripts/esta-semana.ts): si falla, solo esa parte
+// logo, mensaje, ruta ilustrada (decorativa, recuperada tras la Act. 18) y la tarjeta "AulaViva hoy" con cifras
+// reales de la base (cursos, clases y certificados: /api/aulaviva). Se carga aparte (src/scripts/cifras-acceso.ts): si falla, solo esa parte
 // muestra "No se pudo cargar esta parte" (estado parcial) y el formulario sigue funcionando.
 // En móvil (< 900 px) el panel se reduce a una franja con el logo.
 import Logo from './Logo.astro';
-import Badge from './Badge.astro';
 import EstadoParcial from './EstadoParcial.astro';
 import { traductor } from '../i18n';
 
@@ -19,21 +18,21 @@ const { titulo, texto, textoParcial } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<aside class="panel oscuro" aria-label={t('semana.sobre')}>
-  <div class="panel__cabeza">
+<aside class="panel flex flex-col justify-between gap-e6 py-e6 px-e7 bg-indigo text-blanco max-md:py-e3 max-md:px-e4 min-[900px]:max-[1200px]:p-e5 oscuro" aria-label={t('semana.sobre')}>
+  <div class="panel__cabeza flex items-center justify-between flex-wrap gap-y-e2 gap-x-e3">
     <Logo tono="claro" />
   </div>
 
-  <div class="panel__cuerpo">
-    <div class="panel__mensaje">
-      <h2 class="display panel__titulo">{titulo}</h2>
-      <p class="panel__texto">{texto}</p>
+  <div class="panel__cuerpo flex flex-col gap-e6 max-md:hidden">
+    <div class="panel__mensaje flex flex-col gap-e4">
+      <h2 class="display panel__titulo max-w-[14ch] text-blanco min-[900px]:max-[1200px]:text-h1 min-[900px]:max-[1200px]:leading-[var(--lh-h1)]">{titulo}</h2>
+      <p class="panel__texto max-w-[46ch] text-[length:1.125rem] leading-[1.75rem] [color:rgb(255_255_255_/_0.8)]">{texto}</p>
     </div>
 
     <!-- Ruta ilustrada (decorativa, recuperada tras la Act. 18): oculta para el lector y sin foco -->
-    <svg class="ruta" viewBox="0 0 840 200" aria-hidden="true" focusable="false">
+    <svg class="ruta w-full max-w-130 h-auto" viewBox="0 0 840 200" aria-hidden="true" focusable="false">
       <path
-        class="ruta__camino"
+        class="ruta__camino fill-none [stroke:#bfe9e2] [stroke-width:5] [stroke-linecap:round] [stroke-dasharray:0_16]"
         d="M30 172 C 110 160, 160 150, 210 136 S 320 98, 385 100 S 500 82, 560 70 S 680 58, 760 58"></path>
       {
         [
@@ -42,183 +41,47 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
           [385, 100],
         ].map(([x, y]) => (
           <g>
-            <circle class="ruta__hito" cx={x} cy={y} r="20" />
-            <path class="ruta__check" d={`M${x - 8} ${y} l5.5 5.5 L${x + 9} ${y - 7}`} />
+            <circle class="ruta__hito fill-indigo3" cx={x} cy={y} r="20" />
+            <path class="ruta__check fill-none stroke-blanco [stroke-width:3.5] [stroke-linecap:round] [stroke-linejoin:round]" d={`M${x - 8} ${y} l5.5 5.5 L${x + 9} ${y - 7}`} />
           </g>
         ))
       }
-      <circle class="ruta__actual" cx="560" cy="70" r="24"></circle>
-      <circle class="ruta__actual-centro" cx="560" cy="70" r="8"></circle>
-      <circle class="ruta__meta" cx="760" cy="58" r="20"></circle>
+      <circle class="ruta__actual fill-yellow" cx="560" cy="70" r="24"></circle>
+      <circle class="ruta__actual-centro fill-ink" cx="560" cy="70" r="8"></circle>
+      <circle class="ruta__meta fill-indigo2 stroke-indigo3 [stroke-width:3]" cx="760" cy="58" r="20"></circle>
     </svg>
   </div>
 
-  <section class="semana" aria-labelledby="semana-titulo" aria-busy="true" data-semana>
-    <h3 id="semana-titulo" class="semana__titulo">{t('semana.titulo')}</h3>
+  <section class="semana flex flex-col gap-e3 p-e4 rounded-tarjeta bg-indigo2 max-md:hidden" aria-labelledby="cifras-titulo" aria-busy="true" data-cifras>
+    <h3 id="cifras-titulo" class="semana__titulo text-cuerpo font-bold">{t('semana.cifrasTitulo')}</h3>
 
-    <ul class="semana__lista" data-semana-cargando aria-hidden="true">
+    <ul class="semana__lista flex flex-col gap-e2 m-0 p-0 list-none [&[hidden]]:hidden" data-cifras-cargando aria-hidden="true">
       {
         [0, 1, 2].map(() => (
-          <li class="semana__fila">
-            <span class="skeleton semana__sk-texto" />
-            <span class="skeleton semana__sk-badge" />
+          <li class="semana__fila flex items-center justify-between gap-e3 min-h-10">
+            <span class="skeleton semana__sk-texto w-[60%] h-4" />
+            <span class="skeleton semana__sk-badge w-12 h-6 rounded-control" />
           </li>
         ))
       }
     </ul>
 
-    <ul class="semana__lista" data-semana-lista hidden></ul>
+    <ul class="semana__lista flex flex-col gap-e2 m-0 p-0 list-none [&[hidden]]:hidden" data-cifras-lista hidden>
+      {
+        (['cursos', 'clases', 'certificados'] as const).map((clave) => (
+          <li class="semana__fila flex items-center justify-between gap-e3 min-h-10">
+            <span class="[color:rgb(255_255_255_/_0.9)]">{t(`semana.cifras.${clave}`)}</span>
+            <strong class="text-h2 font-extrabold text-blanco" data-cifra={clave}></strong>
+          </li>
+        ))
+      }
+    </ul>
 
-    <EstadoParcial tono="oscuro" texto={textoParcial} data-semana-error hidden />
-
-    <template data-plantilla="tarea-rojo">
-      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="rojo">{t('comun.vencimiento.hoy')}</Badge></li>
-    </template>
-    <template data-plantilla="tarea-naranja">
-      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="naranja">{t('comun.vencimiento.dos')}</Badge></li>
-    </template>
-    <template data-plantilla="tarea-verde">
-      <li class="semana__fila"><span class="semana__tarea" data-tarea></span><Badge tono="verde">{t('comun.vencimiento.dias', { n: 4 })}</Badge></li>
-    </template>
+    <EstadoParcial tono="oscuro" texto={textoParcial} data-cifras-error hidden />
   </section>
 </aside>
 
 <script>
-  import { iniciarEstaSemana } from '../scripts/esta-semana';
-  iniciarEstaSemana();
+  import { iniciarCifras } from '../scripts/cifras-acceso';
+  iniciarCifras();
 </script>
-
-<style>
-  .panel {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--e6);
-    padding: var(--e6) var(--e7);
-    background: var(--indigo);
-    color: var(--blanco);
-  }
-  .panel__cabeza {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--e2) var(--e3);
-  }
-  .panel__cuerpo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e6);
-  }
-  .panel__mensaje {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-  .panel__titulo {
-    max-width: 14ch;
-    color: var(--blanco);
-  }
-  .panel__texto {
-    max-width: 46ch;
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: rgb(255 255 255 / 0.8);
-  }
-  /* Ruta ilustrada (decorativa) */
-  .ruta {
-    width: 100%;
-    max-width: 520px;
-    height: auto;
-  }
-  .ruta__camino {
-    fill: none;
-    stroke: #bfe9e2;
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-dasharray: 0 16;
-  }
-  .ruta__hito {
-    fill: var(--indigo3);
-  }
-  .ruta__check {
-    fill: none;
-    stroke: var(--blanco);
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .ruta__actual {
-    fill: var(--yellow);
-  }
-  .ruta__actual-centro {
-    fill: var(--ink);
-  }
-  .ruta__meta {
-    fill: var(--indigo2);
-    stroke: var(--indigo3);
-    stroke-width: 3;
-  }
-  .semana {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--indigo2);
-  }
-  .semana__titulo {
-    font-size: var(--t-cuerpo);
-    line-height: var(--lh-cuerpo);
-    font-weight: 700;
-  }
-  .semana__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .semana__lista[hidden] {
-    display: none;
-  }
-  .semana__fila {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3);
-    min-height: 40px;
-  }
-  .semana__tarea {
-    color: rgb(255 255 255 / 0.9);
-  }
-  .semana__sk-texto {
-    width: 60%;
-    height: 16px;
-  }
-  .semana__sk-badge {
-    width: 96px;
-    height: 32px;
-    border-radius: 999px;
-  }
-
-  @media (max-width: 899px) {
-    .panel {
-      padding: var(--e3) var(--e4);
-    }
-    .panel__cuerpo,
-    .semana {
-      display: none;
-    }
-  }
-  @media (min-width: 900px) and (max-width: 1199px) {
-    .panel {
-      padding: var(--e5);
-    }
-    .panel__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
-  }
-</style>

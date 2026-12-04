@@ -27,11 +27,11 @@ const regreso =
 ---
 
 <Publico titulo={t('error500.titulo')} claveTitulo="error500.titulo">
-  <main class="fallo" id="contenido" tabindex="-1">
+  <main class="fallo w-full max-w-220 my-0 mx-auto py-e6 px-e3 outline-none" id="contenido" tabindex="-1">
     <Tarjeta data-reintentar-pagina>
       <h1 class="solo-lector" data-i18n="error500.titulo">{t('error500.titulo')}</h1>
       <EstadoError i18n claveTitulo="error500.h1" claveTexto="error500.texto" icono="alerta" multimodal />
-      <div class="fallo__regreso">
+      <div class="fallo__regreso flex justify-center pt-0 pr-e3 pb-e5 pl-e3 mt-[calc(-1_*_var(--e3))]">
         <Boton variante="secundario" href={regreso.href} textoCargando={t('error500.abriendo')} claveCargando="error500.abriendo">
           <Icono nombre="casa" tamano={18} />
           <span data-i18n={regreso.clave}>{t(regreso.clave)}</span>
@@ -45,18 +45,4 @@ const regreso =
   import '../scripts/reintentar-pagina';
 </script>
 
-<style>
-  .fallo {
-    width: 100%;
-    max-width: 880px;
-    margin: 0 auto;
-    padding: var(--e6) var(--e3);
-    outline: none;
-  }
-  .fallo__regreso {
-    display: flex;
-    justify-content: center;
-    padding: 0 var(--e3) var(--e5);
-    margin-top: calc(-1 * var(--e3));
-  }
-</style>
+

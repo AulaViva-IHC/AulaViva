@@ -31,7 +31,6 @@ import Resumen from './_Resumen.astro';
 import Paginacion from './_Paginacion.astro';
 import { MOTIVOS_ANULACION } from '../../lib/repositorio';
 import { textosAdmin } from './_textos';
-import './_admin.css';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
@@ -42,16 +41,16 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 <Admin titulo={ta('certificados.titulo')} activo="certificados" simular={simular}>
   <Topbar titulo={ta('certificados.titulo')}>
     <nav slot="migas" aria-label={ta('comun.migas')}>
-      <ol class="migas">
+      <ol class="migas flex flex-wrap items-center gap-e2 m-0 p-0 list-none text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold">
         <li><a href="/admin">{ta('comun.panel')}</a></li>
-        <li aria-hidden="true"><Icono nombre="chevron" tamano={16} class="migas__flecha" /></li>
+        <li aria-hidden="true"><Icono nombre="chevron" tamano={16} class="migas__flecha [.migas_&.migas\_\_flecha]:[transform:rotate(-90deg)]" /></li>
         <li aria-current="page">{ta('certificados.migas')}</li>
       </ol>
     </nav>
     <Fragment slot="bajada">{ta('certificados.bajada')}</Fragment>
   </Topbar>
 
-  <div class="adm" data-certificados aria-busy="true">
+  <div class="adm flex flex-col gap-e4 [&_[hidden]]:hidden! [&_[data-accion-crear][hidden]]:hidden! [&_.fila\_\_motivo]:block [&_.fila\_\_motivo]:max-w-55 [&_.fila\_\_motivo]:ml-auto [&_.fila\_\_motivo]:text-ink2 [&_.fila\_\_motivo]:text-(length:--t-pequeno) [&_.fila\_\_motivo]:text-right [&_.modal-nombre]:font-bold [&_.modal-nombre]:text-ink" data-certificados aria-busy="true">
     <Resumen
       cifras={[
         { clave: 'validos', etiqueta: ta('comun.cifraValidos') },
@@ -60,8 +59,8 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
       ]}
     />
 
-    <div class="adm" data-region="contenido">
-      <div class="adm__herramientas">
+    <div class="adm flex flex-col gap-e4 [&_[hidden]]:hidden! [&_[data-accion-crear][hidden]]:hidden! [&_.fila\_\_motivo]:block [&_.fila\_\_motivo]:max-w-55 [&_.fila\_\_motivo]:ml-auto [&_.fila\_\_motivo]:text-ink2 [&_.fila\_\_motivo]:text-(length:--t-pequeno) [&_.fila\_\_motivo]:text-right [&_.modal-nombre]:font-bold [&_.modal-nombre]:text-ink" data-region="contenido">
+      <div class="adm__herramientas flex flex-wrap items-end justify-between gap-y-e3 gap-x-e4">
         <Campo
           id="buscar-certificado"
           etiqueta={ta('certificados.buscar')}
@@ -69,28 +68,28 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
           autocomplete="off"
           spellcheck="false"
           maxlength="80"
-          class="adm__buscar"
+          class="adm__buscar [&.adm\_\_buscar.adm\_\_buscar]:flex-[1_1_320px] [&.adm\_\_buscar]:max-w-120 [&.adm\_\_buscar.adm\_\_buscar.campo_.campo\_\_control]:border-borde-campo"
           sobreGris
           data-buscar
         >
           <Icono slot="antes" nombre="buscar" />
         </Campo>
-        <fieldset class="adm__filtros">
+        <fieldset class="adm__filtros flex flex-wrap items-center gap-e2 m-0 p-0 border-0 [&_legend]:[float:left] [&_legend]:mr-e1 [&_legend]:text-ink2 [&_legend]:font-semibold">
           <legend>{ta('certificados.filtro')}</legend>
-          <button type="button" class="filtro-nivel" aria-pressed="true" data-filtro="">
-            {ta('certificados.todos')}<span class="filtro-nivel__n" data-contar=""></span>
+          <button type="button" class="filtro-nivel min-w-fit max-w-full min-h-11 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white text-ink2 text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t hover:text-ink [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="true" data-filtro="">
+            {ta('certificados.todos')}<span class="filtro-nivel__n ml-e1 tabular-nums" data-contar=""></span>
           </button>
-          <button type="button" class="filtro-nivel" aria-pressed="false" data-filtro="valido">
-            {ta('certificados.validos')}<span class="filtro-nivel__n" data-contar="valido"></span>
+          <button type="button" class="filtro-nivel min-w-fit max-w-full min-h-11 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white text-ink2 text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t hover:text-ink [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="false" data-filtro="valido">
+            {ta('certificados.validos')}<span class="filtro-nivel__n ml-e1 tabular-nums" data-contar="valido"></span>
           </button>
-          <button type="button" class="filtro-nivel" aria-pressed="false" data-filtro="anulado">
-            {ta('certificados.anulados')}<span class="filtro-nivel__n" data-contar="anulado"></span>
+          <button type="button" class="filtro-nivel min-w-fit max-w-full min-h-11 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white text-ink2 text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t hover:text-ink [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed="false" data-filtro="anulado">
+            {ta('certificados.anulados')}<span class="filtro-nivel__n ml-e1 tabular-nums" data-contar="anulado"></span>
           </button>
         </fieldset>
       </div>
 
-      <div class="tabla-adm__envoltura" tabindex="0" role="region" aria-labelledby="tabla-cert-titulo">
-        <table class="tabla-adm">
+      <div class="tabla-adm__envoltura overflow-x-auto pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-cert-titulo">
+        <table class="tabla-adm w-full min-w-215 [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-3 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-3 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_tbody_tr.fila--anulada>*]:bg-red-t [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr.fila--anulada>*]:border-red">
           <caption id="tabla-cert-titulo" data-caption>{ta('certificados.titulo')}</caption>
           <thead>
             <tr>
@@ -99,15 +98,15 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
               <th scope="col">{ta('certificados.colCurso')}</th>
               <th scope="col">{ta('certificados.colEmitido')}</th>
               <th scope="col">{ta('certificados.colEstado')}</th>
-              <th scope="col" class="derecha">{ta('certificados.colAccion')}</th>
+              <th scope="col" class="derecha [.tabla-adm_&]:text-right">{ta('certificados.colAccion')}</th>
             </tr>
           </thead>
           <tbody data-filas>
             {
               [0, 1, 2, 3, 4].map(() => (
-                <tr class="sk-fila" aria-hidden="true">
+                <tr class="sk-fila [.tabla-adm_&_td]:h-16" aria-hidden="true">
                   {[0, 1, 2, 3, 4, 5].map(() => (
-                    <td><span class="skeleton" /></td>
+                    <td><span class="skeleton [.tabla-adm_.sk-fila_&]:block [.tabla-adm_.sk-fila_&]:h-5 [.tabla-adm_.sk-fila_&]:rounded-control" /></td>
                   ))}
                 </tr>
               ))
@@ -118,7 +117,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 
       <Paginacion etiqueta={ta('certificados.paginas')} anterior={ta('comun.anterior')} siguiente={ta('comun.siguiente')} />
 
-      <div class="adm__sin-resultados" data-sin-resultados hidden>
+      <div class="adm__sin-resultados flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3 p-e3 rounded-tarjeta bg-white [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" data-sin-resultados hidden>
         <p data-sin-resultados-texto></p>
         <Boton variante="secundario" data-limpiar>
           <Icono nombre="cerrar" tamano={18} />
@@ -138,19 +137,19 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
     </Tarjeta>
   </div>
   <p class="solo-lector" aria-live="polite" data-anuncio></p>
-  <p class="aviso-flotante" aria-hidden="true" data-aviso-flotante hidden>
+  <p class="aviso-flotante [&[hidden]]:hidden! fixed bottom-e5 left-1/2 z-30 flex items-center gap-e2 max-w-[min(560px,calc(100vw_-_32px))] py-e3 px-e4 rounded-full bg-indigo text-blanco font-semibold [transform:translateX(-50%)] [animation:aviso-flotante-entra_200ms_ease-out] motion-reduce:[animation:none] [:root[data-tema=contraste]_&]:[border:3px_solid_#ffffff] [:root[data-tema=contraste]_&]:[outline:2px_solid_#000000]" aria-hidden="true" data-aviso-flotante hidden>
     <Icono nombre="check" tamano={20} />
     <span data-aviso-texto></span>
   </p>
 
   <Modal id="modal-anular" titulo={ta('certificados.modalTitulo')} icono="alerta">
     <p data-modal-descripcion></p>
-    <form class="anular" novalidate data-form-anular>
+    <form class="anular flex flex-col gap-e3 mt-e2 text-left" novalidate data-form-anular>
       <Campo id="motivo-anulacion" etiqueta={ta('certificados.motivoEtiqueta')} como="select" ayuda={ta('certificados.motivoAyuda')} required data-motivo>
         <option value="">{ta('certificados.motivoElige')}</option>
         {MOTIVOS_ANULACION.map((m, i) => <option value={m}>{ta(`certificados.motivo${i + 1}`)}</option>)}
       </Campo>
-      <div class="campo-confirmacion">
+      <div class="campo-confirmacion flex flex-col gap-e1 [&_input]:font-extrabold [&_input]:tracking-[0.08em] [&_input]:uppercase">
         <Campo
           id="confirmar-codigo"
           etiqueta={ta('certificados.codigoEtiqueta', { codigo: '' })}
@@ -161,13 +160,13 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
           required
           data-confirmar
         />
-        <p class="coincide" data-coincide hidden><Icono nombre="check" tamano={16} />{ta('certificados.codigoCoincide')}</p>
+        <p class="coincide [&[hidden]]:hidden! flex items-center gap-e1 m-0 text-grn text-(length:--t-pequeno) font-semibold" data-coincide hidden><Icono nombre="check" tamano={16} />{ta('certificados.codigoCoincide')}</p>
       </div>
-      <label class="casilla">
+      <label class="casilla flex items-start gap-3 py-3 px-e3 rounded-control bg-paper cursor-pointer [&_input]:flex-none [&_input]:w-5.5 [&_input]:h-5.5 [&_input]:mt-[1px] [&_input]:mr-0 [&_input]:mb-0 [&_input]:ml-0 [&_input]:accent-indigo3 [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]">
         <input type="checkbox" data-casilla />
         <span>{ta('certificados.casilla')}</span>
       </label>
-      <p class="faltan" id="faltan-anular" data-faltan></p>
+      <p class="faltan m-0 text-ink2 text-pequeno [&:empty]:hidden [&[data-listo]]:text-grn [&[data-listo]]:font-semibold" id="faltan-anular" data-faltan></p>
     </form>
     <Fragment slot="acciones">
       <Boton variante="secundario" data-cancelar-anular>{ta('comun.cancelar')}</Boton>
@@ -187,12 +186,12 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 
   <template data-plantilla="fila">
     <tr>
-      <th scope="row"><span class="codigo" tabindex="-1" data-codigo></span></th>
+      <th scope="row"><span class="codigo tabular-nums font-extrabold tracking-[0.08em]" tabindex="-1" data-codigo></span></th>
       <td data-estudiante></td>
       <td data-curso></td>
-      <td class="celda-num" data-emitido></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-emitido></td>
       <td data-estado></td>
-      <td class="derecha" data-accion></td>
+      <td class="derecha [.tabla-adm_&]:text-right" data-accion></td>
     </tr>
   </template>
   <template data-plantilla="valido"><Badge tono="verde">{ta('certificados.valido')}</Badge></template>
@@ -210,18 +209,3 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 <script>
   import '../../scripts/admin-certificados';
 </script>
-
-<style>
-  .anular {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    margin-top: var(--e2);
-    text-align: left;
-  }
-  .campo-confirmacion {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-  }
-</style>

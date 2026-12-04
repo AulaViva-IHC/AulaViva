@@ -39,7 +39,7 @@ const PANTALLAS: Record<string, { titulo: string; ruta: string; estados: Estado[
           { simular: 'bloqueo', nombre: 'Bloqueo' },
         ],
       },
-      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"Esta semana" no cargó; el formulario sigue funcionando.' },
+      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"AulaViva hoy" (cifras de la base) no cargó; el formulario sigue funcionando.' },
     ],
   },
   registro: {
@@ -50,7 +50,7 @@ const PANTALLAS: Record<string, { titulo: string; ruta: string; estados: Estado[
       { n: 2, nombre: 'Vacío', simular: 'vacio', texto: 'Formulario en blanco; el botón explica todo lo que falta.' },
       { n: 3, nombre: 'Cargando', simular: 'cargando', texto: '"Creando tu cuenta…" con giro, micro barra y campos deshabilitados.' },
       { n: 4, nombre: 'Error', simular: 'error-red', texto: 'Sin conexión: aviso con "Reintentar"; los datos escritos se conservan.' },
-      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"Esta semana" no cargó; se puede crear la cuenta igual.' },
+      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"AulaViva hoy" (cifras de la base) no cargó; se puede crear la cuenta igual.' },
     ],
   },
   inicio: {
@@ -112,7 +112,7 @@ const PANTALLAS: Record<string, { titulo: string; ruta: string; estados: Estado[
     titulo: 'Clase',
     ruta: '/clase/211',
     estados: [
-      { n: 1, nombre: 'Ideal', simular: 'ideal', texto: 'Video con subtítulos, materiales, índice y "Marcar como completada".' },
+      { n: 1, nombre: 'Ideal', simular: 'ideal', texto: 'Video con subtítulos, índice y "Marcar como completada".' },
       { n: 2, nombre: 'Vacío', simular: 'vacio', texto: 'No estás inscrito en el curso: "Ver el curso".' },
       { n: 3, nombre: 'Cargando', simular: 'cargando', texto: 'El progreso y el índice llegan con skeleton; el video ya funciona.' },
       { n: 4, nombre: 'Error', simular: 'error', texto: 'El servidor no pudo leer la clase: "Reintentar".' },
@@ -265,9 +265,9 @@ const CANALES = [
 
 <Publico titulo="Estados (desarrollo)">
   <span slot="cabecera" class="nota terciario">Solo en desarrollo</span>
-  <main class="contenido">
-    <header class="intro">
-      <p class="pequeno marca">AulaViva · UI Stack</p>
+  <main class="contenido pt-e5 pr-e5 pb-e6 pl-e5 max-[601px]:py-e4 max-[601px]:px-e3">
+    <header class="intro flex flex-col gap-e2 mb-e5">
+      <p class="pequeno marca text-indigo3 font-bold">AulaViva · UI Stack</p>
       {
         multimodal ? (
           <>
@@ -284,28 +284,28 @@ const CANALES = [
           </>
         )
       }
-      <nav class="pantallas" aria-label="Pantalla">
+      <nav class="pantallas flex flex-wrap gap-e2 mt-e2" aria-label="Pantalla">
         {
           Object.entries(PANTALLAS).map(([id, p]) => (
-            <a href={`/estados?p=${id}`} class="variante" aria-current={id === clave ? 'page' : undefined}>
+            <a href={`/estados?p=${id}`} class="variante inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer hover:no-underline [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-current=page]]:bg-indigo-t [&[aria-current=page]]:text-indigo3" aria-current={id === clave ? 'page' : undefined}>
               {p.titulo}
             </a>
           ))
         }
-        <a href="/estados?p=multimodal" class="variante" aria-current={multimodal ? 'page' : undefined}>Multimodal</a>
+        <a href="/estados?p=multimodal" class="variante inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer hover:no-underline [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-current=page]]:bg-indigo-t [&[aria-current=page]]:text-indigo3" aria-current={multimodal ? 'page' : undefined}>Multimodal</a>
       </nav>
     </header>
 
     {
       multimodal && (
-        <div class="mm">
-          <section class="mm__bloque" aria-labelledby="mm-demo-titulo">
+        <div class="mm flex flex-col gap-e4">
+          <section class="mm__bloque flex flex-col gap-e3 p-e4 rounded-tarjeta bg-white" aria-labelledby="mm-demo-titulo">
             <h2 class="h2" id="mm-demo-titulo">Pruébalo</h2>
             <p class="secundario pequeno">
               Con el ratón, con el teclado (Tab y luego Enter o Espacio) o con el dedo en un celular Android para sentir la vibración.
             </p>
-            <div class="mm__botones">
-              <div class="mm__caso">
+            <div class="mm__botones flex flex-wrap gap-e3">
+              <div class="mm__caso flex flex-col items-start gap-e2 p-e3 rounded-tarjeta bg-paper">
                 <Badge tono="verde">Éxito</Badge>
                 <BotonMultimodal
                   variante="principal"
@@ -318,7 +318,7 @@ const CANALES = [
                   Publicar curso
                 </BotonMultimodal>
               </div>
-              <div class="mm__caso">
+              <div class="mm__caso flex flex-col items-start gap-e2 p-e3 rounded-tarjeta bg-paper">
                 <Badge tono="rojo">Error</Badge>
                 <BotonMultimodal
                   variante="secundario"
@@ -330,7 +330,7 @@ const CANALES = [
                   Guardar
                 </BotonMultimodal>
               </div>
-              <div class="mm__caso">
+              <div class="mm__caso flex flex-col items-start gap-e2 p-e3 rounded-tarjeta bg-paper">
                 <Badge tono="neutro">Solo toque</Badge>
                 <BotonMultimodal variante="secundario" modo="toque" data-demo="toque">
                   Siguiente
@@ -341,10 +341,10 @@ const CANALES = [
             <p class="nota terciario" data-demo-registro aria-hidden="true">Pulsa un botón para ver cuándo se activó cada canal.</p>
           </section>
 
-          <section class="mm__bloque" aria-labelledby="mm-tabla-titulo">
+          <section class="mm__bloque flex flex-col gap-e3 p-e4 rounded-tarjeta bg-white" aria-labelledby="mm-tabla-titulo">
             <h2 class="h2" id="mm-tabla-titulo">Qué canal se activa y cuándo</h2>
-            <div class="tabla-envoltura" tabindex="0" role="region" aria-labelledby="mm-tabla-titulo">
-              <table>
+            <div class="tabla-envoltura overflow-x-auto" tabindex="0" role="region" aria-labelledby="mm-tabla-titulo">
+              <table class="w-full min-w-190 [border-collapse:separate] [border-spacing:0_var(--e1)] text-pequeno text-left [&_thead_th]:pt-0 [&_thead_th]:pr-e3 [&_thead_th]:pb-e1 [&_thead_th]:pl-e3 [&_thead_th]:text-ink2 [&_thead_th]:font-semibold [&_tbody_:is(th,td)]:py-3 [&_tbody_:is(th,td)]:px-e3 [&_tbody_:is(th,td)]:bg-paper [&_tbody_:is(th,td)]:align-top [&_tbody_th]:font-bold [&_tbody_th]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_td:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0]">
                 <thead>
                   <tr>
                     <th scope="col">Momento</th>
@@ -369,7 +369,7 @@ const CANALES = [
                 </tbody>
               </table>
             </div>
-            <ul class="mm__notas secundario pequeno">
+            <ul class="mm__notas flex flex-col gap-e1 pl-e4 secundario pequeno">
               <li>
                 Éxito y error llegan en la <strong>misma llamada</strong>: retroalimentar(boton, tipo) en src/scripts/multimodal.ts.
               </li>
@@ -392,11 +392,11 @@ const CANALES = [
       )
     }
 
-    <div class="tira" hidden={multimodal}>
+    <div class="tira flex gap-e4 overflow-x-auto pb-e3 [scroll-snap-type:x_mandatory] [&[hidden]]:hidden" hidden={multimodal}>
       {
         actual.estados.map((e) => (
-          <article class="estado">
-            <div class="marco">
+          <article class="estado flex-none w-108 flex flex-col gap-e3 [scroll-snap-align:start]">
+            <div class="marco w-108 h-67.5 overflow-hidden rounded-tarjeta bg-white [&_iframe]:w-360 [&_iframe]:h-225 [&_iframe]:border-0 [&_iframe]:[transform:scale(0.3)] [&_iframe]:[transform-origin:0_0] [&_iframe]:pointer-events-none">
               <iframe
                 src={`${actual.ruta}${actual.ruta.includes('?') ? '&' : '?'}simular=${e.simular}`}
                 title={`Estado ${e.nombre} de ${actual.titulo}`}
@@ -405,16 +405,16 @@ const CANALES = [
                 data-marco={e.variantes ? 'variantes' : undefined}
               />
             </div>
-            <div class="estado__pie">
-              <h2 class="estado__titulo">
-                <span class:list={['numero', e.n === 1 && 'numero--ideal']}>{e.n}</span>
+            <div class="estado__pie flex flex-col gap-e2">
+              <h2 class="estado__titulo flex items-center gap-3 text-h2 leading-[var(--lh-h2)] font-extrabold">
+                <span class:list={['numero grid place-items-center w-10 h-10 rounded-[50%] bg-indigo-t text-indigo3 text-(length:--t-cuerpo)', e.n === 1 && 'numero--ideal [&.numero--ideal]:bg-yellow [&.numero--ideal]:text-tinta']}>{e.n}</span>
                 {e.nombre}
               </h2>
               <p class="secundario pequeno">{e.texto}</p>
               {e.variantes && (
-                <div class="variantes" role="group" aria-label="Variante del error">
+                <div class="variantes flex gap-e2 flex-wrap" role="group" aria-label="Variante del error">
                   {e.variantes.map((v, i) => (
-                    <button type="button" class="variante" aria-pressed={i === 0 ? 'true' : 'false'} data-variante={v.simular}>
+                    <button type="button" class="variante inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer hover:no-underline [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-current=page]]:bg-indigo-t [&[aria-current=page]]:text-indigo3" aria-pressed={i === 0 ? 'true' : 'false'} data-variante={v.simular}>
                       {v.nombre}
                     </button>
                   ))}
@@ -483,182 +483,3 @@ const CANALES = [
     });
   }
 </script>
-
-<style>
-  .contenido {
-    padding: var(--e5) var(--e5) var(--e6);
-  }
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin-bottom: var(--e5);
-  }
-  .marca {
-    color: var(--indigo3);
-    font-weight: 700;
-  }
-  .pantallas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-    margin-top: var(--e2);
-  }
-  .tira {
-    display: flex;
-    gap: var(--e4);
-    overflow-x: auto;
-    padding-bottom: var(--e3);
-    scroll-snap-type: x mandatory;
-  }
-  .estado {
-    flex: none;
-    width: 432px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    scroll-snap-align: start;
-  }
-  /* La pantalla de escritorio (1440 × 900) reducida al 30 % */
-  .marco {
-    width: 432px;
-    height: 270px;
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .marco iframe {
-    width: 1440px;
-    height: 900px;
-    border: 0;
-    transform: scale(0.3);
-    transform-origin: 0 0;
-    pointer-events: none;
-  }
-  .estado__pie {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-  }
-  .estado__titulo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-  }
-  .numero {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-    font-size: var(--t-cuerpo);
-  }
-  .numero--ideal {
-    background: var(--yellow);
-    color: var(--tinta);
-  }
-  .variantes {
-    display: flex;
-    gap: var(--e2);
-    flex-wrap: wrap;
-  }
-  .variante {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--white);
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .variante:hover {
-    text-decoration: none;
-  }
-  .variante[aria-pressed='true'],
-  .variante[aria-current='page'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  /* ─── Multimodal ─────────────────────────────── */
-  .tira[hidden] {
-    display: none;
-  }
-  .mm {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-  .mm__bloque {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .mm__botones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3);
-  }
-  .mm__caso {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--e2);
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .tabla-envoltura {
-    overflow-x: auto;
-  }
-  table {
-    width: 100%;
-    min-width: 760px;
-    border-collapse: separate;
-    border-spacing: 0 var(--e1);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    text-align: left;
-  }
-  thead th {
-    padding: 0 var(--e3) var(--e1);
-    color: var(--ink2);
-    font-weight: 600;
-  }
-  tbody th,
-  tbody td {
-    padding: 12px var(--e3);
-    background: var(--paper);
-    vertical-align: top;
-  }
-  tbody th {
-    font-weight: 700;
-    border-radius: var(--radio-control) 0 0 var(--radio-control);
-  }
-  tbody td:last-child {
-    border-radius: 0 var(--radio-control) var(--radio-control) 0;
-  }
-  .mm__notas {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    padding-left: var(--e4);
-  }
-  @media (max-width: 600px) {
-    .contenido {
-      padding: var(--e4) var(--e3);
-    }
-  }
-</style>

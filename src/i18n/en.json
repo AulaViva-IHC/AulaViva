@@ -27,9 +27,18 @@
     "verificar": "Verify a certificate",
     "iniciarSesion": "Log in",
     "crearCuenta": "Sign up",
-    "irInicio": "Go to my Home",
     "abriendo": "Opening…",
-    "principal": "Main"
+    "principal": "Main",
+    "inicio": "Home"
+  },
+  "cuenta": {
+    "menu": "Your account",
+    "panel": "My dashboard",
+    "misCursos": "My courses",
+    "certificados": "My certificates",
+    "admin": "Administration",
+    "salir": "Sign out",
+    "saliendo": "Signing out…"
   },
   "heroe": {
     "badge": "Featured course",
@@ -51,7 +60,7 @@
     },
     "subtitulos": {
       "titulo": "Lessons with subtitles",
-      "texto": "Short videos with subtitles and materials."
+      "texto": "Short YouTube videos with subtitles."
     },
     "qr": {
       "titulo": "Certificate with QR",
@@ -634,12 +643,6 @@
     "sinRedPendiente": "No connection: «{accion}» is pending. Your data is still here. {cuando}",
     "sinRedAutomatico": "It will retry by itself when the connection is back.",
     "sinRedManual": "When the connection is back, press «Retry pending» or this button.",
-    "vencimiento": {
-      "hoy": "Due today",
-      "manana": "Tomorrow",
-      "dos": "In 2 days",
-      "dias": "In {n} days"
-    },
     "contenidoEspanol": "Content in Spanish"
   },
   "app": {
@@ -688,10 +691,13 @@
   "semana": {
     "titulo": "This week",
     "sobre": "About AulaViva",
-    "tareas": {
-      "cuestionario": "Module 4 quiz",
-      "practica": "Basic formulas practice",
-      "ejercicios": "Conditionals and loops exercises"
+    "evaluacionPendiente": "Test pending",
+    "evaluacionFinal": "Final test",
+    "cifrasTitulo": "AulaViva today",
+    "cifras": {
+      "cursos": "Courses in the catalog",
+      "clases": "Video lessons",
+      "certificados": "Certificates issued"
     }
   },
   "stepper": {
@@ -757,8 +763,8 @@
   "login": {
     "titulo": "Log in",
     "panelTitulo": "Pick up right where you left off",
-    "panelTexto": "Your Home shows the module you're on, your next certificate and what's due this week.",
-    "panelParcial": "You can still log in; your assignments will appear when you reconnect.",
+    "panelTexto": "Your Home shows the module you're on, your next certificate and what you have pending.",
+    "panelParcial": "You can still log in; these figures will appear when you reconnect.",
     "hola": "Welcome back",
     "bienvenida": "Welcome",
     "bajada": "Log in with your email and password.",
@@ -787,7 +793,7 @@
   "registro": {
     "titulo": "Sign up",
     "panelTitulo": "Learn at your own pace and get certified",
-    "panelTexto": "Create your free account: you'll see your lessons, what's due this week and your next certificate in one place.",
+    "panelTexto": "Create your free account: you'll see your lessons, what you have pending and your next certificate in one place.",
     "panelParcial": "You can still create your account; this part will appear when you reconnect.",
     "h1": "Create your account",
     "bajada": "It's free and we only ask for what's necessary.",
@@ -851,12 +857,12 @@
     "continuarClase": "Continue lesson",
     "proximoCertificado": "Your next certificate",
     "terminaste": "You finished all your courses. Check your certificates in “My certificates”.",
-    "nadaVence": "Nothing is due this week. It's a good time to get ahead on a lesson.",
-    "semanaParcial": "The rest of your Home works; your assignments will appear when you reconnect.",
+    "nadaPendiente": "You have no pending tests or lessons. Pick a new course in the catalog.",
+    "semanaParcial": "The rest of your Home works; your pending items will appear when you reconnect.",
     "otros": "Your other courses",
     "unico": "This is your only course for now. There are more waiting for you in the catalog.",
     "vacioTitulo": "You don't have courses yet",
-    "vacioTexto": "Choose your first course in the catalog. Here you'll see your progress, what's due each week and your next certificate.",
+    "vacioTexto": "Choose your first course in the catalog. Here you'll see your progress, what you have pending and your next certificate.",
     "abriendoCatalogo": "Opening catalog…",
     "explorar": "Explore courses",
     "errorTitulo": "We couldn't load your Home",
@@ -876,14 +882,12 @@
     "errorSigue": "We couldn't load your Home. Check your connection and try again.",
     "errorAnuncio": "We couldn't load your Home. Press Try again.",
     "semanaCargada": "This week loaded.",
-    "semanaSigue": "This week still didn't load. Check your connection and try again."
+    "semanaSigue": "This week still didn't load. Check your connection and try again.",
+    "rindeEvaluacion": "Take the test",
+    "abriendoEvaluacion": "Opening the test…"
   },
   "clase": {
     "descripcion": "Lesson {codigo} of {curso}, from the module «{modulo}». Video by {instructor} on YouTube.",
-    "materialGuia": "Guide: {clase}",
-    "materialGuiaDetalle": "To read or print",
-    "materialPlantilla": "Practice template",
-    "materialPlantillaDetalle": "To fill in",
     "titulo": "Lesson",
     "noDisponible": "Lesson not available",
     "errorTitulo": "We couldn't load this lesson",
@@ -898,8 +902,6 @@
     "modulo": "Module {n}",
     "subtitulos": "Spanish subtitles on (provided by YouTube). You can turn them off with the player’s subtitles button.",
     "ceja": "Module {modulo}, lesson {codigo}",
-    "materiales": "Lesson materials",
-    "descarga": "{detalle} · download {tipo}",
     "abriendoClase": "Opening lesson…",
     "anterior": "Previous lesson",
     "completada": "Lesson completed",
@@ -938,7 +940,8 @@
     "llevas": "Lesson completed. You're at {n} % of the course.",
     "sesion": "Your session ended. Log in again.",
     "noGuardado": "We couldn't save your progress. Try again.",
-    "indiceListo": "Course index loaded."
+    "indiceListo": "Course index loaded.",
+    "completadaExito": "Completed!"
   },
   "curso": {
     "canalYoutube": "YouTube channel"
@@ -1016,28 +1019,6 @@
     "aprobasteListo": "You passed with {nota}/20. Your certificate is ready.",
     "aprobasteConfirma": "You passed with {nota}/20. Confirm your name to get your certificate.",
     "avisoSigue": "The notice still didn't load. Check your connection and try again."
-  },
-  "materiales": {
-    "moduloClase": "Module {modulo}, lesson {codigo}",
-    "moduloClaseTitulo": "Module {modulo}, lesson {codigo}: {titulo}",
-    "plantillaTitulo": "PRACTICE TEMPLATE",
-    "p1": "1. What do I want to achieve with this practice?",
-    "p2": "2. Steps I followed:",
-    "p3": "3. What was hard and how did I solve it?",
-    "p4": "4. An idea to apply it in my project:",
-    "guia": "Guide: {clase}",
-    "aprovechar": "How to make the most of this lesson",
-    "puntos": {
-      "1": "Watch the whole video with subtitles; you can pause it whenever you want.",
-      "2": "Write down the two ideas you find most useful.",
-      "3": "Fill in this lesson's practice template.",
-      "4": "Mark the lesson as completed to save your progress.",
-      "5": "When you complete 100% of the lessons, the final test unlocks (minimum grade 14/20, 3 attempts)."
-    },
-    "pie": "Sample material from the AulaViva project (UNAMBA, 2026).",
-    "archivoClase": "lesson",
-    "archivoGuia": "guide",
-    "archivoPlantilla": "template"
   },
   "recuperar": {
     "titulo": "Reset password",
@@ -1121,7 +1102,8 @@
     "sigue": "Your enrollment still didn't load. Check your connection and try again.",
     "sinRed": "There is no internet connection. Check your network and press “Enroll for free” again.",
     "servidor": "The server didn't respond. Try again in a moment.",
-    "noPudimos": "We couldn't enroll you. Try again."
+    "noPudimos": "We couldn't enroll you. Try again.",
+    "inscritoExito": "Enrolled!"
   },
   "evaluacion": {
     "titulo": "Final test",
@@ -1211,7 +1193,8 @@
     "notaMinima": "Minimum grade {n}/20",
     "anuncioInicio": "Test for {curso}, attempt {n} of {max}. Question {actual} of {total}.",
     "sigue": "The test still didn't load. Check your connection and try again.",
-    "errorAnuncio": "We couldn't load the test. Press Try again."
+    "errorAnuncio": "We couldn't load the test. Press Try again.",
+    "enviadaExito": "Submitted!"
   },
   "resultado": {
     "titulo": "Result",
@@ -1396,14 +1379,15 @@
     "cancelado": "Scan canceled.",
     "canceladoAnuncio": "Scan canceled. You can type the code.",
     "lectorListo": "QR reader ready.",
-    "lectorSigue": "The QR reader still didn't load. Type the code in the meantime."
+    "lectorSigue": "The QR reader still didn't load. Type the code in the meantime.",
+    "qrLeido": "QR read: {codigo}"
   },
   "notificaciones": {
     "titulo": "Notifications",
-    "bajada": "What is due soon and the notices from your courses.",
-    "vence": "Due soon",
-    "nadaVence": "Nothing is due in the next 7 days.",
-    "tareasParcial": "Your notices are shown; upcoming assignments will appear when you reconnect.",
+    "bajada": "What you have pending and the notices from your courses.",
+    "pendiente": "Pending",
+    "nadaPendiente": "You have no pending tests or lessons.",
+    "tareasParcial": "Your notices are shown; your pending items will appear when you reconnect.",
     "avisos": "Notices",
     "marcando": "Marking…",
     "marcadosAnuncio": "All notices were marked as read.",
@@ -1411,7 +1395,7 @@
     "sinAvisosNuevos": "You don't have new notices from your courses.",
     "noMarcados": "They couldn't be marked as read. Check your connection and try again.",
     "vacioTitulo": "You don't have notices",
-    "vacioTexto": "Here you'll see what's due this week and when your test or your certificate is ready.",
+    "vacioTexto": "Here you'll see your pending tests and lessons, and when your test or your certificate is ready.",
     "irMisCursos": "Go to My courses",
     "errorTitulo": "We couldn't load your notices",
     "errorTexto": "Check your internet connection and try again.",
@@ -1423,8 +1407,8 @@
     "nuevos": "You have {n} new notices.",
     "sinNuevos": "No new notices.",
     "siguen": "Your notices still didn't load. Check your connection and try again.",
-    "entregasCargadas": "Assignments loaded.",
-    "entregasSiguen": "The assignments still didn't load. Check your connection."
+    "pendienteCargado": "Pending items loaded.",
+    "pendienteSigue": "Your pending items still didn't load. Check your connection."
   },
   "validacionCurso": {
     "tituloFalta": "Write the course title.",

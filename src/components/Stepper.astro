@@ -14,21 +14,21 @@ const { pasos, actual = 1 } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<ol class="stepper" aria-label={t('stepper.progreso', { n: actual, total: pasos.length })} data-stepper>
+<ol class="stepper flex items-center gap-e3 m-0 p-0 list-none max-md:gap-e2" aria-label={t('stepper.progreso', { n: actual, total: pasos.length })} data-stepper>
   {
     pasos.map((nombre, i) => {
       const n = i + 1;
       const estado = n < actual ? 'completado' : n === actual ? 'actual' : 'pendiente';
       return (
-        <li class="stepper__paso" data-estado={estado} data-paso-stepper={n}>
-          <button type="button" class="stepper__boton" disabled={estado === 'pendiente'} aria-current={estado === 'actual' ? 'step' : undefined}>
-            <span class="stepper__circulo" aria-hidden="true">
-              <span class="stepper__numero">{n}</span>
-              <Icono nombre="check" tamano={22} class="stepper__check" />
+        <li class="stepper__paso flex flex-[1_1_0] items-center gap-e3 min-w-0 last:flex-none [&:not(:last-child)::after]:[content:''] [&:not(:last-child)::after]:flex-1 [&:not(:last-child)::after]:min-w-e3 [&:not(:last-child)::after]:h-1 [&:not(:last-child)::after]:rounded-[2px] [&:not(:last-child)::after]:bg-paper [&:not(:last-child)::after]:[transition:background-color_var(--t-medio)_ease-out] [&[data-estado=completado]:not(:last-child)::after]:bg-indigo max-md:flex-none max-md:last:flex-none max-md:[&[data-estado=actual]]:flex-auto max-md:[&:not(:last-child)::after]:hidden" data-estado={estado} data-paso-stepper={n}>
+          <button type="button" class="stepper__boton flex items-center gap-3 min-w-0 p-e1 border-0 rounded-tarjeta bg-transparent text-inherit text-left cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] [&:not(:disabled):hover]:bg-paper [&:not(:disabled):active]:[transform:scale(0.97)] disabled:cursor-default" disabled={estado === 'pendiente'} aria-current={estado === 'actual' ? 'step' : undefined}>
+            <span class="stepper__circulo grid place-items-center flex-none w-14 h-14 rounded-[50%] bg-paper text-ink3 text-[length:1.125rem] font-extrabold [transition:background-color_var(--t-medio)_ease-out,box-shadow_var(--t-medio)_ease-out] [.stepper\_\_paso[data-estado=completado]_&]:bg-indigo [.stepper\_\_paso[data-estado=completado]_&]:text-blanco [.stepper\_\_paso[data-estado=actual]_&.stepper\_\_circulo]:bg-yellow [.stepper\_\_paso[data-estado=actual]_&.stepper\_\_circulo]:text-tinta [.stepper\_\_paso[data-estado=actual]_&]:[box-shadow:0_0_0_6px_color-mix(in_srgb,var(--yellow)_30%,var(--white))] max-xl:w-12 max-xl:h-12 max-[1299px]:w-11 max-[1299px]:h-11" aria-hidden="true">
+              <span class="stepper__numero [.stepper\_\_paso[data-estado=completado]_&]:hidden">{n}</span>
+              <Icono nombre="check" tamano={22} class="stepper__check [.stepper\_\_circulo_&.stepper\_\_check]:hidden [.stepper\_\_paso[data-estado=completado]_.stepper\_\_circulo_&.stepper\_\_check]:block" />
             </span>
-            <span class="stepper__textos">
-              <span class="stepper__nombre">{nombre}</span>
-              <span class="stepper__estado" data-estado-texto>
+            <span class="stepper__textos flex flex-col min-w-0 max-md:[.stepper\_\_paso:not([data-estado=actual])_&]:absolute max-md:[.stepper\_\_paso:not([data-estado=actual])_&]:w-[1px] max-md:[.stepper\_\_paso:not([data-estado=actual])_&]:h-[1px] max-md:[.stepper\_\_paso:not([data-estado=actual])_&]:overflow-hidden max-md:[.stepper\_\_paso:not([data-estado=actual])_&]:[clip:rect(0_0_0_0)]">
+              <span class="stepper__nombre text-[length:1.125rem] leading-[1.5rem] font-semibold whitespace-nowrap max-xl:text-(length:--t-cuerpo) max-[1299px]:text-(length:--t-cuerpo) max-md:[.stepper\_\_paso[data-estado=actual]_&]:whitespace-normal">{nombre}</span>
+              <span class="stepper__estado text-pequeno text-ink3 [.stepper\_\_paso[data-estado=completado]_&]:text-grn [.stepper\_\_paso[data-estado=actual]_&.stepper\_\_estado]:text-ink [.stepper\_\_paso[data-estado=actual]_&]:font-bold" data-estado-texto>
                 {t(`stepper.${estado}`)}
               </span>
             </span>
@@ -38,164 +38,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     })
   }
 </ol>
-
-<style>
-  .stepper {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .stepper__paso {
-    display: flex;
-    flex: 1 1 0;
-    align-items: center;
-    gap: var(--e3);
-    min-width: 0;
-  }
-  .stepper__paso:last-child {
-    flex: 0 0 auto;
-  }
-  /* Conector al siguiente paso: índigo si este paso ya se completó */
-  .stepper__paso:not(:last-child)::after {
-    content: '';
-    flex: 1;
-    min-width: var(--e3);
-    height: 4px;
-    border-radius: 2px;
-    background: var(--paper);
-    transition: background-color var(--t-medio) ease-out;
-  }
-  .stepper__paso[data-estado='completado']:not(:last-child)::after {
-    background: var(--indigo);
-  }
-  .stepper__boton {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: var(--e1);
-    border: 0;
-    border-radius: var(--radio-tarjeta);
-    background: none;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .stepper__boton:not(:disabled):hover {
-    background: var(--paper);
-  }
-  .stepper__boton:not(:disabled):active {
-    transform: scale(0.97);
-  }
-  .stepper__boton:disabled {
-    cursor: default;
-  }
-  .stepper__circulo {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--paper);
-    color: var(--ink3);
-    font-size: 1.125rem;
-    font-weight: 800;
-    transition:
-      background-color var(--t-medio) ease-out,
-      box-shadow var(--t-medio) ease-out;
-  }
-  .stepper__circulo :global(.stepper__check) {
-    display: none;
-  }
-  .stepper__paso[data-estado='completado'] .stepper__circulo {
-    background: var(--indigo);
-    color: var(--blanco);
-  }
-  .stepper__paso[data-estado='completado'] .stepper__numero {
-    display: none;
-  }
-  .stepper__paso[data-estado='completado'] .stepper__circulo :global(.stepper__check) {
-    display: block;
-  }
-  .stepper__paso[data-estado='actual'] .stepper__circulo {
-    background: var(--yellow);
-    color: var(--tinta);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--yellow) 30%, var(--white));
-  }
-  .stepper__textos {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .stepper__nombre {
-    font-size: 1.125rem;
-    line-height: 1.5rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .stepper__estado {
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    color: var(--ink3);
-  }
-  .stepper__paso[data-estado='completado'] .stepper__estado {
-    color: var(--grn);
-  }
-  .stepper__paso[data-estado='actual'] .stepper__estado {
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  @media (max-width: 1599px) {
-    .stepper__circulo {
-      width: 48px;
-      height: 48px;
-    }
-    .stepper__nombre {
-      font-size: var(--t-cuerpo);
-    }
-  }
-  @media (max-width: 1299px) {
-    .stepper__circulo {
-      width: 44px;
-      height: 44px;
-    }
-    .stepper__nombre {
-      font-size: var(--t-cuerpo);
-    }
-  }
-  /* En pantallas angostas solo se ve el nombre del paso actual */
-  @media (max-width: 899px) {
-    .stepper {
-      gap: var(--e2);
-    }
-    .stepper__paso,
-    .stepper__paso:last-child {
-      flex: 0 0 auto;
-    }
-    .stepper__paso[data-estado='actual'] {
-      flex: 1 1 auto;
-    }
-    /* Auditoría (WCAG 1.4.10 Reflow): el nombre largo se parte en dos líneas en vez de montarse sobre los círculos. */
-    .stepper__paso[data-estado='actual'] .stepper__nombre {
-      white-space: normal;
-    }
-    .stepper__paso:not(:last-child)::after {
-      display: none;
-    }
-    .stepper__paso:not([data-estado='actual']) .stepper__textos {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-    }
-  }
-</style>

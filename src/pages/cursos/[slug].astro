@@ -92,13 +92,13 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
 
 <Marco {...(propsMarco as any)}>
   <Principal
-    class:list={['detalle', usuario ? 'detalle--app' : 'detalle--publico']}
+    class:list={['detalle [&.detalle]:outline-none', usuario ? 'detalle--app' : 'detalle--publico [&.detalle--publico]:max-w-360 [&.detalle--publico]:my-0 [&.detalle--publico]:mx-auto [&.detalle--publico]:pt-0 [&.detalle--publico]:pr-e7 [&.detalle--publico]:pb-26 [&.detalle--publico]:pl-e7 max-lg:[&.detalle--publico]:pt-0 max-lg:[&.detalle--publico]:pr-e4 max-lg:[&.detalle--publico]:pb-e6 max-lg:[&.detalle--publico]:pl-e4 max-sm:[&.detalle--publico]:pt-0 max-sm:[&.detalle--publico]:pr-e3 max-sm:[&.detalle--publico]:pb-e6 max-sm:[&.detalle--publico]:pl-e3']}
     id={usuario ? undefined : 'contenido'}
     tabindex={usuario ? undefined : '-1'}
   >
     {
       fallo && (
-        <Tarjeta class="detalle__estado" data-reintentar-pagina>
+        <Tarjeta class="detalle__estado [&.detalle\_\_estado]:mt-e6 [&.detalle\_\_estado]:mr-auto [&.detalle\_\_estado]:mb-0 [&.detalle\_\_estado]:ml-auto [&.detalle\_\_estado]:max-w-220" data-reintentar-pagina>
           <h1 class="solo-lector">{t('detalle.noDisponible')}</h1>
           <EstadoError
             titulo={t('detalle.errorTitulo')}
@@ -111,26 +111,26 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
 
     {
       curso && (
-        <div class="detalle__rejilla">
-          <div class="detalle__fondo oscuro" aria-hidden="true" />
+        <div class="detalle__rejilla grid grid-cols-[minmax(0,1fr)_400px] gap-x-e7 max-lg:grid-cols-[minmax(0,1fr)_360px] max-lg:gap-x-e5 max-[1000px]:grid-cols-[minmax(0,1fr)]">
+          <div class="detalle__fondo oscuro col-span-full row-[1] bg-indigo [.detalle--publico_&]:[box-shadow:0_0_0_100vmax_var(--indigo)] [.detalle--publico_&]:[clip-path:inset(0_-100vmax)] [.detalle--app_&]:rounded-tarjeta" aria-hidden="true" />
 
           {/* ─── Encabezado ─── */}
-          <section class="detalle__heroe oscuro" aria-labelledby="curso-titulo">
+          <section class="detalle__heroe oscuro relative z-1 col-[1] row-[1] flex flex-col items-start gap-e3 pt-e5 pr-0 pb-e6 pl-0 text-blanco [.detalle--app_&]:col-span-full [.detalle--app_&]:p-e5 max-[999px]:col-[1] max-sm:[.detalle--app_&]:p-e4" aria-labelledby="curso-titulo">
             <nav aria-label={t('detalle.migas')}>
-              <ol class="migas">
+              <ol class="migas flex flex-wrap items-center gap-y-e1 gap-x-e2 m-0 p-0 list-none text-(length:--t-pequeno) [&_li]:inline-flex [&_li]:items-center [&_li]:gap-e2 [&_li+li::before]:[content:'›'] [&_li+li::before]:[color:rgb(255_255_255_/_0.7)] [&.migas_a]:inline-flex [&.migas_a]:items-center [&_a]:min-h-8 [&_a]:[color:rgb(255_255_255_/_0.85)] [&_a]:font-medium [&_[aria-current]]:font-bold">
                 <li><a href="/catalogo">{t('detalle.cursos')}</a></li>
                 <li><a href={`/catalogo?categoria=${curso.categoria}`}>{t(`catalogo.categorias.${curso.categoria}`)}</a></li>
                 <li><span aria-current="page" lang={tituloCurso.lang}>{tituloCurso.texto}</span></li>
               </ol>
             </nav>
-            <div class="detalle__etiquetas">
+            <div class="detalle__etiquetas flex flex-wrap gap-e2 mt-e2">
               {curso.etiqueta === 'destacado' && <Badge tono="destacado">{t('catalogo.destacado')}</Badge>}
               {curso.etiqueta === 'nuevo' && <Badge tono="nuevo">{t('catalogo.nuevo')}</Badge>}
               <Badge tono="lila">{t(`catalogo.nivelesTarjeta.${curso.nivel}`)}</Badge>
             </div>
-            <h1 class="detalle__titulo" id="curso-titulo" lang={tituloCurso.lang}>{tituloCurso.texto}</h1>
-            <p class="detalle__bajada" lang={descripcion.lang}>{descripcion.texto}</p>
-            <ul class="hechos">
+            <h1 class="detalle__titulo max-w-[18ch] text-display font-extrabold tracking-display max-[1000px]:text-[length:2.5rem] max-[1000px]:leading-[3rem] max-sm:text-h1 max-sm:leading-[var(--lh-h1)]" id="curso-titulo" lang={tituloCurso.lang}>{tituloCurso.texto}</h1>
+            <p class="detalle__bajada max-w-[52ch] text-[length:1.125rem] leading-[1.75rem] [color:rgb(255_255_255_/_0.85)]" lang={descripcion.lang}>{descripcion.texto}</p>
+            <ul class="hechos flex flex-wrap gap-y-e3 gap-x-e5 mt-e3 mr-0 mb-0 ml-0 p-0 list-none font-semibold [&_li]:inline-flex [&_li]:items-center [&_li]:gap-e2 [&_svg]:flex-none">
               {hechos.map((h) => (
                 <li>
                   <Icono nombre={h.icono} tamano={22} />
@@ -141,18 +141,18 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
           </section>
 
           {/* ─── Columna lateral: inscripción y cómo apruebas ─── */}
-          <aside class="detalle__lateral" aria-label={t('detalle.inscripcion')}>
-            <section class="inscripcion" aria-labelledby="inscripcion-titulo">
+          <aside class="detalle__lateral relative z-1 col-[2] row-[1_/_span_2] flex flex-col gap-e6 pt-24 [.detalle--app_&]:row-[2] [.detalle--app_&]:pt-e5 max-[999px]:col-[1] max-[999px]:row-[2] max-[999px]:pt-e4 max-[999px]:[.detalle--app_&]:col-[1] max-[999px]:[.detalle--app_&]:row-[2] max-[999px]:[.detalle--app_&]:pt-e4" aria-label={t('detalle.inscripcion')}>
+            <section class="inscripcion overflow-hidden rounded-tarjeta bg-white" aria-labelledby="inscripcion-titulo">
               <PortadaCurso color={curso.color} icono={curso.icono} tamano="grande" />
-              <div class="inscripcion__cuerpo">
+              <div class="inscripcion__cuerpo flex flex-col gap-e4 p-e4">
                 <h2 class="solo-lector" id="inscripcion-titulo">{t('detalle.inscripcionEn', { curso: tituloCurso.texto })}</h2>
 
                 {!usuario && cerrado && (
-                  <div class="inscripcion__accion">
-                    <div class="inscripcion__estado" data-inscripcion-cerrada>
+                  <div class="inscripcion__accion flex flex-col gap-3">
+                    <div class="inscripcion__estado flex flex-col gap-3 [&[hidden]]:hidden" data-inscripcion-cerrada>
                       <div class="aviso aviso--advertencia">
                         <Icono nombre="alerta" />
-                        <p class="inscripcion__cerrada-texto">
+                        <p class="inscripcion__cerrada-texto flex flex-col gap-e1 [&_strong]:outline-none">
                           <strong data-inscripcion-cerrada-titulo tabindex="-1">{t('excepciones.cursoCerrado.titulo')}</strong>
                           <span>{t('excepciones.cursoCerrado.texto')}</span>
                         </p>
@@ -163,7 +163,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                 )}
 
                 {!usuario && !cerrado && (
-                  <div class="inscripcion__accion">
+                  <div class="inscripcion__accion flex flex-col gap-3">
                     <BotonMultimodal
                       variante="principal"
                       bloque
@@ -173,7 +173,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                     >
                       Inscribirme gratis
                     </BotonMultimodal>
-                    <p class="inscripcion__nota">{t('detalle.pediremos')}</p>
+                    <p class="inscripcion__nota text-ink2 text-pequeno text-center">{t('detalle.pediremos')}</p>
                   </div>
                 )}
 
@@ -185,35 +185,35 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                 )}
 
                 {esEstudiante && (
-                  <div class="inscripcion__accion" data-inscripcion data-curso={curso.slug} aria-busy="true">
-                    <div class="inscripcion__esqueleto" data-inscripcion-cargando aria-hidden="true">
-                      <span class="skeleton sk sk--boton" />
-                      <span class="skeleton sk sk--nota" />
+                  <div class="inscripcion__accion flex flex-col gap-3" data-inscripcion data-curso={curso.slug} aria-busy="true">
+                    <div class="inscripcion__esqueleto flex flex-col gap-3 [&[hidden]]:hidden" data-inscripcion-cargando aria-hidden="true">
+                      <span class="skeleton sk block sk--boton h-14" />
+                      <span class="skeleton sk block sk--nota w-[80%] h-4 my-0 mx-auto" />
                     </div>
 
-                    <div class="inscripcion__estado" data-inscripcion-nueva hidden>
+                    <div class="inscripcion__estado flex flex-col gap-3 [&[hidden]]:hidden" data-inscripcion-nueva hidden>
                       <BotonMultimodal
                         variante="principal"
                         bloque
                         modo="completo"
                         textoCargando={t('detalle.inscribiendo')}
-                        textoExito="¡Inscrito!"
+                        textoExito={t('detalle.inscritoExito')}
                         anuncioExito={t('detalle.inscrito')}
                         data-inscribirme
                       >
                         Inscribirme gratis
                       </BotonMultimodal>
-                      <p class="inscripcion__nota" data-inscripcion-nota>{t('detalle.esGratis')}</p>
+                      <p class="inscripcion__nota text-ink2 text-pequeno text-center" data-inscripcion-nota>{t('detalle.esGratis')}</p>
                       <p class="aviso aviso--error" role="alert" data-inscripcion-mensaje hidden>
                         <Icono nombre="alerta" />
                         <span data-inscripcion-mensaje-texto />
                       </p>
                     </div>
 
-                    <div class="inscripcion__estado" data-inscripcion-cerrada hidden>
+                    <div class="inscripcion__estado flex flex-col gap-3 [&[hidden]]:hidden" data-inscripcion-cerrada hidden>
                     <div class="aviso aviso--advertencia">
                       <Icono nombre="alerta" />
-                      <p class="inscripcion__cerrada-texto">
+                      <p class="inscripcion__cerrada-texto flex flex-col gap-e1 [&_strong]:outline-none">
                         <strong data-inscripcion-cerrada-titulo tabindex="-1">{t('excepciones.cursoCerrado.titulo')}</strong>
                         <span>{t('excepciones.cursoCerrado.texto')}</span>
                       </p>
@@ -221,8 +221,8 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                     <Boton variante="secundario" bloque href="/catalogo">{t('excepciones.cursoCerrado.accion')}</Boton>
                   </div>
 
-                    <div class="inscripcion__estado" data-inscripcion-inscrito hidden>
-                      <p class="inscripcion__progreso">
+                    <div class="inscripcion__estado flex flex-col gap-3 [&[hidden]]:hidden" data-inscripcion-inscrito hidden>
+                      <p class="inscripcion__progreso flex justify-between gap-e2 font-bold">
                         <span data-inscripcion-estado>{t('detalle.yaInscrito')}</span>
                         <span data-inscripcion-porcentaje />
                       </p>
@@ -233,7 +233,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                         <Icono nombre="play" tamano={18} />
                         <span data-continuar-texto>{t('detalle.continuar')}</span>
                       </BotonMultimodal>
-                      <p class="inscripcion__nota" data-continuar-clase />
+                      <p class="inscripcion__nota text-ink2 text-pequeno text-center" data-continuar-clase />
                     </div>
 
                     <EstadoParcial
@@ -245,9 +245,9 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                   </div>
                 )}
 
-                <div class="inscripcion__bloque">
-                  <h3 class="inscripcion__subtitulo">{t('detalle.incluye')}</h3>
-                  <ul class="incluye">
+                <div class="inscripcion__bloque flex flex-col gap-3 p-e3 rounded-tarjeta bg-paper">
+                  <h3 class="inscripcion__subtitulo text-cuerpo font-bold">{t('detalle.incluye')}</h3>
+                  <ul class="incluye flex flex-col gap-3 m-0 p-0 list-none [&_li]:flex [&_li]:items-start [&_li]:gap-3 [&_svg]:flex-none [&_svg]:mt-0.5 [&_svg]:text-grn">
                     {incluye.map((t) => (
                       <li>
                         <Icono nombre="check" tamano={20} />
@@ -257,29 +257,29 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                   </ul>
                 </div>
 
-                <div class="instructor-mini">
-                  <span class="avatar" aria-hidden="true">{iniciales(curso.instructor.nombre)}</span>
+                <div class="instructor-mini flex items-center gap-3">
+                  <span class="avatar grid flex-none place-items-center w-12 h-12 rounded-[50%] bg-lila text-ink font-bold" aria-hidden="true">{iniciales(curso.instructor.nombre)}</span>
                   <span>
-                    <span class="instructor-mini__nombre">{curso.instructor.nombre}</span>
-                    <span class="instructor-mini__rol">{curso.instructor.rol}</span>
+                    <span class="instructor-mini__nombre block font-bold">{curso.instructor.nombre}</span>
+                    <span class="instructor-mini__rol block text-ink2 text-pequeno">{curso.instructor.rol}</span>
                   </span>
                 </div>
               </div>
             </section>
 
-            <section class="aprobar" aria-labelledby="aprobar-titulo">
-              <h2 class="aprobar__titulo" id="aprobar-titulo">{t('detalle.comoApruebas')}</h2>
-              <ul class="aprobar__lista">
-                <li class="regla regla--menta">
-                  <span class="regla__cifra">100 %</span>
+            <section class="aprobar flex flex-col gap-e3" aria-labelledby="aprobar-titulo">
+              <h2 class="aprobar__titulo text-h2 leading-[var(--lh-h2)] font-bold" id="aprobar-titulo">{t('detalle.comoApruebas')}</h2>
+              <ul class="aprobar__lista flex flex-col gap-e3 m-0 p-0 list-none">
+                <li class="regla grid grid-cols-[112px_1fr] items-center gap-e3 p-e4 rounded-tarjeta max-sm:grid-cols-[96px_1fr] max-sm:p-e3 regla--menta bg-mint">
+                  <span class="regla__cifra text-[length:2.25rem] leading-[2.5rem] font-extrabold tracking-h1 whitespace-nowrap max-sm:text-[length:1.75rem] max-sm:leading-[2rem]">100 %</span>
                   <span>{t('detalle.regla100')}</span>
                 </li>
-                <li class="regla regla--lila">
-                  <span class="regla__cifra">{curso.evaluacion.notaMinima}/20</span>
+                <li class="regla grid grid-cols-[112px_1fr] items-center gap-e3 p-e4 rounded-tarjeta max-sm:grid-cols-[96px_1fr] max-sm:p-e3 regla--lila bg-lila">
+                  <span class="regla__cifra text-[length:2.25rem] leading-[2.5rem] font-extrabold tracking-h1 whitespace-nowrap max-sm:text-[length:1.75rem] max-sm:leading-[2rem]">{curso.evaluacion.notaMinima}/20</span>
                   <span>{t('detalle.reglaNota')}</span>
                 </li>
-                <li class="regla regla--amarilla">
-                  <span class="regla__cifra">{curso.evaluacion.intentos}</span>
+                <li class="regla grid grid-cols-[112px_1fr] items-center gap-e3 p-e4 rounded-tarjeta max-sm:grid-cols-[96px_1fr] max-sm:p-e3 regla--amarilla bg-yellow-t">
+                  <span class="regla__cifra text-[length:2.25rem] leading-[2.5rem] font-extrabold tracking-h1 whitespace-nowrap max-sm:text-[length:1.75rem] max-sm:leading-[2rem]">{curso.evaluacion.intentos}</span>
                   <span>{t('detalle.reglaIntentos')}</span>
                 </li>
               </ul>
@@ -287,7 +287,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
           </aside>
 
           {/* ─── Pestañas ─── */}
-          <div class="detalle__principal">
+          <div class="detalle__principal relative z-1 col-[1] row-[2] flex flex-col gap-e4 pt-e5 min-w-0 max-[1000px]:row-[3]">
             <Pestanas
               etiqueta={t('detalle.informacion')}
               activa="temario"
@@ -299,12 +299,12 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
               ]}
             />
 
-            <div class="panel" id="panel-descripcion" role="tabpanel" aria-labelledby="pestana-descripcion" tabindex="0" hidden>
-              <p class="panel__texto" lang={descripcion.lang}>{descripcion.texto}</p>
+            <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-descripcion" role="tabpanel" aria-labelledby="pestana-descripcion" tabindex="0" hidden>
+              <p class="panel__texto max-w-[68ch] text-[length:1.0625rem] leading-[1.75rem]" lang={descripcion.lang}>{descripcion.texto}</p>
               {curso.aprenderas.length > 0 && (
                 <>
-                  <h2 class="panel__titulo">{t('detalle.aprenderas')}</h2>
-                  <ul class="incluye" lang={langEs}>
+                  <h2 class="panel__titulo text-h2 leading-[var(--lh-h2)] font-bold">{t('detalle.aprenderas')}</h2>
+                  <ul class="incluye flex flex-col gap-3 m-0 p-0 list-none [&_li]:flex [&_li]:items-start [&_li]:gap-3 [&_svg]:flex-none [&_svg]:mt-0.5 [&_svg]:text-grn" lang={langEs}>
                     {curso.aprenderas.map((t) => (
                       <li>
                         <Icono nombre="check" tamano={20} />
@@ -316,29 +316,29 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
               )}
             </div>
 
-            <div class="panel" id="panel-temario" role="tabpanel" aria-labelledby="pestana-temario" tabindex="0">
+            <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-temario" role="tabpanel" aria-labelledby="pestana-temario" tabindex="0">
               <p class="secundario">{t('detalle.desbloquean')}</p>
-              <div class="temario">
+              <div class="temario flex flex-col gap-e3">
                 {curso.modulos.map((m, i) => (
-                  <details class="modulo" open={i === 0}>
-                    <summary class="modulo__resumen">
-                      <span class="modulo__numero" aria-hidden="true">{m.numero}</span>
-                      <span class="modulo__textos">
-                        <span class="modulo__titulo">
+                  <details class="modulo overflow-hidden rounded-tarjeta bg-white" open={i === 0}>
+                    <summary class="modulo__resumen flex items-center gap-e3 min-h-22 py-e3 px-e4 cursor-pointer list-none [transition:background-color_var(--t-rapido)_ease-out] [&::-webkit-details-marker]:hidden hover:bg-tinte-1">
+                      <span class="modulo__numero grid flex-none place-items-center w-12 h-12 rounded-control bg-indigo-t text-indigo-texto text-[length:1.125rem] font-extrabold [.modulo[open]_&]:bg-indigo [.modulo[open]_&]:text-blanco" aria-hidden="true">{m.numero}</span>
+                      <span class="modulo__textos flex flex-1 flex-col min-w-0">
+                        <span class="modulo__titulo text-[length:1.125rem] leading-[1.75rem] font-bold">
                           <span class="solo-lector">{t('detalle.modulo', { n: m.numero })}</span>
                           <span lang={langEs}>{m.titulo}</span>
                         </span>
-                        <span class="modulo__cuenta">{t(m.clases.length === 1 ? 'detalle.clase' : 'detalle.clases', { n: m.clases.length })}</span>
+                        <span class="modulo__cuenta text-ink2 text-pequeno">{t(m.clases.length === 1 ? 'detalle.clase' : 'detalle.clases', { n: m.clases.length })}</span>
                       </span>
-                      <Icono nombre="chevron" tamano={22} class="modulo__flecha" />
+                      <Icono nombre="chevron" tamano={22} class="modulo__flecha [.modulo_&.modulo\_\_flecha]:flex-none [.modulo_&.modulo\_\_flecha]:[transition:transform_var(--t-medio)_ease-out] [.modulo[open]_&.modulo\_\_flecha]:[transform:rotate(180deg)] motion-reduce:[.modulo_&.modulo\_\_flecha]:[transition:none]" />
                     </summary>
-                    <ol class="clases">
+                    <ol class="clases flex flex-col gap-e1 m-0 pt-e2 pr-e4 pb-e4 pl-22 list-none bg-white max-sm:pt-e2 max-sm:pr-e3 max-sm:pb-e3 max-sm:pl-e3">
                       {m.clases.map((c) => (
-                        <li class="clase-fila">
-                          <Icono nombre="play" tamano={14} class="clase-fila__icono" />
-                          <span class="clase-fila__codigo">{c.codigo}</span>
+                        <li class="clase-fila grid grid-cols-[20px_40px_minmax(0,1fr)_auto] items-center gap-e2 min-h-12 py-0 px-e3 rounded-control bg-paper max-sm:grid-cols-[20px_36px_minmax(0,1fr)]">
+                          <Icono nombre="play" tamano={14} class="clase-fila__icono [.clase-fila_&.clase-fila\_\_icono]:text-indigo3" />
+                          <span class="clase-fila__codigo text-ink2 text-(length:--t-pequeno)">{c.codigo}</span>
                           <span class="clase-fila__titulo" lang={langEs}>{c.titulo}</span>
-                          <span class="clase-fila__duracion">{t('detalle.min', { n: c.duracionMin })}</span>
+                          <span class="clase-fila__duracion text-ink2 text-(length:--t-pequeno) max-sm:hidden">{t('detalle.min', { n: c.duracionMin })}</span>
                         </li>
                       ))}
                     </ol>
@@ -347,19 +347,19 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
               </div>
             </div>
 
-            <div class="panel" id="panel-instructor" role="tabpanel" aria-labelledby="pestana-instructor" tabindex="0" hidden>
-              <div class="instructor">
-                <span class="avatar avatar--grande" aria-hidden="true">{iniciales(curso.instructor.nombre)}</span>
+            <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-instructor" role="tabpanel" aria-labelledby="pestana-instructor" tabindex="0" hidden>
+              <div class="instructor flex items-center gap-e3">
+                <span class="avatar avatar--grande grid flex-none place-items-center rounded-[50%] bg-lila text-ink font-bold w-18 h-18 text-[length:1.5rem]" aria-hidden="true">{iniciales(curso.instructor.nombre)}</span>
                 <div>
-                  <h2 class="panel__titulo">{curso.instructor.nombre}</h2>
+                  <h2 class="panel__titulo text-h2 leading-[var(--lh-h2)] font-bold">{curso.instructor.nombre}</h2>
                   <p class="secundario">{curso.instructor.rol}</p>
                 </div>
               </div>
-              {curso.instructor.bio && <p class="panel__texto">{curso.instructor.bio}</p>}
+              {curso.instructor.bio && <p class="panel__texto max-w-[68ch] text-[length:1.0625rem] leading-[1.75rem]">{curso.instructor.bio}</p>}
             </div>
 
-            <div class="panel" id="panel-como-apruebas" role="tabpanel" aria-labelledby="pestana-como-apruebas" tabindex="0" hidden>
-              <ol class="pasos-aprobar">
+            <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-como-apruebas" role="tabpanel" aria-labelledby="pestana-como-apruebas" tabindex="0" hidden>
+              <ol class="pasos-aprobar flex flex-col gap-e2 m-0 pt-e4 pr-e4 pb-e4 pl-e6 rounded-tarjeta bg-white [&_li::marker]:font-bold">
                 <li>{t('detalle.paso1')}</li>
                 <li>{t('detalle.paso2', { nota: curso.evaluacion.notaMinima })}</li>
                 <li>{t('detalle.paso3', { n: curso.evaluacion.intentos })}</li>
@@ -378,491 +378,3 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
   import '../../scripts/detalle';
   import '../../scripts/reintentar-pagina';
 </script>
-
-<style>
-  .detalle {
-    outline: none;
-  }
-  .detalle--publico {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 var(--e7) 104px;
-  }
-  :global(.detalle__estado) {
-    margin: var(--e6) auto 0;
-    max-width: 880px;
-  }
-
-  /* ─── Rejilla: encabezado oscuro + columna lateral que lo cruza ─── */
-  .detalle__rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 400px;
-    column-gap: var(--e7);
-  }
-  .detalle__fondo {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    background: var(--indigo);
-  }
-  /* Público: el fondo ocupa todo el ancho de la ventana sin crear desplazamiento lateral */
-  .detalle--publico .detalle__fondo {
-    box-shadow: 0 0 0 100vmax var(--indigo);
-    clip-path: inset(0 -100vmax);
-  }
-  .detalle--app .detalle__fondo {
-    border-radius: var(--radio-tarjeta);
-  }
-  /* Encima del fondo (que con clip-path se pinta en la capa de posicionados) */
-  .detalle__heroe,
-  .detalle__lateral,
-  .detalle__principal {
-    position: relative;
-    z-index: 1;
-  }
-  .detalle__heroe {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--e3);
-    padding: var(--e5) 0 var(--e6);
-    color: var(--blanco);
-  }
-  .detalle--app .detalle__heroe {
-    grid-column: 1 / -1;
-    padding: var(--e5);
-  }
-  .detalle__lateral {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
-    gap: var(--e6);
-    padding-top: 96px;
-  }
-  .detalle--app .detalle__lateral {
-    grid-row: 2;
-    padding-top: var(--e5);
-  }
-  .detalle__principal {
-    grid-column: 1;
-    grid-row: 2;
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    padding-top: var(--e5);
-    min-width: 0;
-  }
-
-  /* Migas */
-  .migas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--e1) var(--e2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--t-pequeno);
-  }
-  .migas li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-  }
-  .migas li + li::before {
-    content: '›';
-    color: rgb(255 255 255 / 0.7);
-  }
-  .migas a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    color: rgb(255 255 255 / 0.85);
-    font-weight: 500;
-  }
-  .migas [aria-current] {
-    font-weight: 700;
-  }
-  .detalle__etiquetas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-    margin-top: var(--e2);
-  }
-  .detalle__titulo {
-    max-width: 18ch;
-    font-size: var(--t-display);
-    line-height: var(--lh-display);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
-  .detalle__bajada {
-    max-width: 52ch;
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    color: rgb(255 255 255 / 0.85);
-  }
-  .hechos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3) var(--e5);
-    margin: var(--e3) 0 0;
-    padding: 0;
-    list-style: none;
-    font-weight: 600;
-  }
-  .hechos li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--e2);
-  }
-  .hechos :global(svg) {
-    flex: none; /* Act. 18: el icono toma el color del texto (sin acento decorativo) */
-  }
-
-  /* ─── Tarjeta de inscripción ─── */
-  .inscripcion {
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .inscripcion__cuerpo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-    padding: var(--e4);
-  }
-  .inscripcion__accion,
-  .inscripcion__estado,
-  .inscripcion__esqueleto {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  /* Act. 23 · curso deshabilitado: título en negrita y la explicación debajo */
-  .inscripcion__cerrada-texto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-  }
-  .inscripcion__cerrada-texto strong {
-    outline: none;
-  }
-  .inscripcion__estado[hidden],
-  .inscripcion__esqueleto[hidden] {
-    display: none;
-  }
-  .inscripcion__nota {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    text-align: center;
-  }
-  .inscripcion__progreso {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e2);
-    font-weight: 700;
-  }
-  .sk {
-    display: block;
-  }
-  .sk--boton { height: 56px; }
-  .sk--nota { width: 80%; height: 16px; margin: 0 auto; }
-  .inscripcion__bloque {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .inscripcion__subtitulo {
-    font-size: var(--t-cuerpo);
-    line-height: var(--lh-cuerpo);
-    font-weight: 700;
-  }
-  .incluye {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .incluye li {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .incluye :global(svg) {
-    flex: none;
-    margin-top: 2px;
-    color: var(--grn);
-  }
-  .instructor-mini {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .instructor-mini__nombre {
-    display: block;
-    font-weight: 700;
-  }
-  .instructor-mini__rol {
-    display: block;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-  }
-  .avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--lila);
-    color: var(--ink);
-    font-weight: 700;
-  }
-  .avatar--grande {
-    width: 72px;
-    height: 72px;
-    font-size: 1.5rem;
-  }
-
-  /* ─── Cómo apruebas ─── */
-  .aprobar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-  .aprobar__titulo,
-  .panel__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 700;
-  }
-  .aprobar__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .regla {
-    display: grid;
-    grid-template-columns: 112px 1fr;
-    align-items: center;
-    gap: var(--e3);
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-  }
-  .regla--menta { background: var(--mint); }
-  .regla--lila { background: var(--lila); }
-  .regla--amarilla { background: var(--yellow-t); }
-  .regla__cifra {
-    font-size: 2.25rem;
-    line-height: 2.5rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-  }
-
-  /* ─── Paneles ─── */
-  .panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    border-radius: var(--radio-control);
-  }
-  .panel[hidden] {
-    display: none;
-  }
-  .panel__texto {
-    max-width: 68ch;
-    font-size: 1.0625rem;
-    line-height: 1.75rem;
-  }
-  .instructor {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-  }
-  .pasos-aprobar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: 0;
-    padding: var(--e4) var(--e4) var(--e4) var(--e6);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .pasos-aprobar li::marker {
-    font-weight: 700;
-  }
-
-  /* Temario: módulos colapsables */
-  .temario {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-  .modulo {
-    overflow: hidden;
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .modulo__resumen {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    min-height: 88px;
-    padding: var(--e3) var(--e4);
-    cursor: pointer;
-    list-style: none;
-    transition: background-color var(--t-rapido) ease-out;
-  }
-  .modulo__resumen::-webkit-details-marker {
-    display: none;
-  }
-  .modulo__resumen:hover {
-    background: var(--tinte-1);
-  }
-  .modulo__numero {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radio-control);
-    background: var(--indigo-t);
-    color: var(--indigo-texto);
-    font-size: 1.125rem;
-    font-weight: 800;
-  }
-  .modulo[open] .modulo__numero {
-    background: var(--indigo);
-    color: var(--blanco);
-  }
-  .modulo__textos {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .modulo__titulo {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 700;
-  }
-  .modulo__cuenta {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-  }
-  .modulo :global(.modulo__flecha) {
-    flex: none;
-    transition: transform var(--t-medio) ease-out;
-  }
-  .modulo[open] :global(.modulo__flecha) {
-    transform: rotate(180deg);
-  }
-  .clases {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    margin: 0;
-    padding: var(--e2) var(--e4) var(--e4) 88px;
-    list-style: none;
-    background: var(--white);
-  }
-  .clase-fila {
-    display: grid;
-    grid-template-columns: 20px 40px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--e2);
-    min-height: 48px;
-    padding: 0 var(--e3);
-    border-radius: var(--radio-control);
-    background: var(--paper);
-  }
-  .clase-fila :global(.clase-fila__icono) {
-    color: var(--indigo3);
-  }
-  .clase-fila__codigo,
-  .clase-fila__duracion {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
-
-  /* ─── Responsive ─── */
-  @media (max-width: 1199px) {
-    .detalle--publico {
-      padding: 0 var(--e4) var(--e6);
-    }
-    .detalle__rejilla {
-      grid-template-columns: minmax(0, 1fr) 360px;
-      column-gap: var(--e5);
-    }
-  }
-  @media (max-width: 999px) {
-    .detalle__rejilla {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .detalle__heroe {
-      grid-column: 1;
-    }
-    .detalle__lateral,
-    .detalle--app .detalle__lateral {
-      grid-column: 1;
-      grid-row: 2;
-      padding-top: var(--e4);
-    }
-    .detalle__principal {
-      grid-row: 3;
-    }
-    .detalle__titulo {
-      font-size: 2.5rem;
-      line-height: 3rem;
-    }
-  }
-  @media (max-width: 599px) {
-    .detalle--publico {
-      padding: 0 var(--e3) var(--e6);
-    }
-    .detalle--app .detalle__heroe {
-      padding: var(--e4);
-    }
-    .detalle__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
-    .clases {
-      padding: var(--e2) var(--e3) var(--e3);
-    }
-    .clase-fila {
-      grid-template-columns: 20px 36px minmax(0, 1fr);
-    }
-    .clase-fila__duracion {
-      display: none;
-    }
-    .regla {
-      grid-template-columns: 96px 1fr;
-      padding: var(--e3);
-    }
-    .regla__cifra {
-      font-size: 1.75rem;
-      line-height: 2rem;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .modulo :global(.modulo__flecha) {
-      transition: none;
-    }
-  }
-</style>

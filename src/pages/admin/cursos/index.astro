@@ -26,7 +26,6 @@ import EstadoError from '../../../components/EstadoError.astro';
 import Resumen from '../_Resumen.astro';
 import { textosAdmin } from '../_textos';
 import { traductor } from '../../../i18n';
-import '../_admin.css';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
@@ -49,9 +48,9 @@ const FILTROS = [
 <Admin titulo={ta('cursos.titulo')} activo="cursos" simular={simular}>
   <Topbar titulo={ta('cursos.titulo')}>
     <nav slot="migas" aria-label={ta('comun.migas')}>
-      <ol class="migas">
+      <ol class="migas flex flex-wrap items-center gap-e2 m-0 p-0 list-none text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold">
         <li><a href="/admin">{ta('comun.panel')}</a></li>
-        <li aria-hidden="true"><Icono nombre="chevron" tamano={16} class="migas__flecha" /></li>
+        <li aria-hidden="true"><Icono nombre="chevron" tamano={16} class="migas__flecha [.migas_&.migas\_\_flecha]:[transform:rotate(-90deg)]" /></li>
         <li aria-current="page">{ta('cursos.titulo')}</li>
       </ol>
     </nav>
@@ -64,7 +63,7 @@ const FILTROS = [
     </span>
   </Topbar>
 
-  <div class="adm" data-cursos aria-busy="true">
+  <div class="adm flex flex-col gap-e4 [&_[hidden]]:hidden! [&_[data-accion-crear][hidden]]:hidden! [&_.codigo]:tabular-nums [&_.codigo]:font-extrabold [&_.codigo]:tracking-[0.08em]" data-cursos aria-busy="true">
     <Resumen
       cifras={[
         { clave: 'estudiantes', etiqueta: ta('comun.cifraEstudiantes') },
@@ -73,23 +72,23 @@ const FILTROS = [
       ]}
     />
 
-    <div class="adm" data-region="contenido">
-      <div class="adm__herramientas">
-        <fieldset class="adm__filtros">
+    <div class="adm flex flex-col gap-e4 [&_[hidden]]:hidden! [&_[data-accion-crear][hidden]]:hidden! [&_.codigo]:tabular-nums [&_.codigo]:font-extrabold [&_.codigo]:tracking-[0.08em]" data-region="contenido">
+      <div class="adm__herramientas flex flex-wrap items-end justify-between gap-y-e3 gap-x-e4">
+        <fieldset class="adm__filtros flex flex-wrap items-center gap-e2 m-0 p-0 border-0 [&_legend]:[float:left] [&_legend]:mr-e1 [&_legend]:text-ink2 [&_legend]:font-semibold">
           <legend>{ta('cursos.filtro')}</legend>
           {
             FILTROS.map((f) => (
-              <button type="button" class="filtro-nivel" aria-pressed={f.id === '' ? 'true' : 'false'} data-filtro={f.id}>
+              <button type="button" class="filtro-nivel min-w-fit max-w-full min-h-11 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white text-ink2 text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t hover:text-ink [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed={f.id === '' ? 'true' : 'false'} data-filtro={f.id}>
                 {f.texto}
-                <span class="filtro-nivel__n" data-contar={f.id} />
+                <span class="filtro-nivel__n ml-e1 tabular-nums" data-contar={f.id} />
               </button>
             ))
           }
         </fieldset>
       </div>
 
-      <div class="tabla-adm__envoltura" tabindex="0" role="region" aria-labelledby="tabla-cursos-titulo">
-        <table class="tabla-adm">
+      <div class="tabla-adm__envoltura overflow-x-auto pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-cursos-titulo">
+        <table class="tabla-adm w-full min-w-215 [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-3 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-3 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_tbody_tr.fila--apagada>*]:text-ink2 [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)]">
           <caption id="tabla-cursos-titulo" data-caption>{ta('cursos.titulo')}</caption>
           <thead>
             <tr>
@@ -97,15 +96,15 @@ const FILTROS = [
               <th scope="col">{ta('cursos.colClases')}</th>
               <th scope="col">{ta('cursos.colInscritos')}</th>
               <th scope="col">{ta('cursos.colEstado')}</th>
-              <th scope="col" class="derecha">{ta('cursos.colAcciones')}</th>
+              <th scope="col" class="derecha [.tabla-adm_&]:text-right">{ta('cursos.colAcciones')}</th>
             </tr>
           </thead>
           <tbody data-filas>
             {
               [0, 1, 2, 3, 4].map(() => (
-                <tr class="sk-fila" aria-hidden="true">
+                <tr class="sk-fila [.tabla-adm_&_td]:h-16" aria-hidden="true">
                   {[0, 1, 2, 3, 4].map(() => (
-                    <td><span class="skeleton" /></td>
+                    <td><span class="skeleton [.tabla-adm_.sk-fila_&]:block [.tabla-adm_.sk-fila_&]:h-5 [.tabla-adm_.sk-fila_&]:rounded-control" /></td>
                   ))}
                 </tr>
               ))
@@ -114,7 +113,7 @@ const FILTROS = [
         </table>
       </div>
 
-      <div class="adm__sin-resultados" data-sin-resultados hidden>
+      <div class="adm__sin-resultados flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3 p-e3 rounded-tarjeta bg-white [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" data-sin-resultados hidden>
         <p data-sin-resultados-texto></p>
         <Boton variante="secundario" data-limpiar>
           <Icono nombre="cerrar" tamano={18} />
@@ -156,16 +155,16 @@ const FILTROS = [
 
   <Modal id="modal-eliminar" titulo={ta('cursos.eliminarTitulo')} icono="alerta">
     <p data-eliminar-texto></p>
-    <form class="confirmar-form" novalidate data-form-eliminar>
-      <div class="campo-confirmacion">
+    <form class="confirmar-form flex flex-col gap-e3 mt-e2 text-left" novalidate data-form-eliminar>
+      <div class="campo-confirmacion flex flex-col gap-e1 [&_input]:font-extrabold [&_input]:tracking-[0.08em] [&_input]:uppercase">
         <Campo id="confirmar-eliminar" etiqueta={ta('cursos.eliminarCampo')} autocomplete="off" spellcheck="false" maxlength={8} required />
-        <p class="coincide" data-coincide hidden><Icono nombre="check" tamano={16} />{ta('cursos.eliminarCoincide')}</p>
+        <p class="coincide [&[hidden]]:hidden! flex items-center gap-e1 m-0 text-grn text-(length:--t-pequeno) font-semibold" data-coincide hidden><Icono nombre="check" tamano={16} />{ta('cursos.eliminarCoincide')}</p>
       </div>
-      <label class="casilla">
+      <label class="casilla flex items-start gap-3 py-3 px-e3 rounded-control bg-paper cursor-pointer [&_input]:flex-none [&_input]:w-5.5 [&_input]:h-5.5 [&_input]:mt-[1px] [&_input]:mr-0 [&_input]:mb-0 [&_input]:ml-0 [&_input]:accent-indigo3 [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]">
         <input type="checkbox" data-casilla />
         <span>{ta('cursos.eliminarCasilla')}</span>
       </label>
-      <p class="faltan" id="faltan-eliminar" data-faltan></p>
+      <p class="faltan m-0 text-ink2 text-pequeno [&:empty]:hidden [&[data-listo]]:text-grn [&[data-listo]]:font-semibold" id="faltan-eliminar" data-faltan></p>
     </form>
     <Fragment slot="acciones">
       <Boton variante="secundario" data-cancelar-modal>{ta('comun.cancelar')}</Boton>
@@ -187,19 +186,19 @@ const FILTROS = [
     <tr>
       <th scope="row">
         <span tabindex="-1" data-titulo></span>
-        <span class="tabla-adm__sub" data-detalle></span>
+        <span class="tabla-adm__sub block text-ink2 text-(length:--t-pequeno) font-medium" data-detalle></span>
       </th>
-      <td class="celda-num" data-clases></td>
-      <td class="celda-num" data-inscritos></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-clases></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-inscritos></td>
       <td data-estado></td>
-      <td><div class="fila__acciones" data-acciones></div></td>
+      <td><div class="fila__acciones flex flex-wrap justify-end gap-e2" data-acciones></div></td>
     </tr>
   </template>
   <template data-plantilla="publicado"><Badge tono="verde">{ta('cursos.estadoPublicado')}</Badge></template>
   <template data-plantilla="programado"><Badge tono="naranja">{ta('cursos.estadoProgramado')}</Badge></template>
   <template data-plantilla="deshabilitado"><Badge tono="neutro" icono="candado">{ta('cursos.estadoDeshabilitado')}</Badge></template>
   <template data-plantilla="ver">
-    <a class="enlace fila__ver" href="#" data-ver>{ta('cursos.ver')}</a>
+    <a class="enlace fila__ver inline-flex items-center min-h-control py-0 px-e2 font-semibold" href="#" data-ver>{ta('cursos.ver')}</a>
   </template>
   <template data-plantilla="deshabilitar">
     <Boton variante="secundario" data-accion-curso="deshabilitar">
@@ -227,25 +226,3 @@ const FILTROS = [
 <script>
   import '../../../scripts/admin-cursos';
 </script>
-
-<style>
-  .confirmar-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-    margin-top: var(--e2);
-    text-align: left;
-  }
-  .campo-confirmacion {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-  }
-  :global(.fila__ver) {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--alto-control);
-    padding: 0 var(--e2);
-    font-weight: 600;
-  }
-</style>

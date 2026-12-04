@@ -1,13 +1,13 @@
 ---
 // Notificaciones (sin referencia en Figma; mismo sistema de diseño).
 // Dos partes que se piden por separado:
-//   "Vence pronto" → /api/esta-semana (entregas con semáforo, siempre con texto)
+//   "Pendiente"    → /api/esta-semana (evaluaciones que ya puede rendir y próximas clases, de la base)
 //   "Avisos"       → /api/notificaciones (certificado listo, evaluación habilitada, aprobado)
 //   ideal    → ambas listas
 //   vacío    → no hay nada: "Ir a Mis cursos"
 //   cargando → skeleton en las dos listas
 //   error    → no cargaron los avisos: "Reintentar"
-//   parcial  → los avisos cargaron, las entregas no: "Reconectar"
+//   parcial  → los avisos cargaron, lo pendiente no: "Reconectar"
 // "Marcar todo como leído" (BotonMultimodal, éxito suave) solo aparece si hay avisos nuevos.
 // Lógica del navegador: src/scripts/notificaciones.ts.
 import App from '../layouts/App.astro';
@@ -37,21 +37,21 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
   </Topbar>
 
   <div class="notificaciones" data-notificaciones aria-busy="true">
-    <div class="notificaciones__rejilla" data-region="contenido">
-      <Tarjeta class="bloque" aria-labelledby="vence-titulo">
-        <h2 class="bloque__titulo" id="vence-titulo" tabindex="-1">{t('notificaciones.vence')}</h2>
-        <ul class="lista" data-tareas>
-          {[0, 1, 2].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
+    <div class="notificaciones__rejilla grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-e5 items-start [&[hidden]]:hidden max-[1099px]:grid-cols-[minmax(0,1fr)]" data-region="contenido">
+      <Tarjeta class="bloque [&.bloque]:flex [&.bloque]:flex-col [&.bloque]:gap-e3 [&.bloque_[hidden]]:hidden" aria-labelledby="pendiente-titulo">
+        <h2 class="bloque__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="pendiente-titulo" tabindex="-1">{t('notificaciones.pendiente')}</h2>
+        <ul class="lista flex flex-col gap-3 m-0 p-0 list-none" data-tareas>
+          {[0, 1, 2].map(() => <li class="skeleton sk block sk--fila h-18 rounded-tarjeta" aria-hidden="true" />)}
         </ul>
-        <p class="secundario" data-tareas-vacio hidden>{t('notificaciones.nadaVence')}</p>
-        <div class="bloque__parcial" data-tareas-error hidden>
+        <p class="secundario" data-tareas-vacio hidden>{t('notificaciones.nadaPendiente')}</p>
+        <div class="bloque__parcial p-e3 rounded-tarjeta bg-paper [&[hidden]]:hidden" data-tareas-error hidden>
           <EstadoParcial texto={t('notificaciones.tareasParcial')} multimodal />
         </div>
       </Tarjeta>
 
-      <Tarjeta class="bloque" aria-labelledby="avisos-titulo">
-        <div class="bloque__cabecera">
-          <h2 class="bloque__titulo" id="avisos-titulo" tabindex="-1">{t('notificaciones.avisos')}</h2>
+      <Tarjeta class="bloque [&.bloque]:flex [&.bloque]:flex-col [&.bloque]:gap-e3 [&.bloque_[hidden]]:hidden" aria-labelledby="avisos-titulo">
+        <div class="bloque__cabecera flex flex-wrap items-center justify-between gap-e2">
+          <h2 class="bloque__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="avisos-titulo" tabindex="-1">{t('notificaciones.avisos')}</h2>
           <span data-leer-caja hidden>
             <BotonMultimodal
               variante="secundario"
@@ -66,8 +66,8 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
             </BotonMultimodal>
           </span>
         </div>
-        <ul class="lista" data-avisos>
-          {[0, 1].map(() => <li class="skeleton sk sk--fila" aria-hidden="true" />)}
+        <ul class="lista flex flex-col gap-3 m-0 p-0 list-none" data-avisos>
+          {[0, 1].map(() => <li class="skeleton sk block sk--fila h-18 rounded-tarjeta" aria-hidden="true" />)}
         </ul>
         <p class="secundario" data-avisos-vacio hidden>{t('notificaciones.sinAvisosNuevos')}</p>
         <p class="aviso aviso--error" role="alert" data-leer-error hidden>
@@ -94,30 +94,29 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
   <p class="solo-lector" aria-live="polite" data-anuncio-notificaciones></p>
 
   <template data-plantilla="tarea">
-    <li class="tarea">
-      <span class="tarea__textos">
-        <span class="tarea__titulo" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
-        <span class="tarea__curso" data-curso></span>
+    <li class="tarea [.lista_&]:flex [.lista_&]:flex-wrap [.lista_&]:items-center [.lista_&]:justify-between [.lista_&]:gap-y-e2 [.lista_&]:gap-x-e3 [.lista_&]:p-e3 [.lista_&]:rounded-tarjeta [.lista_&]:bg-paper">
+      <span class="tarea__textos [.lista_&]:flex [.lista_&]:flex-1 [.lista_&]:flex-col [.lista_&]:min-w-0">
+        <a class="tarea__titulo [.lista_&]:font-bold" href="#" data-titulo></a>
+        <span class="tarea__curso [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno)" data-curso></span>
       </span>
       <span data-badge></span>
     </li>
   </template>
   <template data-plantilla="aviso">
     <li>
-      <a class="aviso-n" href="#" data-enlace>
-        <span class="aviso-n__icono" aria-hidden="true" data-icono></span>
-        <span class="aviso-n__textos">
-          <span class="aviso-n__titulo" data-titulo></span>
-          <span class="aviso-n__texto" data-texto></span>
-          <span class="aviso-n__fecha" data-fecha></span>
+      <a class="aviso-n [.lista_&]:flex [.lista_&]:items-start [.lista_&]:gap-e3 [.lista_&]:p-e3 [.lista_&]:rounded-tarjeta [.lista_&]:bg-paper [.lista_&]:text-ink [.lista_&]:[transition:transform_var(--t-rapido)_ease-out] [.lista_&:hover]:no-underline [.lista_&:hover]:[transform:scale(1.01)] [.lista_&[data-nuevo-aviso]]:bg-indigo-t motion-reduce:[.lista_&:hover]:[transform:none]" href="#" data-enlace>
+        <span class="aviso-n__icono [.lista_&]:grid [.lista_&]:flex-none [.lista_&]:place-items-center [.lista_&]:w-12 [.lista_&]:h-12 [.lista_&]:rounded-[50%] [.lista_&]:bg-white [.lista_&]:text-indigo3" aria-hidden="true" data-icono></span>
+        <span class="aviso-n__textos [.lista_&]:flex [.lista_&]:flex-1 [.lista_&]:flex-col [.lista_&]:min-w-0">
+          <span class="aviso-n__titulo [.lista_&]:font-bold" data-titulo></span>
+          <span class="aviso-n__texto [.lista_&]:text-ink2 [.lista_&]:font-medium" data-texto></span>
+          <span class="aviso-n__fecha [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno)" data-fecha></span>
         </span>
         <span data-nuevo></span>
       </a>
     </li>
   </template>
-  <template data-plantilla="t-rojo"><Badge tono="rojo">{t('comun.vencimiento.hoy')}</Badge></template>
-  <template data-plantilla="t-naranja"><Badge tono="naranja">{t('comun.vencimiento.dos')}</Badge></template>
-  <template data-plantilla="t-verde"><Badge tono="verde">{t('comun.vencimiento.dias', { n: 4 })}</Badge></template>
+  <template data-plantilla="t-evaluacion"><Badge tono="naranja" icono="portapapeles">{t('semana.evaluacionPendiente')}</Badge></template>
+  <template data-plantilla="t-clase"><Badge tono="neutro" icono="play">{t('inicio.clase', { codigo: '1.1' })}</Badge></template>
   <template data-plantilla="nuevo"><Badge tono="lila" icono="punto">{t('notificaciones.nuevo')}</Badge></template>
   <template data-plantilla="ic-certificado"><Icono nombre="medalla" tamano={24} /></template>
   <template data-plantilla="ic-evaluacion"><Icono nombre="portapapeles" tamano={24} /></template>
@@ -127,121 +126,3 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
 <script>
   import '../scripts/notificaciones';
 </script>
-
-<style>
-  .notificaciones__rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    gap: var(--e5);
-    align-items: start;
-  }
-  .notificaciones__rejilla[hidden] {
-    display: none;
-  }
-  :global(.bloque) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-  .bloque__cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2);
-  }
-  .bloque__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    outline: none;
-  }
-  .bloque__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .bloque [hidden],
-  .bloque__parcial[hidden] {
-    display: none;
-  }
-  .lista {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .sk { display: block; }
-  .sk--fila { height: 72px; border-radius: var(--radio-tarjeta); }
-
-  .lista :global(.tarea) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2) var(--e3);
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .lista :global(.tarea__textos),
-  .lista :global(.aviso-n__textos) {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .lista :global(.tarea__titulo),
-  .lista :global(.aviso-n__titulo) {
-    font-weight: 700;
-  }
-  .lista :global(.tarea__curso),
-  .lista :global(.aviso-n__fecha) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
-  .lista :global(.aviso-n) {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--e3);
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    color: var(--ink);
-    transition: transform var(--t-rapido) ease-out;
-  }
-  .lista :global(.aviso-n:hover) {
-    text-decoration: none;
-    transform: scale(1.01);
-  }
-  .lista :global(.aviso-n[data-nuevo-aviso]) {
-    background: var(--indigo-t);
-  }
-  .lista :global(.aviso-n__icono) {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--white);
-    color: var(--indigo3);
-  }
-  .lista :global(.aviso-n__texto) {
-    color: var(--ink2);
-    font-weight: 500;
-  }
-
-  @media (max-width: 1099px) {
-    .notificaciones__rejilla {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lista :global(.aviso-n:hover) {
-      transform: none;
-    }
-  }
-</style>

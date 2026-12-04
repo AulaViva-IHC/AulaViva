@@ -60,19 +60,19 @@ const Principal = usuario ? 'div' : 'main';
 ---
 
 <Marco {...propsMarco}>
-  <Principal class="no-encontrado" id={usuario ? undefined : 'contenido'} tabindex={usuario ? undefined : -1}>
+  <Principal class="no-encontrado [&.no-encontrado]:flex [&.no-encontrado]:flex-col [&.no-encontrado]:w-full [&.no-encontrado]:max-w-220 [&.no-encontrado]:my-0 [&.no-encontrado]:mx-auto [main&.no-encontrado]:py-e6 [main&.no-encontrado]:px-e3" id={usuario ? undefined : 'contenido'} tabindex={usuario ? undefined : -1}>
     <Tarjeta>
-      <div class="no-encontrado__caja">
-        <span class="no-encontrado__icono"><Icono nombre="buscar" tamano={28} /></span>
+      <div class="no-encontrado__caja flex flex-col items-center gap-e2 py-e5 px-e3 text-center">
+        <span class="no-encontrado__icono grid place-items-center w-16 h-16 mb-e2 rounded-[50%] bg-indigo-t text-indigo3"><Icono nombre="buscar" tamano={28} /></span>
         <h1 class="h1" data-i18n="error404.h1">{t('error404.h1')}</h1>
-        <p class="secundario no-encontrado__texto" data-i18n="error404.texto">{t('error404.texto')}</p>
-        <p class="no-encontrado__ruta">
+        <p class="secundario no-encontrado__texto max-w-[52ch]" data-i18n="error404.texto">{t('error404.texto')}</p>
+        <p class="no-encontrado__ruta flex flex-wrap justify-center items-baseline gap-e1 max-w-full text-ink2 text-pequeno [&_code]:max-w-full [&_code]:py-0.5 [&_code]:px-e1 [&_code]:rounded-[4px] [&_code]:bg-paper [&_code]:text-ink [&_code]:text-(length:--t-pequeno) [&_code]:wrap-anywhere">
           <span data-i18n="error404.ruta">{t('error404.ruta')}</span>
           <code translate="no">{ruta}</code>
         </p>
         <nav class="no-encontrado__nav" aria-labelledby="accesos-404">
           <h2 class="solo-lector" id="accesos-404" data-i18n="error404.accesos">{t('error404.accesos')}</h2>
-          <ul class="no-encontrado__lista" role="list">
+          <ul class="no-encontrado__lista flex flex-wrap justify-center gap-e2 mt-e3 mr-0 mb-0 ml-0 p-0 list-none [&_.boton]:min-w-fit" role="list">
             {
               accesos.map((a, i) => (
                 <li>
@@ -94,69 +94,3 @@ const Principal = usuario ? 'div' : 'main';
     </Tarjeta>
   </Principal>
 </Marco>
-
-<style>
-  .no-encontrado {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 880px;
-    margin: 0 auto;
-  }
-  main.no-encontrado {
-    padding: var(--e6) var(--e3);
-  }
-  .no-encontrado__caja {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e2);
-    padding: var(--e5) var(--e3);
-    text-align: center;
-  }
-  .no-encontrado__icono {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    margin-bottom: var(--e2);
-    border-radius: 50%;
-    background: var(--indigo-t);
-    color: var(--indigo3);
-  }
-  .no-encontrado__texto {
-    max-width: 52ch;
-  }
-  .no-encontrado__ruta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: baseline;
-    gap: var(--e1);
-    max-width: 100%;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-  }
-  .no-encontrado__ruta code {
-    max-width: 100%;
-    padding: 2px var(--e1);
-    border-radius: 4px;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--t-pequeno);
-    overflow-wrap: anywhere;
-  }
-  .no-encontrado__lista {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--e2);
-    margin: var(--e3) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .no-encontrado__lista :global(.boton) {
-    min-width: fit-content;
-  }
-</style>

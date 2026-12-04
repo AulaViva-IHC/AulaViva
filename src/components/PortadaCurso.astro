@@ -25,55 +25,12 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
-<div class:list={['portada', `portada--${tamano}`, clase]} style={color ? `--portada: ${color}` : undefined} data-portada>
-  <span class="portada__icono" aria-hidden="true" data-portada-icono>
+<div class:list={['portada [--portada:var(--indigo2)] relative overflow-hidden aspect-[2_/_1] [background:var(--portada)] text-blanco [&.portada--grande]:aspect-[2.1_/_1] [&.portada--mini]:aspect-[1.55_/_1] [&.portada--mini]:rounded-tarjeta', `portada--${tamano}`, clase]} style={color ? `--portada: ${color}` : undefined} data-portada>
+  <span class="portada__icono absolute right-[9%] bottom-[13%] grid" aria-hidden="true" data-portada-icono>
     {icono && <Icono nombre={icono} tamano={tamano === 'mini' ? 28 : 40} />}
   </span>
-  <span class="portada__etiqueta" data-portada-etiqueta>
+  <span class="portada__etiqueta absolute left-0 max-w-[70%] top-e3 [&_.badge]:min-w-fit [&_.badge]:max-w-full [&_.badge]:whitespace-normal [&_.badge]:min-h-7 [&_.badge]:py-0.5 [&_.badge]:px-2.5 [&_.badge]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&_.badge]:text-nota [&:empty]:hidden" data-portada-etiqueta>
     {etiqueta === 'destacado' && <Badge tono="destacado"><span data-i18n={k('catalogo.destacado')}>{t('catalogo.destacado')}</span></Badge>}
     {etiqueta === 'nuevo' && <Badge tono="nuevo"><span data-i18n={k('catalogo.nuevo')}>{t('catalogo.nuevo')}</span></Badge>}
   </span>
 </div>
-
-<style>
-  .portada {
-    --portada: var(--indigo2);
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 2 / 1;
-    background: var(--portada);
-    color: var(--blanco);
-  }
-  .portada--grande {
-    aspect-ratio: 2.1 / 1;
-  }
-  .portada--mini {
-    aspect-ratio: 1.55 / 1;
-    border-radius: var(--radio-tarjeta);
-  }
-  .portada__icono {
-    position: absolute;
-    right: 9%;
-    bottom: 13%;
-    display: grid;
-  }
-  .portada__etiqueta {
-    position: absolute;
-    left: 0;
-    max-width: 70%;
-    top: var(--e3);
-  }
-  .portada__etiqueta :global(.badge) {
-    min-width: fit-content;
-    max-width: 100%;
-    white-space: normal;
-    min-height: 28px;
-    padding: 2px 10px;
-    border-radius: 0 var(--radio-control) var(--radio-control) 0;
-    font-size: var(--t-nota);
-    line-height: var(--lh-nota);
-  }
-  .portada__etiqueta:empty {
-    display: none;
-  }
-</style>

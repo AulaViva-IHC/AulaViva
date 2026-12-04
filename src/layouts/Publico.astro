@@ -3,19 +3,16 @@
 // El login no usa cabecera (tiene su propio panel índigo).
 // Con `seccion` usa la cabecera pública completa (Cursos · Cómo funciona · Verificar) y el pie.
 import '@fontsource-variable/inter';
-import '../styles/tokens.css';
-import '../styles/base.css';
-import '../styles/animaciones.css';
-import '../styles/menu.css';
-import '../styles/contraste.css';
+import '../styles/global.css'; // Tailwind + tokens + base + animaciones + menús + alto contraste
 import Logo from '../components/Logo.astro';
 import RegionesVivas from '../components/RegionesVivas.astro';
 import AvisoConexion from '../components/AvisoConexion.astro';
 import CabeceraPublica, { type SeccionPublica } from '../components/CabeceraPublica.astro';
 import PiePublico from '../components/PiePublico.astro';
 import MenuTema from '../components/MenuTema.astro';
-import { RUTAS_CON_QUECHUA, traductor } from '../i18n';
+import { soloEspanol, traductor } from '../i18n';
 import MenuIdioma from '../components/MenuIdioma.astro';
+import MenuUsuario from '../components/MenuUsuario.astro';
 
 interface Props {
   titulo: string;
@@ -54,11 +51,12 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
   lang={idiomaUI}
   data-idioma={idioma}
   data-idioma-ui={idiomaUI}
-  data-quechua={RUTAS_CON_QUECHUA.includes(Astro.url.pathname) ? '' : undefined}
+  data-quechua={soloEspanol(Astro.url.pathname) ? undefined : ''}
   data-i18n-modo={estres ? 'estres' : undefined}
   data-i18n-titulo={claveTitulo}
   data-i18n-descripcion={claveDescripcion}
   data-tema={tema ?? undefined}
+  class="[&:has(.conexion:not([hidden]))]:scroll-pt-24 max-[640px]:[&:has([data-evaluacion])]:scroll-pb-[152px]"
 >
   <head>
     <meta charset="utf-8" />
@@ -94,12 +92,13 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     {seccion && <CabeceraPublica activo={seccion} />}
     {
       cabecera && !seccion && (
-        <header class="cabecera">
+        <header class="cabecera flex items-center justify-between gap-e3 min-h-18 py-e3 px-e5 bg-white font-normal max-sm:p-e3">
           <Logo />
-          <div class="cabecera__acciones">
+          <div class="cabecera__acciones flex items-center gap-e3">
             <slot name="cabecera" />
             <MenuIdioma />
             <MenuTema />
+            <MenuUsuario />
           </div>
         </header>
       )
@@ -109,26 +108,3 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <RegionesVivas />
   </body>
 </html>
-
-<style>
-  .cabecera {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e3);
-    min-height: 72px;
-    padding: var(--e3) var(--e5);
-    background: var(--white);
-    font-weight: 400; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
-  }
-  .cabecera__acciones {
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-  }
-  @media (max-width: 600px) {
-    .cabecera {
-      padding: var(--e3);
-    }
-  }
-</style>

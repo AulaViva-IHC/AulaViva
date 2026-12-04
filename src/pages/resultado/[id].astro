@@ -47,61 +47,61 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <App titulo={t('resultado.titulo')} activo="mis-cursos" simular={simular} barraTema>
-  <div class="resultado" data-resultado data-curso={cursoId} aria-busy="true">
+  <div class="resultado flex flex-col max-w-270 w-full my-0 mx-auto" data-resultado data-curso={cursoId} aria-busy="true">
     <!-- Ideal (con skeleton) -->
-    <Tarjeta class="resultado__tarjeta" data-region="contenido">
-      <p class="resultado__ceja" data-ceja>
-        <span class="skeleton sk sk--ceja" aria-hidden="true"></span>
+    <Tarjeta class="resultado__tarjeta [&.resultado\_\_tarjeta]:relative [&.resultado\_\_tarjeta]:flex [&.resultado\_\_tarjeta]:flex-col [&.resultado\_\_tarjeta]:items-center [&.resultado\_\_tarjeta]:gap-e4 [&.resultado\_\_tarjeta.resultado\_\_tarjeta]:py-e6! [&.resultado\_\_tarjeta.resultado\_\_tarjeta]:px-e7! [&.resultado\_\_tarjeta]:overflow-hidden [&.resultado\_\_tarjeta]:text-center max-md:[&.resultado\_\_tarjeta.resultado\_\_tarjeta]:py-e5! max-md:[&.resultado\_\_tarjeta.resultado\_\_tarjeta]:px-e4!" data-region="contenido">
+      <p class="resultado__ceja text-indigo3 font-bold" data-ceja>
+        <span class="skeleton sk sk--ceja w-90 max-w-[70vw] h-5 inline-block align-middle [&[hidden]]:hidden" aria-hidden="true"></span>
       </p>
 
-      <div class="anillo" role="img" data-anillo aria-label={t('resultado.cargandoNota')}>
+      <div class="anillo relative w-55 h-55 [&_svg]:w-full [&_svg]:h-full [&_svg]:[transform:rotate(-90deg)]" role="img" data-anillo aria-label={t('resultado.cargandoNota')}>
         <svg viewBox="0 0 220 220" aria-hidden="true" focusable="false">
-          <circle cx="110" cy="110" r={RADIO} class="anillo__fondo"></circle>
+          <circle cx="110" cy="110" r={RADIO} class="anillo__fondo fill-none stroke-paper [stroke-width:18]"></circle>
           <circle
             cx="110"
             cy="110"
             r={RADIO}
-            class="anillo__avance"
+            class="anillo__avance fill-none stroke-indigo3 [stroke-width:18] [stroke-linecap:round] [transition:stroke-dashoffset_900ms_cubic-bezier(0.2,0.8,0.2,1)] [.anillo[data-tono=bajo]_&]:stroke-red motion-reduce:[transition:none]"
             stroke-dasharray={CIRCUNFERENCIA.toFixed(2)}
             stroke-dashoffset={CIRCUNFERENCIA.toFixed(2)}
             data-circunferencia={CIRCUNFERENCIA.toFixed(2)}
             data-anillo-avance></circle>
         </svg>
-        <span class="anillo__texto" aria-hidden="true">
-          <span class="anillo__nota"><span data-nota>–</span><span class="anillo__sobre">/20</span></span>
-          <span class="anillo__etiqueta">{t('resultado.tuNota')}</span>
+        <span class="anillo__texto absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
+          <span class="anillo__nota text-[length:4.5rem] leading-[4.5rem] font-extrabold tracking-[-0.05em]"><span data-nota>–</span><span class="anillo__sobre text-[length:2rem] text-ink2">/20</span></span>
+          <span class="anillo__etiqueta text-ink2">{t('resultado.tuNota')}</span>
         </span>
       </div>
 
-      <div class="resultado__veredicto" data-veredicto hidden>
-        <span data-badge-aprobado hidden><Badge tono="verde">{t('resultado.aprobado')}</Badge></span>
-        <span data-badge-desaprobado hidden><Badge tono="rojo">{t('resultado.desaprobado')}</Badge></span>
+      <div class="resultado__veredicto [&[hidden]]:hidden [&_.badge]:min-h-11 [&_.badge]:py-e2 [&_.badge]:px-e4 [&_.badge]:text-[length:1.125rem]" data-veredicto hidden>
+        <span data-badge-aprobado hidden class="[&[hidden]]:hidden"><Badge tono="verde">{t('resultado.aprobado')}</Badge></span>
+        <span data-badge-desaprobado hidden class="[&[hidden]]:hidden"><Badge tono="rojo">{t('resultado.desaprobado')}</Badge></span>
       </div>
 
-      <h1 class="resultado__titulo" tabindex="-1" data-titulo-pagina>
-        <span class="skeleton sk sk--titulo" aria-hidden="true" data-titulo-esqueleto></span>
+      <h1 class="resultado__titulo text-[length:2.75rem] leading-[3.25rem] font-extrabold tracking-display outline-none max-md:text-h1 max-md:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>
+        <span class="skeleton sk sk--titulo w-105 max-w-[70vw] h-12 inline-block align-middle [&[hidden]]:hidden" aria-hidden="true" data-titulo-esqueleto></span>
         <span data-titulo></span>
       </h1>
-      <p class="resultado__texto" data-texto></p>
+      <p class="resultado__texto max-w-[52ch] text-[length:1.25rem] leading-[1.875rem] text-ink2" data-texto></p>
 
-      <dl class="cifras">
-        <div class="cifra"><dt>{t('resultado.correctas')}</dt><dd data-cifra="correctas"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>{t('resultado.mejor')}</dt><dd data-cifra="mejor"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>{t('resultado.intentos')}</dt><dd data-cifra="intentos"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
-        <div class="cifra"><dt>{t('resultado.contenido')}</dt><dd data-cifra="contenido"><span class="skeleton sk sk--cifra" aria-hidden="true"></span></dd></div>
+      <dl class="cifras grid grid-cols-4 gap-e3 w-full mt-e2 mr-0 mb-0 ml-0 max-md:grid-cols-2">
+        <div class="cifra flex flex-col gap-e1 py-e3 px-e4 rounded-tarjeta bg-paper text-left [&_dt]:text-ink2 [&_dt]:text-(length:--t-pequeno) [&_dd]:m-0 [&.cifra_dd]:text-[length:1.75rem] [&_dd]:leading-[2.25rem] [&_dd]:font-extrabold"><dt>{t('resultado.correctas')}</dt><dd data-cifra="correctas"><span class="skeleton sk sk--cifra w-24 h-8 inline-block align-middle [&[hidden]]:hidden" aria-hidden="true"></span></dd></div>
+        <div class="cifra flex flex-col gap-e1 py-e3 px-e4 rounded-tarjeta bg-paper text-left [&_dt]:text-ink2 [&_dt]:text-(length:--t-pequeno) [&_dd]:m-0 [&.cifra_dd]:text-[length:1.75rem] [&_dd]:leading-[2.25rem] [&_dd]:font-extrabold"><dt>{t('resultado.mejor')}</dt><dd data-cifra="mejor"><span class="skeleton sk sk--cifra w-24 h-8 inline-block align-middle [&[hidden]]:hidden" aria-hidden="true"></span></dd></div>
+        <div class="cifra flex flex-col gap-e1 py-e3 px-e4 rounded-tarjeta bg-paper text-left [&_dt]:text-ink2 [&_dt]:text-(length:--t-pequeno) [&_dd]:m-0 [&.cifra_dd]:text-[length:1.75rem] [&_dd]:leading-[2.25rem] [&_dd]:font-extrabold"><dt>{t('resultado.intentos')}</dt><dd data-cifra="intentos"><span class="skeleton sk sk--cifra w-24 h-8 inline-block align-middle [&[hidden]]:hidden" aria-hidden="true"></span></dd></div>
+        <div class="cifra flex flex-col gap-e1 py-e3 px-e4 rounded-tarjeta bg-paper text-left [&_dt]:text-ink2 [&_dt]:text-(length:--t-pequeno) [&_dd]:m-0 [&.cifra_dd]:text-[length:1.75rem] [&_dd]:leading-[2.25rem] [&_dd]:font-extrabold"><dt>{t('resultado.contenido')}</dt><dd data-cifra="contenido"><span class="skeleton sk sk--cifra w-24 h-8 inline-block align-middle [&[hidden]]:hidden" aria-hidden="true"></span></dd></div>
       </dl>
 
       <!-- Preguntas falladas del último intento → la clase de la que sale cada una (preguntas.clase_id) -->
-      <section class="repasar" aria-labelledby="repasar-titulo" data-repasar hidden>
-        <h2 class="repasar__titulo" id="repasar-titulo">{t('resultado.repasarTitulo')}</h2>
-        <p class="repasar__texto">{t('resultado.repasarTexto')}</p>
-        <ul class="repasar__lista" data-repasar-lista></ul>
+      <section class="repasar flex flex-col gap-e2 w-full p-e4 rounded-tarjeta bg-paper text-left [&[hidden]]:hidden" aria-labelledby="repasar-titulo" data-repasar hidden>
+        <h2 class="repasar__titulo text-h2 leading-[var(--lh-h2)] font-extrabold" id="repasar-titulo">{t('resultado.repasarTitulo')}</h2>
+        <p class="repasar__texto text-ink2">{t('resultado.repasarTexto')}</p>
+        <ul class="repasar__lista flex flex-col gap-e2 mt-e1 mr-0 mb-0 ml-0 p-0 list-none [&_a]:flex [&_a]:flex-col [&_a]:gap-e1 [&_a]:min-h-12 [&_a]:py-e2 [&_a]:px-e3 [&_a]:rounded-control [&_a]:bg-white [&_a]:text-indigo3 [&_a]:font-bold [&_a]:no-underline [&_a]:wrap-anywhere [&_a]:[transition:transform_120ms_ease,box-shadow_120ms_ease] [&_a:hover]:[transform:scale(1.02)] [&_a:hover]:shadow-2 [&.repasar\_\_lista_a:active]:[transform:scale(0.97)] [&_.repasar\_\_clase]:underline [&_.repasar\_\_clase]:underline-offset-[3px] [&_.repasar\_\_fallo]:text-ink2 [&_.repasar\_\_fallo]:text-(length:--t-pequeno) [&_.repasar\_\_fallo]:font-normal motion-reduce:[&_a]:[transform:none] motion-reduce:[&_a]:[transition:background-color_120ms_ease] motion-reduce:[&.repasar\_\_lista_a:hover]:[transform:none] motion-reduce:[&_a:hover]:[transition:background-color_120ms_ease] motion-reduce:[&.repasar\_\_lista_a:active]:[transform:none] motion-reduce:[&_a:active]:[transition:background-color_120ms_ease]" data-repasar-lista></ul>
       </section>
 
       <!-- Acciones: dependen del certificado (se pide aparte → parcial) -->
-      <div class="acciones" data-acciones>
+      <div class="acciones flex flex-wrap justify-center gap-e3 mt-e3 [&_[hidden]]:hidden [&_.boton]:min-h-14 [&_.boton]:py-0 [&_.boton]:px-e5 [&_.boton]:text-[length:1.125rem] max-sm:flex-col-reverse max-sm:w-full max-sm:[&_.boton]:w-full" data-acciones>
         <Boton variante="secundario" href="/mis-cursos" data-volver>{t('resultado.volver')}</Boton>
-        <span class="skeleton sk sk--boton" aria-hidden="true" data-accion-cargando></span>
+        <span class="skeleton sk sk--boton w-60 h-14 inline-block align-middle [&[hidden]]:hidden" aria-hidden="true" data-accion-cargando></span>
         <span data-accion-certificado hidden>
           <BotonMultimodal variante="principal" modo="toque" data-obtener>
             <Icono nombre="medalla" tamano={20} />
@@ -114,7 +114,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
           </BotonMultimodal>
         </span>
       </div>
-      <div class="acciones__parcial" data-cert-error hidden>
+      <div class="acciones__parcial w-full max-w-140 p-e3 rounded-tarjeta bg-paper text-left [&[hidden]]:hidden" data-cert-error hidden>
         <EstadoParcial texto={t('resultado.certParcial')} multimodal />
       </div>
     </Tarjeta>
@@ -145,9 +145,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
   <!-- Modal "Confirma tu nombre" (modal-confirmar-nombre.png) -->
   <Modal id="modal-nombre" titulo={t('resultado.confirmaNombre')} data-titulo-confirmar={t('resultado.confirmaNombre')} data-titulo-corregir={t('resultado.corrigeNombre')}>
-    <div class="confirmar" data-vista="confirmar">
+    <div class="confirmar flex flex-col gap-e3 [&[hidden]]:hidden" data-vista="confirmar">
       <p>{t('resultado.saldra')}</p>
-      <p class="nombre-cert oscuro" data-nombre-cert></p>
+      <p class="nombre-cert py-e5 px-e4 rounded-tarjeta bg-indigo text-blanco text-[length:1.75rem] leading-[2.25rem] font-extrabold text-center wrap-anywhere oscuro" data-nombre-cert></p>
       <p class="aviso aviso--advertencia">
         <Icono nombre="alerta" />
         <span>{t('resultado.unaVez')}</span>
@@ -156,7 +156,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         <Icono nombre="alerta" />
         <span data-emitir-error-texto></span>
       </p>
-      <div class="modal-acciones">
+      <div class="modal-acciones grid grid-cols-[1fr_1fr] gap-e3 mt-e2 [&_.boton]:w-full max-sm:grid-cols-[1fr] max-sm:[&>:last-child]:-order-1">
         <Boton variante="secundario" data-corregir>{t('resultado.corregir')}</Boton>
         <BotonMultimodal
           variante="principal"
@@ -171,10 +171,10 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       </div>
     </div>
 
-    <form class="corregir" data-vista="corregir" novalidate hidden>
+    <form class="corregir flex flex-col gap-e3 [&[hidden]]:hidden" data-vista="corregir" novalidate hidden>
       <p>{t('resultado.escribelo')}</p>
       <Campo id="nombre-nuevo" etiqueta={t('resultado.nombre')} autocomplete="name" maxlength="80" required data-nombre-nuevo />
-      <div class="modal-acciones">
+      <div class="modal-acciones grid grid-cols-[1fr_1fr] gap-e3 mt-e2 [&_.boton]:w-full max-sm:grid-cols-[1fr] max-sm:[&>:last-child]:-order-1">
         <Boton variante="secundario" data-cancelar-correccion>{t('resultado.cancelar')}</Boton>
         <BotonMultimodal
           variante="principal"
@@ -195,294 +195,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 <script>
   import '../../scripts/resultado';
 </script>
-
-<style>
-  .resultado {
-    display: flex;
-    flex-direction: column;
-    max-width: 1080px;
-    width: 100%;
-    margin: 0 auto;
-  }
-  :global(.resultado__tarjeta) {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--e4);
-    padding: var(--e6) var(--e7) !important;
-    overflow: hidden;
-    text-align: center;
-  }
-  .resultado__ceja {
-    color: var(--indigo3);
-    font-weight: 700;
-  }
-  .sk { display: inline-block; vertical-align: middle; }
-  .sk--ceja { width: 360px; max-width: 70vw; height: 20px; }
-  .sk--titulo { width: 420px; max-width: 70vw; height: 48px; }
-  .sk--cifra { width: 96px; height: 32px; }
-  .sk--boton { width: 240px; height: 56px; }
-  .sk[hidden] { display: none; }
-
-  /* Anillo de la nota */
-  .anillo {
-    position: relative;
-    width: 220px;
-    height: 220px;
-  }
-  .anillo svg {
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-  }
-  .anillo__fondo {
-    fill: none;
-    stroke: var(--paper);
-    stroke-width: 18;
-  }
-  .anillo__avance {
-    fill: none;
-    stroke: var(--indigo3);
-    stroke-width: 18;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .anillo[data-tono='bajo'] .anillo__avance {
-    stroke: var(--red);
-  }
-  .anillo__texto {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .anillo__nota {
-    font-size: 4.5rem;
-    line-height: 4.5rem;
-    font-weight: 800;
-    letter-spacing: -0.05em;
-  }
-  .anillo__sobre {
-    font-size: 2rem;
-    color: var(--ink2);
-  }
-  .anillo__etiqueta {
-    color: var(--ink2);
-  }
-
-  .resultado__veredicto[hidden],
-  [data-badge-aprobado][hidden],
-  [data-badge-desaprobado][hidden] {
-    display: none;
-  }
-  .resultado__veredicto :global(.badge) {
-    min-height: 44px;
-    padding: var(--e2) var(--e4);
-    font-size: 1.125rem;
-  }
-  .resultado__titulo {
-    font-size: 2.75rem;
-    line-height: 3.25rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
-  }
-  .resultado__texto {
-    max-width: 52ch;
-    font-size: 1.25rem;
-    line-height: 1.875rem;
-    color: var(--ink2);
-  }
-
-  .cifras {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--e3);
-    width: 100%;
-    margin: var(--e2) 0 0;
-  }
-  .cifra {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    padding: var(--e3) var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    text-align: left;
-  }
-  .cifra dt {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
-  .cifra dd {
-    margin: 0;
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    font-weight: 800;
-  }
-
-  /* Para mejorar tu nota: región común con fondo (§5.5), un enlace por clase */
-  .repasar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    width: 100%;
-    padding: var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    text-align: left;
-  }
-  .repasar[hidden] {
-    display: none;
-  }
-  .repasar__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-  }
-  .repasar__texto {
-    color: var(--ink2);
-  }
-  .repasar__lista {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: var(--e1) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .repasar__lista :global(a) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-    min-height: 48px;
-    padding: var(--e2) var(--e3);
-    border-radius: var(--radio-control);
-    background: var(--white);
-    color: var(--indigo3);
-    font-weight: 700;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    transition: transform 120ms ease, box-shadow 120ms ease;
-  }
-  .repasar__lista :global(a:hover) {
-    transform: scale(1.02);
-    box-shadow: var(--sombra-2);
-  }
-  .repasar__lista :global(a:active) {
-    transform: scale(0.97);
-  }
-  /* Solo la línea de la clase va subrayada (es lo que dice a dónde lleva el enlace) */
-  .repasar__lista :global(.repasar__clase) {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .repasar__lista :global(.repasar__fallo) {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    font-weight: 400;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .repasar__lista :global(a),
-    .repasar__lista :global(a:hover),
-    .repasar__lista :global(a:active) {
-      transform: none;
-      transition: background-color 120ms ease;
-    }
-  }
-
-  .acciones {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--e3);
-    margin-top: var(--e3);
-  }
-  .acciones [hidden] {
-    display: none;
-  }
-  .acciones :global(.boton) {
-    min-height: 56px;
-    padding: 0 var(--e5);
-    font-size: 1.125rem;
-  }
-  .acciones__parcial {
-    width: 100%;
-    max-width: 560px;
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    text-align: left;
-  }
-  .acciones__parcial[hidden] {
-    display: none;
-  }
-
-  /* Modal */
-  .confirmar,
-  .corregir {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-  .confirmar[hidden],
-  .corregir[hidden] {
-    display: none;
-  }
-  .nombre-cert {
-    padding: var(--e5) var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--indigo);
-    color: var(--blanco);
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    font-weight: 800;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-  .modal-acciones {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--e3);
-    margin-top: var(--e2);
-  }
-  .modal-acciones :global(.boton) {
-    width: 100%;
-  }
-
-  @media (max-width: 899px) {
-    :global(.resultado__tarjeta) {
-      padding: var(--e5) var(--e4) !important;
-    }
-    .cifras {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .resultado__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
-  }
-  @media (max-width: 599px) {
-    .modal-acciones {
-      grid-template-columns: 1fr;
-    }
-    .modal-acciones > :global(:last-child) {
-      order: -1;
-    }
-    .acciones {
-      flex-direction: column-reverse;
-      width: 100%;
-    }
-    .acciones :global(.boton) {
-      width: 100%;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .anillo__avance {
-      transition: none;
-    }
-  }
-</style>

@@ -14,58 +14,18 @@ const { cifras } = Astro.props;
 const { ta } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<section class="resumen" aria-label={ta('comun.resumenRegion')} aria-busy="true" data-resumen>
-  <dl class="resumen__cifras" data-resumen-cifras>
+<section class="resumen p-e3 rounded-tarjeta bg-white [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" aria-label={ta('comun.resumenRegion')} aria-busy="true" data-resumen>
+  <dl class="resumen__cifras [&_dt]:order-2 [&_dt]:text-ink2 [&_dt]:text-(length:--t-pequeno) flex flex-wrap gap-y-e3 gap-x-e5 m-0 [&[hidden]]:hidden" data-resumen-cifras>
     {
       cifras.map((c) => (
-        <div class="resumen__cifra">
+        <div class="resumen__cifra flex items-baseline gap-e1">
           <dt>{c.etiqueta}</dt>
-          <dd class="skeleton resumen__valor" data-cifra={c.clave}>&nbsp;</dd>
+          <dd class="skeleton resumen__valor order-1 min-w-[2ch] m-0 text-h2 leading-[var(--lh-h2)] font-extrabold tabular-nums" data-cifra={c.clave}>&nbsp;</dd>
         </div>
       ))
     }
   </dl>
-  <div data-resumen-parcial hidden>
+  <div data-resumen-parcial hidden class="[&[hidden]]:hidden">
     <EstadoParcial texto={ta('comun.resumenParcial')} multimodal />
   </div>
 </section>
-
-<style>
-  .resumen {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--white);
-  }
-  .resumen__cifras {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3) var(--e5);
-    margin: 0;
-  }
-  .resumen__cifras[hidden],
-  [data-resumen-parcial][hidden] {
-    display: none;
-  }
-  .resumen__cifra {
-    display: flex;
-    align-items: baseline;
-    gap: var(--e1);
-  }
-  dt {
-    order: 2;
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-  }
-  .resumen__valor {
-    order: 1;
-    min-width: 2ch;
-    margin: 0;
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-  :global(:root[data-tema='contraste']) .resumen {
-    border: 2px solid var(--ac-borde);
-  }
-</style>

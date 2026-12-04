@@ -3,7 +3,7 @@
 //   vacío    → estudiante sin cursos: "Explorar cursos"
 //   cargando → skeleton en cada tarjeta
 //   error    → no cargó lo principal: qué pasó + "Reintentar"
-//   parcial  → lo principal cargó pero "Esta semana" no: "No se pudo cargar esta parte" + "Reconectar"
+//   parcial  → lo principal cargó pero "Esta semana" (lo pendiente, de la base) no: "No se pudo cargar esta parte" + "Reconectar"
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import {
@@ -14,10 +14,8 @@ import {
   enfocar,
   ESPERA_EXITO_MS,
   esperar,
-  fechaCorta,
   pedirJSON,
   plantilla,
-  semaforo,
   simulacion,
 } from './util';
 import { tx } from './textos';
@@ -29,14 +27,25 @@ interface ResumenInicio {
     clase: { id: number; etiqueta: string; titulo: string };
     ruta: { nombre: string; estado: 'completado' | 'en-curso' | 'pendiente' | 'bloqueada' }[];
   } | null;
-  certificado: { curso: string; cursoLang: string; porcentaje: number; completadas: number; total: number } | null;
+  certificado: {
+    cursoId: number;
+    curso: string;
+    cursoLang: string;
+    porcentaje: number;
+    completadas: number;
+    total: number;
+    evaluacion: boolean;
+  } | null;
   otros: { titulo: string; tituloLang: string; slug: string; porcentaje: number }[];
 }
-interface Tarea {
+interface Pendiente {
+  tipo: 'evaluacion' | 'clase';
+  etiqueta: string;
   titulo: string;
+  tituloLang: string;
   curso: string;
-  cursoLang?: string;
-  venceEnDias: number;
+  cursoLang: string;
+  href: string;
 }
 
 const simular = simulacion();
@@ -129,6 +138,10 @@ function pintarCertificado(datos: ResumenInicio['certificado']): void {
   certCurso.textContent = datos.curso;
   certCurso.removeAttribute('lang');
   conLang(certCurso, datos.cursoLang);
+  // Ya vio todas las clases: el paso que falta para el certificado es la evaluación final.
+  const rendir = $<HTMLElement>('[data-cert-rendir]');
+  rendir.hidden = !datos.evaluacion;
+  $<HTMLAnchorElement>('a', rendir).href = `/evaluacion/${datos.cursoId}`;
   $<HTMLElement>('[data-anillo]').setAttribute(
     'aria-label',
     tx('inicio.anilloEtiqueta', { porcentaje: datos.porcentaje, completadas: datos.completadas, total: datos.total, curso: datos.curso }),
@@ -220,14 +233,15 @@ async function cargarInicio(reintento = false): Promise<'ok' | 'vacio' | 'error'
 }
 
 // ─── "Esta semana" (independiente: si falla, estado parcial) ────────
-function filaTarea(tarea: Tarea): HTMLLIElement {
-  const { tono, texto } = semaforo(tarea.venceEnDias);
+function filaPendiente(p: Pendiente): HTMLLIElement {
   const li = crear('li', 'tarea');
   const textos = crear('span', 'tarea__textos');
-  textos.append(conLang(crear('span', 'tarea__titulo', tarea.titulo), 'es'), conLang(crear('span', 'tarea__curso', tarea.curso), tarea.cursoLang ?? 'es'));
-  const badge = plantilla(`tarea-${tono}`);
-  badge.querySelector('[data-badge-texto]')!.textContent = texto;
-  li.append(crear('span', 'tarea__fecha', fechaCorta(tarea.venceEnDias)), textos, badge);
+  const enlace = crear('a', 'tarea__titulo', p.titulo);
+  enlace.href = p.href;
+  textos.append(conLang(enlace, p.tituloLang), conLang(crear('span', 'tarea__curso', p.curso), p.cursoLang));
+  const badge = plantilla(`pendiente-${p.tipo}`);
+  badge.querySelector('[data-badge-texto]')!.textContent = p.etiqueta;
+  li.append(textos, badge);
   return li;
 }
 
@@ -243,7 +257,7 @@ async function cargarSemana(reintento = false): Promise<boolean> {
 
   const inicio = performance.now();
   try {
-    const { respuesta, datos } = await pedirJSON<{ tareas: Tarea[] }>(`/api/esta-semana${sufijo}`);
+    const { respuesta, datos } = await pedirJSON<{ pendientes: Pendiente[] }>(`/api/esta-semana${sufijo}`);
     if (!respuesta.ok) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
@@ -252,9 +266,9 @@ async function cargarSemana(reintento = false): Promise<boolean> {
       semanaError.hidden = true;
       ponerEstado(reconectar, 'normal');
     }
-    semanaLista.replaceChildren(...datos.tareas.slice(0, 4).map(filaTarea));
-    semanaLista.hidden = datos.tareas.length === 0;
-    semanaVacia.hidden = datos.tareas.length > 0;
+    semanaLista.replaceChildren(...datos.pendientes.slice(0, 4).map(filaPendiente));
+    semanaLista.hidden = datos.pendientes.length === 0;
+    semanaVacia.hidden = datos.pendientes.length > 0;
     return true;
   } catch {
     await completarCarga(inicio);

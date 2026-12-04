@@ -49,63 +49,63 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
 ---
 
 <App titulo={t('evaluacion.titulo')} activo="mis-cursos" simular={simular} barraTema>
-  <div class="evaluacion" data-evaluacion data-curso={cursoId} aria-busy="true">
+  <div class="evaluacion flex flex-col gap-e4 [&[data-atajos=no]_.opcion\_\_atajo]:hidden" data-evaluacion data-curso={cursoId} aria-busy="true">
     <!-- Contenido (con skeleton mientras carga) -->
-    <div class="evaluacion__contenido" data-region="contenido">
-      <header class="cabeza">
-        <div class="cabeza__titulos">
-          <p class="cabeza__ceja">{t('evaluacion.titulo')}</p>
-          <h1 class="cabeza__titulo" tabindex="-1" data-titulo-pagina>
-            <span class="skeleton sk sk--titulo" aria-hidden="true" data-titulo-esqueleto></span>
+    <div class="evaluacion__contenido flex flex-col gap-e4 [&[hidden]]:hidden" data-region="contenido">
+      <header class="cabeza flex flex-wrap items-start justify-between gap-e3">
+        <div class="cabeza__titulos flex flex-col gap-e1">
+          <p class="cabeza__ceja text-indigo3 font-bold">{t('evaluacion.titulo')}</p>
+          <h1 class="cabeza__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-sm:text-h1 max-sm:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>
+            <span class="skeleton sk block sk--titulo w-[min(520px,80vw)] h-11" aria-hidden="true" data-titulo-esqueleto></span>
             <span data-curso-titulo></span>
           </h1>
         </div>
-        <div class="cabeza__datos" data-datos hidden>
+        <div class="cabeza__datos flex flex-wrap gap-e2 [&[hidden]]:hidden [&_.badge]:min-h-11 [&_.badge]:py-e2 [&_.badge]:px-e3 [&_.badge]:text-(length:--t-cuerpo)" data-datos hidden>
           <Badge tono="neutro" icono="reintentar"><span data-intento></span></Badge>
           <Badge tono="lila" icono="estrella"><span data-nota-minima></span></Badge>
         </div>
       </header>
 
-      <div class="avance">
-        <p class="avance__fila">
-          <span class="avance__pregunta" data-pregunta-de>{t('evaluacion.preguntaDe', { n: 1, total: 5 })}</span>
-          <span class="avance__respondidas" data-respondidas></span>
+      <div class="avance flex flex-col gap-3">
+        <p class="avance__fila flex justify-between gap-e2">
+          <span class="avance__pregunta text-[length:1.125rem] font-bold" data-pregunta-de>{t('evaluacion.preguntaDe', { n: 1, total: 5 })}</span>
+          <span class="avance__respondidas text-ink2" data-respondidas></span>
         </p>
         <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-avance-barra></span></span>
       </div>
 
-      <div class="rejilla">
-        <Tarjeta class="pregunta" aria-labelledby="pregunta-enunciado">
-          <div class="esqueleto" data-pregunta-cargando aria-hidden="true">
-            <span class="skeleton sk sk--etiqueta"></span>
-            <span class="skeleton sk sk--enunciado"></span>
-            <span class="skeleton sk sk--opcion"></span>
-            <span class="skeleton sk sk--opcion"></span>
-            <span class="skeleton sk sk--opcion"></span>
-            <span class="skeleton sk sk--opcion"></span>
+      <div class="rejilla grid grid-cols-[minmax(0,1fr)_400px] gap-e5 items-start max-[1100px]:grid-cols-[minmax(0,1fr)]">
+        <Tarjeta class="pregunta [&.pregunta]:flex [&.pregunta]:flex-col [&.pregunta]:gap-e4" aria-labelledby="pregunta-enunciado">
+          <div class="esqueleto flex flex-col gap-e3 [&[hidden]]:hidden" data-pregunta-cargando aria-hidden="true">
+            <span class="skeleton sk block sk--etiqueta w-35 h-8"></span>
+            <span class="skeleton sk block sk--enunciado w-[90%] h-16"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
+            <span class="skeleton sk block sk--opcion w-full h-18"></span>
           </div>
-          <form class="pregunta__form" data-form hidden novalidate>
-            <p class="pregunta__fila">
+          <form class="pregunta__form [&[hidden]]:hidden flex flex-col gap-e4" data-form hidden novalidate>
+            <p class="pregunta__fila flex flex-wrap items-center justify-between gap-e2">
               <Badge tono="nuevo">{t('evaluacion.opcionMultiple')}</Badge>
-              <span class="guardado" data-guardado aria-hidden="true"></span>
+              <span class="guardado inline-flex items-center gap-1.5 min-h-8 text-(length:--t-pequeno) font-bold text-ink2 [&[data-estado=guardada]]:text-grn [&[data-estado=guardada]]:[animation:aparecer_var(--t-medio)_ease-out] [&_.girador]:w-3.5 [&_.girador]:h-3.5 [&_.girador]:border-2" data-guardado aria-hidden="true"></span>
             </p>
-            <fieldset class="pregunta__campo" aria-describedby="atajos-ayuda" data-campo-opciones>
-              <legend class="pregunta__enunciado" id="pregunta-enunciado" tabindex="-1" data-enunciado></legend>
-              <div class="atajos">
-                <p class="atajos__ayuda" id="atajos-ayuda" data-atajos-ayuda>{t('evaluacion.atajosAyuda', { rango: '1–4' })}</p>
-                <button type="button" class="atajos__interruptor" aria-pressed="true" data-atajos-interruptor>
+            <fieldset class="pregunta__campo m-0 p-0 border-0 min-w-0" aria-describedby="atajos-ayuda" data-campo-opciones>
+              <legend class="pregunta__enunciado mb-e4 p-0 text-[length:1.75rem] leading-[2.375rem] font-extrabold tracking-h1 outline-none max-sm:text-[length:1.375rem] max-sm:leading-[1.875rem]" id="pregunta-enunciado" tabindex="-1" data-enunciado></legend>
+              <div class="atajos flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3 mb-e3">
+                <p class="atajos__ayuda text-ink2 text-pequeno font-semibold [&[hidden]]:hidden" id="atajos-ayuda" data-atajos-ayuda>{t('evaluacion.atajosAyuda', { rango: '1–4' })}</p>
+                <button type="button" class="atajos__interruptor inline-flex items-center gap-1.5 min-w-fit min-h-11 ml-auto py-0 px-3 border-0 rounded-control bg-paper text-ink text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t active:[transform:scale(0.97)] active:[transition-duration:40ms] [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] [&[data-estado=exito]]:bg-grn-t [&[data-estado=exito]]:text-grn [&[data-estado=exito]]:[box-shadow:inset_0_0_0_2px_var(--grn)] motion-reduce:active:[transform:none]" aria-pressed="true" data-atajos-interruptor>
                   <Icono nombre="teclado" tamano={18} />
                   <span>{t('evaluacion.atajos')}<span data-atajos-estado aria-hidden="true">{t('evaluacion.activados')}</span></span>
                 </button>
               </div>
-              <div class="opciones" data-opciones></div>
+              <div class="opciones flex flex-col gap-e3 [&_.opcion]:relative [&_.opcion]:flex [&_.opcion]:items-center [&_.opcion]:gap-e3 [&_.opcion]:min-h-18 [&_.opcion]:py-e3 [&_.opcion]:px-e4 [&_.opcion]:rounded-tarjeta [&_.opcion]:bg-paper [&_.opcion]:text-[length:1.125rem] [&_.opcion]:cursor-pointer [&_.opcion]:[transition:transform_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&_.opcion:hover]:[transform:scale(1.01)] [&_.opcion:hover]:shadow-2 [&.opciones_.opcion:active]:[transform:scale(0.98)] [&_.opcion:active]:[transition-duration:40ms] [&_.opcion_input]:absolute [&_.opcion_input]:opacity-[0] [&_.opcion_input]:pointer-events-none [&_.opcion:has(input:focus-visible)]:[outline:4px_solid_var(--foco)] [&_.opcion:has(input:focus-visible)]:[outline-offset:2px] [&_.opcion\_\_letra]:grid [&_.opcion\_\_letra]:flex-none [&_.opcion\_\_letra]:place-items-center [&_.opcion\_\_letra]:w-12 [&_.opcion\_\_letra]:h-12 [&_.opcion\_\_letra]:rounded-control [&_.opcion\_\_letra]:bg-white [&_.opcion\_\_letra]:font-extrabold [&_.opcion\_\_texto]:flex-1 [&.opciones_.opcion\_\_atajo]:grid [&.opciones_.opcion\_\_atajo]:flex-none [&.opciones_.opcion\_\_atajo]:place-items-center [&_.opcion\_\_atajo]:min-w-8 [&.opciones_.opcion\_\_atajo]:h-8 [&_.opcion\_\_atajo]:py-0 [&_.opcion\_\_atajo]:px-e2 [&.opciones_.opcion\_\_atajo]:rounded-control [&.opciones_.opcion\_\_atajo]:bg-white [&_.opcion\_\_atajo]:text-ink2 [&_.opcion\_\_atajo]:[font-family:inherit] [&_.opcion\_\_atajo]:text-(length:--t-pequeno) [&.opciones_.opcion\_\_atajo]:font-extrabold [&.opciones_.opcion\_\_check]:hidden [&_.opcion\_\_check]:text-indigo3 [&_.opcion:has(input:checked)]:bg-indigo-t [&_.opcion:has(input:checked)]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] [&_.opcion:has(input:checked)]:font-bold [&_.opcion:has(input:checked)_.opcion\_\_letra]:bg-indigo [&_.opcion:has(input:checked)_.opcion\_\_letra]:text-blanco [&_.opcion:has(input:checked)_.opcion\_\_check]:grid max-sm:[&_.opcion]:p-e3 max-sm:[&.opciones_.opcion]:text-(length:--t-cuerpo) motion-reduce:[&.opciones_.opcion:hover]:[transform:none] motion-reduce:[&.opciones_.opcion:active]:[transform:none]" data-opciones></div>
             </fieldset>
             <p class="aviso aviso--error" role="alert" data-guardado-error hidden>
               <Icono nombre="alerta" />
               <span data-guardado-error-texto></span>
-              <button type="button" class="enlace" data-reguardar>{t('evaluacion.reguardar')}</button>
+              <button type="button" class="enlace [.envio-error\_\_textos_&[hidden]]:hidden [[data-guardado-error]_&]:ml-auto [[data-guardado-error]_&]:whitespace-nowrap" data-reguardar>{t('evaluacion.reguardar')}</button>
             </p>
-            <div class="pregunta__nav">
+            <div class="pregunta__nav flex justify-between gap-e3 max-[640px]:sticky max-[640px]:bottom-0 max-[640px]:z-5 max-[640px]:grid max-[640px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[640px]:gap-e2 max-[640px]:mt-0 max-[640px]:-mx-e4 max-[640px]:-mb-e4 max-[640px]:py-3 max-[640px]:px-e4 max-[640px]:rounded-[0_0_var(--radio-tarjeta)_var(--radio-tarjeta)] max-[640px]:bg-white max-[640px]:[box-shadow:inset_0_2px_0_var(--paper)] max-[640px]:[&_.boton]:w-full max-[640px]:[&_.boton]:py-0 max-[640px]:[&_.boton]:px-3">
               <BotonMultimodal variante="secundario" modo="toque" data-anterior>
                 <Icono nombre="flecha-izq" tamano={18} />
                 {t('evaluacion.anterior')}
@@ -115,7 +115,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
                 <Icono nombre="flecha-der" tamano={18} />
               </BotonMultimodal>
               <!-- Solo en ≤ 640 px (el del navegador se oculta): una sola acción amarilla a la vista -->
-              <BotonMultimodal variante="principal" modo="toque" class="pregunta__enviar" data-abrir-envio-movil>
+              <BotonMultimodal variante="principal" modo="toque" class="pregunta__enviar [.pregunta\_\_nav_&.pregunta\_\_enviar]:hidden max-[640px]:[.pregunta\_\_nav_&.pregunta\_\_enviar]:inline-grid max-[640px]:[.pregunta\_\_nav_&.pregunta\_\_enviar]:col-span-full" data-abrir-envio-movil>
                 <Icono nombre="enviar" tamano={18} />
                 {t('evaluacion.enviar')}
               </BotonMultimodal>
@@ -123,20 +123,20 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
           </form>
         </Tarjeta>
 
-        <Tarjeta como="aside" class="navegador" aria-labelledby="navegador-titulo">
-          <h2 class="navegador__titulo" id="navegador-titulo" tabindex="-1">{t('evaluacion.preguntas')}</h2>
-          <div class="navegador__botones" data-navegador role="group" aria-labelledby="navegador-titulo">
-            {[1, 2, 3, 4, 5].map(() => <span class="skeleton sk sk--num" aria-hidden="true" />)}
+        <Tarjeta como="aside" class="navegador [&.navegador]:sticky [&.navegador]:top-e4 [&.navegador]:flex [&.navegador]:flex-col [&.navegador]:gap-e4 max-[1099px]:[&.navegador]:static max-[1099px]:[&.navegador]:-order-1" aria-labelledby="navegador-titulo">
+          <h2 class="navegador__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="navegador-titulo" tabindex="-1">{t('evaluacion.preguntas')}</h2>
+          <div class="navegador__botones flex flex-wrap gap-3 [&_.num]:grid [&_.num]:place-items-center [&_.num]:w-16 [&_.num]:h-16 [&_.num]:border-0 [&_.num]:rounded-control [&_.num]:bg-paper [&_.num]:text-ink [&_.num]:text-[length:1.25rem] [&_.num]:font-extrabold [&_.num]:cursor-pointer [&_.num]:[transition:transform_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&_.num:hover]:[transform:scale(1.04)] [&.navegador\_\_botones_.num:active]:[transform:scale(0.97)] [&_.num:active]:[transition-duration:40ms] [&_.num[data-respondida]]:bg-indigo [&_.num[data-respondida]]:text-blanco [&_.num[aria-current=step]]:[box-shadow:0_0_0_3px_var(--white),0_0_0_6px_var(--yellow-d)] max-sm:[&_.num]:w-13 max-sm:[&_.num]:h-13 motion-reduce:[&.navegador\_\_botones_.num:hover]:[transform:none] motion-reduce:[&.navegador\_\_botones_.num:active]:[transform:none]" data-navegador role="group" aria-labelledby="navegador-titulo">
+            {[1, 2, 3, 4, 5].map(() => <span class="skeleton sk block sk--num w-16 h-16" aria-hidden="true" />)}
           </div>
-          <ul class="leyenda" aria-label={t('evaluacion.leyenda')}>
-            <li><span class="muestra muestra--respondida" aria-hidden="true"></span>{t('evaluacion.respondida')}</li>
-            <li><span class="muestra muestra--pendiente" aria-hidden="true"></span>{t('evaluacion.sinResponder')}</li>
-            <li><span class="muestra muestra--actual" aria-hidden="true"></span>{t('evaluacion.actual')}</li>
+          <ul class="leyenda flex flex-col gap-e2 m-0 p-0 list-none text-ink2 [&_li]:flex [&_li]:items-center [&_li]:gap-3" aria-label={t('evaluacion.leyenda')}>
+            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--respondida bg-indigo" aria-hidden="true"></span>{t('evaluacion.respondida')}</li>
+            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--pendiente bg-paper [box-shadow:inset_0_0_0_1px_var(--ink3)]" aria-hidden="true"></span>{t('evaluacion.sinResponder')}</li>
+            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--actual [box-shadow:inset_0_0_0_3px_var(--yellow-d)]" aria-hidden="true"></span>{t('evaluacion.actual')}</li>
           </ul>
-          <div class="navegador__parcial" data-respuestas-error hidden>
+          <div class="navegador__parcial p-e3 rounded-tarjeta bg-paper [&[hidden]]:hidden" data-respuestas-error hidden>
             <EstadoParcial texto={t('evaluacion.respuestasParcial')} multimodal />
           </div>
-          <BotonMultimodal variante="principal" bloque modo="toque" class="navegador__enviar" data-abrir-envio>
+          <BotonMultimodal variante="principal" bloque modo="toque" class="navegador__enviar max-[640px]:[&.navegador\_\_enviar]:hidden!" data-abrir-envio>
             <Icono nombre="enviar" tamano={18} />
             {t('evaluacion.enviar')}
           </BotonMultimodal>
@@ -171,9 +171,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
     <p data-envio-texto>{t('evaluacion.faltanTexto')}</p>
     <p class="aviso aviso--error" role="alert" data-envio-error hidden>
       <Icono nombre="alerta" />
-      <span class="envio-error__textos">
+      <span class="envio-error__textos flex flex-col items-start gap-e1">
         <span data-envio-error-texto></span>
-        <a class="enlace" href={`/resultado/${cursoId}`} data-envio-error-resultado hidden>{t('excepciones.verResultado')}</a>
+        <a class="enlace [.envio-error\_\_textos_&[hidden]]:hidden [[data-guardado-error]_&]:ml-auto [[data-guardado-error]_&]:whitespace-nowrap" href={`/resultado/${cursoId}`} data-envio-error-resultado hidden>{t('excepciones.verResultado')}</a>
       </span>
     </p>
     <Fragment slot="acciones">
@@ -182,7 +182,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
         variante="principal"
         modo="completo"
         textoCargando={t('evaluacion.enviando')}
-        textoExito="¡Enviada!"
+        textoExito={t('evaluacion.enviadaExito')}
         anuncioExito={t('evaluacion.enviada')}
         data-enviar
       >
@@ -198,460 +198,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
 <script>
   import '../../scripts/evaluacion';
 </script>
-
-<style>
-  /* Act. 23 · aviso de envío: el mensaje y, si ya se envió, el enlace a Resultado debajo */
-  .envio-error__textos {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--e1);
-  }
-  .envio-error__textos .enlace[hidden] {
-    display: none;
-  }
-  .evaluacion,
-  .evaluacion__contenido {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-  .evaluacion__contenido[hidden] {
-    display: none;
-  }
-
-  /* Cabecera */
-  .cabeza {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--e3);
-  }
-  .cabeza__titulos {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e1);
-  }
-  .cabeza__ceja {
-    color: var(--indigo3);
-    font-weight: 700;
-  }
-  .cabeza__titulo {
-    font-size: 2.5rem;
-    line-height: 3rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    outline: none;
-  }
-  .cabeza__datos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-  }
-  .cabeza__datos[hidden] {
-    display: none;
-  }
-  .cabeza__datos :global(.badge) {
-    min-height: 44px;
-    padding: var(--e2) var(--e3);
-    font-size: var(--t-cuerpo);
-  }
-
-  .avance {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .avance__fila {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e2);
-  }
-  .avance__pregunta {
-    font-size: 1.125rem;
-    font-weight: 700;
-  }
-  .avance__respondidas {
-    color: var(--ink2);
-  }
-
-  .rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 400px;
-    gap: var(--e5);
-    align-items: start;
-  }
-
-  /* Pregunta */
-  :global(.pregunta) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-  .esqueleto {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-  .esqueleto[hidden],
-  .pregunta__form[hidden] {
-    display: none;
-  }
-  .sk { display: block; }
-  .sk--titulo { width: min(520px, 80vw); height: 44px; }
-  .sk--etiqueta { width: 140px; height: 32px; }
-  .sk--enunciado { width: 90%; height: 64px; }
-  .sk--opcion { width: 100%; height: 72px; }
-  .sk--num { width: 64px; height: 64px; }
-  .pregunta__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-  .pregunta__fila {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2);
-  }
-  .guardado {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    font-size: var(--t-pequeno);
-    font-weight: 700;
-    color: var(--ink2);
-  }
-  .guardado[data-estado='guardada'] {
-    color: var(--grn);
-    animation: aparecer var(--t-medio) ease-out;
-  }
-  .guardado :global(.girador) {
-    width: 14px;
-    height: 14px;
-    border-width: 2px;
-  }
-  .pregunta__campo {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-  .pregunta__enunciado {
-    margin-bottom: var(--e4);
-    padding: 0;
-    font-size: 1.75rem;
-    line-height: 2.375rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    outline: none;
-  }
-  .opciones {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e3);
-  }
-
-  /* Act. 18 · atajos de teclado: ayuda breve + interruptor (recordado en este dispositivo) */
-  .atajos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--e2) var(--e3);
-    margin-bottom: var(--e3);
-  }
-  .atajos__ayuda {
-    color: var(--ink2);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 600;
-  }
-  .atajos__ayuda[hidden] {
-    display: none;
-  }
-  .atajos__interruptor {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: fit-content;
-    min-height: 44px;
-    margin-left: auto;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: var(--t-pequeno);
-    line-height: var(--lh-pequeno);
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .atajos__interruptor:hover {
-    background: var(--indigo-t);
-  }
-  .atajos__interruptor:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .atajos__interruptor[aria-pressed='true'] {
-    background: var(--indigo-t);
-    color: var(--indigo3);
-    box-shadow: inset 0 0 0 2px var(--indigo3);
-  }
-  .atajos__interruptor[data-estado='exito'] {
-    background: var(--grn-t);
-    color: var(--grn);
-    box-shadow: inset 0 0 0 2px var(--grn);
-  }
-  /* Opción: relleno gris, sin borde; seleccionada → fondo de selección + check (Gestalt §5.5) */
-  /* Toda la fila es el <label>: se pulsa en cualquier punto (mín. 48 px; aquí 72) */
-  .opciones :global(.opcion) {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--e3);
-    min-height: 72px;
-    padding: var(--e3) var(--e4);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-    font-size: 1.125rem;
-    cursor: pointer;
-    transition:
-      transform var(--t-rapido) ease-out,
-      background-color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out;
-  }
-  .opciones :global(.opcion:hover) {
-    transform: scale(1.01);
-    box-shadow: var(--sombra-2);
-  }
-  .opciones :global(.opcion:active) {
-    transform: scale(0.98);
-    transition-duration: 40ms;
-  }
-  .opciones :global(.opcion input) {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .opciones :global(.opcion:has(input:focus-visible)) {
-    outline: 4px solid var(--foco);
-    outline-offset: 2px;
-  }
-  .opciones :global(.opcion__letra) {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radio-control);
-    background: var(--white);
-    font-weight: 800;
-  }
-  .opciones :global(.opcion__texto) {
-    flex: 1;
-  }
-  /* Número del atajo dentro de la opción (se oculta si los atajos están desactivados) */
-  .opciones :global(.opcion__atajo) {
-    display: grid;
-    flex: none;
-    place-items: center;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 var(--e2);
-    border-radius: var(--radio-control);
-    background: var(--white);
-    color: var(--ink2);
-    font-family: inherit;
-    font-size: var(--t-pequeno);
-    font-weight: 800;
-  }
-  .evaluacion[data-atajos='no'] :global(.opcion__atajo) {
-    display: none;
-  }
-  .opciones :global(.opcion__check) {
-    display: none;
-    color: var(--indigo3);
-  }
-  .opciones :global(.opcion:has(input:checked)) {
-    background: var(--indigo-t);
-    box-shadow: inset 0 0 0 2px var(--indigo3);
-    font-weight: 700;
-  }
-  .opciones :global(.opcion:has(input:checked) .opcion__letra) {
-    background: var(--indigo);
-    color: var(--blanco);
-  }
-  .opciones :global(.opcion:has(input:checked) .opcion__check) {
-    display: grid;
-  }
-  .pregunta__nav {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--e3);
-  }
-  .pregunta__nav :global(.pregunta__enviar) {
-    display: none;
-  }
-  [data-guardado-error] .enlace {
-    margin-left: auto;
-    white-space: nowrap;
-  }
-
-  /* Navegador de preguntas */
-  :global(.navegador) {
-    position: sticky;
-    top: var(--e4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--e4);
-  }
-  .navegador__titulo {
-    font-size: var(--t-h2);
-    line-height: var(--lh-h2);
-    font-weight: 800;
-    outline: none;
-  }
-  .navegador__botones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .navegador__botones :global(.num) {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border: 0;
-    border-radius: var(--radio-control);
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 1.25rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition:
-      transform var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out;
-  }
-  .navegador__botones :global(.num:hover) {
-    transform: scale(1.04);
-  }
-  .navegador__botones :global(.num:active) {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .navegador__botones :global(.num[data-respondida]) {
-    background: var(--indigo);
-    color: var(--blanco);
-  }
-  .navegador__botones :global(.num[aria-current='step']) {
-    box-shadow:
-      0 0 0 3px var(--white),
-      0 0 0 6px var(--yellow-d);
-  }
-  .leyenda {
-    display: flex;
-    flex-direction: column;
-    gap: var(--e2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--ink2);
-  }
-  .leyenda li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .muestra {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-  }
-  .muestra--respondida { background: var(--indigo); }
-  .muestra--pendiente { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink3); }
-  .muestra--actual { box-shadow: inset 0 0 0 3px var(--yellow-d); }
-  .navegador__parcial {
-    padding: var(--e3);
-    border-radius: var(--radio-tarjeta);
-    background: var(--paper);
-  }
-  .navegador__parcial[hidden] {
-    display: none;
-  }
-
-  @media (max-width: 1099px) {
-    .rejilla {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    :global(.navegador) {
-      position: static;
-      order: -1;
-    }
-  }
-  /* Act. 18 · una mano: en ≤ 640 px la barra Anterior / Siguiente / Enviar queda fija abajo, al
-     alcance del pulgar. scroll-padding-bottom reserva su alto para que el foco nunca quede debajo (WCAG 2.4.11). */
-  @media (max-width: 640px) {
-    :global(html:has([data-evaluacion])) {
-      scroll-padding-bottom: 152px;
-    }
-    .pregunta__nav {
-      position: sticky;
-      bottom: 0;
-      z-index: 5;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--e2);
-      margin: 0 calc(-1 * var(--e4)) calc(-1 * var(--e4));
-      padding: 12px var(--e4);
-      border-radius: 0 0 var(--radio-tarjeta) var(--radio-tarjeta);
-      background: var(--white);
-      box-shadow: inset 0 2px 0 var(--paper); /* separa la barra del contenido que pasa por debajo */
-    }
-    .pregunta__nav :global(.boton) {
-      width: 100%;
-      padding: 0 12px;
-    }
-    .pregunta__nav :global(.pregunta__enviar) {
-      display: inline-grid;
-      grid-column: 1 / -1;
-    }
-    :global(.navegador__enviar) {
-      display: none !important;
-    }
-  }
-  @media (max-width: 599px) {
-    .cabeza__titulo {
-      font-size: var(--t-h1);
-      line-height: var(--lh-h1);
-    }
-    .pregunta__enunciado {
-      font-size: 1.375rem;
-      line-height: 1.875rem;
-    }
-    .opciones :global(.opcion) {
-      padding: var(--e3);
-      font-size: var(--t-cuerpo);
-    }
-    .navegador__botones :global(.num) {
-      width: 52px;
-      height: 52px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .opciones :global(.opcion:hover),
-    .opciones :global(.opcion:active),
-    .navegador__botones :global(.num:hover),
-    .navegador__botones :global(.num:active),
-    .atajos__interruptor:active {
-      transform: none;
-    }
-  }
-</style>
