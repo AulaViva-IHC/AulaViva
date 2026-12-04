@@ -49,7 +49,7 @@ const texto = kTexto ? t(kTexto) : (textoPropio ?? t('error.texto'));
 const kBoton = (clave: string) => (i18n ? clave : undefined);
 ---
 
-<div class:list={['error', clase]} role="alert" {...resto}>
+<div class:list={['error flex flex-col items-center gap-e2 py-e5 px-e3 text-center [&[hidden]]:hidden', clase]} role="alert" {...resto}>
   <span class="error__icono grid place-items-center w-16 h-16 mb-e2 rounded-[50%] bg-red-t text-red"><Icono nombre={icono} tamano={28} /></span>
   <h2 class="h2" data-error-titulo data-i18n={kTitulo}>{titulo}</h2>
   <p class="secundario error__texto max-w-[46ch] mb-e3" data-error-texto data-i18n={kTexto}>{texto}</p>
@@ -75,15 +75,3 @@ const kBoton = (clave: string) => (i18n ? clave : undefined);
     )
   }
 </div>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .error {
-    @apply flex flex-col items-center gap-e2 py-e5 px-e3 text-center;
-  }
-  .error[hidden] {
-    @apply hidden;
-  }
-}
-</style>

@@ -23,16 +23,16 @@ const textos = [
 ] as const;
 ---
 
-<div class="conexion" lang={idioma} data-i18n-lang data-conexion data-estado="sin-red" hidden>
+<div class="conexion sticky top-0 z-70 py-e1 px-e3 bg-org-t text-org [animation:conexion-entra_var(--t-medio)_var(--curva-entrada)] [&[data-estado=recuperada]]:bg-grn-t [&[data-estado=recuperada]]:text-grn [&[hidden]]:hidden [&.conexion--sale]:[animation:conexion-sale_var(--t-medio)_var(--curva-salida)_forwards] motion-reduce:[&.conexion.conexion]:[animation:none] motion-reduce:[&.conexion--sale]:[animation:none]" lang={idioma} data-i18n-lang data-conexion data-estado="sin-red" hidden>
   <div class="conexion__caja flex flex-wrap items-center gap-y-e1 gap-x-e2 max-w-300 my-0 mx-auto text-pequeno">
-    <span class="conexion__icono conexion__icono--sin-red"><Icono nombre="sin-conexion" tamano={20} /></span>
-    <span class="conexion__icono conexion__icono--recuperada"><Icono nombre="check" tamano={20} /></span>
+    <span class="conexion__icono conexion__icono--sin-red hidden flex-none [.conexion[data-estado=sin-red]_&]:inline-flex"><Icono nombre="sin-conexion" tamano={20} /></span>
+    <span class="conexion__icono conexion__icono--recuperada hidden flex-none [.conexion[data-estado=recuperada]_&]:inline-flex"><Icono nombre="check" tamano={20} /></span>
     <div class="conexion__texto flex-1 min-w-[min(100%,240px)] text-ink">
-      <p class="conexion__titulo" data-conexion-titulo>{t('conexion.sinRedTitulo')}</p>
+      <p class="conexion__titulo font-bold [.conexion[data-estado=sin-red]_&]:text-org [.conexion[data-estado=recuperada]_&.conexion\_\_titulo]:text-grn" data-conexion-titulo>{t('conexion.sinRedTitulo')}</p>
       <p data-conexion-detalle>{t('conexion.sinRedTexto')}</p>
       <p class="conexion__pendiente font-semibold" data-conexion-pendiente hidden></p>
     </div>
-    <button type="button" class="conexion__boton" data-conexion-reintentar hidden>
+    <button type="button" class="conexion__boton inline-flex items-center gap-e1 min-h-11 min-w-fit py-0 px-e3 border-0 rounded-control bg-yellow text-tinta [font-family:inherit] [font-size:inherit] [line-height:inherit] [font-style:inherit] font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] [&[hidden]]:hidden hover:[transform:scale(1.02)] active:[transform:scale(0.97)] active:bg-yellow-d motion-reduce:[transform:none] motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]" data-conexion-reintentar hidden>
       <Icono nombre="reintentar" tamano={18} />
       <span data-conexion-reintentar-texto>{t('conexion.reintentarPendiente')}</span>
     </button>
@@ -45,81 +45,3 @@ const textos = [
 <script>
   import '../scripts/conexion';
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .conexion {
-    @apply sticky top-0 z-70 py-e1 px-e3 bg-org-t text-org;
-    animation: conexion-entra var(--t-medio) var(--curva-entrada);
-  }
-  .conexion[data-estado='recuperada'] {
-    @apply bg-grn-t text-grn;
-  }
-  .conexion[hidden] {
-    @apply hidden;
-  }
-  .conexion--sale {
-    animation: conexion-sale var(--t-medio) var(--curva-salida) forwards;
-  }
-  .conexion__icono {
-    @apply hidden flex-none;
-  }
-  .conexion[data-estado='sin-red'] .conexion__icono--sin-red,
-  .conexion[data-estado='recuperada'] .conexion__icono--recuperada {
-    @apply inline-flex;
-  }
-  .conexion__titulo {
-    @apply font-bold;
-  }
-  .conexion[data-estado='sin-red'] .conexion__titulo {
-    @apply text-org;
-  }
-  .conexion[data-estado='recuperada'] .conexion__titulo {
-    @apply text-grn;
-  }
-  .conexion__boton {
-    @apply inline-flex items-center gap-e1 min-h-11 min-w-fit py-0 px-e3 border-0 rounded-control bg-yellow text-tinta;
-    font: inherit;
-    @apply font-bold cursor-pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .conexion__boton[hidden] {
-    @apply hidden;
-  }
-  .conexion__boton:hover {
-    transform: scale(1.02);
-  }
-  .conexion__boton:active {
-    transform: scale(0.97);
-    @apply bg-yellow-d;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .conexion,
-    .conexion--sale {
-      animation: none;
-    }
-    .conexion__boton,
-    .conexion__boton:hover,
-    .conexion__boton:active {
-      transform: none;
-    }
-  }
-  /* Que el aviso sticky no tape el elemento con foco (WCAG 2.4.11). */
-  :global(html:has(.conexion:not([hidden]))) {
-    scroll-padding-top: 96px;
-  }
-}
-
-  @keyframes conexion-entra {
-    from { opacity: 0; transform: translateY(-100%); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-@keyframes conexion-sale {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-100%); }
-  }
-</style>

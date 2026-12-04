@@ -81,7 +81,7 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
       </div>
     </div>
 
-    <form class="acceso__form" novalidate data-conservar="login" data-form-login data-volver={volver}>
+    <form class="acceso__form [&_input[readonly]]:cursor-default [&_input[readonly]]:[text-overflow:ellipsis]" novalidate data-conservar="login" data-form-login data-volver={volver}>
       <Campo
         id="correo"
         name="correo"
@@ -95,9 +95,9 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
         required
         ayuda={t('login.ayudaCorreo')}
       >
-        <span slot="extra" data-sugerido hidden><Badge tono="sugerido">{t('login.sugerido')}</Badge></span>
-        <span slot="antes" class="avatar" data-avatar aria-hidden="true" hidden></span>
-        <button slot="despues" type="button" class="enlace accion-campo" data-otro-correo hidden>
+        <span slot="extra" data-sugerido hidden class="[&[hidden]]:hidden"><Badge tono="sugerido">{t('login.sugerido')}</Badge></span>
+        <span slot="antes" class="avatar grid place-items-center flex-none w-8 h-8 rounded-[50%] bg-yellow text-tinta text-(length:--t-nota) font-extrabold [&[hidden]]:hidden" data-avatar aria-hidden="true" hidden></span>
+        <button slot="despues" type="button" class="enlace accion-campo [&[hidden]]:hidden flex-none min-h-10 py-0 px-3 max-[420px]:py-0 max-[420px]:px-e2 max-[420px]:text-(length:--t-pequeno)" data-otro-correo hidden>
           {t('login.otroCorreo')}
         </button>
       </Campo>
@@ -154,29 +154,3 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
 <script>
   import '../scripts/login';
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .avatar {
-    @apply grid place-items-center flex-none w-8 h-8 rounded-[50%] bg-yellow text-tinta text-(length:--t-nota) font-extrabold;
-  }
-  .avatar[hidden],
-  .accion-campo[hidden],
-  [data-sugerido][hidden] {
-    @apply hidden;
-  }
-  .accion-campo {
-    @apply flex-none min-h-10 py-0 px-3;
-  }
-  .acceso__form :global(input[readonly]) {
-    @apply cursor-default;
-    text-overflow: ellipsis;
-  }
-  @media (max-width: 420px) {
-    .accion-campo {
-      @apply py-0 px-e2 text-(length:--t-pequeno);
-    }
-  }
-}
-</style>

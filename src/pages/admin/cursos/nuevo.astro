@@ -40,36 +40,36 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
 
 <Admin titulo={tc('titulo')} activo="cursos">
   <Topbar titulo={tc('titulo')}>
-    <nav slot="migas" class="migas" aria-label={ta('comun.migas')}>
+    <nav slot="migas" class="migas flex items-center gap-e2 text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold" aria-label={ta('comun.migas')}>
       <a href="/admin/cursos">{tc('cursos')}</a>
-      <Icono nombre="chevron" tamano={16} class="migas__flecha" />
+      <Icono nombre="chevron" tamano={16} class="migas__flecha [.migas_&.migas\_\_flecha]:[transform:rotate(-90deg)]" />
       <span aria-current="page" data-miga>{tc('miga', { paso: PASOS[0] })}</span>
     </nav>
     <Badge slot="acciones" tono="neutro" icono="guardar" data-estado-borrador>{tc('borradorSinGuardar')}</Badge>
   </Topbar>
 
-  <Tarjeta como="div" class="crear__stepper">
+  <Tarjeta como="div" class="crear__stepper [&.crear\_\_stepper.crear\_\_stepper]:py-e4 [&.crear\_\_stepper.crear\_\_stepper]:px-e5 max-[700px]:[&.crear\_\_stepper.crear\_\_stepper]:p-e3">
     <Stepper pasos={PASOS} actual={1} />
   </Tarjeta>
 
   <div
-    class="crear"
+    class="crear [&_.error-grupo]:hidden [&_.error-grupo]:gap-1.5 [&_.error-grupo]:items-start [&_.error-grupo]:text-pequeno [&_.error-grupo]:font-medium [&_.error-grupo]:text-red [&_.error-grupo_svg]:flex-none [&_.error-grupo_svg]:mt-0.5 [&_.is-error>.error-grupo]:flex [&_.error-grupo.is-visible]:flex grid grid-cols-[minmax(0,1fr)_360px] gap-e5 items-start max-xl:grid-cols-[minmax(0,1fr)_320px] max-[1299px]:grid-cols-[minmax(0,1fr)_280px] max-[1099px]:grid-cols-[minmax(0,1fr)]"
     data-crear
     data-hoy={hoy}
     data-instructor-sugerido={sugeridoInstructor}
     data-instructores={JSON.stringify(instructores)}
   >
     <form class="crear__form min-w-0" novalidate data-form-curso>
-      <Tarjeta como="div" class="crear__tarjeta">
-        <div class="aviso aviso--info aviso-borrador" data-aviso-borrador hidden>
+      <Tarjeta como="div" class="crear__tarjeta [&.crear\_\_tarjeta]:flex [&.crear\_\_tarjeta]:flex-col [&.crear\_\_tarjeta]:gap-e5 [&.crear\_\_tarjeta]:overflow-hidden [&.crear\_\_tarjeta]:[container-type:inline-size]">
+        <div class="aviso aviso--info aviso-borrador items-center [&_p]:flex-1" data-aviso-borrador hidden>
           <Icono nombre="info" />
           <p data-aviso-borrador-texto></p>
-          <button type="button" class="enlace" data-aviso-borrador-accion></button>
+          <button type="button" class="enlace [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-aviso-borrador-accion></button>
         </div>
 
         <!-- ═══ Paso 1 · Datos generales ═══ -->
-        <section class="paso" data-paso="1" aria-labelledby="paso-1-titulo">
-          <div class="paso__encabezado">
+        <section class="paso flex flex-col gap-e4 [&[hidden]]:hidden" data-paso="1" aria-labelledby="paso-1-titulo">
+          <div class="paso__encabezado flex flex-col gap-e2 [&_h2]:outline-none">
             <p class="ceja text-indigo3 font-bold">{tc('pasoDe', { n: 1 })}</p>
             <h2 class="h2" id="paso-1-titulo" tabindex="-1">{PASOS[0]}</h2>
             <p class="secundario">{tc('p1Sub')}</p>
@@ -81,12 +81,12 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
             <span slot="extra" class="nota terciario" data-contador>0 / {LIMITES.descripcion}</span>
           </Campo>
 
-          <fieldset class="grupo" data-campo aria-describedby="categoria-ayuda categoria-error">
+          <fieldset class="grupo flex flex-col gap-e2 min-w-0 m-0 p-0 border-0" data-campo aria-describedby="categoria-ayuda categoria-error">
             <legend class="grupo__etiqueta p-0 font-semibold">{tc('categoria')}</legend>
-            <div class="categorias">
+            <div class="categorias grid grid-cols-4 gap-e3 max-[1299px]:grid-cols-2">
               {
                 CATEGORIAS.map((c) => (
-                  <label class="categoria">
+                  <label class="categoria flex items-center gap-3 min-h-18 py-3 px-e3 border-2 border-transparent rounded-tarjeta bg-paper text-ink font-medium cursor-pointer [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out,background-color_120ms_ease-out] [&_svg]:flex-none [&_svg]:text-indigo3 hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms] [&:has(input:checked)]:bg-indigo-t [&:has(input:checked)]:text-indigo3 [&:has(input:checked)]:font-bold [&:has(input:focus-visible)]:border-indigo3 [&:has(input:focus-visible)]:shadow-anillo [.is-error_&]:border-red">
                     <input type="radio" name="categoria" value={c.id} class="solo-lector" data-ruta="categoria" />
                     <Icono nombre={ICONOS_CATEGORIA[c.id]} tamano={24} />
                     <span data-categoria-nombre>{t(`catalogo.categorias.${c.id}`)}</span>
@@ -94,20 +94,20 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
                 ))
               }
             </div>
-            <p class="ayuda" id="categoria-ayuda">{tc('categoriaAyuda')}</p>
+            <p class="ayuda text-pequeno text-ink3" id="categoria-ayuda">{tc('categoriaAyuda')}</p>
             <p class="error-grupo" id="categoria-error" aria-live="polite"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
           </fieldset>
 
-          <div class="fila fila--2 grid-cols-2 max-[701px]:grid-cols-[minmax(0,1fr)]">
+          <div class="fila fila--2 grid-cols-2 max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden">
             <Campo como="select" id="nivel" etiqueta={tc('nivel')} data-ruta="nivel">
               {NIVELES.map((n) => <option value={n.id}>{t(`catalogo.niveles.${n.id}`)}</option>)}
             </Campo>
             <Campo id="horas" type="number" inputmode="numeric" min={LIMITES.horas[0]} max={LIMITES.horas[1]} etiqueta={tc('horas')} placeholder={tc('horasEj')} ayuda={tc('horasAyuda')} data-ruta="horas" />
           </div>
 
-          <div class="grupo" data-campo>
+          <div class="grupo flex flex-col gap-e2 min-w-0 m-0 p-0 border-0" data-campo>
             <span class="grupo__etiqueta p-0 font-semibold" id="imagen-etiqueta">{tc('imagen')}</span>
-            <label class="subida subida--ancha" data-subida="imagen">
+            <label class="subida subida--ancha flex items-center justify-center gap-e2 py-0 px-3 border-2 border-borde-control rounded-control bg-paper text-indigo3 font-bold text-center cursor-pointer [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] min-h-16 hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms] [&:has(input:focus-visible)]:border-indigo3 [&:has(input:focus-visible)]:shadow-anillo [&[data-lleno]]:bg-grn-t [&[data-lleno]]:text-grn [&_span]:overflow-hidden [&_span]:[text-overflow:ellipsis] [&_span]:whitespace-nowrap [.is-error>&]:border-red" data-subida="imagen">
               <input type="file" id="imagen" class="solo-lector" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-labelledby="imagen-etiqueta imagen-texto" aria-describedby="imagen-error" data-archivo="imagen" data-ruta="imagen" />
               <Icono nombre="subir" />
               <span id="imagen-texto" data-subida-texto>{tc('imagenSubir')}</span>
@@ -117,8 +117,8 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
         </section>
 
         <!-- ═══ Paso 2 · Contenido ═══ -->
-        <section class="paso" data-paso="2" aria-labelledby="paso-2-titulo" hidden>
-          <div class="paso__encabezado">
+        <section class="paso flex flex-col gap-e4 [&[hidden]]:hidden" data-paso="2" aria-labelledby="paso-2-titulo" hidden>
+          <div class="paso__encabezado flex flex-col gap-e2 [&_h2]:outline-none">
             <p class="ceja text-indigo3 font-bold">{tc('pasoDe', { n: 2 })}</p>
             <h2 class="h2" id="paso-2-titulo" tabindex="-1">{PASOS[1]}</h2>
             <p class="secundario">{tc('p2Sub')}</p>
@@ -126,13 +126,13 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
           <p class="error-grupo error-grupo--suelto" aria-live="polite" data-error-general="modulos"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
           <!-- Act. 23 · Aviso temprano (naranja, no bloquea "Siguiente"): clases sin video o subtítulos -->
           <div role="status" class="aviso-media-region">
-            <div class="aviso aviso--advertencia aviso-media" data-aviso-media hidden>
+            <div class="aviso aviso--advertencia aviso-media flex-wrap items-center" data-aviso-media hidden>
               <Icono nombre="alerta" />
               <p class="aviso-media__texto flex-[1_1_28ch]" data-aviso-media-texto></p>
-              <button type="button" class="enlace" data-ir-clase-sin-media></button>
+              <button type="button" class="enlace [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-ir-clase-sin-media></button>
             </div>
           </div>
-          <ol class="modulos" aria-label={tc('modulosLista')} data-modulos></ol>
+          <ol class="modulos flex flex-col gap-e3 m-0 p-0 list-none [&_.modulo]:rounded-tarjeta [&_.modulo]:bg-paper [&.modulos.modulos.modulos_.modulo[data-abierto]]:flex [&_.modulo[data-abierto]]:flex-col [&.modulos_.modulo[data-abierto]]:gap-e3 [&_.modulo[data-abierto]]:p-e4 [&_.cabecera]:flex [&_.cabecera]:items-center [&_.cabecera]:gap-e2 [&_.modulo:not([data-abierto])>.cabecera]:pt-e2 [&_.modulo:not([data-abierto])>.cabecera]:pr-e3 [&_.modulo:not([data-abierto])>.cabecera]:pb-e2 [&_.modulo:not([data-abierto])>.cabecera]:pl-e2 [&.modulos_.alternar]:flex [&_.alternar]:flex-1 [&.modulos_.alternar]:items-center [&.modulos_.alternar]:gap-e3 [&_.alternar]:min-w-0 [&_.alternar]:min-h-14 [&_.alternar]:py-e1 [&_.alternar]:px-e2 [&_.alternar]:border-0 [&.modulos_.alternar]:rounded-control [&.modulos_.alternar]:bg-transparent [&_.alternar]:text-ink [&_.alternar]:text-left [&_.alternar]:cursor-pointer [&_.alternar]:[transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] [&.modulos.modulos_.alternar:hover]:bg-tinte-1 [&_.alternar:active]:[transform:scale(0.99)] [&.modulos_.alternar\_\_textos]:flex [&_.alternar\_\_textos]:flex-1 [&_.alternar\_\_textos]:flex-col [&_.alternar\_\_textos]:min-w-0 [&_.alternar\_\_titulo]:text-[length:1.125rem] [&_.alternar\_\_titulo]:leading-[1.5rem] [&_.alternar\_\_titulo]:font-semibold [&_.alternar\_\_titulo]:overflow-hidden [&_.alternar\_\_titulo]:[text-overflow:ellipsis] [&_.alternar\_\_titulo]:whitespace-nowrap [&.modulos.modulos_.alternar\_\_sub]:flex [&.modulos_.alternar\_\_sub]:items-center [&.modulos_.alternar\_\_sub]:gap-1.5 [&.modulos_.alternar\_\_sub]:text-pequeno [&_.alternar\_\_sub]:text-ink2 [&.modulos.modulos_.alternar\_\_sub[data-error]]:text-red [&_.alternar\_\_sub[data-error]]:font-semibold [&.modulos_.alternar\_\_cuenta]:flex-none [&.modulos.modulos_.alternar\_\_cuenta]:text-(length:--t-pequeno) [&.modulos_.alternar\_\_cuenta]:text-ink3 [&.modulos_.alternar\_\_flecha]:flex-none [&.modulos_.alternar\_\_flecha]:text-ink2 [&_.alternar\_\_flecha]:[transition:transform_var(--t-medio)_ease-out] [&_[aria-expanded=true]_.alternar\_\_flecha]:[transform:rotate(180deg)] [&.modulos.modulos_.numero]:grid [&_.numero]:place-items-center [&.modulos_.numero]:flex-none [&_.numero]:w-10 [&_.numero]:h-10 [&.modulos_.numero]:rounded-control [&.modulos_.numero]:bg-indigo [&.modulos_.numero]:text-blanco [&_.numero]:font-extrabold [&.modulos.modulos.modulos_.asa]:grid [&.modulos_.asa]:place-items-center [&.modulos.modulos_.asa]:flex-none [&.modulos_.asa]:w-8 [&.modulos_.asa]:h-10 [&_.asa]:p-0 [&_.asa]:border-0 [&.modulos.modulos_.asa]:rounded-control [&.modulos.modulos_.asa]:bg-transparent [&.modulos.modulos_.asa]:text-ink3 [&_.asa]:cursor-grab [&_.asa]:[transition:background-color_var(--t-rapido)_ease-out] [&.modulos.modulos_.asa:hover]:bg-tinte-2 [&.modulos.modulos_.asa:hover]:text-ink [&_.asa:active]:cursor-grabbing [&_[data-arrastrando]]:opacity-[0.5] [&_[data-destino]]:[box-shadow:inset_0_3px_0_var(--indigo3)] [&.modulos.modulos.modulos_.clases]:flex [&_.clases]:flex-col [&.modulos_.clases]:gap-3 [&_.clases]:m-0 [&_.clases]:p-0 [&_.clases]:list-none [&.modulos.modulos_.clase]:rounded-tarjeta [&.modulos.modulos_.clase]:bg-white [&_.clase>.cabecera]:pt-e2 [&_.clase>.cabecera]:pr-e3 [&_.clase>.cabecera]:pb-e2 [&_.clase>.cabecera]:pl-e2 [&_.clase[data-abierto]]:pb-e4 max-[700px]:[&_.modulo[data-abierto]]:p-e3" aria-label={tc('modulosLista')} data-modulos></ol>
           <div>
             <Boton variante="secundario" data-agregar-modulo>
               <Icono nombre="mas" tamano={18} />
@@ -142,15 +142,15 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
         </section>
 
         <!-- ═══ Paso 3 · Evaluación ═══ -->
-        <section class="paso" data-paso="3" aria-labelledby="paso-3-titulo" hidden>
-          <div class="paso__encabezado">
+        <section class="paso flex flex-col gap-e4 [&[hidden]]:hidden" data-paso="3" aria-labelledby="paso-3-titulo" hidden>
+          <div class="paso__encabezado flex flex-col gap-e2 [&_h2]:outline-none">
             <p class="ceja text-indigo3 font-bold">{tc('pasoDe', { n: 3 })}</p>
             <h2 class="h2" id="paso-3-titulo" tabindex="-1">{PASOS[2]}</h2>
             <p class="secundario">{tc('p3Sub')}</p>
           </div>
 
           <div class="region rounded-tarjeta bg-paper reglas flex flex-col gap-e4 p-e4" data-reglas>
-            <div class="reglas__resumen">
+            <div class="reglas__resumen flex items-center justify-between gap-e3">
               <div>
                 <p class="reglas__titulo flex items-center flex-wrap gap-e2 font-bold">
                   {tc('reglasTitulo')}
@@ -158,9 +158,9 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
                 </p>
                 <p class="secundario" data-reglas-texto>{tc('reglasTexto', { nota: 14, intentos: tc('intentosVarios', { n: 3 }), tiempo: 30 })}</p>
               </div>
-              <button type="button" class="enlace" aria-expanded="false" aria-controls="reglas-campos" data-cambiar-reglas>{tc('cambiar')}</button>
+              <button type="button" class="enlace [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" aria-expanded="false" aria-controls="reglas-campos" data-cambiar-reglas>{tc('cambiar')}</button>
             </div>
-            <div class="fila fila--3 grid-cols-3 max-[701px]:grid-cols-[minmax(0,1fr)]" id="reglas-campos" data-reglas-campos hidden>
+            <div class="fila fila--3 grid-cols-3 max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden" id="reglas-campos" data-reglas-campos hidden>
               <Campo id="nota" type="number" inputmode="numeric" min={LIMITES.nota[0]} max={LIMITES.nota[1]} etiqueta={tc('nota')} ayuda={tc('notaAyuda')} sobreGris data-ruta="evaluacion.notaMinima" />
               <Campo id="intentos" type="number" inputmode="numeric" min={LIMITES.intentos[0]} max={LIMITES.intentos[1]} etiqueta={tc('intentos')} ayuda={tc('intentosAyuda')} sobreGris data-ruta="evaluacion.intentos" />
               <Campo id="tiempo" type="number" inputmode="numeric" min={LIMITES.tiempo[0]} max={LIMITES.tiempo[1]} etiqueta={tc('tiempo')} ayuda={tc('tiempoAyuda')} sobreGris data-ruta="evaluacion.tiempoMin" />
@@ -168,7 +168,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
           </div>
 
           <p class="error-grupo error-grupo--suelto" aria-live="polite" data-error-general="evaluacion.preguntas"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
-          <ol class="preguntas" aria-label={tc('preguntasLista')} data-preguntas></ol>
+          <ol class="preguntas flex flex-col gap-e3 m-0 p-0 list-none [&_.pregunta]:rounded-tarjeta [&_.pregunta]:bg-paper [&_.cabecera]:flex [&_.cabecera]:items-center [&_.cabecera]:gap-e2 [&_.pregunta:not([data-abierto])>.cabecera]:pt-e2 [&_.pregunta:not([data-abierto])>.cabecera]:pr-e3 [&_.pregunta:not([data-abierto])>.cabecera]:pb-e2 [&_.pregunta:not([data-abierto])>.cabecera]:pl-e2 [&.preguntas_.alternar]:flex [&_.alternar]:flex-1 [&.preguntas_.alternar]:items-center [&.preguntas_.alternar]:gap-e3 [&_.alternar]:min-w-0 [&_.alternar]:min-h-14 [&_.alternar]:py-e1 [&_.alternar]:px-e2 [&_.alternar]:border-0 [&.preguntas_.alternar]:rounded-control [&.preguntas_.alternar]:bg-transparent [&_.alternar]:text-ink [&_.alternar]:text-left [&_.alternar]:cursor-pointer [&_.alternar]:[transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] [&.preguntas_.alternar:hover]:bg-tinte-1 [&_.alternar:active]:[transform:scale(0.99)] [&.preguntas_.alternar\_\_textos]:flex [&_.alternar\_\_textos]:flex-1 [&_.alternar\_\_textos]:flex-col [&_.alternar\_\_textos]:min-w-0 [&_.alternar\_\_titulo]:text-[length:1.125rem] [&_.alternar\_\_titulo]:leading-[1.5rem] [&_.alternar\_\_titulo]:font-semibold [&_.alternar\_\_titulo]:overflow-hidden [&_.alternar\_\_titulo]:[text-overflow:ellipsis] [&_.alternar\_\_titulo]:whitespace-nowrap [&.preguntas.preguntas_.alternar\_\_sub]:flex [&.preguntas_.alternar\_\_sub]:items-center [&.preguntas_.alternar\_\_sub]:gap-1.5 [&.preguntas_.alternar\_\_sub]:text-pequeno [&_.alternar\_\_sub]:text-ink2 [&.preguntas_.alternar\_\_sub[data-error]]:text-red [&_.alternar\_\_sub[data-error]]:font-semibold [&.preguntas_.alternar\_\_flecha]:flex-none [&.preguntas_.alternar\_\_flecha]:text-ink2 [&_.alternar\_\_flecha]:[transition:transform_var(--t-medio)_ease-out] [&_[aria-expanded=true]_.alternar\_\_flecha]:[transform:rotate(180deg)] [&.preguntas.preguntas_.asa]:grid [&_.asa]:place-items-center [&.preguntas_.asa]:flex-none [&_.asa]:w-8 [&_.asa]:h-10 [&_.asa]:p-0 [&_.asa]:border-0 [&.preguntas_.asa]:rounded-control [&.preguntas_.asa]:bg-transparent [&.preguntas_.asa]:text-ink3 [&_.asa]:cursor-grab [&_.asa]:[transition:background-color_var(--t-rapido)_ease-out] [&.preguntas_.asa:hover]:bg-tinte-2 [&.preguntas_.asa:hover]:text-ink [&.preguntas.preguntas_.pregunta[data-abierto]]:flex [&_.pregunta[data-abierto]]:flex-col [&.preguntas_.pregunta[data-abierto]]:gap-e3 [&_.pregunta[data-abierto]]:pt-e3 [&_.pregunta[data-abierto]]:pr-e4 [&_.pregunta[data-abierto]]:pb-e4 [&_.pregunta[data-abierto]]:pl-e4 max-[700px]:[&_.pregunta[data-abierto]]:p-e3" aria-label={tc('preguntasLista')} data-preguntas></ol>
           <div>
             <Boton variante="secundario" data-agregar-pregunta>
               <Icono nombre="mas" tamano={18} />
@@ -178,8 +178,8 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
         </section>
 
         <!-- ═══ Paso 4 · Revisar y publicar ═══ -->
-        <section class="paso" data-paso="4" aria-labelledby="paso-4-titulo" hidden>
-          <div class="paso__encabezado">
+        <section class="paso flex flex-col gap-e4 [&[hidden]]:hidden" data-paso="4" aria-labelledby="paso-4-titulo" hidden>
+          <div class="paso__encabezado flex flex-col gap-e2 [&_h2]:outline-none">
             <p class="ceja text-indigo3 font-bold">{tc('pasoDe', { n: 4 })}</p>
             <h2 class="h2" id="paso-4-titulo" tabindex="-1">{PASOS[3]}</h2>
             <p class="secundario">{tc('p4Sub')}</p>
@@ -188,22 +188,22 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
           <ul class="resumen flex flex-col gap-3 m-0 p-0 list-none" aria-label={tc('resumenLista')}>
             {
               PASOS.slice(0, 3).map((titulo, i) => (
-                <li class="resumen__fila" data-resumen={i + 1} data-ok="true">
-                  <span class="resumen__icono" aria-hidden="true">
-                    <Icono nombre="check" tamano={20} class="resumen__check" />
-                    <Icono nombre="alerta" tamano={20} class="resumen__alerta" />
+                <li class="resumen__fila flex items-center gap-e3 pt-e3 pr-e4 pb-e3 pl-e3 rounded-tarjeta bg-paper [&[data-ok=false]_[data-resumen-texto]]:text-org [&[data-ok=false]_[data-resumen-texto]]:font-semibold" data-resumen={i + 1} data-ok="true">
+                  <span class="resumen__icono grid place-items-center flex-none w-12 h-12 rounded-[50%] bg-grn-t text-grn [.resumen\_\_fila[data-ok=false]_&]:bg-org-t [.resumen\_\_fila[data-ok=false]_&]:text-org" aria-hidden="true">
+                    <Icono nombre="check" tamano={20} class="resumen__check [.resumen\_\_fila[data-ok=false]_.resumen\_\_icono_&.resumen\_\_check]:hidden" />
+                    <Icono nombre="alerta" tamano={20} class="resumen__alerta [.resumen\_\_icono_&.resumen\_\_alerta]:hidden [.resumen\_\_fila[data-ok=false]_.resumen\_\_icono_&.resumen\_\_alerta]:block" />
                   </span>
                   <div class="resumen__textos flex-1 min-w-0">
                     <p class="resumen__titulo text-[length:1.125rem] leading-[1.5rem] font-semibold">{titulo}</p>
                     <p class="secundario" data-resumen-texto></p>
                   </div>
-                  <button type="button" class="enlace resumen__editar" data-editar={i + 1} aria-label={tc('editarSeccion', { seccion: titulo.toLowerCase() })}>{tc('editar')}</button>
+                  <button type="button" class="enlace resumen__editar [.reglas\_\_resumen_&]:min-h-10 min-h-10 py-0 px-e2 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-editar={i + 1} aria-label={tc('editarSeccion', { seccion: titulo.toLowerCase() })}>{tc('editar')}</button>
                 </li>
               ))
             }
           </ul>
 
-          <div class="fila fila--3 grid-cols-3 max-[701px]:grid-cols-[minmax(0,1fr)] sugeridos">
+          <div class="fila fila--3 grid-cols-3 max-[701px]:grid-cols-[minmax(0,1fr)] sugeridos grid gap-e3 items-start [&[hidden]]:hidden [&_[data-sugerido][hidden]]:hidden">
             <Campo id="instructor" etiqueta={tc('instructor')} list="lista-instructores" autocomplete="off" maxlength={LIMITES.instructor} ayuda={tc('instructorAyuda')} data-ruta="instructor">
               <span slot="extra" data-sugerido="instructor"><Badge tono="sugerido">{tc('sugerido')}</Badge></span>
               <span slot="antes" class="avatar-mini grid place-items-center flex-none w-7 h-7 rounded-[50%] bg-lila text-ink text-[length:0.6875rem] font-extrabold empty:hidden" aria-hidden="true" data-avatar-instructor></span>
@@ -219,16 +219,16 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
             {instructores.map((nombre) => <option value={nombre} />)}
           </datalist>
 
-          <div class="aviso aviso--error aviso-media" data-error-media hidden>
+          <div class="aviso aviso--error aviso-media flex-wrap items-center" data-error-media hidden>
             <Icono nombre="alerta" />
             <p class="aviso-media__texto flex-[1_1_28ch]" data-error-media-texto></p>
-            <button type="button" class="enlace" data-ir-clase-sin-media></button>
+            <button type="button" class="enlace [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-ir-clase-sin-media></button>
           </div>
           <p class="aviso aviso--advertencia">
             <Icono nombre="alerta" />
             <span>{tc('avisoPublicar')}</span>
           </p>
-          <div class="aviso aviso--error aviso-red" data-aviso-red hidden>
+          <div class="aviso aviso--error aviso-red flex-wrap [&_.boton]:min-h-10 [&_.boton]:ml-auto" data-aviso-red hidden>
             <Icono nombre="alerta" />
             <div class="aviso-red__texto flex-1 min-w-50">
               <p class="aviso__titulo font-bold" data-aviso-red-titulo>{tc('redTitulo')}</p>
@@ -242,7 +242,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
         </section>
 
         <!-- ═══ Publicado (éxito) ═══ -->
-        <section class="publicado" data-publicado hidden aria-labelledby="publicado-titulo">
+        <section class="publicado [&[hidden]]:hidden flex flex-col items-center gap-e2 py-e5 px-0 text-center [&_h2]:outline-none [&_p]:max-w-[52ch] [&_p]:mb-e3" data-publicado hidden aria-labelledby="publicado-titulo">
           <span class="publicado__icono grid place-items-center w-18 h-18 mb-e2 rounded-[50%] bg-grn-t text-grn [animation:aparecer-en-sitio_var(--t-medio)_var(--curva-estandar)]"><Icono nombre="check" tamano={32} /></span>
           <h2 class="h2" id="publicado-titulo" tabindex="-1">{tc('publicadoTitulo')}</h2>
           <p class="secundario" data-publicado-texto></p>
@@ -250,26 +250,26 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
             <Icono nombre="mas" tamano={18} />
             {tc('crearOtro')}
           </Boton>
-          <a class="enlace" href="/admin/cursos">{tc('verLista')}</a>
+          <a class="enlace [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" href="/admin/cursos">{tc('verLista')}</a>
         </section>
 
         <!-- Avisos con "Deshacer" (quitar clase, módulo, pregunta o borrador) -->
-        <div class="aviso aviso--info deshacer" data-deshacer hidden>
+        <div class="aviso aviso--info deshacer items-center [&_p]:flex-1" data-deshacer hidden>
           <Icono nombre="info" />
           <p data-deshacer-texto></p>
-          <button type="button" class="enlace" data-deshacer-boton>{tc('deshacer')}</button>
+          <button type="button" class="enlace [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-deshacer-boton>{tc('deshacer')}</button>
         </div>
 
-        <div class="pie" data-pie>
+        <div class="pie flex items-center flex-wrap gap-3 pt-e3 [&[hidden]]:hidden [&_.boton]:py-0 [&_.boton]:px-5 [&_.boton[hidden]]:hidden" data-pie>
           <div class="pie__izq flex items-center gap-e3">
-            <a class="enlace pie__cancelar" href="/admin/cursos" data-cancelar>{ta('comun.cancelar')}</a>
+            <a class="enlace pie__cancelar [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2 inline-flex items-center min-h-control py-0 px-e2 [&[hidden]]:hidden" href="/admin/cursos" data-cancelar>{ta('comun.cancelar')}</a>
             <BotonMultimodal variante="secundario" modo="toque" data-anterior hidden>
               <Icono nombre="flecha-izq" tamano={18} />
               {tc('anterior')}
             </BotonMultimodal>
           </div>
-          <span class="pie__paso" data-pie-paso>{tc('pasoDe', { n: 1 })}</span>
-          <div class="pie__der">
+          <span class="pie__paso hidden text-ink2 whitespace-nowrap" data-pie-paso>{tc('pasoDe', { n: 1 })}</span>
+          <div class="pie__der flex flex-wrap gap-3 ml-auto max-[700px]:w-full max-[700px]:ml-0 max-[700px]:[&_.boton]:flex-[1_1_100%]">
             <BotonMultimodal
               variante="secundario"
               textoCargando={tc('guardando')}
@@ -306,15 +306,15 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
       <div hidden data-almacen>
         <div class="editor-modulo flex flex-col gap-e4" data-editor-modulo>
           <Campo id="modulo-titulo" etiqueta={tc('moduloTitulo')} maxlength={LIMITES.tituloModulo} placeholder={tc('moduloTituloEj')} sobreGris data-editor-campo="titulo" />
-          <button type="button" class="enlace enlace--quitar" data-quitar-modulo>{tc('quitarModulo')}</button>
+          <button type="button" class="enlace enlace--quitar self-start min-h-10 text-red [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-quitar-modulo>{tc('quitarModulo')}</button>
         </div>
 
-        <div class="editor-clase" data-editor-clase>
-          <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)]">
+        <div class="editor-clase [.modulos_.clase[data-abierto]_&]:pt-e2 [.modulos_.clase[data-abierto]_&]:pr-e4 [.modulos_.clase[data-abierto]_&]:pb-0 [.modulos_.clase[data-abierto]_&]:pl-e4 flex flex-col gap-e4 max-[700px]:[.modulos_.clase[data-abierto]_&]:pt-e2 max-[700px]:[.modulos_.clase[data-abierto]_&]:pr-e3 max-[700px]:[.modulos_.clase[data-abierto]_&]:pb-0 max-[700px]:[.modulos_.clase[data-abierto]_&]:pl-e3" data-editor-clase>
+          <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden">
             <Campo id="clase-titulo" etiqueta={tc('claseTitulo')} maxlength={LIMITES.tituloClase} placeholder={tc('claseTituloEj')} data-editor-campo="titulo" />
             <Campo id="clase-duracion" type="number" inputmode="numeric" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta={tc('duracion')} placeholder="12" data-editor-campo="duracionMin" />
           </div>
-          <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)]">
+          <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden">
             <Campo
               id="clase-video"
               type="url"
@@ -329,9 +329,9 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
             />
             {
               SUBIDAS.map((s) => (
-                <div class="grupo" data-campo>
+                <div class="grupo flex flex-col gap-e2 min-w-0 m-0 p-0 border-0" data-campo>
                   <span class="grupo__etiqueta p-0 font-semibold" id={`clase-${s.tipo}-etiqueta`}>{s.etiqueta}</span>
-                  <label class="subida" data-subida={s.tipo}>
+                  <label class="subida flex items-center justify-center gap-e2 min-h-control py-0 px-3 border-2 border-borde-control rounded-control bg-paper text-indigo3 font-bold text-center cursor-pointer [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms] [&:has(input:focus-visible)]:border-indigo3 [&:has(input:focus-visible)]:shadow-anillo [&[data-lleno]]:bg-grn-t [&[data-lleno]]:text-grn [&_span]:overflow-hidden [&_span]:[text-overflow:ellipsis] [&_span]:whitespace-nowrap [.is-error>&]:border-red" data-subida={s.tipo}>
                     <input
                       type="file"
                       id={`clase-${s.tipo}`}
@@ -350,49 +350,49 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
               ))
             }
           </div>
-          <button type="button" class="enlace enlace--quitar" data-quitar-clase>{tc('quitarClase')}</button>
+          <button type="button" class="enlace enlace--quitar self-start min-h-10 text-red [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-quitar-clase>{tc('quitarClase')}</button>
         </div>
 
         <div class="editor-pregunta flex flex-col gap-e4" data-editor-pregunta>
           <Campo id="pregunta-enunciado" como="textarea" rows={2} etiqueta={tc('enunciado')} maxlength={LIMITES.enunciado} placeholder={tc('enunciadoEj')} sobreGris data-editor-campo="enunciado" />
-          <fieldset class="grupo opciones" data-campo aria-describedby="opciones-error">
+          <fieldset class="grupo opciones flex flex-col min-w-0 m-0 p-0 border-0 gap-3" data-campo aria-describedby="opciones-error">
             <legend class="grupo__etiqueta p-0 font-semibold">{tc('opciones')}</legend>
             {
               [0, 1, 2, 3].map((k) => (
-                <div class="opcion" data-opcion={k}>
+                <div class="opcion grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white [transition:background-color_var(--t-rapido)_ease-out] [&:has([data-correcta]:checked)]:bg-indigo-t [&:has(.opcion\_\_texto:focus)]:border-indigo3 [&:has(.opcion\_\_texto:focus)]:shadow-anillo [&:has(.opcion\_\_texto[aria-invalid=true])]:border-red [&_input[type=radio]]:w-5.5 [&_input[type=radio]]:h-5.5 [&_input[type=radio]]:m-0 [&_input[type=radio]]:accent-indigo3 [&_input[type=radio]]:cursor-pointer" data-opcion={k}>
                   <input type="radio" name="correcta" value={k} id={`correcta-${k}`} aria-label={tc('marcarCorrecta', { letra: 'ABCD'[k] })} data-correcta />
-                  <label class="opcion__letra" for={`opcion-${k}`}>{'ABCD'[k]}</label>
-                  <input type="text" id={`opcion-${k}`} class="opcion__texto" maxlength={LIMITES.opcion} placeholder={tc('opcionEj', { letra: 'ABCD'[k] })} data-opcion-texto={k} />
-                  <span class="opcion__correcta">{tc('correcta')}</span>
+                  <label class="opcion__letra font-extrabold cursor-text" for={`opcion-${k}`}>{'ABCD'[k]}</label>
+                  <input type="text" id={`opcion-${k}`} class="opcion__texto min-w-0 h-12 border-0 bg-transparent [font:inherit] text-ink outline-none placeholder:text-ink3 [.opcion:has([data-correcta]:checked)_&::placeholder]:text-ink2" maxlength={LIMITES.opcion} placeholder={tc('opcionEj', { letra: 'ABCD'[k] })} data-opcion-texto={k} />
+                  <span class="opcion__correcta invisible text-(length:--t-pequeno) font-bold text-indigo3 [.opcion:has([data-correcta]:checked)_&]:visible">{tc('correcta')}</span>
                 </div>
               ))
             }
             <p class="error-grupo" id="opciones-error" aria-live="polite"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
           </fieldset>
-          <button type="button" class="enlace enlace--quitar" data-quitar-pregunta>{tc('quitarPregunta')}</button>
+          <button type="button" class="enlace enlace--quitar self-start min-h-10 text-red [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-quitar-pregunta>{tc('quitarPregunta')}</button>
         </div>
       </div>
     </form>
 
     <aside class="crear__lado sticky top-e4 flex flex-col gap-e4 max-[1100px]:static max-[1100px]:-order-1" aria-label={tc('ayudaRegion')}>
-      <Tarjeta como="div" tono="oscura" class="ayuda-paso">
-        <Icono nombre="info" tamano={28} class="ayuda-paso__icono" />
+      <Tarjeta como="div" tono="oscura" class="ayuda-paso [&.ayuda-paso]:flex [&.ayuda-paso]:flex-col [&.ayuda-paso]:gap-3">
+        <Icono nombre="info" tamano={28} class="ayuda-paso__icono [.ayuda-paso_&.ayuda-paso\_\_icono]:text-yellow" />
         <h2 class="ayuda-paso__titulo text-[length:1.25rem] leading-[1.75rem] font-bold" data-ayuda-titulo>{tc('ayuda1Titulo')}</h2>
         <p class="ayuda-paso__texto [color:rgb(255_255_255_/_0.82)]" data-ayuda-texto>{tc('ayuda1Texto')}</p>
       </Tarjeta>
 
-      <Tarjeta como="div" class="lado-resumen" data-lado="2" hidden>
+      <Tarjeta como="div" class="lado-resumen [&.lado-resumen]:flex [&.lado-resumen]:flex-col [&.lado-resumen]:gap-e3 max-[1099px]:[&.lado-resumen]:hidden" data-lado="2" hidden>
         <h2 class="lado__titulo text-[length:1.125rem] leading-[1.5rem] font-bold">{tc('ladoContenido')}</h2>
-        <dl class="cifras">
+        <dl class="cifras flex flex-col gap-3 m-0 [&_div]:flex [&_div]:justify-between [&_div]:gap-e3 [&_dt]:text-ink2 [&_dd]:m-0 [&_dd]:font-bold">
           <div><dt>{tc('cifraModulos')}</dt><dd data-cifra="modulos">0</dd></div>
           <div><dt>{tc('cifraClases')}</dt><dd data-cifra="clases">0</dd></div>
           <div><dt>{tc('cifraMedia')}</dt><dd data-cifra="media">{tc('deTotal', { n: 0, total: 0 })}</dd></div>
         </dl>
       </Tarjeta>
 
-      <Tarjeta como="div" class="lado-resumen" data-lado="3" hidden>
+      <Tarjeta como="div" class="lado-resumen [&.lado-resumen]:flex [&.lado-resumen]:flex-col [&.lado-resumen]:gap-e3 max-[1099px]:[&.lado-resumen]:hidden" data-lado="3" hidden>
         <h2 class="lado__titulo text-[length:1.125rem] leading-[1.5rem] font-bold">{tc('ladoPreguntas')}</h2>
-        <ol class="lista-preguntas" data-lista-preguntas></ol>
+        <ol class="lista-preguntas flex flex-col gap-e1 m-0 p-0 list-none [&_button]:flex [&_button]:items-center [&_button]:gap-3 [&_button]:w-full [&_button]:min-h-11 [&_button]:py-0 [&_button]:px-e2 [&_button]:border-0 [&_button]:rounded-control [&_button]:bg-transparent [&_button]:text-ink [&_button]:text-[length:1.0625rem] [&_button]:text-left [&_button]:cursor-pointer [&_button]:[transition:background-color_var(--t-rapido)_ease-out] [&_button:hover]:bg-paper [&_.cuadro]:grid [&_.cuadro]:place-items-center [&_.cuadro]:w-8 [&_.cuadro]:h-8 [&_.cuadro]:rounded-control [&_.cuadro]:bg-paper [&_.cuadro]:text-ink2 [&_.cuadro]:font-extrabold [&_[data-estado=lista]_.cuadro]:bg-indigo [&_[data-estado=lista]_.cuadro]:text-blanco [&.lista-preguntas_[data-estado=editando]_.cuadro]:bg-yellow [&.lista-preguntas_[data-estado=editando]_.cuadro]:text-tinta [&.lista-preguntas_[data-estado=incompleta]_.cuadro]:bg-org-t [&.lista-preguntas_[data-estado=incompleta]_.cuadro]:text-org" data-lista-preguntas></ol>
       </Tarjeta>
     </aside>
   </div>
@@ -417,460 +417,3 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
 <script>
   import '../../../scripts/crear-curso';
 </script>
-
-<style>
-  @reference '../../../styles/tema.css';
-  @layer components {
-  .migas {
-    @apply flex items-center gap-e2 text-ink2;
-  }
-  .migas a {
-    @apply text-ink2 font-medium;
-  }
-  .migas :global(.migas__flecha) {
-    transform: rotate(-90deg);
-  }
-  .migas [aria-current] {
-    @apply text-ink font-bold;
-  }
-  .crear__stepper {
-    @apply py-e4 px-e5;
-  }
-  .crear {
-    @apply grid grid-cols-[minmax(0,1fr)_360px] gap-e5 items-start;
-  }
-  @media (max-width: 1599px) {
-    .crear {
-      @apply grid-cols-[minmax(0,1fr)_320px];
-    }
-  }
-  .crear__tarjeta { @apply flex flex-col gap-e5 overflow-hidden; /* la transición deslizante no se sale de la tarjeta */
-    container-type: inline-size;
-  }
-  /* Si el pie no cabe en una fila, "Paso X de 4" se oculta: ya está sobre el título del paso */
-  @container (max-width: 760px) {
-    .pie__paso {
-      @apply hidden;
-    }
-  }
-  /* ─── Pasos ─────────────────────────────────────────────── */
-  .paso { @apply flex flex-col gap-e4; /* 24 px entre grupos */
-  }
-  .paso[hidden],
-  .publicado[hidden] {
-    @apply hidden;
-  }
-  .paso__encabezado {
-    @apply flex flex-col gap-e2;
-  }
-  .paso__encabezado h2 {
-    @apply outline-none;
-  }
-  .fila { @apply grid gap-e3; /* 16 px entre campos de una fila */
-    @apply items-start;
-  }
-  .fila[hidden] { @apply hidden; }
-  /* Grupos que no son <Campo> (radios, archivos) con la misma proximidad */
-  .grupo {
-    @apply flex flex-col gap-e2 min-w-0 m-0 p-0 border-0;
-  }
-  .ayuda {
-    @apply text-pequeno text-ink3;
-  }
-  .crear :global(.error-grupo) {
-    @apply hidden gap-1.5 items-start text-pequeno font-medium text-red;
-  }
-  .crear :global(.error-grupo svg) {
-    @apply flex-none mt-0.5;
-  }
-  .crear :global(.is-error > .error-grupo),
-  .crear :global(.error-grupo.is-visible) {
-    @apply flex;
-  }
-  /* ─── Categorías: 4 tarjetas (Hick) ─────────────────────── */
-  .categorias {
-    @apply grid grid-cols-4 gap-e3;
-  }
-  .categoria {
-    @apply flex items-center gap-3 min-h-18 py-3 px-e3 border-2 border-transparent rounded-tarjeta bg-paper text-ink font-medium cursor-pointer;
-    transition:
-      transform var(--t-rapido) ease-out,
-      box-shadow 120ms ease-out,
-      background-color 120ms ease-out;
-  }
-  .categoria :global(svg) {
-    @apply flex-none text-indigo3;
-  }
-  .categoria:hover {
-    transform: scale(1.02);
-    @apply shadow-2;
-  }
-  .categoria:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .categoria:has(input:checked) {
-    @apply bg-indigo-t text-indigo3 font-bold;
-  }
-  .categoria:has(input:focus-visible) {
-    @apply border-indigo3 shadow-anillo;
-  }
-  :global(.is-error) .categoria {
-    @apply border-red;
-  }
-  /* ─── Subir archivos ───────────────────────────────────── */
-  .subida {
-    @apply flex items-center justify-center gap-e2 min-h-control py-0 px-3 border-2 border-borde-control rounded-control bg-paper text-indigo3 font-bold text-center cursor-pointer;
-    transition:
-      transform var(--t-rapido) ease-out,
-      box-shadow 120ms ease-out;
-  }
-  .subida--ancha {
-    @apply min-h-16;
-  }
-  .subida:hover {
-    transform: scale(1.02);
-    @apply shadow-2;
-  }
-  .subida:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .subida:has(input:focus-visible) {
-    @apply border-indigo3 shadow-anillo;
-  }
-  .subida[data-lleno] {
-    @apply bg-grn-t text-grn;
-  }
-  .subida span {
-    @apply overflow-hidden;
-    text-overflow: ellipsis;
-    @apply whitespace-nowrap;
-  }
-  :global(.is-error) > .subida {
-    @apply border-red;
-  }
-  /* ─── Paso 2: módulos y clases (región común con fondo, sin bordes) ── */
-  .modulos,
-  .preguntas {
-    @apply flex flex-col gap-e3 m-0 p-0 list-none;
-  }
-  .modulos :global(.modulo),
-  .preguntas :global(.pregunta) {
-    @apply rounded-tarjeta bg-paper;
-  }
-  .modulos :global(.modulo[data-abierto]) {
-    @apply flex flex-col gap-e3 p-e4;
-  }
-  .modulos :global(.cabecera),
-  .preguntas :global(.cabecera) {
-    @apply flex items-center gap-e2;
-  }
-  .modulos :global(.modulo:not([data-abierto]) > .cabecera),
-  .preguntas :global(.pregunta:not([data-abierto]) > .cabecera) {
-    @apply pt-e2 pr-e3 pb-e2 pl-e2;
-  }
-  .modulos :global(.alternar),
-  .preguntas :global(.alternar) {
-    @apply flex flex-1 items-center gap-e3 min-w-0 min-h-14 py-e1 px-e2 border-0 rounded-control bg-transparent text-ink text-left cursor-pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .modulos :global(.alternar:hover),
-  .preguntas :global(.alternar:hover) {
-    @apply bg-tinte-1;
-  }
-  .modulos :global(.alternar:active),
-  .preguntas :global(.alternar:active) {
-    transform: scale(0.99);
-  }
-  .modulos :global(.alternar__textos),
-  .preguntas :global(.alternar__textos) {
-    @apply flex flex-1 flex-col min-w-0;
-  }
-  .modulos :global(.alternar__titulo),
-  .preguntas :global(.alternar__titulo) {
-    font-size: 1.125rem;
-    @apply leading-[1.5rem] font-semibold overflow-hidden;
-    text-overflow: ellipsis;
-    @apply whitespace-nowrap;
-  }
-  .modulos :global(.alternar__sub),
-  .preguntas :global(.alternar__sub) {
-    @apply flex items-center gap-1.5 text-pequeno text-ink2;
-  }
-  .modulos :global(.alternar__sub[data-error]),
-  .preguntas :global(.alternar__sub[data-error]) {
-    @apply text-red font-semibold;
-  }
-  .modulos :global(.alternar__cuenta) {
-    @apply flex-none text-(length:--t-pequeno) text-ink3;
-  }
-  .modulos :global(.alternar__flecha),
-  .preguntas :global(.alternar__flecha) {
-    @apply flex-none text-ink2;
-    transition: transform var(--t-medio) ease-out;
-  }
-  .modulos :global([aria-expanded='true'] .alternar__flecha),
-  .preguntas :global([aria-expanded='true'] .alternar__flecha) {
-    transform: rotate(180deg);
-  }
-  .modulos :global(.numero) {
-    @apply grid place-items-center flex-none w-10 h-10 rounded-control bg-indigo text-blanco font-extrabold;
-  }
-  .modulos :global(.asa),
-  .preguntas :global(.asa) {
-    @apply grid place-items-center flex-none w-8 h-10 p-0 border-0 rounded-control bg-transparent text-ink3 cursor-grab;
-    transition: background-color var(--t-rapido) ease-out;
-  }
-  .modulos :global(.asa:hover),
-  .preguntas :global(.asa:hover) {
-    @apply bg-tinte-2 text-ink;
-  }
-  .modulos :global(.asa:active) {
-    @apply cursor-grabbing;
-  }
-  .modulos :global([data-arrastrando]) {
-    @apply opacity-[0.5];
-  }
-  .modulos :global([data-destino]) {
-    box-shadow: inset 0 3px 0 var(--indigo3);
-  }
-  .modulos :global(.clases) {
-    @apply flex flex-col gap-3 m-0 p-0 list-none;
-  }
-  /* Dentro del módulo (gris), cada clase es una tarjeta blanca */
-  .modulos :global(.clase) {
-    @apply rounded-tarjeta bg-white;
-  }
-  .modulos :global(.clase > .cabecera) {
-    @apply pt-e2 pr-e3 pb-e2 pl-e2;
-  }
-  .modulos :global(.clase[data-abierto]) {
-    @apply pb-e4;
-  }
-  .modulos :global(.clase[data-abierto] .editor-clase) {
-    @apply pt-e2 pr-e4 pb-0 pl-e4;
-  }
-  .editor-clase {
-    @apply flex flex-col gap-e4;
-  }
-  .enlace--quitar {
-    @apply self-start min-h-10 text-red;
-  }
-  /* ─── Paso 3: reglas y preguntas ───────────────────────── */
-  .reglas__resumen {
-    @apply flex items-center justify-between gap-e3;
-  }
-  .reglas__resumen .enlace {
-    @apply min-h-10;
-  }
-  .preguntas :global(.pregunta[data-abierto]) {
-    @apply flex flex-col gap-e3 pt-e3 pr-e4 pb-e4 pl-e4;
-  }
-  .opciones {
-    @apply gap-3;
-  }
-  .opcion { @apply grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white; /* dentro de la región gris */
-    transition: background-color var(--t-rapido) ease-out;
-  }
-  .opcion:has([data-correcta]:checked) {
-    @apply bg-indigo-t;
-  }
-  .opcion:has(.opcion__texto:focus) {
-    @apply border-indigo3 shadow-anillo;
-  }
-  .opcion:has(.opcion__texto[aria-invalid='true']) {
-    @apply border-red;
-  }
-  .opcion input[type='radio'] {
-    @apply w-5.5 h-5.5 m-0 accent-indigo3 cursor-pointer;
-  }
-  .opcion__letra {
-    @apply font-extrabold cursor-text;
-  }
-  .opcion__texto {
-    @apply min-w-0 h-12 border-0 bg-transparent;
-    font: inherit;
-    @apply text-ink outline-none;
-  }
-  .opcion__texto::placeholder {
-    @apply text-ink3;
-  }
-  /* Auditoría AA: ink3 sobre indigo-t da 4,08:1; en la opción correcta se usa ink2. */
-  .opcion:has([data-correcta]:checked) .opcion__texto::placeholder {
-    @apply text-ink2;
-  }
-  .opcion__correcta {
-    @apply invisible text-(length:--t-pequeno) font-bold text-indigo3;
-  }
-  .opcion:has([data-correcta]:checked) .opcion__correcta {
-    @apply visible;
-  }
-  /* ─── Paso 4: resumen y sugeridos ──────────────────────── */
-  .resumen__fila {
-    @apply flex items-center gap-e3 pt-e3 pr-e4 pb-e3 pl-e3 rounded-tarjeta bg-paper;
-  }
-  .resumen__icono {
-    @apply grid place-items-center flex-none w-12 h-12 rounded-[50%] bg-grn-t text-grn;
-  }
-  .resumen__icono :global(.resumen__alerta),
-  .resumen__fila[data-ok='false'] .resumen__icono :global(.resumen__check) {
-    @apply hidden;
-  }
-  .resumen__fila[data-ok='false'] .resumen__icono {
-    @apply bg-org-t text-org;
-  }
-  .resumen__fila[data-ok='false'] .resumen__icono :global(.resumen__alerta) {
-    @apply block;
-  }
-  .resumen__fila[data-ok='false'] [data-resumen-texto] {
-    @apply text-org font-semibold;
-  }
-  .resumen__editar {
-    @apply min-h-10 py-0 px-e2;
-  }
-  .sugeridos [data-sugerido][hidden] {
-    @apply hidden;
-  }
-  .aviso-red {
-    @apply flex-wrap;
-  }
-  .aviso-red :global(.boton) {
-    @apply min-h-10 ml-auto;
-  }
-  /* ─── Publicado ────────────────────────────────────────── */
-  .publicado {
-    @apply flex flex-col items-center gap-e2 py-e5 px-0 text-center;
-  }
-  .publicado h2 {
-    @apply outline-none;
-  }
-  .publicado p {
-    @apply max-w-[52ch] mb-e3;
-  }
-  /* Act. 23 · aviso de clases sin video o subtítulos (paso 2 naranja, paso 4 rojo) con "Ir a la clase" */
-  .aviso-media {
-    @apply flex-wrap items-center;
-  }
-  .aviso-media .enlace {
-    @apply min-h-10 py-0 px-e2;
-  }
-  .aviso-borrador,
-  .deshacer {
-    @apply items-center;
-  }
-  .aviso-borrador p,
-  .deshacer p {
-    @apply flex-1;
-  }
-  .aviso-borrador .enlace,
-  .deshacer .enlace {
-    @apply min-h-10 py-0 px-e2;
-  }
-  /* ─── Pie: Anterior · Paso X de 4 · Guardar borrador · Siguiente ── */
-  .pie { @apply flex items-center flex-wrap gap-3 pt-e3; /* proximidad: el pie se separa por espacio, sin línea */
-  }
-  .pie[hidden] {
-    @apply hidden;
-  }
-  .pie__cancelar {
-    @apply inline-flex items-center min-h-control py-0 px-e2;
-  }
-  .pie__cancelar[hidden] {
-    @apply hidden;
-  }
-  .pie__paso {
-    @apply text-ink2 whitespace-nowrap;
-  }
-  .pie__der {
-    @apply flex flex-wrap gap-3 ml-auto;
-  }
-  .pie :global(.boton) { @apply py-0 px-5; /* misma variante de botón; solo más compacto para que el pie quepa en una fila */
-  }
-  .pie :global(.boton[hidden]) {
-    @apply hidden;
-  }
-  /* ─── Columna de ayuda ─────────────────────────────────── */
-  .ayuda-paso {
-    @apply flex flex-col gap-3;
-  }
-  .ayuda-paso :global(.ayuda-paso__icono) {
-    @apply text-yellow;
-  }
-  .lado-resumen {
-    @apply flex flex-col gap-e3;
-  }
-  .cifras {
-    @apply flex flex-col gap-3 m-0;
-  }
-  .cifras div {
-    @apply flex justify-between gap-e3;
-  }
-  .cifras dt {
-    @apply text-ink2;
-  }
-  .cifras dd {
-    @apply m-0 font-bold;
-  }
-  .lista-preguntas {
-    @apply flex flex-col gap-e1 m-0 p-0 list-none;
-  }
-  .lista-preguntas :global(button) {
-    @apply flex items-center gap-3 w-full min-h-11 py-0 px-e2 border-0 rounded-control bg-transparent text-ink;
-    font-size: 1.0625rem;
-    @apply text-left cursor-pointer;
-    transition: background-color var(--t-rapido) ease-out;
-  }
-  .lista-preguntas :global(button:hover) {
-    @apply bg-paper;
-  }
-  .lista-preguntas :global(.cuadro) {
-    @apply grid place-items-center w-8 h-8 rounded-control bg-paper text-ink2 font-extrabold;
-  }
-  .lista-preguntas :global([data-estado='lista'] .cuadro) {
-    @apply bg-indigo text-blanco;
-  }
-  .lista-preguntas :global([data-estado='editando'] .cuadro) {
-    @apply bg-yellow text-tinta;
-  }
-  .lista-preguntas :global([data-estado='incompleta'] .cuadro) {
-    @apply bg-org-t text-org;
-  }
-  @media (max-width: 1299px) {
-    .crear {
-      @apply grid-cols-[minmax(0,1fr)_280px];
-    }
-    .categorias {
-      @apply grid-cols-2;
-    }
-  }
-  @media (max-width: 1099px) {
-    .crear {
-      @apply grid-cols-[minmax(0,1fr)];
-    }
-    .lado-resumen {
-      @apply hidden;
-    }
-  }
-  @media (max-width: 700px) {
-    .crear__stepper {
-      @apply p-e3;
-    }
-    .pie__der {
-      @apply w-full ml-0;
-    }
-    .pie__der :global(.boton) {
-      @apply flex-[1_1_100%];
-    }
-    .modulos :global(.modulo[data-abierto]),
-    .preguntas :global(.pregunta[data-abierto]) {
-      @apply p-e3;
-    }
-    .modulos :global(.clase[data-abierto] .editor-clase) {
-      @apply pt-e2 pr-e3 pb-0 pl-e3;
-    }
-  }
-}
-</style>

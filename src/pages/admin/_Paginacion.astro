@@ -15,56 +15,14 @@ interface Props {
 const { etiqueta, anterior, siguiente } = Astro.props;
 ---
 
-<nav class="paginacion" aria-label={etiqueta} data-paginacion hidden>
-  <button type="button" class="paginacion__boton" data-pagina-anterior>
-    <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--atras" />
+<nav class="paginacion flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3 [&[hidden]]:hidden" aria-label={etiqueta} data-paginacion hidden>
+  <button type="button" class="paginacion__boton inline-flex items-center gap-e1 min-w-fit min-h-control py-0 px-e3 border-0 rounded-control bg-mint text-ink [font-family:inherit] [font-size:inherit] [line-height:inherit] [font-style:inherit] font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-mint-d active:[transform:scale(0.97)] active:[transition-duration:40ms] [&[aria-disabled=true]]:bg-white [&[aria-disabled=true]]:text-ink3 [&[aria-disabled=true]]:cursor-not-allowed [&[aria-disabled=true]]:[transform:none] motion-reduce:[&.paginacion\_\_boton:active]:[transform:none]" data-pagina-anterior>
+    <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--atras [.paginacion_&.paginacion\_\_flecha--atras]:[transform:rotate(90deg)]" />
     <span>{anterior}</span>
   </button>
   <p class="paginacion__estado m-0 text-ink2 text-pequeno font-bold text-center max-sm:-order-1 max-sm:flex-[1_1_100%]" data-pagina-estado></p>
-  <button type="button" class="paginacion__boton" data-pagina-siguiente>
+  <button type="button" class="paginacion__boton inline-flex items-center gap-e1 min-w-fit min-h-control py-0 px-e3 border-0 rounded-control bg-mint text-ink [font-family:inherit] [font-size:inherit] [line-height:inherit] [font-style:inherit] font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-mint-d active:[transform:scale(0.97)] active:[transition-duration:40ms] [&[aria-disabled=true]]:bg-white [&[aria-disabled=true]]:text-ink3 [&[aria-disabled=true]]:cursor-not-allowed [&[aria-disabled=true]]:[transform:none] motion-reduce:[&.paginacion\_\_boton:active]:[transform:none]" data-pagina-siguiente>
     <span>{siguiente}</span>
-    <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--adelante" />
+    <Icono nombre="chevron" tamano={18} class="paginacion__flecha paginacion__flecha--adelante [.paginacion_&.paginacion\_\_flecha--adelante]:[transform:rotate(-90deg)]" />
   </button>
 </nav>
-
-<style>
-  @reference '../../styles/tema.css';
-  @layer components {
-  .paginacion {
-    @apply flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3;
-  }
-  .paginacion[hidden] {
-    @apply hidden;
-  }
-  .paginacion__boton {
-    @apply inline-flex items-center gap-e1 min-w-fit min-h-control py-0 px-e3 border-0 rounded-control bg-mint text-ink;
-    font: inherit;
-    @apply font-bold cursor-pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .paginacion__boton:hover {
-    @apply bg-mint-d;
-  }
-  .paginacion__boton:active {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .paginacion__boton[aria-disabled='true'] {
-    @apply bg-white text-ink3 cursor-not-allowed;
-    transform: none;
-  }
-  .paginacion :global(.paginacion__flecha--atras) {
-    transform: rotate(90deg);
-  }
-  .paginacion :global(.paginacion__flecha--adelante) {
-    transform: rotate(-90deg);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .paginacion__boton:active {
-      transform: none;
-    }
-  }
-}
-</style>

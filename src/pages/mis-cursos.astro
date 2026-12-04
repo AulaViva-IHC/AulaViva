@@ -39,9 +39,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     <Fragment slot="bajada">{t('misCursos.bajada')}</Fragment>
   </Topbar>
 
-  <div class="mis-cursos" data-mis-cursos aria-busy="true">
+  <div class="mis-cursos flex flex-col gap-e4" data-mis-cursos aria-busy="true">
     <!-- Ideal (con skeleton mientras carga) -->
-    <div class="mis-cursos__contenido" data-region="contenido">
+    <div class="mis-cursos__contenido flex flex-col gap-e4 [&[hidden]]:hidden" data-region="contenido">
       <Pestanas
         etiqueta={t('misCursos.titulo')}
         pestanas={[
@@ -50,38 +50,38 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         ]}
       />
 
-      <div id="panel-en-curso" role="tabpanel" aria-labelledby="pestana-en-curso" tabindex="0" class="panel">
-        <ul class="lista" data-lista="en-curso" aria-label={t('misCursos.listaEnCurso')}>
+      <div id="panel-en-curso" role="tabpanel" aria-labelledby="pestana-en-curso" tabindex="0" class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden">
+        <ul class="lista flex flex-col gap-e3 m-0 p-0 list-none [&[hidden]]:hidden" data-lista="en-curso" aria-label={t('misCursos.listaEnCurso')}>
           {
             [0, 1, 2].map(() => (
-              <li class="mi-curso mi-curso--esqueleto" aria-hidden="true">
+              <li class="mi-curso mi-curso--esqueleto [.lista_&]:grid [.lista_&]:grid-cols-[240px_minmax(0,1fr)_auto] [.lista_&]:items-center [.lista_&]:gap-e5 [.lista_&]:p-e4 [.lista_&]:rounded-tarjeta [.lista_&]:bg-white grid grid-cols-[240px_minmax(0,1fr)_auto] items-center gap-e5 p-e4 rounded-tarjeta bg-white max-lg:[.lista_&]:grid-cols-[180px_minmax(0,1fr)] max-lg:[.lista_&]:gap-y-e3 max-lg:[.lista_&]:gap-x-e4 max-lg:grid-cols-[180px_minmax(0,1fr)] max-lg:gap-y-e3 max-lg:gap-x-e4 max-[679px]:[.lista_&]:grid-cols-[minmax(0,1fr)] max-[679px]:[.lista_&]:p-e3 max-[679px]:grid-cols-[minmax(0,1fr)] max-[679px]:p-e3" aria-hidden="true">
                 <span class="skeleton sk block sk--portada w-full aspect-[1.55_/_1] rounded-tarjeta" />
-                <span class="mi-curso__info">
+                <span class="mi-curso__info [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:gap-e2 [.lista_&]:min-w-0 flex flex-col gap-e2 min-w-0">
                   <span class="skeleton sk block sk--etiquetas w-45 h-7" />
                   <span class="skeleton sk block sk--titulo w-[60%] h-7.5" />
                   <span class="skeleton sk block sk--linea w-[70%] h-4.5" />
                   <span class="skeleton sk block sk--barra w-full h-2.5 rounded-[5px] mt-e2" />
                 </span>
-                <span class="skeleton sk block sk--boton" />
+                <span class="skeleton sk block sk--boton w-42 h-14 max-lg:[.mi-curso>&]:col-[2] max-lg:[.mi-curso>&]:flex-row-reverse max-lg:[.mi-curso>&]:justify-end max-lg:[.mi-curso>&]:items-center max-[679px]:[.mi-curso>&]:col-[1] max-[679px]:[.mi-curso>&]:flex-col max-[679px]:[.mi-curso>&]:items-stretch" />
               </li>
             ))
           }
         </ul>
-        <Tarjeta class="panel__vacio" data-vacio="en-curso" hidden>
+        <Tarjeta class="panel__vacio [.panel_&.panel\_\_vacio:not([hidden])]:flex [.panel_&.panel\_\_vacio:not([hidden])]:flex-col [.panel_&.panel\_\_vacio:not([hidden])]:gap-e2" data-vacio="en-curso" hidden>
           <p>{t('misCursos.sinEnCurso')}</p>
           <a href="/catalogo">{t('misCursos.otroCatalogo')}</a>
         </Tarjeta>
       </div>
 
-      <div id="panel-completados" role="tabpanel" aria-labelledby="pestana-completados" tabindex="0" class="panel" hidden>
-        <ul class="lista" data-lista="completados" aria-label={t('misCursos.listaCompletados')}></ul>
-        <Tarjeta class="panel__vacio" data-vacio="completados" hidden>
+      <div id="panel-completados" role="tabpanel" aria-labelledby="pestana-completados" tabindex="0" class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" hidden>
+        <ul class="lista flex flex-col gap-e3 m-0 p-0 list-none [&[hidden]]:hidden" data-lista="completados" aria-label={t('misCursos.listaCompletados')}></ul>
+        <Tarjeta class="panel__vacio [.panel_&.panel\_\_vacio:not([hidden])]:flex [.panel_&.panel\_\_vacio:not([hidden])]:flex-col [.panel_&.panel\_\_vacio:not([hidden])]:gap-e2" data-vacio="completados" hidden>
           <p>{t('misCursos.sinCompletados')}</p>
         </Tarjeta>
       </div>
 
       <!-- Aviso del certificado (se pide aparte: si falla, estado parcial) -->
-      <section class="aviso-cert oscuro" data-aviso-cert aria-labelledby="aviso-cert-titulo" hidden>
+      <section class="aviso-cert oscuro flex items-center gap-e4 p-e5 rounded-tarjeta bg-indigo text-blanco [&[hidden]]:hidden max-[679px]:flex-wrap max-[679px]:p-e4" data-aviso-cert aria-labelledby="aviso-cert-titulo" hidden>
         <span class="aviso-cert__icono grid flex-none place-items-center w-18 h-18 rounded-[50%] bg-yellow text-tinta" aria-hidden="true"><Icono nombre="medalla" tamano={30} /></span>
         <div class="aviso-cert__textos flex-1 min-w-0">
           <h2 class="aviso-cert__titulo text-[length:1.25rem] leading-[1.75rem] font-bold" id="aviso-cert-titulo" tabindex="-1" data-aviso-cert-titulo></h2>
@@ -121,26 +121,26 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
   <!-- Plantillas -->
   <template data-plantilla="mi-curso">
-    <li class="mi-curso">
+    <li class="mi-curso [.lista_&]:grid [.lista_&]:grid-cols-[240px_minmax(0,1fr)_auto] [.lista_&]:items-center [.lista_&]:gap-e5 [.lista_&]:p-e4 [.lista_&]:rounded-tarjeta [.lista_&]:bg-white grid grid-cols-[240px_minmax(0,1fr)_auto] items-center gap-e5 p-e4 rounded-tarjeta bg-white max-lg:[.lista_&]:grid-cols-[180px_minmax(0,1fr)] max-lg:[.lista_&]:gap-y-e3 max-lg:[.lista_&]:gap-x-e4 max-lg:grid-cols-[180px_minmax(0,1fr)] max-lg:gap-y-e3 max-lg:gap-x-e4 max-[679px]:[.lista_&]:grid-cols-[minmax(0,1fr)] max-[679px]:[.lista_&]:p-e3 max-[679px]:grid-cols-[minmax(0,1fr)] max-[679px]:p-e3">
       <PortadaCurso tamano="mini" />
-      <div class="mi-curso__info">
-        <p class="mi-curso__etiquetas">
+      <div class="mi-curso__info [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:gap-e2 [.lista_&]:min-w-0 flex flex-col gap-e2 min-w-0">
+        <p class="mi-curso__etiquetas [.lista_&]:flex [.lista_&]:flex-wrap [.lista_&]:gap-e2 [.lista_&_.badge]:rounded-control">
           <Badge tono="neutro"><span data-categoria></span></Badge>
           <Badge tono="neutro"><span data-clases></span></Badge>
         </p>
-        <h2 class="mi-curso__titulo" data-titulo></h2>
-        <p class="mi-curso__clase" data-clase></p>
-        <div class="mi-curso__avance">
-          <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-barra></span></span>
-          <span class="mi-curso__porcentaje" data-porcentaje></span>
+        <h2 class="mi-curso__titulo [.lista_&]:text-h2 [.lista_&]:leading-[var(--lh-h2)] [.lista_&]:font-extrabold [.lista_&]:tracking-h2" data-titulo></h2>
+        <p class="mi-curso__clase [.lista_&]:text-ink2" data-clase></p>
+        <div class="mi-curso__avance [.lista_&]:flex [.lista_&]:items-center [.lista_&]:gap-e3 [.lista_&]:mt-e1">
+          <span class="progreso [.lista_.mi-curso\_\_avance_&]:flex-1" aria-hidden="true"><span class="progreso__avance" data-barra></span></span>
+          <span class="mi-curso__porcentaje [.lista_&]:flex-none [.lista_&]:font-bold" data-porcentaje></span>
         </div>
       </div>
-      <div class="mi-curso__acciones">
+      <div class="mi-curso__acciones [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:items-end [.lista_&]:gap-e2 [.lista_&_.boton]:min-w-42 max-lg:[.lista_&]:col-[2] max-lg:[.lista_&]:flex-row-reverse max-lg:[.lista_&]:justify-end max-lg:[.lista_&]:items-center max-[679px]:[.lista_&]:col-[1] max-[679px]:[.lista_&]:flex-col max-[679px]:[.lista_&]:items-stretch">
         <BotonMultimodal variante="secundario" href="#" modo="toque" textoCargando={t('misCursos.abriendoClase')} data-continuar>
           <Icono nombre="play" tamano={16} />
           <span data-continuar-texto>{t('misCursos.continuar')}</span><span class="solo-lector" data-continuar-curso></span>
         </BotonMultimodal>
-        <span class="mi-curso__hace" data-hace></span>
+        <span class="mi-curso__hace [.lista_&]:text-ink2 [.lista_&]:text-pequeno max-[679px]:[.lista_&]:text-center" data-hace></span>
       </div>
     </li>
   </template>
@@ -151,105 +151,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 <script>
   import '../scripts/mis-cursos';
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .mis-cursos,
-  .mis-cursos__contenido {
-    @apply flex flex-col gap-e4;
-  }
-  .mis-cursos__contenido[hidden] {
-    @apply hidden;
-  }
-  .panel {
-    @apply flex flex-col gap-e3 rounded-control;
-  }
-  .panel[hidden] {
-    @apply hidden;
-  }
-  .panel :global(.panel__vacio:not([hidden])) {
-    @apply flex flex-col gap-e2;
-  }
-  .lista {
-    @apply flex flex-col gap-e3 m-0 p-0 list-none;
-  }
-  .lista[hidden] {
-    @apply hidden;
-  }
-  /* ─── Fila de curso ─── */
-  .lista :global(.mi-curso),
-  .mi-curso {
-    @apply grid grid-cols-[240px_minmax(0,1fr)_auto] items-center gap-e5 p-e4 rounded-tarjeta bg-white;
-  }
-  .lista :global(.mi-curso__info),
-  .mi-curso__info {
-    @apply flex flex-col gap-e2 min-w-0;
-  }
-  .lista :global(.mi-curso__etiquetas) {
-    @apply flex flex-wrap gap-e2;
-  }
-  .lista :global(.mi-curso__etiquetas .badge) {
-    @apply rounded-control;
-  }
-  .lista :global(.mi-curso__titulo) {
-    @apply text-h2 leading-[var(--lh-h2)] font-extrabold tracking-h2;
-  }
-  .lista :global(.mi-curso__clase) {
-    @apply text-ink2;
-  }
-  .lista :global(.mi-curso__avance) {
-    @apply flex items-center gap-e3 mt-e1;
-  }
-  .lista :global(.mi-curso__avance .progreso) {
-    @apply flex-1;
-  }
-  .lista :global(.mi-curso__porcentaje) {
-    @apply flex-none font-bold;
-  }
-  .lista :global(.mi-curso__acciones) {
-    @apply flex flex-col items-end gap-e2;
-  }
-  .lista :global(.mi-curso__acciones .boton) {
-    @apply min-w-42;
-  }
-  .lista :global(.mi-curso__hace) {
-    @apply text-ink2 text-pequeno;
-  }
-  /* Skeleton */
-  .sk--boton { @apply w-42 h-14; }
-  /* ─── Aviso del certificado ─── */
-  .aviso-cert {
-    @apply flex items-center gap-e4 p-e5 rounded-tarjeta bg-indigo text-blanco;
-  }
-  .aviso-cert[hidden] {
-    @apply hidden;
-  }
-  @media (max-width: 1199px) {
-    .lista :global(.mi-curso),
-    .mi-curso {
-      @apply grid-cols-[180px_minmax(0,1fr)] gap-y-e3 gap-x-e4;
-    }
-    .lista :global(.mi-curso__acciones),
-    .mi-curso > .sk--boton {
-      @apply col-[2] flex-row-reverse justify-end items-center;
-    }
-  }
-  @media (max-width: 679px) {
-    .lista :global(.mi-curso),
-    .mi-curso {
-      @apply grid-cols-[minmax(0,1fr)] p-e3;
-    }
-    .lista :global(.mi-curso__acciones),
-    .mi-curso > .sk--boton {
-      @apply col-[1] flex-col items-stretch;
-    }
-    .lista :global(.mi-curso__hace) {
-      @apply text-center;
-    }
-    .aviso-cert {
-      @apply flex-wrap p-e4;
-    }
-  }
-}
-</style>

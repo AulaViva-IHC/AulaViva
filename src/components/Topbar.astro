@@ -25,13 +25,13 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     {Astro.slots.has('bajada') && <p class="barra__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2"><slot name="bajada" /></p>}
   </div>
 
-  <div class="barra__acciones">
+  <div class="barra__acciones flex items-center gap-e3 flex-[0_1_auto] [&_.menu-op\_\_boton:not(:hover,_[aria-expanded=true],_[data-estado=exito])]:bg-white max-md:flex-[1_1_100%] max-md:flex-wrap">
     {
       buscador && (
-        <div class="buscador" data-buscador>
-          <form class="buscador__control" role="search" action="/catalogo" method="get" data-buscador-form>
+        <div class="buscador relative w-[min(440px,100%)] [&_input]:flex-1 [&_input]:min-w-0 [&_input]:h-12 [&_input]:border-0 [&_input]:bg-transparent [&_input]:[font:inherit] [&_input]:text-ink [&_input]:outline-none [&_input::placeholder]:text-ink3 [&_input::placeholder]:opacity-[1] max-md:flex-1 max-md:w-auto" data-buscador>
+          <form class="buscador__control flex items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white [transition:border-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&:has(input:focus)]:border-indigo3 [&:has(input:focus)]:shadow-anillo" role="search" action="/catalogo" method="get" data-buscador-form>
             <label for="buscar" class="solo-lector">{t('buscador.etiqueta')}</label>
-            <Icono nombre="buscar" class="buscador__lupa" />
+            <Icono nombre="buscar" class="buscador__lupa [.buscador\_\_control_&.buscador\_\_lupa]:flex-none [.buscador\_\_control_&.buscador\_\_lupa]:text-ink2" />
             <input
               id="buscar"
               name="q"
@@ -53,11 +53,11 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             {t('buscador.ayuda')}
           </p>
 
-          <div class="buscador__panel" data-panel hidden>
-            <ul id="buscar-lista" role="listbox" aria-label={t('buscador.lista')} class="buscador__lista" data-lista />
-            <div class="buscador__pie" data-pie hidden>
+          <div class="buscador__panel absolute z-30 top-[calc(100%_+_var(--e2))] left-0 right-0 p-e2 rounded-tarjeta bg-white shadow-2 [animation:aparecer_var(--t-medio)_ease-out] [&[hidden]]:hidden" data-panel hidden>
+            <ul id="buscar-lista" role="listbox" aria-label={t('buscador.lista')} class="buscador__lista m-0 p-0 list-none [&_.buscador\_\_grupo]:pt-3 [&_.buscador\_\_grupo]:pr-e3 [&_.buscador\_\_grupo]:pb-e1 [&_.buscador\_\_grupo]:pl-e3 [&_.buscador\_\_grupo]:text-pequeno [&_.buscador\_\_grupo]:text-ink3 [&_.buscador\_\_grupo+.buscador\_\_grupo]:mt-e2 [&_[role=option]+.buscador\_\_grupo]:mt-e2 [&_[role=option]]:flex [&_[role=option]]:items-center [&_[role=option]]:gap-3 [&_[role=option]]:min-h-12 [&_[role=option]]:py-0 [&_[role=option]]:px-e3 [&_[role=option]]:rounded-control [&_[role=option]]:text-ink [&_[role=option]]:cursor-pointer [&_[role=option]]:[transition:background-color_var(--t-rapido)_ease-out] [&_[role=option]_svg]:flex-none [&.buscador\_\_lista.buscador\_\_lista_[role=option]_svg]:text-ink2 [&_[role=option]:hover]:bg-paper [&_[role=option][aria-selected=true]]:bg-indigo-t [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_svg]:text-indigo3 [&_.opcion\_\_texto]:flex-1 [&_.opcion\_\_texto]:min-w-0 [&_.opcion\_\_texto]:overflow-hidden [&_.opcion\_\_texto]:[text-overflow:ellipsis] [&_.opcion\_\_texto]:whitespace-nowrap [&_.opcion\_\_texto_strong]:font-extrabold [&_.opcion\_\_tipo]:flex-none [&_.opcion\_\_tipo]:text-(length:--t-pequeno) [&.buscador\_\_lista_.opcion\_\_tipo]:text-ink3 [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_.opcion\_\_tipo]:text-ink2 [&.buscador\_\_lista_.buscador\_\_nota]:flex [&.buscador\_\_lista_.buscador\_\_nota]:items-center [&.buscador\_\_lista_.buscador\_\_nota]:gap-e2 [&.buscador\_\_lista_.buscador\_\_nota]:py-3 [&.buscador\_\_lista_.buscador\_\_nota]:px-e3 [&.buscador\_\_lista_.buscador\_\_nota]:text-pequeno [&.buscador\_\_lista.buscador\_\_lista_.buscador\_\_nota]:text-ink2" data-lista />
+            <div class="buscador__pie [&[hidden]]:hidden flex items-center justify-between gap-e3 pt-e2 pr-e3 pb-e1 pl-e3" data-pie hidden>
               <span class="nota terciario" data-pie-texto>{t('buscador.ultimas', { n: 3 })}</span>
-              <button type="button" class="enlace" data-borrar-historial>{t('buscador.borrar')}</button>
+              <button type="button" class="enlace [.buscador\_\_pie_&]:min-h-10" data-borrar-historial>{t('buscador.borrar')}</button>
             </div>
           </div>
           <p class="solo-lector" aria-live="polite" data-anuncio-buscador />
@@ -76,7 +76,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       )
     }
     <slot name="acciones" />
-    <div class="menus-op">
+    <div class="menus-op flex flex-wrap items-center justify-end gap-e2">
       <MenuIdioma />
       <MenuTema />
       <MenuUsuario />
@@ -88,106 +88,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   // Solo actúa si la página tiene buscador.
   import '../scripts/buscador';
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .barra__acciones {
-    @apply flex items-center gap-e3 flex-[0_1_auto];
-  }
-  /* ─── Buscador ────────────────────────────────────────── */
-  .buscador {
-    @apply relative w-[min(440px,100%)];
-  }
-  .buscador__control { @apply flex items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white; /* sobre el fondo gris de la app, la región es blanca */
-    transition:
-      border-color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out;
-  }
-  .buscador__control:has(input:focus) {
-    @apply border-indigo3 shadow-anillo;
-  }
-  .buscador__control :global(.buscador__lupa) {
-    @apply flex-none text-ink2;
-  }
-  .buscador input {
-    @apply flex-1 min-w-0 h-12 border-0 bg-transparent;
-    font: inherit;
-    @apply text-ink outline-none;
-  }
-  .buscador input::placeholder {
-    @apply text-ink3 opacity-[1];
-  }
-  .buscador__panel { @apply absolute z-30 top-[calc(100%_+_var(--e2))] left-0 right-0 p-e2 rounded-tarjeta bg-white shadow-2; /* elevación solo porque flota sobre la página */
-    animation: aparecer var(--t-medio) ease-out;
-  }
-  .buscador__panel[hidden] {
-    @apply hidden;
-  }
-  .buscador__lista {
-    @apply m-0 p-0 list-none;
-  }
-  .buscador__lista :global(.buscador__grupo) {
-    @apply pt-3 pr-e3 pb-e1 pl-e3 text-pequeno text-ink3;
-  }
-  .buscador__lista :global(.buscador__grupo + .buscador__grupo),
-  .buscador__lista :global([role='option'] + .buscador__grupo) {
-    @apply mt-e2;
-  }
-  .buscador__lista :global([role='option']) {
-    @apply flex items-center gap-3 min-h-12 py-0 px-e3 rounded-control text-ink cursor-pointer;
-    transition: background-color var(--t-rapido) ease-out;
-  }
-  .buscador__lista :global([role='option'] svg) {
-    @apply flex-none text-ink2;
-  }
-  .buscador__lista :global([role='option']:hover) {
-    @apply bg-paper;
-  }
-  .buscador__lista :global([role='option'][aria-selected='true']) {
-    @apply bg-indigo-t;
-  }
-  .buscador__lista :global([role='option'][aria-selected='true'] svg) {
-    @apply text-indigo3;
-  }
-  .buscador__lista :global(.opcion__texto) {
-    @apply flex-1 min-w-0 overflow-hidden;
-    text-overflow: ellipsis;
-    @apply whitespace-nowrap;
-  }
-  .buscador__lista :global(.opcion__texto strong) {
-    @apply font-extrabold;
-  }
-  .buscador__lista :global(.opcion__tipo) {
-    @apply flex-none text-(length:--t-pequeno) text-ink3;
-  }
-  /* Auditoría AA: ink3 sobre indigo-t da 4,08:1; en la opción activa se usa ink2 (7:1). */
-  .buscador__lista :global([role="option"][aria-selected="true"] .opcion__tipo) {
-    @apply text-ink2;
-  }
-  .buscador__lista :global(.buscador__nota) {
-    @apply flex items-center gap-e2 py-3 px-e3 text-pequeno text-ink2;
-  }
-  .buscador__pie[hidden] {
-    @apply hidden;
-  }
-  .buscador__pie {
-    @apply flex items-center justify-between gap-e3 pt-e2 pr-e3 pb-e1 pl-e3;
-  }
-  .buscador__pie .enlace {
-    @apply min-h-10;
-  }
-  /* Sobre el fondo gris de la app, el botón del menú es blanco (como la campana) */
-  .barra__acciones :global(.menu-op__boton:not(:hover, [aria-expanded='true'], [data-estado='exito'])) {
-    @apply bg-white;
-  }
-  @media (max-width: 899px) {
-    .barra__acciones {
-      @apply flex-[1_1_100%] flex-wrap;
-    }
-    .buscador {
-      @apply flex-1 w-auto;
-    }
-  }
-}
-</style>

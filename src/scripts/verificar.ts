@@ -231,7 +231,7 @@ function leerCuadro(): void {
     const leido = lector(ctx.getImageData(0, 0, ancho, alto).data, ancho, alto);
     if (leido?.data) {
       const codigo = codigoDesdeQR(leido.data);
-      pararCamara(`QR leído: ${codigo}`);
+      pararCamara(tx('verificar.qrLeido', { codigo }));
       input.value = codigo;
       actualizarCuenta();
       void verificar(codigo, boton);

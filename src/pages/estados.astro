@@ -39,7 +39,7 @@ const PANTALLAS: Record<string, { titulo: string; ruta: string; estados: Estado[
           { simular: 'bloqueo', nombre: 'Bloqueo' },
         ],
       },
-      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"Esta semana" no cargó; el formulario sigue funcionando.' },
+      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"AulaViva hoy" (cifras de la base) no cargó; el formulario sigue funcionando.' },
     ],
   },
   registro: {
@@ -50,7 +50,7 @@ const PANTALLAS: Record<string, { titulo: string; ruta: string; estados: Estado[
       { n: 2, nombre: 'Vacío', simular: 'vacio', texto: 'Formulario en blanco; el botón explica todo lo que falta.' },
       { n: 3, nombre: 'Cargando', simular: 'cargando', texto: '"Creando tu cuenta…" con giro, micro barra y campos deshabilitados.' },
       { n: 4, nombre: 'Error', simular: 'error-red', texto: 'Sin conexión: aviso con "Reintentar"; los datos escritos se conservan.' },
-      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"Esta semana" no cargó; se puede crear la cuenta igual.' },
+      { n: 5, nombre: 'Parcial', simular: 'parcial', texto: '"AulaViva hoy" (cifras de la base) no cargó; se puede crear la cuenta igual.' },
     ],
   },
   inicio: {
@@ -287,12 +287,12 @@ const CANALES = [
       <nav class="pantallas flex flex-wrap gap-e2 mt-e2" aria-label="Pantalla">
         {
           Object.entries(PANTALLAS).map(([id, p]) => (
-            <a href={`/estados?p=${id}`} class="variante" aria-current={id === clave ? 'page' : undefined}>
+            <a href={`/estados?p=${id}`} class="variante inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer hover:no-underline [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-current=page]]:bg-indigo-t [&[aria-current=page]]:text-indigo3" aria-current={id === clave ? 'page' : undefined}>
               {p.titulo}
             </a>
           ))
         }
-        <a href="/estados?p=multimodal" class="variante" aria-current={multimodal ? 'page' : undefined}>Multimodal</a>
+        <a href="/estados?p=multimodal" class="variante inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer hover:no-underline [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-current=page]]:bg-indigo-t [&[aria-current=page]]:text-indigo3" aria-current={multimodal ? 'page' : undefined}>Multimodal</a>
       </nav>
     </header>
 
@@ -344,7 +344,7 @@ const CANALES = [
           <section class="mm__bloque flex flex-col gap-e3 p-e4 rounded-tarjeta bg-white" aria-labelledby="mm-tabla-titulo">
             <h2 class="h2" id="mm-tabla-titulo">Qué canal se activa y cuándo</h2>
             <div class="tabla-envoltura overflow-x-auto" tabindex="0" role="region" aria-labelledby="mm-tabla-titulo">
-              <table>
+              <table class="w-full min-w-190 [border-collapse:separate] [border-spacing:0_var(--e1)] text-pequeno text-left [&_thead_th]:pt-0 [&_thead_th]:pr-e3 [&_thead_th]:pb-e1 [&_thead_th]:pl-e3 [&_thead_th]:text-ink2 [&_thead_th]:font-semibold [&_tbody_:is(th,td)]:py-3 [&_tbody_:is(th,td)]:px-e3 [&_tbody_:is(th,td)]:bg-paper [&_tbody_:is(th,td)]:align-top [&_tbody_th]:font-bold [&_tbody_th]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_td:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0]">
                 <thead>
                   <tr>
                     <th scope="col">Momento</th>
@@ -392,11 +392,11 @@ const CANALES = [
       )
     }
 
-    <div class="tira" hidden={multimodal}>
+    <div class="tira flex gap-e4 overflow-x-auto pb-e3 [scroll-snap-type:x_mandatory] [&[hidden]]:hidden" hidden={multimodal}>
       {
         actual.estados.map((e) => (
-          <article class="estado">
-            <div class="marco">
+          <article class="estado flex-none w-108 flex flex-col gap-e3 [scroll-snap-align:start]">
+            <div class="marco w-108 h-67.5 overflow-hidden rounded-tarjeta bg-white [&_iframe]:w-360 [&_iframe]:h-225 [&_iframe]:border-0 [&_iframe]:[transform:scale(0.3)] [&_iframe]:[transform-origin:0_0] [&_iframe]:pointer-events-none">
               <iframe
                 src={`${actual.ruta}${actual.ruta.includes('?') ? '&' : '?'}simular=${e.simular}`}
                 title={`Estado ${e.nombre} de ${actual.titulo}`}
@@ -407,14 +407,14 @@ const CANALES = [
             </div>
             <div class="estado__pie flex flex-col gap-e2">
               <h2 class="estado__titulo flex items-center gap-3 text-h2 leading-[var(--lh-h2)] font-extrabold">
-                <span class:list={['numero', e.n === 1 && 'numero--ideal']}>{e.n}</span>
+                <span class:list={['numero grid place-items-center w-10 h-10 rounded-[50%] bg-indigo-t text-indigo3 text-(length:--t-cuerpo)', e.n === 1 && 'numero--ideal [&.numero--ideal]:bg-yellow [&.numero--ideal]:text-tinta']}>{e.n}</span>
                 {e.nombre}
               </h2>
               <p class="secundario pequeno">{e.texto}</p>
               {e.variantes && (
-                <div class="variantes" role="group" aria-label="Variante del error">
+                <div class="variantes flex gap-e2 flex-wrap" role="group" aria-label="Variante del error">
                   {e.variantes.map((v, i) => (
-                    <button type="button" class="variante" aria-pressed={i === 0 ? 'true' : 'false'} data-variante={v.simular}>
+                    <button type="button" class="variante inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer hover:no-underline [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-current=page]]:bg-indigo-t [&[aria-current=page]]:text-indigo3" aria-pressed={i === 0 ? 'true' : 'false'} data-variante={v.simular}>
                       {v.nombre}
                     </button>
                   ))}
@@ -483,69 +483,3 @@ const CANALES = [
     });
   }
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .tira {
-    @apply flex gap-e4 overflow-x-auto pb-e3;
-    scroll-snap-type: x mandatory;
-  }
-  .estado {
-    @apply flex-none w-108 flex flex-col gap-e3;
-    scroll-snap-align: start;
-  }
-  /* La pantalla de escritorio (1440 × 900) reducida al 30 % */
-  .marco {
-    @apply w-108 h-67.5 overflow-hidden rounded-tarjeta bg-white;
-  }
-  .marco iframe {
-    @apply w-360 h-225 border-0;
-    transform: scale(0.3);
-    transform-origin: 0 0;
-    @apply pointer-events-none;
-  }
-  .numero {
-    @apply grid place-items-center w-10 h-10 rounded-[50%] bg-indigo-t text-indigo3 text-(length:--t-cuerpo);
-  }
-  .numero--ideal {
-    @apply bg-yellow text-tinta;
-  }
-  .variantes {
-    @apply flex gap-e2 flex-wrap;
-  }
-  .variante {
-    @apply inline-flex items-center min-h-9 py-0 px-3 border-0 rounded-full bg-white text-ink2 text-(length:--t-pequeno) font-semibold no-underline cursor-pointer;
-  }
-  .variante:hover {
-    @apply no-underline;
-  }
-  .variante[aria-pressed='true'],
-  .variante[aria-current='page'] {
-    @apply bg-indigo-t text-indigo3;
-  }
-  /* ─── Multimodal ─────────────────────────────── */
-  .tira[hidden] {
-    @apply hidden;
-  }
-  table {
-    @apply w-full min-w-190;
-    border-collapse: separate;
-    border-spacing: 0 var(--e1);
-    @apply text-pequeno text-left;
-  }
-  thead th {
-    @apply pt-0 pr-e3 pb-e1 pl-e3 text-ink2 font-semibold;
-  }
-  tbody th,
-  tbody td {
-    @apply py-3 px-e3 bg-paper align-top;
-  }
-  tbody th {
-    @apply font-bold rounded-[var(--radio-control)_0_0_var(--radio-control)];
-  }
-  tbody td:last-child {
-    @apply rounded-[0_var(--radio-control)_var(--radio-control)_0];
-  }
-}
-</style>

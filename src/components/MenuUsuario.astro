@@ -1,7 +1,7 @@
 ---
 // Menú de la cuenta, a la derecha de las cabeceras cuando hay sesión: avatar con iniciales + nombre ▾ →
 // Mi panel, Mis cursos, Mis certificados (estudiante) o Administración (admin) y Cerrar sesión.
-// Mismo aspecto que los menús de idioma y tema (src/styles/menu.css, cubierto por contraste.css) y teclado
+// Mismo aspecto que los menús de idioma y tema (clases .menu-op* con utilidades de Tailwind, cubiertas por contraste.css) y teclado
 // de "menu button" (src/scripts/menu-usuario.ts). Va en el idioma elegido, como los otros menús.
 import Icono, { type NombreIcono } from './Icono.astro';
 import { iniciales } from '../lib/validacion';
@@ -27,10 +27,10 @@ const OPCIONES: { clave: string; href: string; icono: NombreIcono }[] = esAdmin
 
 {
   usuario && (
-    <div class="menu-op menu-usuario" lang={idioma} data-i18n-lang data-menu-usuario>
+    <div class="menu-op menu-usuario relative" lang={idioma} data-i18n-lang data-menu-usuario>
       <button
         type="button"
-        class="menu-op__boton menu-usuario__boton min-h-11 ps-1.5"
+        class="menu-op__boton menu-usuario__boton min-h-11 ps-1.5 inline-flex items-center gap-1.5 min-w-fit py-0 px-3 border-0 rounded-control bg-paper text-ink text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t [&[aria-expanded=true]]:bg-indigo-t active:[transform:scale(0.97)] active:[transition-duration:40ms] [&[data-estado=exito]]:bg-grn-t [&[data-estado=exito]]:text-grn [&[data-estado=exito]]:[box-shadow:inset_0_0_0_2px_var(--grn)] motion-reduce:active:[transform:none]"
         id={`${id}-boton`}
         aria-haspopup="menu"
         aria-expanded="false"
@@ -42,13 +42,13 @@ const OPCIONES: { clave: string; href: string; icono: NombreIcono }[] = esAdmin
         </span>
         <span class="solo-lector" data-i18n="cuenta.menu">{t('cuenta.menu')}</span>
         <span class="menu-usuario__nombre max-w-[18ch] overflow-hidden [text-overflow:ellipsis] max-sm:sr-only" lang="es">{usuario.nombre}</span>
-        <span class="menu-op__flecha" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
+        <span class="menu-op__flecha inline-grid [transition:transform_var(--t-rapido)_ease-out] [.menu-op\_\_boton[aria-expanded=true]_&]:[transform:rotate(180deg)] motion-reduce:[.menu-op\_\_boton[aria-expanded=true]_&]:[transform:none]" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
       </button>
-      <ul class="menu-op__lista" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>
+      <ul class="menu-op__lista absolute right-0 top-[calc(100%_+_4px)] z-45 flex flex-col gap-0.5 min-w-full max-w-[calc(100vw_-_2_*_var(--e3))] m-0 p-1 list-none rounded-control bg-white [box-shadow:var(--sombra-2),inset_0_0_0_1px_var(--borde-suave)] [&[hidden]]:hidden" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>
         {
           OPCIONES.map((o) => (
             <li role="none">
-              <a role="menuitem" tabindex="-1" class="menu-op__opcion no-underline hover:no-underline" href={o.href}>
+              <a role="menuitem" tabindex="-1" class="menu-op__opcion no-underline hover:no-underline flex items-center gap-1.5 min-h-11 py-0 px-3 rounded-control text-ink2 text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out] hover:bg-paper hover:text-ink focus:bg-paper focus:text-ink focus-visible:[outline-offset:-3px] [&[aria-checked=true]]:bg-indigo-t [&[aria-checked=true]]:text-indigo3 [&[aria-checked=true]_.menu-op\_\_check]:visible" href={o.href}>
                 <Icono nombre={o.icono} tamano={18} />
                 <span data-i18n={o.clave}>{t(o.clave)}</span>
               </a>
@@ -61,7 +61,7 @@ const OPCIONES: { clave: string; href: string; icono: NombreIcono }[] = esAdmin
               type="submit"
               role="menuitem"
               tabindex="-1"
-              class="menu-op__opcion w-full border-0 bg-transparent [font-family:inherit] text-start"
+              class="menu-op__opcion w-full border-0 bg-transparent [font-family:inherit] text-start flex items-center gap-1.5 min-h-11 py-0 px-3 rounded-control text-ink2 text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out] hover:bg-paper hover:text-ink focus:bg-paper focus:text-ink focus-visible:[outline-offset:-3px] [&[aria-checked=true]]:bg-indigo-t [&[aria-checked=true]]:text-indigo3 [&[aria-checked=true]_.menu-op\_\_check]:visible"
               data-texto-cerrando={t('cuenta.saliendo')}
               data-i18n-attr="data-texto-cerrando:cuenta.saliendo"
             >

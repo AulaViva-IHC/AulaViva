@@ -8,9 +8,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <Publico titulo={t('terminos.titulo')} seccion="ninguna">
-  <main class="contenido" id="contenido" tabindex="-1">
+  <main class="contenido flex flex-col gap-e4 max-w-180 my-0 mx-auto py-e6 px-e3 outline-none" id="contenido" tabindex="-1">
     <h1 class="h1">{t('terminos.h1')}</h1>
-    <Tarjeta class="texto">
+    <Tarjeta class="texto [.contenido_&.texto]:flex [.contenido_&.texto]:flex-col [.contenido_&.texto]:gap-e2 [.contenido_&.texto_h2:not(:first-child)]:mt-e3">
       <h2 class="h2" id="privacidad">{t('terminos.datosTitulo')}</h2>
       <p class="secundario">{t('terminos.datosTexto')}</p>
       <h2 class="h2">{t('terminos.usoTitulo')}</h2>
@@ -20,18 +20,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     </Tarjeta>
   </main>
 </Publico>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .contenido {
-    @apply flex flex-col gap-e4 max-w-180 my-0 mx-auto py-e6 px-e3 outline-none;
-  }
-  .contenido :global(.texto) {
-    @apply flex flex-col gap-e2;
-  }
-  .contenido :global(.texto h2:not(:first-child)) {
-    @apply mt-e3;
-  }
-}
-</style>

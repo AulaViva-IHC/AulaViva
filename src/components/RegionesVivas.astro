@@ -13,9 +13,9 @@ import Icono from './Icono.astro';
 <div class="solo-lector" aria-live="polite" aria-atomic="true" data-vivo="polite"></div>
 <div class="solo-lector" aria-live="assertive" aria-atomic="true" data-vivo="assertive"></div>
 
-<div class="senal" data-senal aria-hidden="true" hidden>
-  <span class="senal__icono senal__icono--cancelacion"><Icono nombre="deshacer" tamano={20} /></span>
-  <span class="senal__icono senal__icono--progreso"><Icono nombre="reloj" tamano={20} /></span>
+<div class="senal fixed left-1/2 bottom-e4 z-60 flex items-center gap-e1 max-w-[calc(100vw_-_32px)] py-3 px-e3 rounded-control bg-indigo text-blanco text-pequeno font-semibold [transform:translateX(-50%)] [box-shadow:0_8px_24px_rgb(23_21_59_/_0.24)] [animation:senal-entra_160ms_ease-out] pointer-events-none [&[hidden]]:hidden motion-reduce:[animation:none]" data-senal aria-hidden="true" hidden>
+  <span class="senal__icono senal__icono--cancelacion hidden text-yellow [.senal[data-tipo=cancelacion]_&]:inline-flex"><Icono nombre="deshacer" tamano={20} /></span>
+  <span class="senal__icono senal__icono--progreso hidden text-yellow [.senal[data-tipo=progreso]_&]:inline-flex"><Icono nombre="reloj" tamano={20} /></span>
   <span data-senal-texto></span>
 </div>
 
@@ -25,34 +25,3 @@ import Icono from './Icono.astro';
   import { iniciarMultimodal } from '../scripts/multimodal';
   iniciarMultimodal();
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .senal {
-    @apply fixed left-1/2 bottom-e4 z-60 flex items-center gap-e1 max-w-[calc(100vw_-_32px)] py-3 px-e3 rounded-control bg-indigo text-blanco text-pequeno font-semibold;
-    transform: translateX(-50%);
-    box-shadow: 0 8px 24px rgb(23 21 59 / 0.24); /* flota sobre la página */
-    animation: senal-entra 160ms ease-out;
-    @apply pointer-events-none;
-  }
-  .senal[hidden] {
-    @apply hidden;
-  }
-  .senal__icono {
-    @apply hidden text-yellow;
-  }
-  .senal[data-tipo='cancelacion'] .senal__icono--cancelacion,
-  .senal[data-tipo='progreso'] .senal__icono--progreso {
-    @apply inline-flex;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .senal { animation: none; }
-  }
-}
-
-  @keyframes senal-entra {
-    from { opacity: 0; transform: translate(-50%, 8px); }
-    to { opacity: 1; transform: translate(-50%, 0); }
-  }
-</style>

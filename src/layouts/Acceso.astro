@@ -29,111 +29,20 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <Publico titulo={titulo} cabecera={false} simular={simular}>
-  <div class="acceso">
+  <div class="acceso grid grid-cols-[minmax(0,44fr)_minmax(0,56fr)] min-h-screen min-h-dvh [&_.acceso\_\_seccion]:flex [&_.acceso\_\_seccion]:flex-col [&_.acceso\_\_seccion]:gap-e4 [&.acceso_.acceso\_\_encabezado]:flex [&.acceso_.acceso\_\_encabezado]:flex-col [&.acceso_.acceso\_\_encabezado]:gap-e2 [&_.acceso\_\_titulo]:text-h1 [&_.acceso\_\_titulo]:leading-[var(--lh-h1)] [&_.acceso\_\_titulo]:font-extrabold [&_.acceso\_\_titulo]:tracking-h1 [&.acceso_.acceso\_\_form]:flex [&.acceso_.acceso\_\_form]:flex-col [&.acceso_.acceso\_\_form]:gap-e4 [&_.acceso\_\_enviar]:mt-e2 [&_.aviso\_\_titulo]:font-bold [&_.aviso-red]:flex-wrap [&_.aviso-red\_\_texto]:flex-1 [&_.aviso-red\_\_texto]:min-w-50 [&_.aviso-red_.boton]:min-h-10 [&_.aviso-red_.boton]:ml-auto [&.acceso_.grupo-password]:flex [&.acceso_.grupo-password]:flex-col [&.acceso_.grupo-password]:gap-e2 [&.acceso_.ver-password]:grid [&_.ver-password]:place-items-center [&_.ver-password]:flex-none [&_.ver-password]:w-10 [&_.ver-password]:h-10 [&_.ver-password]:p-0 [&_.ver-password]:border-0 [&_.ver-password]:rounded-control [&_.ver-password]:bg-transparent [&_.ver-password]:text-ink2 [&_.ver-password]:cursor-pointer [&_.ver-password]:[transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] [&_.ver-password:hover]:bg-indigo-t [&_.ver-password:active]:[transform:scale(0.97)] [&.acceso.acceso_.ver-password_.icono-ocultar]:hidden [&.acceso.acceso.acceso_.ver-password[aria-pressed=true]_.icono-ver]:hidden [&.acceso.acceso.acceso.acceso_.ver-password[aria-pressed=true]_.icono-ocultar]:block [&.acceso.acceso_.mayus]:flex [&_.mayus]:items-center [&.acceso_.mayus]:gap-1.5 [&_.mayus]:text-pequeno [&_.mayus]:font-semibold [&.acceso_.mayus]:text-org [&.acceso.acceso.acceso_.mayus:empty]:hidden [&_.acceso\_\_pie]:text-center [&.acceso.acceso_.acceso\_\_pie]:text-ink2 max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[auto_1fr]">
     <PanelAcceso {...panel} />
 
     <main class="acceso__principal relative flex items-center justify-center py-e6 px-e4 bg-white max-md:flex-col max-md:items-center max-md:justify-start max-md:gap-e4 max-md:pt-e3 max-md:pr-e3 max-md:pb-e6 max-md:pl-e3">
       <!-- Arriba a la derecha: menús de idioma y "Tema" -->
-      <div class="acceso__menus absolute top-e3 right-e4 max-md:static max-md:self-end menus-op"><MenuIdioma /><MenuTema /></div>
+      <div class="acceso__menus absolute top-e3 right-e4 max-md:static max-md:self-end menus-op flex flex-wrap items-center justify-end gap-e2"><MenuIdioma /><MenuTema /></div>
       <div class="acceso__columna flex flex-col gap-e5 w-full max-w-116">
         <slot name="antes" />
         <nav class="pestanas flex gap-e5 [box-shadow:inset_0_-2px_0_var(--paper)]" aria-label={t('acceso.navegacion')}>
-          <a class="pestana" href={`/login${sufijo}`} aria-current={pestana === 'login' ? 'page' : undefined}>{t('nav.iniciarSesion')}</a>
-          <a class="pestana" href={`/registro${sufijo}`} aria-current={pestana === 'registro' ? 'page' : undefined}>{t('nav.crearCuenta')}</a>
+          <a class="pestana relative inline-flex items-center min-h-control text-[length:1.125rem] font-bold text-ink3 no-underline [transition:color_var(--t-rapido)_ease-out] hover:text-ink hover:no-underline [&[aria-current=page]]:text-ink [&[aria-current=page]::after]:[content:''] [&[aria-current=page]::after]:absolute [&[aria-current=page]::after]:left-0 [&[aria-current=page]::after]:right-0 [&[aria-current=page]::after]:bottom-0 [&[aria-current=page]::after]:h-[3px] [&[aria-current=page]::after]:rounded-[2px] [&[aria-current=page]::after]:bg-ink" href={`/login${sufijo}`} aria-current={pestana === 'login' ? 'page' : undefined}>{t('nav.iniciarSesion')}</a>
+          <a class="pestana relative inline-flex items-center min-h-control text-[length:1.125rem] font-bold text-ink3 no-underline [transition:color_var(--t-rapido)_ease-out] hover:text-ink hover:no-underline [&[aria-current=page]]:text-ink [&[aria-current=page]::after]:[content:''] [&[aria-current=page]::after]:absolute [&[aria-current=page]::after]:left-0 [&[aria-current=page]::after]:right-0 [&[aria-current=page]::after]:bottom-0 [&[aria-current=page]::after]:h-[3px] [&[aria-current=page]::after]:rounded-[2px] [&[aria-current=page]::after]:bg-ink" href={`/registro${sufijo}`} aria-current={pestana === 'registro' ? 'page' : undefined}>{t('nav.crearCuenta')}</a>
         </nav>
         <slot />
       </div>
     </main>
   </div>
 </Publico>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .acceso {
-    @apply grid grid-cols-[minmax(0,44fr)_minmax(0,56fr)] min-h-screen min-h-dvh;
-  }
-  /* Pestañas: la línea inferior marca la pestaña activa (no divide regiones) */
-  .pestana {
-    @apply relative inline-flex items-center min-h-control;
-    font-size: 1.125rem;
-    @apply font-bold text-ink3 no-underline;
-    transition: color var(--t-rapido) ease-out;
-  }
-  .pestana:hover {
-    @apply text-ink no-underline;
-  }
-  .pestana[aria-current='page'] {
-    @apply text-ink;
-  }
-  .pestana[aria-current='page']::after {
-    content: '';
-    @apply absolute left-0 right-0 bottom-0 h-[3px] rounded-[2px] bg-ink;
-  }
-  /* ─── Estilos compartidos por login y registro ───────────── */
-  .acceso :global(.acceso__seccion) {
-    @apply flex flex-col gap-e4;
-  }
-  .acceso :global(.acceso__encabezado) {
-    @apply flex flex-col gap-e2;
-  }
-  .acceso :global(.acceso__titulo) {
-    @apply text-h1 leading-[var(--lh-h1)] font-extrabold tracking-h1;
-  }
-  .acceso :global(.acceso__form) { @apply flex flex-col gap-e4; /* 24 px entre grupos */
-  }
-  .acceso :global(.acceso__enviar) {
-    @apply mt-e2;
-  }
-  .acceso :global(.aviso__titulo) {
-    @apply font-bold;
-  }
-  .acceso :global(.aviso-red) {
-    @apply flex-wrap;
-  }
-  .acceso :global(.aviso-red__texto) {
-    @apply flex-1 min-w-50;
-  }
-  .acceso :global(.aviso-red .boton) {
-    @apply min-h-10 ml-auto;
-  }
-  .acceso :global(.grupo-password) {
-    @apply flex flex-col gap-e2;
-  }
-  .acceso :global(.ver-password) {
-    @apply grid place-items-center flex-none w-10 h-10 p-0 border-0 rounded-control bg-transparent text-ink2 cursor-pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  .acceso :global(.ver-password:hover) {
-    @apply bg-indigo-t;
-  }
-  .acceso :global(.ver-password:active) {
-    transform: scale(0.97);
-  }
-  .acceso :global(.ver-password .icono-ocultar),
-  .acceso :global(.ver-password[aria-pressed='true'] .icono-ver) {
-    @apply hidden;
-  }
-  .acceso :global(.ver-password[aria-pressed='true'] .icono-ocultar) {
-    @apply block;
-  }
-  .acceso :global(.mayus) {
-    @apply flex items-center gap-1.5 text-pequeno font-semibold text-org;
-  }
-  .acceso :global(.mayus:empty) {
-    @apply hidden;
-  }
-  .acceso :global(.acceso__pie) {
-    @apply text-center text-ink2;
-  }
-  /* ─── Móvil: el panel se reduce a una franja con el logo ── */
-  @media (max-width: 899px) {
-    .acceso {
-      @apply grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr];
-    }
-    /* Una columna: el menú "Tema" va en su propia fila arriba a la derecha (sin tapar las pestañas) */
-  }
-}
-</style>

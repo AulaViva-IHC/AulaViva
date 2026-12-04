@@ -25,39 +25,12 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
-<div class:list={['portada', `portada--${tamano}`, clase]} style={color ? `--portada: ${color}` : undefined} data-portada>
+<div class:list={['portada [--portada:var(--indigo2)] relative overflow-hidden aspect-[2_/_1] [background:var(--portada)] text-blanco [&.portada--grande]:aspect-[2.1_/_1] [&.portada--mini]:aspect-[1.55_/_1] [&.portada--mini]:rounded-tarjeta', `portada--${tamano}`, clase]} style={color ? `--portada: ${color}` : undefined} data-portada>
   <span class="portada__icono absolute right-[9%] bottom-[13%] grid" aria-hidden="true" data-portada-icono>
     {icono && <Icono nombre={icono} tamano={tamano === 'mini' ? 28 : 40} />}
   </span>
-  <span class="portada__etiqueta" data-portada-etiqueta>
+  <span class="portada__etiqueta absolute left-0 max-w-[70%] top-e3 [&_.badge]:min-w-fit [&_.badge]:max-w-full [&_.badge]:whitespace-normal [&_.badge]:min-h-7 [&_.badge]:py-0.5 [&_.badge]:px-2.5 [&_.badge]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&_.badge]:text-nota [&:empty]:hidden" data-portada-etiqueta>
     {etiqueta === 'destacado' && <Badge tono="destacado"><span data-i18n={k('catalogo.destacado')}>{t('catalogo.destacado')}</span></Badge>}
     {etiqueta === 'nuevo' && <Badge tono="nuevo"><span data-i18n={k('catalogo.nuevo')}>{t('catalogo.nuevo')}</span></Badge>}
   </span>
 </div>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .portada {
-    --portada: var(--indigo2);
-    @apply relative overflow-hidden aspect-[2_/_1];
-    background: var(--portada);
-    @apply text-blanco;
-  }
-  .portada--grande {
-    @apply aspect-[2.1_/_1];
-  }
-  .portada--mini {
-    @apply aspect-[1.55_/_1] rounded-tarjeta;
-  }
-  .portada__etiqueta {
-    @apply absolute left-0 max-w-[70%] top-e3;
-  }
-  .portada__etiqueta :global(.badge) {
-    @apply min-w-fit max-w-full whitespace-normal min-h-7 py-0.5 px-2.5 rounded-[0_var(--radio-control)_var(--radio-control)_0] text-nota;
-  }
-  .portada__etiqueta:empty {
-    @apply hidden;
-  }
-}
-</style>

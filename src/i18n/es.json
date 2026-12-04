@@ -643,12 +643,6 @@
     "sinRedPendiente": "Sin conexión: «{accion}» quedó pendiente. Tus datos siguen aquí. {cuando}",
     "sinRedAutomatico": "Se reintentará sola cuando vuelva la red.",
     "sinRedManual": "Cuando vuelva la red, pulsa «Reintentar lo pendiente» o este botón.",
-    "vencimiento": {
-      "hoy": "Vence hoy",
-      "manana": "Mañana",
-      "dos": "En 2 días",
-      "dias": "En {n} días"
-    },
     "contenidoEspanol": "Contenido en español"
   },
   "app": {
@@ -697,10 +691,13 @@
   "semana": {
     "titulo": "Esta semana",
     "sobre": "Sobre AulaViva",
-    "tareas": {
-      "cuestionario": "Cuestionario del Módulo 4",
-      "practica": "Práctica de fórmulas básicas",
-      "ejercicios": "Ejercicios de condicionales y bucles"
+    "evaluacionPendiente": "Evaluación pendiente",
+    "evaluacionFinal": "Evaluación final",
+    "cifrasTitulo": "AulaViva hoy",
+    "cifras": {
+      "cursos": "Cursos en el catálogo",
+      "clases": "Clases en video",
+      "certificados": "Certificados emitidos"
     }
   },
   "stepper": {
@@ -766,8 +763,8 @@
   "login": {
     "titulo": "Iniciar sesión",
     "panelTitulo": "Retoma justo donde te quedaste",
-    "panelTexto": "Tu Inicio te muestra el módulo en el que vas, tu próximo certificado y lo que vence esta semana.",
-    "panelParcial": "Puedes iniciar sesión igual; las entregas aparecerán al reconectar.",
+    "panelTexto": "Tu Inicio te muestra el módulo en el que vas, tu próximo certificado y lo que tienes pendiente.",
+    "panelParcial": "Puedes iniciar sesión igual; estas cifras aparecerán al reconectar.",
     "hola": "Hola de nuevo",
     "bienvenida": "Te damos la bienvenida",
     "bajada": "Ingresa con tu correo y tu contraseña.",
@@ -796,7 +793,7 @@
   "registro": {
     "titulo": "Crear cuenta",
     "panelTitulo": "Aprende a tu ritmo y certifícate",
-    "panelTexto": "Crea tu cuenta gratis: verás tus clases, lo que vence esta semana y tu próximo certificado en un solo lugar.",
+    "panelTexto": "Crea tu cuenta gratis: verás tus clases, lo que tienes pendiente y tu próximo certificado en un solo lugar.",
     "panelParcial": "Puedes crear tu cuenta igual; esta parte aparecerá al reconectar.",
     "h1": "Crea tu cuenta",
     "bajada": "Es gratis y solo te pedimos lo necesario.",
@@ -860,12 +857,12 @@
     "continuarClase": "Continuar clase",
     "proximoCertificado": "Tu próximo certificado",
     "terminaste": "Ya terminaste todos tus cursos. Revisa tus certificados en “Mis certificados”.",
-    "nadaVence": "Nada vence esta semana. Es un buen momento para adelantar una clase.",
-    "semanaParcial": "Lo demás de tu Inicio funciona; tus entregas aparecerán al reconectar.",
+    "nadaPendiente": "No tienes evaluaciones ni clases pendientes. Elige un curso nuevo en el catálogo.",
+    "semanaParcial": "Lo demás de tu Inicio funciona; lo pendiente aparecerá al reconectar.",
     "otros": "Tus otros cursos",
     "unico": "Este es tu único curso por ahora. En el catálogo hay más esperándote.",
     "vacioTitulo": "Aún no tienes cursos",
-    "vacioTexto": "Elige tu primer curso en el catálogo. Aquí verás tu avance, lo que vence cada semana y tu próximo certificado.",
+    "vacioTexto": "Elige tu primer curso en el catálogo. Aquí verás tu avance, lo que tienes pendiente y tu próximo certificado.",
     "abriendoCatalogo": "Abriendo catálogo…",
     "explorar": "Explorar cursos",
     "errorTitulo": "No pudimos cargar tu Inicio",
@@ -885,7 +882,9 @@
     "errorSigue": "No pudimos cargar tu Inicio. Revisa tu conexión y vuelve a intentarlo.",
     "errorAnuncio": "No pudimos cargar tu Inicio. Pulsa Reintentar.",
     "semanaCargada": "Esta semana cargada.",
-    "semanaSigue": "Esta semana sigue sin cargar. Revisa tu conexión y vuelve a intentarlo."
+    "semanaSigue": "Esta semana sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.",
+    "rindeEvaluacion": "Rinde la evaluación",
+    "abriendoEvaluacion": "Abriendo la evaluación…"
   },
   "clase": {
     "descripcion": "Clase {codigo} de {curso}, del módulo «{modulo}». Video de {instructor} en YouTube.",
@@ -941,7 +940,8 @@
     "llevas": "Clase completada. Llevas {n} % del curso.",
     "sesion": "Tu sesión terminó. Vuelve a iniciar sesión.",
     "noGuardado": "No pudimos guardar tu avance. Vuelve a intentarlo.",
-    "indiceListo": "Índice del curso cargado."
+    "indiceListo": "Índice del curso cargado.",
+    "completadaExito": "¡Completada!"
   },
   "curso": {
     "canalYoutube": "Canal de YouTube"
@@ -1102,7 +1102,8 @@
     "sigue": "Tu inscripción sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.",
     "sinRed": "No hay conexión a internet. Revisa tu red y vuelve a pulsar “Inscribirme gratis”.",
     "servidor": "El servidor no respondió. Vuelve a intentarlo en un momento.",
-    "noPudimos": "No pudimos inscribirte. Vuelve a intentarlo."
+    "noPudimos": "No pudimos inscribirte. Vuelve a intentarlo.",
+    "inscritoExito": "¡Inscrito!"
   },
   "evaluacion": {
     "titulo": "Evaluación final",
@@ -1192,7 +1193,8 @@
     "notaMinima": "Nota mínima {n}/20",
     "anuncioInicio": "Evaluación de {curso}, intento {n} de {max}. Pregunta {actual} de {total}.",
     "sigue": "La evaluación sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.",
-    "errorAnuncio": "No pudimos cargar la evaluación. Pulsa Reintentar."
+    "errorAnuncio": "No pudimos cargar la evaluación. Pulsa Reintentar.",
+    "enviadaExito": "¡Enviada!"
   },
   "resultado": {
     "titulo": "Resultado",
@@ -1377,14 +1379,15 @@
     "cancelado": "Escaneo cancelado.",
     "canceladoAnuncio": "Escaneo cancelado. Puedes escribir el código.",
     "lectorListo": "Lector de QR listo.",
-    "lectorSigue": "El lector de QR sigue sin cargar. Escribe el código mientras tanto."
+    "lectorSigue": "El lector de QR sigue sin cargar. Escribe el código mientras tanto.",
+    "qrLeido": "QR leído: {codigo}"
   },
   "notificaciones": {
     "titulo": "Notificaciones",
-    "bajada": "Lo que vence pronto y los avisos de tus cursos.",
-    "vence": "Vence pronto",
-    "nadaVence": "Nada vence en los próximos 7 días.",
-    "tareasParcial": "Tus avisos se ven; las entregas que vencen aparecerán al reconectar.",
+    "bajada": "Lo que tienes pendiente y los avisos de tus cursos.",
+    "pendiente": "Pendiente",
+    "nadaPendiente": "No tienes evaluaciones ni clases pendientes.",
+    "tareasParcial": "Tus avisos se ven; lo pendiente aparecerá al reconectar.",
     "avisos": "Avisos",
     "marcando": "Marcando…",
     "marcadosAnuncio": "Todos los avisos quedaron como leídos.",
@@ -1392,7 +1395,7 @@
     "sinAvisosNuevos": "No tienes avisos nuevos de tus cursos.",
     "noMarcados": "No se pudieron marcar como leídos. Revisa tu conexión y vuelve a intentarlo.",
     "vacioTitulo": "No tienes avisos",
-    "vacioTexto": "Aquí verás lo que vence esta semana y cuando tu evaluación o tu certificado estén listos.",
+    "vacioTexto": "Aquí verás tus evaluaciones y clases pendientes, y cuando tu evaluación o tu certificado estén listos.",
     "irMisCursos": "Ir a Mis cursos",
     "errorTitulo": "No pudimos cargar tus avisos",
     "errorTexto": "Revisa tu conexión a internet y vuelve a intentarlo.",
@@ -1404,8 +1407,8 @@
     "nuevos": "Tienes {n} avisos nuevos.",
     "sinNuevos": "Sin avisos nuevos.",
     "siguen": "Tus avisos siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.",
-    "entregasCargadas": "Entregas cargadas.",
-    "entregasSiguen": "Las entregas siguen sin cargar. Revisa tu conexión."
+    "pendienteCargado": "Lo pendiente se cargó.",
+    "pendienteSigue": "Lo pendiente sigue sin cargar. Revisa tu conexión."
   },
   "validacionCurso": {
     "tituloFalta": "Escribe el título del curso.",

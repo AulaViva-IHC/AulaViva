@@ -39,20 +39,20 @@ const {
   ...resto
 } = Astro.props;
 
-const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase];
+const clases = ['boton relative inline-grid [grid-template-areas:"capa"] place-items-center min-h-control py-0 px-e4 border-0 rounded-control text-cuerpo font-bold text-ink no-underline cursor-pointer overflow-hidden select-none [-webkit-tap-highlight-color:transparent] shadow-1 [transition:transform_var(--t-rapido)_var(--curva-estandar),box-shadow_var(--t-rapido)_var(--curva-estandar),background-color_var(--t-rapido)_var(--curva-estandar),color_var(--t-rapido)_var(--curva-estandar)] hover:no-underline [&.boton--principal]:bg-yellow [&.boton--principal]:text-tinta [&.boton--secundario]:bg-mint [&[data-estado=normal]:not(:disabled,_[aria-disabled=true]):hover]:[transform:scale(1.02)] [&[data-estado=normal]:not(:disabled,_[aria-disabled=true]):hover]:shadow-2 [&.boton[data-estado=normal]:not(:disabled,_[aria-disabled=true]):active]:[transform:scale(0.97)] [&.boton[data-estado=normal]:not(:disabled,_[aria-disabled=true]):active]:shadow-1 [&[data-estado=normal]:not(:disabled,_[aria-disabled=true]):active]:[transition-duration:var(--t-instante)] [&.boton--principal[data-estado=normal]:active]:bg-yellow-d [&.boton--secundario[data-estado=normal]:active]:bg-mint-d [&[data-estado=cargando]]:cursor-progress [&[data-estado=exito]]:bg-grn-t [&[data-estado=exito]]:text-grn [&[data-estado=exito]]:cursor-default [&[data-estado=exito]]:[transition:background-color_var(--t-medio)_var(--curva-estandar),color_var(--t-medio)_var(--curva-estandar)] [&[data-estado=error]]:[animation:sacudida_320ms_ease-in-out] [&.boton:disabled]:bg-paper [&.boton:disabled]:text-ink3 disabled:shadow-none [&.boton:disabled]:cursor-not-allowed [&.boton[aria-disabled=true][data-estado=normal]]:bg-paper [&[aria-disabled=true][data-estado=normal]]:text-ink3 [&[aria-disabled=true][data-estado=normal]]:shadow-none [&[aria-disabled=true][data-estado=normal]]:cursor-not-allowed motion-reduce:hover:[transform:none]! motion-reduce:active:[transform:none]!', `boton--${variante}`, bloque && 'boton--bloque [&.boton--bloque]:grid [&.boton--bloque]:w-full', clase];
 ---
 
 {
   href ? (
     <a href={href} class:list={clases} data-estado="normal" data-boton-enlace {...(resto as Record<string, unknown>)}>
-      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__contenido">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__contenido [.boton[data-estado=cargando]_&]:invisible [.boton[data-estado=exito]_&]:invisible">
         <slot />
       </span>
-      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__cargando" aria-hidden="true">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__cargando invisible [.boton[data-estado=cargando]_&]:visible" aria-hidden="true">
         <span class="girador" />
         <span data-texto-cargando data-i18n={claveCargando}>{textoCargando}</span>
       </span>
-      <span class="boton__barra" aria-hidden="true" />
+      <span class="boton__barra absolute left-0 bottom-0 w-full h-[3px] [background:rgb(23_21_59_/_0.45)] [transform:scaleX(0)] [transform-origin:left] [.boton[data-estado=cargando]_&]:[animation:micro-barra_1.6s_ease-out_forwards]" aria-hidden="true" />
     </a>
   ) : (
     <button
@@ -63,18 +63,18 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
       data-estado="normal"
       {...resto}
     >
-      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__contenido">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__contenido [.boton[data-estado=cargando]_&]:invisible [.boton[data-estado=exito]_&]:invisible">
         <slot />
       </span>
-      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__cargando" aria-hidden="true">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__cargando invisible [.boton[data-estado=cargando]_&]:visible" aria-hidden="true">
         <span class="girador" />
         <span data-texto-cargando data-i18n={claveCargando}>{textoCargando}</span>
       </span>
-      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__exito" aria-hidden="true">
+      <span class="boton__capa [grid-area:capa] inline-flex items-center gap-e2 boton__exito invisible [.boton[data-estado=exito]_&]:visible [.boton[data-estado=exito]_&]:[animation:aparecer-en-sitio_var(--t-medio)_var(--curva-estandar)]" aria-hidden="true">
         <Icono nombre="check" tamano={20} />
         <span data-texto-exito data-i18n={claveExito}>{textoExito}</span>
       </span>
-      <span class="boton__barra" aria-hidden="true" />
+      <span class="boton__barra absolute left-0 bottom-0 w-full h-[3px] [background:rgb(23_21_59_/_0.45)] [transform:scaleX(0)] [transform-origin:left] [.boton[data-estado=cargando]_&]:[animation:micro-barra_1.6s_ease-out_forwards]" aria-hidden="true" />
     </button>
   )
 }
@@ -114,96 +114,3 @@ const clases = ['boton', `boton--${variante}`, bloque && 'boton--bloque', clase]
     }
   });
 </script>
-
-<style>
-  @layer components {
-  @reference '../styles/tema.css';
-  @layer components {
-  .boton {
-    @apply relative inline-grid;
-    grid-template-areas: 'capa';
-    @apply place-items-center min-h-control py-0 px-e4 border-0 rounded-control text-cuerpo font-bold text-ink no-underline cursor-pointer overflow-hidden select-none;
-    -webkit-tap-highlight-color: transparent;
-    @apply shadow-1;
-    transition:
-      transform var(--t-rapido) var(--curva-estandar),
-      box-shadow var(--t-rapido) var(--curva-estandar),
-      background-color var(--t-rapido) var(--curva-estandar),
-      color var(--t-rapido) var(--curva-estandar);
-  }
-  .boton:hover {
-    @apply no-underline;
-  }
-  .boton--bloque {
-    @apply grid w-full;
-  }
-  .boton--principal { @apply bg-yellow text-tinta; }
-  /* texto oscuro en todos los temas */
-  .boton--secundario { @apply bg-mint; }
-  /* Capas superpuestas: el ancho no salta al cambiar de estado */
-  .boton__cargando,
-  .boton__exito {
-    @apply invisible;
-  }
-  /* 0 ms · hover: crece 2 % y sube la sombra */
-  .boton[data-estado='normal']:not(:disabled, [aria-disabled='true']):hover {
-    transform: scale(1.02);
-    @apply shadow-2;
-  }
-  /* < 50 ms · clic: se hunde a 97 % y oscurece */
-  .boton[data-estado='normal']:not(:disabled, [aria-disabled='true']):active {
-    transform: scale(0.97);
-    @apply shadow-1;
-    transition-duration: var(--t-instante);
-  }
-  .boton--principal[data-estado='normal']:active { @apply bg-yellow-d; }
-  .boton--secundario[data-estado='normal']:active { @apply bg-mint-d; }
-  /* 50 ms · procesando: giro + micro barra */
-  .boton[data-estado='cargando'] {
-    @apply cursor-progress;
-  }
-  .boton[data-estado='cargando'] .boton__contenido,
-  .boton[data-estado='exito'] .boton__contenido {
-    @apply invisible;
-  }
-  .boton[data-estado='cargando'] .boton__cargando {
-    @apply visible;
-  }
-  .boton__barra {
-    @apply absolute left-0 bottom-0 w-full h-[3px];
-    background: rgb(23 21 59 / 0.45);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  .boton[data-estado='cargando'] .boton__barra {
-    animation: micro-barra 1.6s ease-out forwards;
-  }
-  /* 200 ms · listo (Act. 23): cambio en su sitio, sin rebote ni pulso.
-     El fondo pasa a verde con la curva estándar y el check aparece con opacidad. */
-  .boton[data-estado='exito'] {
-    @apply bg-grn-t text-grn cursor-default;
-    transition:
-      background-color var(--t-medio) var(--curva-estandar),
-      color var(--t-medio) var(--curva-estandar);
-  }
-  .boton[data-estado='exito'] .boton__exito {
-    @apply visible;
-    animation: aparecer-en-sitio var(--t-medio) var(--curva-estandar);
-  }
-  /* 200 ms · error: sacudida corta (el mensaje va en el campo) */
-  .boton[data-estado='error'] {
-    animation: sacudida 320ms ease-in-out;
-  }
-  .boton:disabled,
-  .boton[aria-disabled='true'][data-estado='normal'] {
-    @apply bg-paper text-ink3 shadow-none cursor-not-allowed;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .boton:hover,
-    .boton:active {
-      transform: none !important;
-    }
-  }
-}
-}
-</style>

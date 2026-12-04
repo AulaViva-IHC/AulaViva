@@ -34,15 +34,15 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
 ];
 ---
 
-<a class="saltar" href="#contenido" lang={idioma} data-i18n-lang data-i18n="meta.saltar">{t('meta.saltar')}</a>
+<a class="saltar absolute left-e3 -top-25 z-50 py-3 px-e3 rounded-control bg-yellow text-tinta focus:top-e3" href="#contenido" lang={idioma} data-i18n-lang data-i18n="meta.saltar">{t('meta.saltar')}</a>
 <header class="cabecera-publica sticky top-0 z-40 flex items-center gap-y-e3 gap-x-e4 flex-wrap min-h-18 py-e2 px-e7 bg-white max-lg:py-e2 max-lg:px-e4 max-md:static max-md:py-e2 max-md:px-e3" lang={idioma} data-i18n-lang>
   <Logo i18n />
-  <nav class="cabecera-publica__nav" aria-label={t('nav.principal')} data-i18n-attr="aria-label:nav.principal">
+  <nav class="cabecera-publica__nav ml-auto [&_ul]:flex [&_ul]:flex-wrap [&_ul]:gap-e1 [&_ul]:m-0 [&_ul]:p-0 [&_ul]:list-none max-md:order-3 max-md:w-full max-md:ml-0" aria-label={t('nav.principal')} data-i18n-attr="aria-label:nav.principal">
     <ul>
       {
         ENLACES.map((e) => (
           <li>
-            <a href={e.href} class="cabecera-publica__enlace" aria-current={e.id === activo ? 'page' : undefined} data-i18n={e.clave}>
+            <a href={e.href} class="cabecera-publica__enlace inline-flex items-center min-h-control py-0 px-e3 rounded-control text-ink2 font-bold [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out] hover:no-underline hover:text-ink hover:bg-paper [&[aria-current=page]]:text-indigo3 [&[aria-current=page]]:[box-shadow:inset_0_-3px_0_var(--indigo3)] [&[aria-current=page]]:rounded-none max-md:py-0 max-md:px-3" aria-current={e.id === activo ? 'page' : undefined} data-i18n={e.clave}>
               {t(e.clave)}
             </a>
           </li>
@@ -56,12 +56,12 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     {
       usuario ? (
         <>
-          <a href={destinoPorRol(usuario)} class="cabecera-publica__enlace cabecera-publica__login" data-i18n="nav.inicio">{t('nav.inicio')}</a>
+          <a href={destinoPorRol(usuario)} class="cabecera-publica__enlace cabecera-publica__login inline-flex items-center min-h-control py-0 px-e3 rounded-control font-bold [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out] hover:no-underline hover:text-ink hover:bg-paper [&[aria-current=page]]:text-indigo3 [&[aria-current=page]]:[box-shadow:inset_0_-3px_0_var(--indigo3)] [&[aria-current=page]]:rounded-none text-ink max-md:py-0 max-md:px-3 max-[479px]:py-0 max-[479px]:px-e2" data-i18n="nav.inicio">{t('nav.inicio')}</a>
           <MenuUsuario />
         </>
       ) : (
         <>
-          <a href="/login" class="cabecera-publica__enlace cabecera-publica__login" data-i18n="nav.iniciarSesion">{t('nav.iniciarSesion')}</a>
+          <a href="/login" class="cabecera-publica__enlace cabecera-publica__login inline-flex items-center min-h-control py-0 px-e3 rounded-control font-bold [box-shadow:inset_0_-3px_0_transparent] [transition:color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out] hover:no-underline hover:text-ink hover:bg-paper [&[aria-current=page]]:text-indigo3 [&[aria-current=page]]:[box-shadow:inset_0_-3px_0_var(--indigo3)] [&[aria-current=page]]:rounded-none text-ink max-md:py-0 max-md:px-3 max-[479px]:py-0 max-[479px]:px-e2" data-i18n="nav.iniciarSesion">{t('nav.iniciarSesion')}</a>
           <Boton variante="secundario" href="/registro" textoCargando={t('nav.abriendo')} claveCargando="nav.abriendo">
             <span data-i18n="nav.crearCuenta">{t('nav.crearCuenta')}</span>
           </Boton>
@@ -70,57 +70,3 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
     }
   </div>
 </header>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .cabecera-publica__nav {
-    @apply ml-auto;
-  }
-  .cabecera-publica__nav ul {
-    @apply flex flex-wrap gap-e1 m-0 p-0 list-none;
-  }
-  .cabecera-publica__enlace {
-    @apply inline-flex items-center min-h-control py-0 px-e3 rounded-control text-ink2;
-    /* 700 en los dos modos: al activar Alto contraste el texto no cambia de ancho */
-    @apply font-bold;
-    box-shadow: inset 0 -3px 0 transparent;
-    transition:
-      color var(--t-rapido) ease-out,
-      box-shadow var(--t-rapido) ease-out,
-      background-color var(--t-rapido) ease-out;
-  }
-  .cabecera-publica__enlace:hover {
-    @apply no-underline text-ink bg-paper;
-  }
-  .cabecera-publica__enlace[aria-current='page'] {
-    @apply text-indigo3;
-    box-shadow: inset 0 -3px 0 var(--indigo3);
-    @apply rounded-none;
-  }
-  .cabecera-publica__login {
-    @apply text-ink font-bold;
-  }
-  .saltar {
-    @apply absolute left-e3 -top-25 z-50 py-3 px-e3 rounded-control bg-yellow text-tinta;
-  }
-  .saltar:focus {
-    @apply top-e3;
-  }
-  /* Móvil: el logo y la cuenta arriba; los enlaces en una segunda fila */
-  @media (max-width: 899px) {
-    .cabecera-publica__nav {
-      @apply order-3 w-full ml-0;
-    }
-    .cabecera-publica__enlace {
-      @apply py-0 px-3;
-    }
-  }
-  @media (max-width: 479px) {
-    .cabecera-publica__login {
-      @apply py-0 px-e2;
-    }
-    /* Móvil: el selector ocupa su propia fila, debajo del logo */
-  }
-}
-</style>

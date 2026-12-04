@@ -1,11 +1,10 @@
 ---
 // Panel índigo de las pantallas de acceso (login y registro), referencia 03-iniciar-sesion:
-// logo, mensaje, ruta ilustrada (decorativa, recuperada tras la Act. 18) y la tarjeta "Esta semana" con su semáforo.
-// "Esta semana" se carga aparte (src/scripts/esta-semana.ts): si falla, solo esa parte
+// logo, mensaje, ruta ilustrada (decorativa, recuperada tras la Act. 18) y la tarjeta "AulaViva hoy" con cifras
+// reales de la base (cursos, clases y certificados: /api/aulaviva). Se carga aparte (src/scripts/cifras-acceso.ts): si falla, solo esa parte
 // muestra "No se pudo cargar esta parte" (estado parcial) y el formulario sigue funcionando.
 // En móvil (< 900 px) el panel se reduce a una franja con el logo.
 import Logo from './Logo.astro';
-import Badge from './Badge.astro';
 import EstadoParcial from './EstadoParcial.astro';
 import { traductor } from '../i18n';
 
@@ -33,7 +32,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     <!-- Ruta ilustrada (decorativa, recuperada tras la Act. 18): oculta para el lector y sin foco -->
     <svg class="ruta w-full max-w-130 h-auto" viewBox="0 0 840 200" aria-hidden="true" focusable="false">
       <path
-        class="ruta__camino"
+        class="ruta__camino fill-none [stroke:#bfe9e2] [stroke-width:5] [stroke-linecap:round] [stroke-dasharray:0_16]"
         d="M30 172 C 110 160, 160 150, 210 136 S 320 98, 385 100 S 500 82, 560 70 S 680 58, 760 58"></path>
       {
         [
@@ -43,85 +42,46 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         ].map(([x, y]) => (
           <g>
             <circle class="ruta__hito fill-indigo3" cx={x} cy={y} r="20" />
-            <path class="ruta__check" d={`M${x - 8} ${y} l5.5 5.5 L${x + 9} ${y - 7}`} />
+            <path class="ruta__check fill-none stroke-blanco [stroke-width:3.5] [stroke-linecap:round] [stroke-linejoin:round]" d={`M${x - 8} ${y} l5.5 5.5 L${x + 9} ${y - 7}`} />
           </g>
         ))
       }
       <circle class="ruta__actual fill-yellow" cx="560" cy="70" r="24"></circle>
       <circle class="ruta__actual-centro fill-ink" cx="560" cy="70" r="8"></circle>
-      <circle class="ruta__meta" cx="760" cy="58" r="20"></circle>
+      <circle class="ruta__meta fill-indigo2 stroke-indigo3 [stroke-width:3]" cx="760" cy="58" r="20"></circle>
     </svg>
   </div>
 
-  <section class="semana" aria-labelledby="semana-titulo" aria-busy="true" data-semana>
-    <h3 id="semana-titulo" class="semana__titulo text-cuerpo font-bold">{t('semana.titulo')}</h3>
+  <section class="semana flex flex-col gap-e3 p-e4 rounded-tarjeta bg-indigo2 max-md:hidden" aria-labelledby="cifras-titulo" aria-busy="true" data-cifras>
+    <h3 id="cifras-titulo" class="semana__titulo text-cuerpo font-bold">{t('semana.cifrasTitulo')}</h3>
 
-    <ul class="semana__lista" data-semana-cargando aria-hidden="true">
+    <ul class="semana__lista flex flex-col gap-e2 m-0 p-0 list-none [&[hidden]]:hidden" data-cifras-cargando aria-hidden="true">
       {
         [0, 1, 2].map(() => (
           <li class="semana__fila flex items-center justify-between gap-e3 min-h-10">
             <span class="skeleton semana__sk-texto w-[60%] h-4" />
-            <span class="skeleton semana__sk-badge w-24 h-8 rounded-full" />
+            <span class="skeleton semana__sk-badge w-12 h-6 rounded-control" />
           </li>
         ))
       }
     </ul>
 
-    <ul class="semana__lista" data-semana-lista hidden></ul>
+    <ul class="semana__lista flex flex-col gap-e2 m-0 p-0 list-none [&[hidden]]:hidden" data-cifras-lista hidden>
+      {
+        (['cursos', 'clases', 'certificados'] as const).map((clave) => (
+          <li class="semana__fila flex items-center justify-between gap-e3 min-h-10">
+            <span class="[color:rgb(255_255_255_/_0.9)]">{t(`semana.cifras.${clave}`)}</span>
+            <strong class="text-h2 font-extrabold text-blanco" data-cifra={clave}></strong>
+          </li>
+        ))
+      }
+    </ul>
 
-    <EstadoParcial tono="oscuro" texto={textoParcial} data-semana-error hidden />
-
-    <template data-plantilla="tarea-rojo">
-      <li class="semana__fila flex items-center justify-between gap-e3 min-h-10"><span class="semana__tarea [color:rgb(255_255_255_/_0.9)]" data-tarea></span><Badge tono="rojo">{t('comun.vencimiento.hoy')}</Badge></li>
-    </template>
-    <template data-plantilla="tarea-naranja">
-      <li class="semana__fila flex items-center justify-between gap-e3 min-h-10"><span class="semana__tarea [color:rgb(255_255_255_/_0.9)]" data-tarea></span><Badge tono="naranja">{t('comun.vencimiento.dos')}</Badge></li>
-    </template>
-    <template data-plantilla="tarea-verde">
-      <li class="semana__fila flex items-center justify-between gap-e3 min-h-10"><span class="semana__tarea [color:rgb(255_255_255_/_0.9)]" data-tarea></span><Badge tono="verde">{t('comun.vencimiento.dias', { n: 4 })}</Badge></li>
-    </template>
+    <EstadoParcial tono="oscuro" texto={textoParcial} data-cifras-error hidden />
   </section>
 </aside>
 
 <script>
-  import { iniciarEstaSemana } from '../scripts/esta-semana';
-  iniciarEstaSemana();
+  import { iniciarCifras } from '../scripts/cifras-acceso';
+  iniciarCifras();
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  /* Ruta ilustrada (decorativa) */
-  .ruta__camino {
-    @apply fill-none;
-    stroke: #bfe9e2;
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-dasharray: 0 16;
-  }
-  .ruta__check {
-    @apply fill-none stroke-blanco;
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .ruta__meta {
-    @apply fill-indigo2 stroke-indigo3;
-    stroke-width: 3;
-  }
-  .semana {
-    @apply flex flex-col gap-e3 p-e4 rounded-tarjeta bg-indigo2;
-  }
-  .semana__lista {
-    @apply flex flex-col gap-e2 m-0 p-0 list-none;
-  }
-  .semana__lista[hidden] {
-    @apply hidden;
-  }
-  @media (max-width: 899px) {
-    .semana {
-      @apply hidden;
-    }
-  }
-}
-</style>

@@ -35,11 +35,11 @@ const texto = kTexto ? t(kTexto) : (textoPropio ?? t('parcial.texto'));
 const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
-<div class:list={['parcial', `parcial--${tono}`, clase]} role="status" {...resto}>
+<div class:list={['parcial grid grid-cols-[auto_1fr] gap-y-e2 gap-x-e3 items-start [&[hidden]]:hidden [&_.boton]:col-[2] [&_.boton]:justify-self-start [&_.boton]:min-h-10', `parcial--${tono}`, clase]} role="status" {...resto}>
   <span class="parcial__icono grid place-items-center w-10 h-10 rounded-[50%] bg-org-t text-org"><Icono nombre="sin-conexion" tamano={20} /></span>
   <div>
     <p class="parcial__titulo font-bold" data-i18n={k('parcial.titulo')}>{t('parcial.titulo')}</p>
-    <p class="parcial__texto" data-i18n={kTexto}>{texto}</p>
+    <p class="parcial__texto text-pequeno text-ink2 [.parcial--oscuro_&]:[color:rgb(255_255_255_/_0.8)]" data-i18n={kTexto}>{texto}</p>
   </div>
   {
     multimodal ? (
@@ -63,24 +63,3 @@ const k = (clave: string) => (i18n ? clave : undefined);
     )
   }
 </div>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .parcial {
-    @apply grid grid-cols-[auto_1fr] gap-y-e2 gap-x-e3 items-start;
-  }
-  .parcial[hidden] {
-    @apply hidden;
-  }
-  .parcial__texto {
-    @apply text-pequeno text-ink2;
-  }
-  .parcial--oscuro .parcial__texto {
-    color: rgb(255 255 255 / 0.8);
-  }
-  .parcial :global(.boton) {
-    @apply col-[2] justify-self-start min-h-10;
-  }
-}
-</style>

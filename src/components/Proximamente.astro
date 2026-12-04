@@ -35,7 +35,7 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
       <Topbar titulo={titulo} />
       <Tarjeta>
         <EstadoVacio titulo={t('proximamente.titulo')} texto={texto} icono={icono}>
-          {detalle && <p class="detalle">{detalle}</p>}
+          {detalle && <p class="detalle mb-e3 font-semibold">{detalle}</p>}
           <Boton variante="principal" href={volver} textoCargando={t('comun.volviendo')}>
             <Icono nombre="flecha-izq" tamano={18} />
             {textoVolver}
@@ -49,7 +49,7 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
         <h1 class="h1">{titulo}</h1>
         <Tarjeta>
           <EstadoVacio titulo={t('proximamente.titulo')} texto={texto} icono={icono}>
-            {detalle && <p class="detalle">{detalle}</p>}
+            {detalle && <p class="detalle mb-e3 font-semibold">{detalle}</p>}
             <Boton variante="principal" href={volver} textoCargando={t('comun.abriendo')}>
               {textoVolver}
             </Boton>
@@ -59,12 +59,3 @@ const textoVolver = usuario ? t('proximamente.volverInicio') : t('proximamente.i
     </Publico>
   )
 }
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .detalle {
-    @apply mb-e3 font-semibold;
-  }
-}
-</style>

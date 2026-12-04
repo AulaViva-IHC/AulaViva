@@ -10,7 +10,7 @@ const t = traductor(idioma, estres);
 const ahora = new Date();
 ---
 
-<footer class="pie oscuro" lang={idioma} data-i18n-lang>
+<footer class="pie oscuro flex flex-wrap items-end justify-between gap-e4 py-e6 px-e7 bg-indigo text-blanco max-lg:py-e6 max-lg:px-e4 max-sm:py-e5 max-sm:px-e3" lang={idioma} data-i18n-lang>
   <div class="pie__marca flex flex-col gap-e2 min-w-0">
     <Logo tono="claro" i18n />
     <p class="pie__texto text-pequeno [color:rgb(255_255_255_/_0.85)]" data-i18n="pie.escuela">{t('pie.escuela')}</p>
@@ -20,40 +20,10 @@ const ahora = new Date();
     </p>
   </div>
   <nav aria-label={t('pie.navegacion')} data-i18n-attr="aria-label:pie.navegacion">
-    <ul class="pie__enlaces">
+    <ul class="pie__enlaces flex flex-wrap gap-y-e1 gap-x-e4 m-0 p-0 list-none [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-control [&_a]:[color:rgb(255_255_255_/_0.9)] [&_a]:font-medium [&_a:hover]:text-blanco">
       <li><a href="/terminos#privacidad" data-i18n="pie.privacidad">{t('pie.privacidad')}</a></li>
       <li><a href="/terminos" data-i18n="pie.terminos">{t('pie.terminos')}</a></li>
       <li><a href="/verificar" data-i18n="pie.verificar">{t('pie.verificar')}</a></li>
     </ul>
   </nav>
 </footer>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .pie {
-    @apply flex flex-wrap items-end justify-between gap-e4 py-e6 px-e7 bg-indigo text-blanco;
-  }
-  .pie__enlaces {
-    @apply flex flex-wrap gap-y-e1 gap-x-e4 m-0 p-0 list-none;
-  }
-  .pie__enlaces a {
-    @apply inline-flex items-center min-h-control;
-    color: rgb(255 255 255 / 0.9);
-    @apply font-medium;
-  }
-  .pie__enlaces a:hover {
-    @apply text-blanco;
-  }
-  @media (max-width: 1199px) {
-    .pie {
-      @apply py-e6 px-e4;
-    }
-  }
-  @media (max-width: 600px) {
-    .pie {
-      @apply py-e5 px-e3;
-    }
-  }
-}
-</style>

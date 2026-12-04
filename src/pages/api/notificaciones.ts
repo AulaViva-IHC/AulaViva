@@ -1,6 +1,6 @@
 // GET  /api/notificaciones  →  { avisos: [{ id, tipo, titulo, texto, enlace, fecha, leido }] }
 // POST /api/notificaciones  { accion: "leidas" }  →  { ok }  (marca todos los avisos como leídos)
-// Las entregas que vencen se piden aparte a /api/esta-semana: si eso falla, la página queda en parcial.
+// Lo pendiente (evaluaciones y próximas clases) se pide aparte a /api/esta-semana: si falla, la página queda en parcial.
 // En desarrollo: GET ?simular=vacio (sin avisos) y ?simular=error (fallo).
 import type { APIRoute } from 'astro';
 import { avisosDe, marcarAvisosLeidos } from '../../lib/repositorio';

@@ -37,23 +37,23 @@ const items = MENUS[menu];
 const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
 ---
 
-<aside class="lateral oscuro" aria-label={t('app.menuPrincipal')} data-lateral data-texto-cerrando={t('app.cerrandoSesion')}>
+<aside class="lateral oscuro sticky top-0 flex flex-col h-screen h-dvh pt-e5 pr-e3 pb-e3 pl-e3 bg-indigo text-blanco max-md:z-20 max-md:h-auto max-md:py-3 max-md:px-e3 max-md:grid max-md:grid-rows-[auto_0fr] max-md:[transition:grid-template-rows_180ms_var(--curva-salida)] max-md:[&:has([aria-expanded=true])]:grid-rows-[auto_1fr] max-md:[&:has([aria-expanded=true])]:[transition:grid-template-rows_250ms_var(--curva-entrada)] max-md:[:root[data-tema=contraste]_&]:[transition:grid-template-rows_0s_linear_180ms] max-md:[:root[data-tema=contraste]_&:has([aria-expanded=true])]:[transition:none] [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[transition:grid-template-rows_0s_linear_180ms]! [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[&:has([aria-expanded=true])]:[transition:none]!" aria-label={t('app.menuPrincipal')} data-lateral data-texto-cerrando={t('app.cerrandoSesion')}>
   <div class="lateral__franja flex items-center justify-between py-0 px-e2 max-md:p-0">
     <Logo tono="claro" href="/" />
-    <button type="button" class="lateral__abrir" aria-expanded="false" aria-controls="menu-lateral" data-abrir-menu>
-      <Icono nombre="menu" class="icono-abrir" />
-      <Icono nombre="cerrar" class="icono-cerrar" />
+    <button type="button" class="lateral__abrir hidden max-md:inline-flex max-md:items-center max-md:gap-e2 max-md:min-h-control max-md:py-0 max-md:px-e3 max-md:border-0 max-md:rounded-control max-md:bg-indigo2 max-md:text-blanco max-md:font-semibold max-md:cursor-pointer" aria-expanded="false" aria-controls="menu-lateral" data-abrir-menu>
+      <Icono nombre="menu" class="icono-abrir max-md:[.lateral\_\_abrir[aria-expanded=true]_&.icono-abrir]:hidden" />
+      <Icono nombre="cerrar" class="icono-cerrar max-md:[.lateral\_\_abrir_&.icono-cerrar]:hidden max-md:[.lateral\_\_abrir[aria-expanded=true]_&.icono-cerrar]:block" />
       <span>{t('app.menu')}</span>
     </button>
   </div>
 
-  <div class="lateral__cuerpo" id="menu-lateral">
+  <div class="lateral__cuerpo flex flex-1 flex-col justify-between gap-e4 mt-e5 min-h-0 max-md:overflow-hidden max-md:mt-0 max-md:pt-e3 max-md:invisible max-md:opacity-[0] max-md:[transition:opacity_180ms_var(--curva-salida),visibility_0s_linear_180ms] max-md:[.lateral:has([aria-expanded=true])_&]:visible max-md:[.lateral:has([aria-expanded=true])_&]:opacity-[1] max-md:[.lateral:has([aria-expanded=true])_&]:[transition:opacity_250ms_var(--curva-entrada),visibility_0s] [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[transition:opacity_180ms_linear,visibility_0s_linear_180ms]! [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[.lateral:has([aria-expanded=true])_&]:[transition:opacity_250ms_linear,visibility_0s]!" id="menu-lateral">
     <nav aria-label={t('app.secciones')}>
       <ul class="lateral__lista flex flex-col gap-e1 m-0 p-0 list-none">
         {
           items.map((item) => (
             <li>
-              <a href={item.href} class="lateral__item" aria-current={item.id === activo ? 'page' : undefined}>
+              <a href={item.href} class="lateral__item flex items-center gap-e3 w-full min-h-14 py-0 px-e3 border-0 rounded-tarjeta bg-transparent [color:rgb(255_255_255_/_0.82)] text-[length:1.0625rem] font-medium text-left no-underline cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:[background:rgb(255_255_255_/_0.08)] hover:text-blanco hover:no-underline active:[transform:scale(0.97)] active:[transition-duration:var(--t-instante)] [&[aria-current=page]]:bg-indigo2 [&[aria-current=page]]:text-blanco [&[aria-current=page]]:font-bold [&[aria-current=page]_svg]:text-yellow" aria-current={item.id === activo ? 'page' : undefined}>
                 <Icono nombre={item.icono} tamano={22} />
                 {item.texto}
               </a>
@@ -65,10 +65,10 @@ const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
 
     <div class="lateral__pie flex flex-col gap-e3">
       <form method="post" action="/api/logout" data-salir>
-        <button type="submit" class="lateral__item lateral__salir" data-estado="normal">
+        <button type="submit" class="lateral__item lateral__salir flex items-center gap-e3 w-full min-h-14 py-0 px-e3 border-0 rounded-tarjeta bg-transparent [color:rgb(255_255_255_/_0.82)] text-[length:1.0625rem] font-medium text-left no-underline cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:[background:rgb(255_255_255_/_0.08)] hover:text-blanco hover:no-underline active:[transform:scale(0.97)] active:[transition-duration:var(--t-instante)] [&[aria-current=page]]:bg-indigo2 [&[aria-current=page]]:text-blanco [&[aria-current=page]]:font-bold [&[aria-current=page]_svg]:text-yellow [&[data-estado=cargando]]:cursor-progress" data-estado="normal">
           <Icono nombre="salir" tamano={22} />
           <span data-texto-salir>{t('app.cerrarSesion')}</span>
-          <span class="girador" aria-hidden="true"></span>
+          <span class="girador [.lateral\_\_salir_&]:hidden [.lateral\_\_salir_&]:ml-auto [.lateral\_\_salir[data-estado=cargando]_&]:block" aria-hidden="true"></span>
         </button>
       </form>
       <div class="lateral__usuario flex items-center gap-3 p-e3 rounded-tarjeta bg-indigo2">
@@ -110,117 +110,3 @@ const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
     });
   }
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .lateral {
-    @apply sticky top-0 flex flex-col h-screen h-dvh pt-e5 pr-e3 pb-e3 pl-e3 bg-indigo text-blanco;
-  }
-  .lateral__abrir {
-    @apply hidden;
-  }
-  .lateral__cuerpo {
-    @apply flex flex-1 flex-col justify-between gap-e4 mt-e5 min-h-0;
-  }
-  .lateral__item {
-    @apply flex items-center gap-e3 w-full min-h-14 py-0 px-e3 border-0 rounded-tarjeta bg-transparent;
-    color: rgb(255 255 255 / 0.82);
-    font-size: 1.0625rem;
-    @apply font-medium text-left no-underline cursor-pointer;
-    transition:
-      background-color var(--t-rapido) ease-out,
-      color var(--t-rapido) ease-out,
-      transform var(--t-rapido) ease-out;
-  }
-  /* Bucle perceptual: 0 ms hover (fondo), < 50 ms clic (se hunde) */
-  .lateral__item:hover {
-    background: rgb(255 255 255 / 0.08);
-    @apply text-blanco no-underline;
-  }
-  .lateral__item:active {
-    transform: scale(0.97);
-    transition-duration: var(--t-instante);
-  }
-  .lateral__item[aria-current='page'] {
-    @apply bg-indigo2 text-blanco font-bold;
-  }
-  .lateral__item[aria-current='page'] :global(svg) {
-    @apply text-yellow;
-  }
-  .lateral__salir .girador {
-    @apply hidden ml-auto;
-  }
-  .lateral__salir[data-estado='cargando'] {
-    @apply cursor-progress;
-  }
-  .lateral__salir[data-estado='cargando'] .girador {
-    @apply block;
-  }
-  /* ─── Móvil: franja con logo y botón "Menú" ─────────────── */
-  @media (max-width: 899px) {
-    .lateral {
-      @apply z-20 h-auto py-3 px-e3;
-    }
-    .lateral__abrir {
-      @apply inline-flex items-center gap-e2 min-h-control py-0 px-e3 border-0 rounded-control bg-indigo2 text-blanco font-semibold cursor-pointer;
-    }
-    .lateral__abrir :global(.icono-cerrar),
-    .lateral__abrir[aria-expanded='true'] :global(.icono-abrir) {
-      @apply hidden;
-    }
-    .lateral__abrir[aria-expanded='true'] :global(.icono-cerrar) {
-      @apply block;
-    }
-    /* Act. 23 · El menú se despliega hacia abajo: la fila del cuerpo pasa de 0fr a 1fr.
-       Abre en 250 ms con la curva de entrada y se recoge en 180 ms con la de salida (más corta).
-       Cerrado queda con visibility: hidden (nadie llega a él con Tab ni lector de pantalla);
-       al cerrar, visibility cambia recién cuando termina de recogerse. */
-    .lateral {
-      @apply grid grid-rows-[auto_0fr];
-      transition: grid-template-rows 180ms var(--curva-salida);
-    }
-    .lateral:has([aria-expanded='true']) {
-      @apply grid-rows-[auto_1fr];
-      transition: grid-template-rows 250ms var(--curva-entrada);
-    }
-    .lateral__cuerpo {
-      @apply overflow-hidden mt-0 pt-e3 invisible opacity-[0];
-      transition:
-        opacity 180ms var(--curva-salida),
-        visibility 0s linear 180ms;
-    }
-    .lateral:has([aria-expanded='true']) .lateral__cuerpo {
-      @apply visible opacity-[1];
-      transition:
-        opacity 250ms var(--curva-entrada),
-        visibility 0s;
-    }
-    /* Movimiento reducido y alto contraste: no se despliega, solo aparece o se desvanece */
-    :global(:root[data-tema='contraste']) .lateral {
-      transition: grid-template-rows 0s linear 180ms;
-    }
-    :global(:root[data-tema='contraste']) .lateral:has([aria-expanded='true']) {
-      transition: none;
-    }
-  }
-  @media (max-width: 899px) and (prefers-reduced-motion: reduce) {
-    .lateral {
-      transition: grid-template-rows 0s linear 180ms !important;
-    }
-    .lateral:has([aria-expanded='true']) {
-      transition: none !important;
-    }
-    .lateral__cuerpo {
-      transition:
-        opacity 180ms linear,
-        visibility 0s linear 180ms !important;
-    }
-    .lateral:has([aria-expanded='true']) .lateral__cuerpo {
-      transition:
-        opacity 250ms linear,
-        visibility 0s !important;
-    }
-  }
-}
-</style>

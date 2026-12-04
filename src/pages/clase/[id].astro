@@ -88,7 +88,7 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
   {
     vista && (
       <div
-        class="clase"
+        class="clase grid grid-cols-[minmax(0,1fr)_400px] gap-e6 items-start max-lg:grid-cols-[minmax(0,1fr)_340px] max-lg:gap-e5 max-[999px]:grid-cols-[minmax(0,1fr)]"
         data-clase
         data-clase-id={vista.clase.id}
         data-curso-id={vista.curso.id}
@@ -98,14 +98,14 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
       >
         <div class="clase__principal flex flex-col gap-e4 min-w-0">
           <nav aria-label={t('clase.migas')}>
-            <ol class="migas">
+            <ol class="migas flex flex-wrap gap-y-e1 gap-x-e2 m-0 p-0 list-none [&_li]:inline-flex [&_li]:items-center [&_li]:gap-e2 [&_li+li::before]:[content:'›'] [&_li+li::before]:text-ink3 [&.migas_a]:inline-flex [&.migas_a]:items-center [&_a]:min-h-8 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:font-bold">
               <li><a href="/mis-cursos">{t('clase.misCursos')}</a></li>
               <li><a href={`/cursos/${vista.curso.slug}`} lang={vista.curso.tituloLang === Astro.locals.idiomaUI ? undefined : vista.curso.tituloLang}>{vista.curso.titulo}</a></li>
               <li><span aria-current="page">{t('clase.modulo', { n: vista.modulo.numero })}</span></li>
             </ol>
           </nav>
 
-          <div class="video">
+          <div class="video overflow-hidden rounded-tarjeta bg-indigo aspect-video [&_iframe]:block [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0">
             <!-- YouTube sin cookies de seguimiento; cc_load_policy=1 + cc_lang_pref=es: subtítulos en español activados -->
             <iframe
               src={urlEmbebida(vista.video.youtubeId)}
@@ -127,8 +127,7 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
             <p class="clase__descripcion max-w-[70ch] text-[length:1.125rem] leading-[1.75rem] text-ink2">{vista.clase.descripcion}</p>
           </header>
 
-
-          <div class="clase__acciones">
+          <div class="clase__acciones flex flex-wrap items-center justify-between gap-e3 pt-e3 max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&_.boton]:w-full">
             {vista.anterior ? (
               <BotonMultimodal variante="secundario" href={`/clase/${vista.anterior.id}`} modo="toque" textoCargando={t('clase.abriendoClase')}>
                 <Icono nombre="flecha-izq" tamano={18} />
@@ -138,8 +137,8 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
               <span />
             )}
 
-            <div class="clase__avanzar">
-              <p class="clase__hecha" data-hecha hidden>
+            <div class="clase__avanzar flex flex-wrap items-center justify-end gap-e3 [&_[hidden]]:hidden max-sm:flex-col-reverse max-sm:items-stretch">
+              <p class="clase__hecha [&[hidden]]:hidden" data-hecha hidden>
                 <Badge tono="verde">{t('clase.completada')}</Badge>
               </p>
               <span data-completar-caja hidden={vista.completada}>
@@ -147,7 +146,7 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
                   variante="principal"
                   modo="completo"
                   textoCargando={t('clase.guardando')}
-                  textoExito="¡Completada!"
+                  textoExito={t('clase.completadaExito')}
                   anuncioExito={t('clase.marcadaAnuncio')}
                   data-completar
                 >
@@ -174,22 +173,22 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
             <p class="progreso-curso__fila flex justify-between gap-e2">
               <span class="progreso-curso__etiqueta text-ink2">{t('clase.progreso')}</span>
               <span class="progreso-curso__valor font-bold" data-progreso-texto>
-                <span class="skeleton sk sk--valor" aria-hidden="true" />
+                <span class="skeleton sk sk--valor inline-block w-37.5 h-5 align-middle" aria-hidden="true" />
               </span>
             </p>
             <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-progreso-barra /></span>
           </div>
 
-          <section class="indice" aria-labelledby="indice-titulo" data-indice aria-busy="true">
+          <section class="indice overflow-hidden rounded-tarjeta bg-white [&_.modulo-i]:rounded-control [&_.modulo-i\_\_resumen]:grid [&_.modulo-i\_\_resumen]:grid-cols-[24px_minmax(0,1fr)_auto] [&_.modulo-i\_\_resumen]:items-center [&_.modulo-i\_\_resumen]:gap-3 [&_.modulo-i\_\_resumen]:min-h-13 [&_.modulo-i\_\_resumen]:py-e2 [&_.modulo-i\_\_resumen]:px-e3 [&_.modulo-i\_\_resumen]:rounded-control [&_.modulo-i\_\_resumen]:list-none [&_.modulo-i\_\_resumen]:cursor-pointer [&_.modulo-i\_\_resumen]:font-semibold [&.indice.indice.indice.indice_.modulo-i\_\_resumen::-webkit-details-marker]:hidden [&.indice_.modulo-i\_\_resumen:hover]:bg-paper [&_.modulo-i\_\_estado]:text-grn [&_.modulo-i\_\_estado]:text-(length:--t-pequeno) [&.indice_.modulo-i\_\_estado]:font-semibold [&.indice.indice_.modulo-i[open]>.modulo-i\_\_resumen]:text-indigo3 [&.indice_.modulo-i\_\_clases]:flex [&_.modulo-i\_\_clases]:flex-col [&.indice_.modulo-i\_\_clases]:gap-0.5 [&_.modulo-i\_\_clases]:m-0 [&_.modulo-i\_\_clases]:pt-0 [&_.modulo-i\_\_clases]:pr-0 [&_.modulo-i\_\_clases]:pb-e2 [&_.modulo-i\_\_clases]:pl-0 [&.indice_.modulo-i\_\_clases]:list-none [&.indice.indice_.marca]:grid [&_.marca]:place-items-center [&_.marca]:w-6 [&_.marca]:h-6 [&.indice_.marca]:rounded-[50%] [&_.marca]:[box-shadow:inset_0_0_0_2px_var(--ink3)] [&_.marca--hecha]:[box-shadow:inset_0_0_0_2px_var(--grn)] [&.indice_.marca--hecha]:text-grn [&_.marca--actual]:bg-yellow [&.indice_.marca--actual]:shadow-none [&_.marca--actual::after]:[content:''] [&_.marca--actual::after]:w-2 [&_.marca--actual::after]:h-2 [&.indice.indice_.marca--actual::after]:rounded-[50%] [&.indice_.marca--actual::after]:bg-tinta [&.indice.indice.indice_.clase-i]:grid [&.indice_.clase-i]:grid-cols-[24px_minmax(0,1fr)_auto] [&.indice_.clase-i]:items-center [&.indice.indice_.clase-i]:gap-3 [&.indice_.clase-i]:min-h-13 [&.indice_.clase-i]:py-e2 [&.indice_.clase-i]:px-e3 [&.indice.indice_.clase-i]:rounded-control [&.indice.indice_.clase-i]:text-ink [&.indice.indice_.clase-i]:font-medium [&_.clase-i]:[transition:background-color_var(--t-rapido)_ease-out] [&.indice.indice_.clase-i:hover]:bg-paper [&_.clase-i:hover]:no-underline [&.indice.indice_.clase-i[aria-current=page]]:bg-indigo [&.indice.indice_.clase-i[aria-current=page]]:text-blanco [&.indice.indice.indice_.clase-i[aria-current=page]]:font-bold [&_.clase-i\_\_titulo]:overflow-hidden [&_.clase-i\_\_titulo]:[text-overflow:ellipsis] [&_.clase-i\_\_titulo]:whitespace-nowrap [&.indice.indice_.clase-i\_\_min]:text-ink2 [&.indice_.clase-i\_\_min]:text-(length:--t-pequeno) [&.indice.indice.indice_.clase-i[aria-current=page]_.clase-i\_\_min]:[color:rgb(255_255_255_/_0.85)] [&.indice.indice.indice_.evaluacion-i]:grid [&.indice_.evaluacion-i]:grid-cols-[24px_minmax(0,1fr)] [&.indice_.evaluacion-i]:items-center [&.indice.indice_.evaluacion-i]:gap-3 [&_.evaluacion-i]:mt-e2 [&_.evaluacion-i]:p-e3 [&.indice.indice_.evaluacion-i]:rounded-control [&.indice_.evaluacion-i]:bg-paper [&.indice.indice_.evaluacion-i]:text-ink [&.indice_a.evaluacion-i]:bg-mint [&_a.evaluacion-i]:[transition:transform_var(--t-rapido)_ease-out] [&_a.evaluacion-i:hover]:no-underline [&_a.evaluacion-i:hover]:[transform:scale(1.02)] [&.indice.indice.indice_.evaluacion-i\_\_titulo]:block [&.indice.indice_.evaluacion-i\_\_titulo]:font-bold [&.indice.indice.indice.indice_.evaluacion-i\_\_texto]:block [&.indice.indice_.evaluacion-i\_\_texto]:text-ink2 [&.indice_.evaluacion-i\_\_texto]:text-(length:--t-pequeno) [&.indice.indice.indice_.evaluacion-i\_\_texto]:font-medium" aria-labelledby="indice-titulo" data-indice aria-busy="true">
             <header class="indice__cabecera flex flex-col gap-e1 pt-e4 pr-e4 pb-e3 pl-e4">
               <h2 class="indice__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="indice-titulo" tabindex="-1">{t('clase.contenido')}</h2>
               <p class="indice__resumen text-ink2" data-indice-resumen />
             </header>
-            <div class="indice__esqueleto" data-indice-cargando aria-hidden="true">
-              {[0, 1, 2, 3, 4].map(() => <span class="skeleton sk sk--fila h-11" />)}
+            <div class="indice__esqueleto flex flex-col gap-e1 pt-0 pr-e3 pb-e3 pl-e3 [&[hidden]]:hidden" data-indice-cargando aria-hidden="true">
+              {[0, 1, 2, 3, 4].map(() => <span class="skeleton sk sk--fila h-11 block" />)}
             </div>
-            <div class="indice__lista" data-indice-lista hidden />
-            <div class="indice__error" data-indice-error hidden>
+            <div class="indice__lista flex flex-col gap-e1 pt-0 pr-e3 pb-e3 pl-e3 [&[hidden]]:hidden" data-indice-lista hidden />
+            <div class="indice__error [&[hidden]]:hidden mt-0 mr-e3 mb-e3 ml-e3 p-e3 rounded-tarjeta bg-paper" data-indice-error hidden>
               <EstadoParcial texto={t('clase.indiceParcial')} multimodal />
             </div>
           </section>
@@ -210,159 +209,3 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
   import '../../scripts/clase';
   import '../../scripts/reintentar-pagina';
 </script>
-
-<style>
-  @reference '../../styles/tema.css';
-  @layer components {
-  .clase {
-    @apply grid grid-cols-[minmax(0,1fr)_400px] gap-e6 items-start;
-  }
-  /* Migas */
-  .migas {
-    @apply flex flex-wrap gap-y-e1 gap-x-e2 m-0 p-0 list-none;
-  }
-  .migas li {
-    @apply inline-flex items-center gap-e2;
-  }
-  .migas li + li::before {
-    content: '›';
-    @apply text-ink3;
-  }
-  .migas a {
-    @apply inline-flex items-center min-h-8 text-ink2 font-medium;
-  }
-  .migas [aria-current] {
-    @apply font-bold;
-  }
-  /* Video */
-  .video {
-    @apply overflow-hidden rounded-tarjeta bg-indigo aspect-video;
-  }
-  .video iframe {
-    @apply block w-full h-full border-0;
-  }
-  /* Navegación entre clases */
-  .clase__acciones {
-    @apply flex flex-wrap items-center justify-between gap-e3 pt-e3;
-  }
-  .clase__avanzar {
-    @apply flex flex-wrap items-center justify-end gap-e3;
-  }
-  .clase__avanzar [hidden],
-  .clase__hecha[hidden] {
-    @apply hidden;
-  }
-  /* Lateral: progreso + índice */
-  .indice {
-    @apply overflow-hidden rounded-tarjeta bg-white;
-  }
-  .indice__esqueleto,
-  .indice__lista {
-    @apply flex flex-col gap-e1 pt-0 pr-e3 pb-e3 pl-e3;
-  }
-  .indice__esqueleto[hidden],
-  .indice__lista[hidden],
-  .indice__error[hidden] {
-    @apply hidden;
-  }
-  .indice__error {
-    @apply mt-0 mr-e3 mb-e3 ml-e3 p-e3 rounded-tarjeta bg-paper;
-  }
-  .sk { @apply block; }
-  .sk--valor { @apply inline-block w-37.5 h-5 align-middle; }
-  /* Filas del índice (las pinta el script) */
-  .indice :global(.modulo-i) {
-    @apply rounded-control;
-  }
-  .indice :global(.modulo-i__resumen) {
-    @apply grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3 min-h-13 py-e2 px-e3 rounded-control list-none cursor-pointer font-semibold;
-  }
-  .indice :global(.modulo-i__resumen::-webkit-details-marker) {
-    @apply hidden;
-  }
-  .indice :global(.modulo-i__resumen:hover) {
-    @apply bg-paper;
-  }
-  .indice :global(.modulo-i__estado) {
-    @apply text-grn text-(length:--t-pequeno) font-semibold;
-  }
-  .indice :global(.modulo-i[open] > .modulo-i__resumen) {
-    @apply text-indigo3;
-  }
-  .indice :global(.modulo-i__clases) {
-    @apply flex flex-col gap-0.5 m-0 pt-0 pr-0 pb-e2 pl-0 list-none;
-  }
-  .indice :global(.marca) {
-    @apply grid place-items-center w-6 h-6 rounded-[50%];
-    box-shadow: inset 0 0 0 2px var(--ink3);
-  }
-  .indice :global(.marca--hecha) {
-    box-shadow: inset 0 0 0 2px var(--grn);
-    @apply text-grn;
-  }
-  .indice :global(.marca--actual) {
-    @apply bg-yellow shadow-none;
-  }
-  .indice :global(.marca--actual::after) { /* punto oscuro sobre amarillo: tinta fija */
-    content: '';
-    @apply w-2 h-2 rounded-[50%] bg-tinta;
-  }
-  .indice :global(.clase-i) {
-    @apply grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3 min-h-13 py-e2 px-e3 rounded-control text-ink font-medium;
-    transition: background-color var(--t-rapido) ease-out;
-  }
-  .indice :global(.clase-i:hover) {
-    @apply bg-paper no-underline;
-  }
-  .indice :global(.clase-i[aria-current='page']) {
-    @apply bg-indigo text-blanco font-bold;
-  }
-  .indice :global(.clase-i__titulo) {
-    @apply overflow-hidden;
-    text-overflow: ellipsis;
-    @apply whitespace-nowrap;
-  }
-  .indice :global(.clase-i__min) {
-    @apply text-ink2 text-(length:--t-pequeno);
-  }
-  .indice :global(.clase-i[aria-current='page'] .clase-i__min) {
-    color: rgb(255 255 255 / 0.85);
-  }
-  .indice :global(.evaluacion-i) {
-    @apply grid grid-cols-[24px_minmax(0,1fr)] items-center gap-3 mt-e2 p-e3 rounded-control bg-paper text-ink;
-  }
-  .indice :global(a.evaluacion-i) {
-    @apply bg-mint;
-    transition: transform var(--t-rapido) ease-out;
-  }
-  .indice :global(a.evaluacion-i:hover) {
-    @apply no-underline;
-    transform: scale(1.02);
-  }
-  .indice :global(.evaluacion-i__titulo) {
-    @apply block font-bold;
-  }
-  .indice :global(.evaluacion-i__texto) {
-    @apply block text-ink2 text-(length:--t-pequeno) font-medium;
-  }
-  @media (max-width: 1199px) {
-    .clase {
-      @apply grid-cols-[minmax(0,1fr)_340px] gap-e5;
-    }
-  }
-  @media (max-width: 999px) {
-    .clase {
-      @apply grid-cols-[minmax(0,1fr)];
-    }
-  }
-  @media (max-width: 599px) {
-    .clase__acciones,
-    .clase__avanzar {
-      @apply flex-col-reverse items-stretch;
-    }
-    .clase__acciones :global(.boton) {
-      @apply w-full;
-    }
-  }
-}
-</style>

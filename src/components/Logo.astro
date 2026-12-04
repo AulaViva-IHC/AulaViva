@@ -14,7 +14,7 @@ const { tono = 'oscuro', href = '/', i18n = false } = Astro.props;
 const etiqueta = traductor(i18n ? Astro.locals.idioma : (Astro.locals.idiomaUI ?? 'es'), Astro.locals.estres ?? false)('meta.logo');
 ---
 
-<a class:list={['logo', `logo--${tono}`]} href={href} aria-label={etiqueta} data-i18n-attr={i18n ? 'aria-label:meta.logo' : undefined}>
+<a class:list={['logo inline-flex items-center gap-3 text-[length:1.625rem] leading-[2rem] font-extrabold tracking-h1 no-underline hover:no-underline [&.logo--claro]:text-blanco [&.logo--oscuro]:text-ink', `logo--${tono}`]} href={href} aria-label={etiqueta} data-i18n-attr={i18n ? 'aria-label:meta.logo' : undefined}>
   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
     <rect width="40" height="40" rx="8" fill="#FFD23F"></rect>
     <path d="M12 30 20 10l8 20" fill="none" stroke="#17153B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -22,23 +22,3 @@ const etiqueta = traductor(i18n ? Astro.locals.idioma : (Astro.locals.idiomaUI ?
   </svg>
   <span>AulaViva</span>
 </a>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .logo {
-    @apply inline-flex items-center gap-3;
-    font-size: 1.625rem;
-    @apply leading-[2rem] font-extrabold tracking-h1 no-underline;
-  }
-  .logo:hover {
-    @apply no-underline;
-  }
-  .logo--claro {
-    @apply text-blanco;
-  }
-  .logo--oscuro {
-    @apply text-ink;
-  }
-}
-</style>

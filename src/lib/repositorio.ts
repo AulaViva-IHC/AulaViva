@@ -3,13 +3,11 @@
 // Todo vive en MySQL (base "aulaviva", tablas de db/00_schema.sql) y cada función hace consultas
 // parametrizadas (con "?", nunca texto pegado) por el pool de src/lib/db.ts.
 // Sin tabla todavía (quedan fuera de la base):
-//   · las tareas de la semana (src/lib/tareas.ts)
 //   · qué avisos de Notificaciones ya leyó cada estudiante (en memoria: se pierde al reiniciar).
 
 import { randomInt } from 'node:crypto';
 import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import { db } from './db';
-import { tareasEjemplo, tareasFijas } from './tareas';
 import { normalizarBusqueda } from './validacion';
 import { idiomaInterfaz, tituloLocal } from './contexto';
 import { t, type Idioma } from '../i18n';
@@ -203,16 +201,37 @@ export interface ResumenInicio {
     clase: { id: number; etiqueta: string; titulo: string };
     ruta: { nombre: string; estado: EstadoPaso }[];
   } | null;
-  certificado: { curso: string; cursoLang: Idioma; porcentaje: number; completadas: number; total: number } | null;
+  /** El curso sin certificado más avanzado; `evaluacion` = ya vio todo y puede rendir la evaluación final. */
+  certificado: {
+    cursoId: number;
+    curso: string;
+    cursoLang: Idioma;
+    porcentaje: number;
+    completadas: number;
+    total: number;
+    evaluacion: boolean;
+  } | null;
   otros: { titulo: string; tituloLang: Idioma; slug: string; porcentaje: number }[];
 }
 
-export interface Tarea {
-  /** Contenido de ejemplo (src/lib/tareas.ts), en el idioma de la interfaz (semana.tareas). */
+/** "Esta semana" / "Pendiente": lo que el estudiante tiene por hacer, sacado de la base (sin fechas límite). */
+export interface Pendiente {
+  tipo: 'evaluacion' | 'clase';
+  /** Texto de la etiqueta, en el idioma de la interfaz: "Evaluación pendiente" o "Clase 2.3". */
+  etiqueta: string;
+  /** "Evaluación final" (interfaz) o el título de la clase (contenido, en español). */
   titulo: string;
+  tituloLang: Idioma;
   curso: string;
-  cursoLang?: Idioma;
-  venceEnDias: number;
+  cursoLang: Idioma;
+  href: string;
+}
+
+/** Cifras reales del panel de acceso (login y registro). */
+export interface ResumenPublico {
+  cursos: number;
+  clases: number;
+  certificados: number;
 }
 
 export interface Sugerencia {
@@ -690,8 +709,11 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
   const listo = actual.completadas >= actual.total && actual.tieneEvaluacion;
   ruta.push({ nombre: t(idiomaInterfaz(), 'inicio.evaluacion'), estado: listo ? 'en-curso' : 'bloqueada' });
 
-  // Próximo certificado: el curso sin terminar más avanzado.
-  const proximo = [...avances].sort((a, b) => b.porcentaje - a.porcentaje)[0];
+  // Próximo certificado: el curso más avanzado que aún puede dar certificado (sin aprobar, con evaluación
+  // por delante o clases por ver, y con intentos). A igual avance, el que abrió último.
+  const candidatos = avances.filter((a) => !a.sinIntentos && (a.tieneEvaluacion || a.completadas < a.total));
+  const proximo = [...candidatos].sort((a, b) => b.porcentaje - a.porcentaje)[0];
+  const puedeRendir = (a: MiCurso) => a.tieneEvaluacion && a.completadas >= a.total;
 
   return {
     continuar: {
@@ -702,29 +724,77 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
       ruta,
     },
     certificado: proximo
-      ? { curso: proximo.titulo, cursoLang: proximo.tituloLang, porcentaje: proximo.porcentaje, completadas: proximo.completadas, total: proximo.total }
+      ? {
+          cursoId: proximo.cursoId,
+          curso: proximo.titulo,
+          cursoLang: proximo.tituloLang,
+          porcentaje: proximo.porcentaje,
+          completadas: proximo.completadas,
+          total: proximo.total,
+          evaluacion: puedeRendir(proximo),
+        }
       : null,
     otros: avances.slice(1, 5).map((a) => ({ titulo: a.titulo, tituloLang: a.tituloLang, slug: a.slug, porcentaje: a.porcentaje })),
   };
 }
 
-/** Entregas de los próximos 7 días (sin base de datos: src/lib/tareas.ts). Sin usuario: ejemplo para el panel del login. */
-export async function tareasDeLaSemana(usuarioId: number | null): Promise<Tarea[]> {
-  const suyas =
-    usuarioId === null ? tareasEjemplo : tareasFijas.filter((t) => t.usuarioId === usuarioId && t.venceEnDias >= 0 && t.venceEnDias <= 7);
-  if (suyas.length === 0) return [];
-  const titulos = new Map(
-    (await filas('SELECT id, titulo, titulo_qu, titulo_en FROM cursos WHERE id IN (?)', [suyas.map((t) => t.cursoId)])).map((f) => [
-      f.id as number,
-      tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
-    ]),
+/**
+ * "Esta semana" del Inicio y "Pendiente" de Notificaciones: primero las evaluaciones finales que ya puede
+ * rendir (todas las clases vistas, con intentos), luego la próxima clase sin ver de cada curso en curso,
+ * del último abierto al más antiguo. Los cursos aprobados no aparecen.
+ */
+export async function pendientesDeEstudiante(usuarioId: number, limite = 6): Promise<Pendiente[]> {
+  const avances = (await avancesDe(usuarioId)).filter((a) => !a.aprobado);
+  const ui = idiomaInterfaz();
+  const evaluaciones: Pendiente[] = avances
+    .filter((a) => a.tieneEvaluacion && a.completadas >= a.total && !a.sinIntentos)
+    .map((a) => ({
+      tipo: 'evaluacion',
+      etiqueta: t(ui, 'semana.evaluacionPendiente'),
+      titulo: t(ui, 'semana.evaluacionFinal'),
+      tituloLang: ui,
+      curso: a.titulo,
+      cursoLang: a.tituloLang,
+      href: `/evaluacion/${a.cursoId}`,
+    }));
+  const enCurso = avances.filter((a) => a.completadas < a.total);
+  if (enCurso.length === 0) return evaluaciones.slice(0, limite);
+  // La primera clase sin ver de cada curso (en el orden del curso).
+  const sinVer = await filas(
+    `SELECT m.curso_id, cl.id, cl.codigo, cl.titulo
+       FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
+      WHERE m.curso_id IN (?)
+        AND NOT EXISTS (SELECT 1 FROM progreso_clases p WHERE p.clase_id = cl.id AND p.usuario_id = ?)
+      ORDER BY m.curso_id, cl.posicion`,
+    [enCurso.map((a) => a.cursoId), usuarioId],
   );
-  return [...suyas]
-    .sort((a, b) => a.venceEnDias - b.venceEnDias)
-    .map((tarea) => {
-      const curso = titulos.get(tarea.cursoId);
-      return { titulo: t(idiomaInterfaz(), `semana.tareas.${tarea.clave}`), curso: curso?.titulo ?? '', cursoLang: curso?.tituloLang ?? 'es', venceEnDias: tarea.venceEnDias };
-    });
+  const proxima = new Map<number, Fila>();
+  for (const f of sinVer) if (!proxima.has(f.curso_id)) proxima.set(f.curso_id, f);
+  const clases: Pendiente[] = enCurso.flatMap((a) => {
+    const f = proxima.get(a.cursoId);
+    if (!f) return [];
+    return [{
+      tipo: 'clase' as const,
+      etiqueta: t(ui, 'inicio.clase', { codigo: f.codigo }),
+      titulo: f.titulo,
+      tituloLang: 'es' as const,
+      curso: a.titulo,
+      cursoLang: a.tituloLang,
+      href: `/clase/${f.id}`,
+    }];
+  });
+  return [...evaluaciones, ...clases].slice(0, limite);
+}
+
+/** Panel del login y del registro: cursos del catálogo, sus clases y los certificados válidos emitidos. */
+export async function resumenPublico(): Promise<ResumenPublico> {
+  const f = (await fila(
+    `SELECT
+       (SELECT COUNT(*) FROM cursos c WHERE ${EN_CATALOGO}) AS cursos,
+       (SELECT COUNT(*) FROM clases cl JOIN modulos m ON m.id = cl.modulo_id JOIN cursos c ON c.id = m.curso_id WHERE ${EN_CATALOGO}) AS clases,
+       (SELECT COUNT(*) FROM certificados WHERE estado = 'valido') AS certificados`,
+  ))!;
+  return { cursos: Number(f.cursos), clases: Number(f.clases), certificados: Number(f.certificados) };
 }
 
 // ─── Búsqueda ──────────────────────────────────────────────────────
@@ -1386,7 +1456,7 @@ export async function verificarCertificado(
 }
 
 // ─── Avisos (notificaciones) ───────────────────────────────────────
-// Las entregas que vencen salen de tareasDeLaSemana(); aquí, los avisos de cada curso.
+// Lo pendiente (evaluaciones y próximas clases) sale de pendientesDeEstudiante(); aquí, los avisos de cada curso.
 // Qué avisos leyó cada estudiante NO tiene tabla: queda en memoria (se pierde al reiniciar el servidor).
 
 export interface Aviso {

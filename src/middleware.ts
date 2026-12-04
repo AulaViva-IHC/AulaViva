@@ -52,8 +52,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Así el servidor pinta la página ya traducida y no hay parpadeo al cargar.
   const idioma = context.cookies.get(COOKIE_IDIOMA)?.value;
   context.locals.idioma = esIdioma(idioma) ? idioma : IDIOMA_POR_DEFECTO;
-  // Idioma de la interfaz de esta pantalla: el inglés en toda la app; el quechua solo donde hay traducción
-  // (en las demás pantallas la interfaz sale en español y los datos de los cursos siguen en quechua).
+  // Idioma de la interfaz de esta pantalla: el elegido (es, qu o en), salvo /estados (solo español).
   context.locals.idiomaUI = idiomaDeInterfaz(context.locals.idioma, pathname);
   // Prueba de estrés de traducciones (solo desarrollo): ?i18n=estres alarga cada texto un 35 %.
   context.locals.estres = import.meta.env.DEV && searchParams.get('i18n') === 'estres';

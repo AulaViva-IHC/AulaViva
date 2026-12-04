@@ -9,10 +9,9 @@
 // Dos idiomas por página (Astro.locals):
 //   idioma   → el elegido en el menú (cookie "idioma"). Lo usan la cabecera y el pie públicos, el aviso de
 //              conexión, los menús y los datos de los cursos (título/resumen/descripción en quechua o inglés).
-//   idiomaUI → el de la interfaz de la pantalla. El inglés cubre toda la aplicación; el quechua solo las
-//              pantallas de RUTAS_CON_QUECHUA: en las demás, con quechua elegido, la interfaz sale en español
-//              (lang="es") y los datos de los cursos siguen en quechua (lang="qu"). RUTAS_SOLO_ESPANOL
-//              (/estados) quedan en español en los tres idiomas.
+//   idiomaUI → el de la interfaz de la pantalla: el elegido en toda la aplicación (español, quechua chanka
+//              o inglés), salvo RUTAS_SOLO_ESPANOL (/estados), que quedan en español en los tres idiomas.
+//              Los títulos de las clases de YouTube y las preguntas son contenido en español: van con lang="es".
 //
 // Formatos regionales (zona America/Lima, con Intl):
 //   fecha  → es/qu DD/MM/AAAA · en MM/DD/YYYY (en-US)
@@ -34,8 +33,6 @@ export const ZONA = 'America/Lima';
 /** Locale de Intl de cada idioma. */
 export const LOCALE: Record<Idioma, string> = { es: 'es-PE', qu: 'es-PE', en: 'en-US' };
 
-/** Pantallas con la interfaz traducida al quechua (las demás salen en español si se elige quechua). */
-export const RUTAS_CON_QUECHUA = ['/'];
 /** Pantallas que quedan solo en español en cualquier idioma (desarrollo y actividades del curso). */
 export const RUTAS_SOLO_ESPANOL = ['/estados'];
 
@@ -48,11 +45,15 @@ export function esIdioma(valor: unknown): valor is Idioma {
   return valor === 'es' || valor === 'qu' || valor === 'en';
 }
 
-/** Idioma de la interfaz de una ruta: el quechua solo donde hay traducción; si no, español. */
-export function idiomaDeInterfaz(idioma: Idioma, ruta: string): Idioma {
+/** ¿La ruta queda solo en español (desarrollo y actividades del curso)? */
+export function soloEspanol(ruta: string): boolean {
   const limpia = ruta.length > 1 ? ruta.replace(/\/+$/, '') : ruta;
-  if (RUTAS_SOLO_ESPANOL.includes(limpia)) return 'es';
-  return idioma === 'qu' && !RUTAS_CON_QUECHUA.includes(limpia) ? 'es' : idioma;
+  return RUTAS_SOLO_ESPANOL.includes(limpia);
+}
+
+/** Idioma de la interfaz de una ruta: el elegido, salvo en las rutas solo en español. */
+export function idiomaDeInterfaz(idioma: Idioma, ruta: string): Idioma {
+  return soloEspanol(ruta) ? 'es' : idioma;
 }
 
 function buscar(dic: Diccionario, clave: string): string | undefined {

@@ -12,26 +12,6 @@ type Props = {
 const { como: Etiqueta = 'section', tono = 'blanca', class: clase, ...resto } = Astro.props;
 ---
 
-<Etiqueta class:list={['tarjeta', `tarjeta--${tono}`, tono === 'oscura' && 'oscuro', clase]} {...resto}>
+<Etiqueta class:list={['tarjeta [&.tarjeta]:min-w-0 [&.tarjeta]:p-e5 [&.tarjeta]:rounded-tarjeta [&.tarjeta[hidden]]:hidden [&.tarjeta--blanca]:bg-white [&.tarjeta--gris]:bg-paper [&.tarjeta--oscura]:bg-indigo [&.tarjeta--oscura]:text-blanco max-sm:[&.tarjeta]:p-e4', `tarjeta--${tono}`, tono === 'oscura' && 'oscuro', clase]} {...resto}>
   <slot />
 </Etiqueta>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .tarjeta {
-    @apply min-w-0 p-e5 rounded-tarjeta;
-  }
-  .tarjeta[hidden] {
-    @apply hidden;
-  }
-  .tarjeta--blanca { @apply bg-white; }
-  .tarjeta--gris { @apply bg-paper; }
-  .tarjeta--oscura { @apply bg-indigo text-blanco; }
-  @media (max-width: 600px) {
-    .tarjeta {
-      @apply p-e4;
-    }
-  }
-}
-</style>

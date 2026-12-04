@@ -22,7 +22,7 @@ export function temaActual(): Tema {
   return esTema(valor) ? valor : 'claro';
 }
 
-/** Deja todos los menús de tema con la opción actual marcada (el valor del botón lo pone menu.css). */
+/** Deja todos los menús de tema con la opción actual marcada (el valor del botón sale de <html data-tema>, ver MenuTema.astro). */
 function sincronizar(): void {
   const tema = temaActual();
   for (const grupo of document.querySelectorAll<HTMLElement>(SELECTOR)) marcarOpcion(grupo, tema);

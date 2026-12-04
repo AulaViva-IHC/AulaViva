@@ -2,7 +2,8 @@
 // Inicio del estudiante · referencias/pantallas/04-inicio.png y 04b-inicio-buscador.png
 // La página llega con skeleton y pide los datos en dos partes:
 //   /api/inicio        → "Continúa donde te quedaste", próximo certificado y otros cursos
-//   /api/esta-semana   → tareas con semáforo (si falla, solo esa tarjeta: estado parcial)
+//   /api/esta-semana   → evaluaciones que ya puede rendir y la próxima clase de cada curso, de la base
+//                        (si falla, solo esa tarjeta: estado parcial)
 // Así los 5 estados son reales. Lógica del navegador: src/scripts/inicio.ts.
 import App from '../layouts/App.astro';
 import Topbar from '../components/Topbar.astro';
@@ -40,22 +41,22 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 
   <div class="inicio" data-inicio aria-busy="true">
     <!-- Ideal (con skeleton mientras carga) -->
-    <div class="rejilla" data-region="contenido">
+    <div class="rejilla grid grid-cols-[minmax(0,2.35fr)_minmax(280px,1fr)] gap-e5 items-stretch [&[hidden]]:hidden max-[1099px]:grid-cols-[minmax(0,1fr)] max-[1099px]:gap-e4" data-region="contenido">
       <Tarjeta class="continuar" aria-labelledby="continuar-curso">
-        <div data-esqueleto aria-hidden="true" class="esqueleto">
+        <div data-esqueleto aria-hidden="true" class="esqueleto flex flex-col gap-e3 [&[hidden]]:hidden">
           <span class="skeleton sk block sk--ceja w-50 h-5"></span>
           <span class="skeleton sk block sk--titulo w-[70%] h-9"></span>
           <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
           <span class="skeleton sk block sk--ruta w-full h-24 mt-e3"></span>
           <span class="skeleton sk block sk--boton w-50 h-14 mt-e3"></span>
         </div>
-        <div data-contenido hidden class="continuar__contenido flex flex-col gap-e5">
+        <div data-contenido hidden class="[&[hidden]]:hidden! continuar__contenido flex flex-col gap-e5">
           <div class="continuar__textos flex flex-col gap-e2">
             <p class="ceja text-indigo3 font-bold">{t('inicio.continua')}</p>
             <h2 class="continuar__curso text-h1 leading-[var(--lh-h1)] font-extrabold tracking-h1" id="continuar-curso" data-curso></h2>
             <p class="continuar__clase text-[length:1.125rem] leading-[1.75rem] text-ink2" data-clase></p>
           </div>
-          <ol class="ruta" aria-label={t('inicio.avanceModulos')} data-ruta></ol>
+          <ol class="ruta grid [grid-auto-columns:minmax(0,1fr)] [grid-auto-flow:column] m-0 p-0 list-none [&_.paso]:relative [&_.paso]:flex [&_.paso]:flex-col [&_.paso]:items-center [&_.paso]:gap-e1 [&_.paso]:text-center [&_.paso+.paso::before]:[content:''] [&_.paso+.paso::before]:absolute [&_.paso+.paso::before]:top-6.5 [&_.paso+.paso::before]:right-1/2 [&_.paso+.paso::before]:w-full [&_.paso+.paso::before]:h-1 [&_.paso+.paso::before]:bg-paper [&_.paso[data-linea=hecha]::before]:bg-indigo3 [&_.paso\_\_circulo]:relative [&_.paso\_\_circulo]:z-1 [&_.paso\_\_circulo]:grid [&_.paso\_\_circulo]:place-items-center [&_.paso\_\_circulo]:w-14 [&_.paso\_\_circulo]:h-14 [&_.paso\_\_circulo]:mb-e2 [&_.paso\_\_circulo]:rounded-[50%] [&_.paso\_\_circulo]:bg-paper [&_.paso\_\_circulo]:text-ink3 [&_.paso[data-estado=completado]_.paso\_\_circulo]:bg-indigo [&_.paso[data-estado=completado]_.paso\_\_circulo]:text-blanco [&_.paso[data-estado=en-curso]_.paso\_\_circulo]:bg-yellow [&_.paso[data-estado=en-curso]_.paso\_\_circulo]:[box-shadow:0_0_0_6px_color-mix(in_srgb,var(--yellow)_30%,var(--white))] [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:[content:''] [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:w-4 [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:h-4 [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:rounded-[50%] [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:bg-tinta [&_.paso\_\_textos]:flex [&_.paso\_\_textos]:flex-col [&_.paso\_\_nombre]:font-semibold [&_.paso\_\_estado]:text-pequeno [&_.paso\_\_estado]:text-ink3 [&_.paso[data-estado=completado]_.paso\_\_estado]:text-grn [&_.paso[data-estado=en-curso]_.paso\_\_estado]:text-ink [&_.paso[data-estado=en-curso]_.paso\_\_estado]:font-bold max-sm:[grid-auto-flow:row] max-sm:gap-e3 max-sm:[&.ruta_.paso]:flex-row max-sm:[&_.paso]:text-left max-sm:[&_.paso]:gap-e3 max-sm:[&_.paso+.paso::before]:hidden max-sm:[&_.paso\_\_circulo]:w-10 max-sm:[&_.paso\_\_circulo]:h-10 max-sm:[&_.paso\_\_circulo]:m-0 max-sm:[&_.paso\_\_circulo]:flex-none" aria-label={t('inicio.avanceModulos')} data-ruta></ol>
           <div>
             <!-- Enlace (navega): solo toque al presionar, sin earcon de éxito -->
             <BotonMultimodal variante="principal" href="/mis-cursos" textoCargando={t('inicio.abriendoClase')} modo="toque" data-continuar>
@@ -66,21 +67,21 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         </div>
       </Tarjeta>
 
-      <Tarjeta class="certificado" aria-labelledby="certificado-ceja">
+      <Tarjeta class="certificado [&.certificado]:flex [&.certificado]:flex-col" aria-labelledby="certificado-ceja">
         <p class="ceja text-indigo3 font-bold" id="certificado-ceja">{t('inicio.proximoCertificado')}</p>
-        <div data-esqueleto aria-hidden="true" class="esqueleto esqueleto--centro items-center mt-e4">
+        <div data-esqueleto aria-hidden="true" class="esqueleto esqueleto--centro items-center mt-e4 flex flex-col gap-e3 [&[hidden]]:hidden">
           <span class="skeleton sk block sk--anillo w-44 h-44 rounded-[50%]"></span>
           <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
         </div>
-        <div data-contenido hidden class="certificado__contenido flex flex-col items-center gap-e4 mt-e4 text-center">
-          <div class="anillo" role="img" data-anillo>
+        <div data-contenido hidden class="[&[hidden]]:hidden! certificado__contenido flex flex-col items-center gap-e4 mt-e4 text-center">
+          <div class="anillo relative w-48 h-48 [&_svg]:w-full [&_svg]:h-full [&_svg]:[transform:rotate(-90deg)] [&_circle]:fill-none [&_circle]:[stroke-width:12]" role="img" data-anillo>
             <svg viewBox="0 0 128 128" aria-hidden="true" focusable="false">
               <circle cx="64" cy="64" r={RADIO} class="anillo__fondo stroke-paper"></circle>
               <circle
                 cx="64"
                 cy="64"
                 r={RADIO}
-                class="anillo__avance"
+                class="anillo__avance stroke-indigo3 [stroke-linecap:round] [transition:stroke-dashoffset_900ms_cubic-bezier(0.2,0.8,0.2,1)]"
                 stroke-dasharray={CIRCUNFERENCIA.toFixed(2)}
                 stroke-dashoffset={CIRCUNFERENCIA.toFixed(2)}
                 data-circunferencia={CIRCUNFERENCIA.toFixed(2)}
@@ -92,19 +93,24 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
             </div>
           </div>
           <p class="certificado__curso text-[length:1.125rem] leading-[1.75rem] font-semibold" data-cert-curso></p>
+          <p class="m-0" data-cert-rendir hidden>
+            <Boton variante="secundario" href="/mis-cursos" textoCargando={t('inicio.abriendoEvaluacion')}>
+              <Icono nombre="portapapeles" tamano={18} />
+              {t('inicio.rindeEvaluacion')}
+            </Boton>
+          </p>
         </div>
         <p class="certificado__sin mt-e3 text-ink2" data-cert-vacio hidden>
           {t('inicio.terminaste')}
         </p>
       </Tarjeta>
 
-      <Tarjeta class="semana" aria-labelledby="semana-titulo" data-semana aria-busy="true">
+      <Tarjeta class="semana [&.semana_.tarea]:grid [&.semana_.tarea]:grid-cols-[minmax(0,1fr)_auto] [&.semana_.tarea]:items-center [&.semana_.tarea]:gap-e3 max-sm:[&.semana_.tarea]:grid-cols-[minmax(0,1fr)] max-sm:[&.semana_.tarea_.badge]:justify-self-start [&.semana_.tarea\_\_textos]:flex [&.semana_.tarea\_\_textos]:flex-col [&.semana_.tarea\_\_textos]:gap-0.5 [&.semana.semana_.tarea\_\_textos]:min-w-0 [&.semana]:flex [&.semana]:flex-col [&.semana]:gap-e4 [&.semana_.tarea\_\_titulo]:text-[length:1.125rem] [&.semana_.tarea\_\_titulo]:leading-[1.75rem] [&.semana_.tarea\_\_titulo]:font-semibold [&.semana.semana_.tarea\_\_titulo]:text-ink [&.semana.semana_.tarea\_\_curso]:text-ink2" aria-labelledby="semana-titulo" data-semana aria-busy="true">
         <h2 class="h2" id="semana-titulo" tabindex="-1">{t('semana.titulo')}</h2>
-        <ul class="semana__lista" data-semana-cargando aria-hidden="true">
+        <ul class="semana__lista flex flex-col gap-e4 m-0 p-0 list-none [&[hidden]]:hidden" data-semana-cargando aria-hidden="true">
           {
             [0, 1, 2].map(() => (
               <li class="tarea">
-                <span class="skeleton sk block sk--fecha w-14 h-4.5" />
                 <span class="tarea__textos">
                   <span class="skeleton sk block sk--linea w-[85%] h-4.5" />
                   <span class="skeleton sk block sk--corta w-[50%] h-4" />
@@ -114,9 +120,9 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
             ))
           }
         </ul>
-        <ul class="semana__lista" data-semana-lista hidden></ul>
+        <ul class="semana__lista flex flex-col gap-e4 m-0 p-0 list-none [&[hidden]]:hidden" data-semana-lista hidden></ul>
         <p class="secundario" data-semana-vacia hidden>
-          {t('inicio.nadaVence')}
+          {t('inicio.nadaPendiente')}
         </p>
         <EstadoParcial
           texto={t('inicio.semanaParcial')}
@@ -126,15 +132,15 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         />
       </Tarjeta>
 
-      <Tarjeta class="otros" aria-labelledby="otros-titulo">
+      <Tarjeta class="otros [&.otros]:flex [&.otros]:flex-col [&.otros]:gap-e4 [&.otros_.otro\_\_fila]:flex [&.otros_.otro\_\_fila]:items-baseline [&.otros_.otro\_\_fila]:justify-between [&.otros_.otro\_\_fila]:gap-e3 [&.otros_.otro\_\_fila]:mb-e2 [&.otros_.otro\_\_titulo]:text-[length:1.125rem] [&.otros_.otro\_\_titulo]:leading-[1.75rem] [&.otros_.otro\_\_titulo]:font-semibold [&.otros_.otro\_\_porcentaje]:flex-none [&.otros.otros_.otro\_\_porcentaje]:font-semibold [&.otros_.barra]:h-2.5 [&.otros.otros_.barra]:rounded-[5px] [&.otros.otros_.barra]:bg-paper [&.otros_.barra]:overflow-hidden [&.otros_.barra\_\_avance]:h-full [&.otros.otros_.barra\_\_avance]:rounded-[5px] [&.otros.otros_.barra\_\_avance]:bg-indigo3 [&.otros_.barra\_\_avance]:[transition:width_700ms_cubic-bezier(0.2,0.8,0.2,1)]" aria-labelledby="otros-titulo">
         <h2 class="otros__titulo text-h2 leading-[var(--lh-h2)] font-extrabold" id="otros-titulo">{t('inicio.otros')}</h2>
-        <div data-esqueleto aria-hidden="true" class="esqueleto">
+        <div data-esqueleto aria-hidden="true" class="esqueleto flex flex-col gap-e3 [&[hidden]]:hidden">
           <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
           <span class="skeleton sk block sk--barra w-full h-2.5 rounded-[5px] mb-e3"></span>
           <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
           <span class="skeleton sk block sk--barra w-full h-2.5 rounded-[5px] mb-e3"></span>
         </div>
-        <ul class="otros__lista flex flex-col gap-e4 m-0 p-0 list-none" data-contenido data-otros hidden></ul>
+        <ul class="otros__lista [&[hidden]]:hidden! flex flex-col gap-e4 m-0 p-0 list-none" data-contenido data-otros hidden></ul>
         <p class="secundario" data-otros-vacio hidden>
           {t('inicio.unico')}
         </p>
@@ -166,9 +172,8 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
   </div>
   <p class="solo-lector" aria-live="polite" data-anuncio-inicio></p>
 
-  <template data-plantilla="tarea-rojo"><Badge tono="rojo">{t('comun.vencimiento.hoy')}</Badge></template>
-  <template data-plantilla="tarea-naranja"><Badge tono="naranja">{t('comun.vencimiento.dos')}</Badge></template>
-  <template data-plantilla="tarea-verde"><Badge tono="verde">{t('comun.vencimiento.dias', { n: 4 })}</Badge></template>
+  <template data-plantilla="pendiente-evaluacion"><Badge tono="naranja" icono="portapapeles">{t('semana.evaluacionPendiente')}</Badge></template>
+  <template data-plantilla="pendiente-clase"><Badge tono="neutro" icono="play">{t('inicio.clase', { codigo: '1.1' })}</Badge></template>
   <template data-plantilla="paso-completado"><Icono nombre="check" tamano={22} /></template>
   <template data-plantilla="paso-bloqueada"><Icono nombre="candado" tamano={20} /></template>
 </App>
@@ -176,165 +181,3 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 <script>
   import '../scripts/inicio';
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .rejilla {
-    @apply grid grid-cols-[minmax(0,2.35fr)_minmax(280px,1fr)] gap-e5 items-stretch;
-  }
-  .rejilla[hidden] {
-    @apply hidden;
-  }
-  /* ─── Skeleton ─────────────────────────────────────────── */
-  .esqueleto {
-    @apply flex flex-col gap-e3;
-  }
-  .esqueleto[hidden] {
-    @apply hidden;
-  }
-  [data-contenido][hidden] {
-    @apply hidden!;
-  }
-  /* ─── Continúa donde te quedaste ───────────────────────── */
-  .ruta {
-    @apply grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-    @apply m-0 p-0 list-none;
-  }
-  .ruta :global(.paso) {
-    @apply relative flex flex-col items-center gap-e1 text-center;
-  }
-  /* Conector con el paso anterior: índigo si ya se avanzó, gris si no */
-  .ruta :global(.paso + .paso)::before {
-    content: '';
-    @apply absolute top-6.5 right-1/2 w-full h-1 bg-paper;
-  }
-  .ruta :global(.paso[data-linea='hecha'])::before {
-    @apply bg-indigo3;
-  }
-  .ruta :global(.paso__circulo) {
-    @apply relative z-1 grid place-items-center w-14 h-14 mb-e2 rounded-[50%] bg-paper text-ink3;
-  }
-  .ruta :global(.paso[data-estado='completado'] .paso__circulo) {
-    @apply bg-indigo text-blanco;
-  }
-  .ruta :global(.paso[data-estado='en-curso'] .paso__circulo) {
-    @apply bg-yellow;
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--yellow) 30%, var(--white));
-  }
-  .ruta :global(.paso[data-estado='en-curso'] .paso__circulo)::after {
-    content: '';
-    @apply w-4 h-4 rounded-[50%] bg-tinta;
-  }
-  .ruta :global(.paso__textos) {
-    @apply flex flex-col;
-  }
-  .ruta :global(.paso__nombre) {
-    @apply font-semibold;
-  }
-  .ruta :global(.paso__estado) {
-    @apply text-pequeno text-ink3;
-  }
-  .ruta :global(.paso[data-estado='completado'] .paso__estado) {
-    @apply text-grn;
-  }
-  .ruta :global(.paso[data-estado='en-curso'] .paso__estado) {
-    @apply text-ink font-bold;
-  }
-  /* ─── Próximo certificado ──────────────────────────────── */
-  .certificado {
-    @apply flex flex-col;
-  }
-  .anillo {
-    @apply relative w-48 h-48;
-  }
-  .anillo svg {
-    @apply w-full h-full;
-    transform: rotate(-90deg);
-  }
-  .anillo circle {
-    @apply fill-none;
-    stroke-width: 12;
-  }
-  .anillo__avance {
-    @apply stroke-indigo3;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  /* ─── Esta semana ──────────────────────────────────────── */
-  .semana {
-    @apply flex flex-col gap-e4;
-  }
-  .semana__lista { @apply flex flex-col gap-e4; /* proximidad: cada entrega se separa por espacio, sin líneas */
-    @apply m-0 p-0 list-none;
-  }
-  .semana__lista[hidden] {
-    @apply hidden;
-  }
-  .semana :global(.tarea) {
-    @apply grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-e3;
-  }
-  .semana :global(.tarea__fecha) {
-    @apply font-semibold;
-  }
-  .semana :global(.tarea__textos) {
-    @apply flex flex-col gap-0.5 min-w-0;
-  }
-  .semana :global(.tarea__titulo) {
-    font-size: 1.125rem;
-    @apply leading-[1.75rem] font-semibold;
-  }
-  .semana :global(.tarea__curso) {
-    @apply text-ink2;
-  }
-  /* ─── Tus otros cursos ─────────────────────────────────── */
-  .otros {
-    @apply flex flex-col gap-e4;
-  }
-  .otros :global(.otro__fila) {
-    @apply flex items-baseline justify-between gap-e3 mb-e2;
-  }
-  .otros :global(.otro__titulo) {
-    font-size: 1.125rem;
-    @apply leading-[1.75rem] font-semibold;
-  }
-  .otros :global(.otro__porcentaje) {
-    @apply flex-none font-semibold;
-  }
-  .otros :global(.barra) {
-    @apply h-2.5 rounded-[5px] bg-paper overflow-hidden;
-  }
-  .otros :global(.barra__avance) {
-    @apply h-full rounded-[5px] bg-indigo3;
-    transition: width 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (max-width: 1099px) {
-    .rejilla {
-      @apply grid-cols-[minmax(0,1fr)] gap-e4;
-    }
-  }
-  @media (max-width: 600px) {
-    .ruta {
-      grid-auto-flow: row;
-      @apply gap-e3;
-    }
-    .ruta :global(.paso) {
-      @apply flex-row text-left gap-e3;
-    }
-    .ruta :global(.paso + .paso)::before {
-      @apply hidden;
-    }
-    .ruta :global(.paso__circulo) {
-      @apply w-10 h-10 m-0 flex-none;
-    }
-    .semana :global(.tarea) {
-      @apply grid-cols-[minmax(0,1fr)_auto];
-    }
-    .semana :global(.tarea__fecha) {
-      @apply col-span-full;
-    }
-  }
-}
-</style>

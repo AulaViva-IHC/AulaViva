@@ -37,24 +37,24 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   </Topbar>
 
   <div class="certificados" data-certificados aria-busy="true">
-    <div class="certificados__rejilla" data-region="contenido">
+    <div class="certificados__rejilla grid grid-cols-[400px_minmax(0,1fr)] gap-e5 items-start [&[hidden]]:hidden max-lg:grid-cols-[minmax(0,1fr)]" data-region="contenido">
       <!-- Columna izquierda -->
-      <div class="listas">
+      <div class="listas flex flex-col gap-e5 [&_section]:flex [&_section]:flex-col [&_section]:gap-3">
         <section aria-labelledby="obtenidos-titulo">
           <h2 class="listas__titulo text-ink2 text-[length:1.125rem] leading-[1.75rem] font-bold outline-none" id="obtenidos-titulo" data-obtenidos-titulo>{t('certificados.obtenidos')}</h2>
-          <ul class="lista" data-obtenidos>
-            {[0, 1].map(() => <li class="skeleton sk sk--fila h-22 rounded-tarjeta" aria-hidden="true" />)}
+          <ul class="lista flex flex-col gap-3 m-0 p-0 list-none [&[hidden]]:hidden" data-obtenidos>
+            {[0, 1].map(() => <li class="skeleton sk sk--fila h-22 rounded-tarjeta block [&[hidden]]:hidden" aria-hidden="true" />)}
           </ul>
-          <p class="lista__vacia" data-obtenidos-vacio hidden>{t('certificados.sinCertificados')}</p>
+          <p class="lista__vacia [&[hidden]]:hidden p-e3 rounded-tarjeta bg-white text-ink2" data-obtenidos-vacio hidden>{t('certificados.sinCertificados')}</p>
         </section>
 
         <section aria-labelledby="progreso-titulo">
           <h2 class="listas__titulo text-ink2 text-[length:1.125rem] leading-[1.75rem] font-bold outline-none" id="progreso-titulo" tabindex="-1" data-progreso-titulo>{t('certificados.enProgreso')}</h2>
-          <ul class="lista" data-progreso>
-            {[0, 1].map(() => <li class="skeleton sk sk--fila h-22 rounded-tarjeta" aria-hidden="true" />)}
+          <ul class="lista flex flex-col gap-3 m-0 p-0 list-none [&[hidden]]:hidden" data-progreso>
+            {[0, 1].map(() => <li class="skeleton sk sk--fila h-22 rounded-tarjeta block [&[hidden]]:hidden" aria-hidden="true" />)}
           </ul>
-          <p class="lista__vacia" data-progreso-vacio hidden>{t('certificados.sinProgreso')}</p>
-          <div class="lista__parcial" data-progreso-error hidden>
+          <p class="lista__vacia [&[hidden]]:hidden p-e3 rounded-tarjeta bg-white text-ink2" data-progreso-vacio hidden>{t('certificados.sinProgreso')}</p>
+          <div class="lista__parcial [&[hidden]]:hidden p-e3 rounded-tarjeta bg-white" data-progreso-error hidden>
             <EstadoParcial texto={t('certificados.progresoParcial')} multimodal />
           </div>
         </section>
@@ -63,17 +63,17 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       <!-- Columna derecha: vista del certificado -->
       <section class="vista flex flex-col gap-e3 min-w-0 max-lg:-order-1" aria-labelledby="vista-titulo">
         <h2 class="solo-lector" id="vista-titulo" tabindex="-1">{t('certificados.seleccionado')}</h2>
-        <div class="skeleton sk sk--certificado w-full aspect-[1.42_/_1] rounded-tarjeta" data-vista-cargando aria-hidden="true"></div>
+        <div class="skeleton sk sk--certificado w-full aspect-[1.42_/_1] rounded-tarjeta block [&[hidden]]:hidden" data-vista-cargando aria-hidden="true"></div>
 
-        <div class="vista__contenido" data-vista hidden>
+        <div class="vista__contenido flex flex-col gap-e4 [&[hidden]]:hidden [&_[hidden]]:hidden" data-vista hidden>
           <p class="aviso aviso--error" data-vista-anulado hidden>
             <Icono nombre="alerta" />
             <span data-vista-anulado-texto></span>
           </p>
-          <figure class="certificado" data-certificado>
+          <figure class="certificado m-0 p-4.5 rounded-tarjeta bg-indigo [container-type:inline-size] max-sm:p-2.5" data-certificado>
             <div class="certificado__hoja relative flex flex-col items-center gap-[1.6cqw] pt-[5cqw] pr-[6cqw] pb-[4.5cqw] pl-[6cqw] rounded-[2px] bg-papel text-ink text-center overflow-hidden siempre-claro" lang="es">
               <div class="certificado__cabeza flex items-center justify-between w-full mb-[4cqw]">
-                <span class="certificado__logo">
+                <span class="certificado__logo inline-flex items-center gap-[1.2cqw] text-[length:max(1rem,2.8cqw)] font-extrabold tracking-h1 [&_svg]:w-[max(28px,4.4cqw)] [&_svg]:h-[max(28px,4.4cqw)]">
                   <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                     <rect width="40" height="40" rx="8" fill="#FFD23F"></rect>
                     <path d="M12 30 20 10l8 20" fill="none" stroke="#17153B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -97,7 +97,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
                     <span class="certificado__valor text-[length:max(0.875rem,2.1cqw)] font-extrabold tracking-[0.12em]" data-c-codigo></span>
                     <span class="certificado__url text-ink2 text-[length:max(0.6875rem,1.4cqw)]" data-c-url></span>
                   </span>
-                  <span class="certificado__qr" role="img" data-c-qr></span>
+                  <span class="certificado__qr block w-[max(64px,11cqw)] h-[max(64px,11cqw)] p-1 bg-white [&_svg]:block [&_svg]:w-full [&_svg]:h-full" role="img" data-c-qr></span>
                 </span>
               </div>
               <span class="certificado__sello-anulado absolute left-1/2 top-1/2 py-[1cqw] px-[6cqw] rounded-control bg-red text-sobre-fuerte text-[length:max(1.25rem,5cqw)] font-extrabold tracking-[0.1em] uppercase [transform:translate(-50%,-50%)_rotate(-12deg)]" data-c-anulado hidden>Anulado</span>
@@ -105,7 +105,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             <figcaption class="solo-lector" data-c-descripcion></figcaption>
           </figure>
 
-          <div class="vista__acciones">
+          <div class="vista__acciones grid grid-cols-3 gap-e3 [&_.boton]:w-full [&_.boton]:min-h-14 max-sm:grid-cols-[minmax(0,1fr)]">
             <BotonMultimodal
               variante="principal"
               modo="completo"
@@ -129,7 +129,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             <Icono nombre="alerta" />
             <span data-accion-error-texto></span>
           </p>
-          <div class="copiar-manual" data-copiar-manual hidden>
+          <div class="copiar-manual flex flex-col gap-e2 [&_input]:min-h-control [&_input]:py-0 [&_input]:px-e3 [&_input]:border-0 [&_input]:rounded-control [&_input]:bg-white [&_input]:[font:inherit]" data-copiar-manual hidden>
             <label for="enlace-manual">{t('certificados.copiaManual')}</label>
             <input id="enlace-manual" type="text" readonly data-enlace-manual />
           </div>
@@ -160,11 +160,11 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   <!-- Plantillas -->
   <template data-plantilla="obtenido">
     <li>
-      <button type="button" class="obtenido" aria-pressed="false" data-elegir>
-        <span class="obtenido__icono" aria-hidden="true" data-icono></span>
-        <span class="obtenido__textos">
-          <span class="obtenido__titulo" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
-          <span class="obtenido__fecha" data-fecha></span>
+      <button type="button" class="obtenido [.lista_&]:grid [.lista_&]:grid-cols-[56px_minmax(0,1fr)_auto] [.lista_&]:items-center [.lista_&]:gap-e3 [.lista_&]:w-full [.lista_&]:min-h-22 [.lista_&]:p-e3 [.lista_&]:border-0 [.lista_&]:rounded-tarjeta [.lista_&]:bg-white [.lista_&]:text-ink [.lista_&]:text-left [.lista_&]:cursor-pointer [.lista_&]:[transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] [.lista_&:hover]:[transform:scale(1.02)] [.lista_&:hover]:shadow-2 [.lista_&.obtenido:active]:[transform:scale(0.97)] [.lista_&:active]:[transition-duration:40ms] [.lista_&[aria-pressed=true]]:bg-indigo-t [.lista_&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] motion-reduce:[.lista_&.obtenido:hover]:[transform:none] motion-reduce:[.lista_&.obtenido:active]:[transform:none]" aria-pressed="false" data-elegir>
+        <span class="obtenido__icono [.lista_&]:grid [.lista_&]:place-items-center [.lista_&]:w-14 [.lista_&]:h-14 [.lista_&]:rounded-control [.lista_&]:text-blanco" aria-hidden="true" data-icono></span>
+        <span class="obtenido__textos [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:min-w-0">
+          <span class="obtenido__titulo [.lista_&]:overflow-hidden [.lista_&]:font-bold [.lista_&]:[text-overflow:ellipsis] [.lista_&]:whitespace-nowrap" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
+          <span class="obtenido__fecha [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno) [.lista_.obtenido[aria-pressed=true]_&]:text-ink2" data-fecha></span>
         </span>
         <span data-estado></span>
       </button>
@@ -172,13 +172,13 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   </template>
   <template data-plantilla="progreso">
     <li>
-      <a class="en-progreso" href="#" data-enlace>
-        <span class="en-progreso__fila">
+      <a class="en-progreso [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:gap-e2 [.lista_&]:py-e3 [.lista_&]:px-e4 [.lista_&]:rounded-tarjeta [.lista_&]:bg-white [.lista_&]:text-ink [.lista_&]:[transition:transform_var(--t-rapido)_ease-out] [.lista_&:hover]:no-underline [.lista_&:hover]:[transform:scale(1.02)] motion-reduce:[.lista_&:hover]:[transform:none]" href="#" data-enlace>
+        <span class="en-progreso__fila [.lista_&]:flex [.lista_&]:justify-between [.lista_&]:gap-e2 [.lista_&]:font-bold">
           <span class="en-progreso__titulo" data-titulo></span>
-          <span class="en-progreso__porcentaje" data-porcentaje></span>
+          <span class="en-progreso__porcentaje [.lista_&]:text-ink2 [.lista_&]:font-medium" data-porcentaje></span>
         </span>
         <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-barra></span></span>
-        <span class="en-progreso__falta" data-falta></span>
+        <span class="en-progreso__falta [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno) [.lista_&]:font-medium" data-falta></span>
       </a>
     </li>
   </template>
@@ -190,149 +190,3 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 <script>
   import '../scripts/certificados';
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .certificados__rejilla {
-    @apply grid grid-cols-[400px_minmax(0,1fr)] gap-e5 items-start;
-  }
-  .certificados__rejilla[hidden] {
-    @apply hidden;
-  }
-  .listas {
-    @apply flex flex-col gap-e5;
-  }
-  .listas section {
-    @apply flex flex-col gap-3;
-  }
-  .lista {
-    @apply flex flex-col gap-3 m-0 p-0 list-none;
-  }
-  .lista[hidden],
-  .lista__vacia[hidden],
-  .lista__parcial[hidden] {
-    @apply hidden;
-  }
-  .lista__vacia {
-    @apply p-e3 rounded-tarjeta bg-white text-ink2;
-  }
-  .lista__parcial {
-    @apply p-e3 rounded-tarjeta bg-white;
-  }
-  .sk { @apply block; }
-  .sk[hidden] { @apply hidden; }
-  /* Certificado obtenido (botón que elige cuál ver) */
-  .lista :global(.obtenido) {
-    @apply grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-e3 w-full min-h-22 p-e3 border-0 rounded-tarjeta bg-white text-ink text-left cursor-pointer;
-    transition:
-      transform var(--t-rapido) ease-out,
-      box-shadow 120ms ease-out;
-  }
-  .lista :global(.obtenido:hover) {
-    transform: scale(1.02);
-    @apply shadow-2;
-  }
-  .lista :global(.obtenido:active) {
-    transform: scale(0.97);
-    transition-duration: 40ms;
-  }
-  .lista :global(.obtenido[aria-pressed='true']) {
-    @apply bg-indigo-t;
-    box-shadow: inset 0 0 0 2px var(--indigo3);
-  }
-  .lista :global(.obtenido__icono) {
-    @apply grid place-items-center w-14 h-14 rounded-control text-blanco;
-  }
-  .lista :global(.obtenido__textos) {
-    @apply flex flex-col min-w-0;
-  }
-  .lista :global(.obtenido__titulo) {
-    @apply overflow-hidden font-bold;
-    text-overflow: ellipsis;
-    @apply whitespace-nowrap;
-  }
-  .lista :global(.obtenido__fecha) {
-    @apply text-ink2 text-(length:--t-pequeno);
-  }
-  .lista :global(.obtenido[aria-pressed='true'] .obtenido__fecha) {
-    @apply text-ink2;
-  }
-  /* En progreso */
-  .lista :global(.en-progreso) {
-    @apply flex flex-col gap-e2 py-e3 px-e4 rounded-tarjeta bg-white text-ink;
-    transition: transform var(--t-rapido) ease-out;
-  }
-  .lista :global(.en-progreso:hover) {
-    @apply no-underline;
-    transform: scale(1.02);
-  }
-  .lista :global(.en-progreso__fila) {
-    @apply flex justify-between gap-e2 font-bold;
-  }
-  .lista :global(.en-progreso__porcentaje) {
-    @apply text-ink2 font-medium;
-  }
-  .lista :global(.en-progreso__falta) {
-    @apply text-ink2 text-(length:--t-pequeno) font-medium;
-  }
-  /* Vista del certificado */
-  .vista__contenido {
-    @apply flex flex-col gap-e4;
-  }
-  .vista__contenido[hidden],
-  .vista__contenido [hidden] {
-    @apply hidden;
-  }
-  .certificado { @apply m-0 p-4.5 rounded-tarjeta bg-indigo; /* Act. 18: marco sólido, sin la cinta diagonal con degradado */
-    container-type: inline-size;
-  }
-  .certificado__logo {
-    @apply inline-flex items-center gap-[1.2cqw];
-    font-size: max(1rem, 2.8cqw);
-    @apply font-extrabold tracking-h1;
-  }
-  .certificado__logo svg {
-    @apply w-[max(28px,4.4cqw)] h-[max(28px,4.4cqw)];
-  }
-  .certificado__qr {
-    @apply block w-[max(64px,11cqw)] h-[max(64px,11cqw)] p-1 bg-white;
-  }
-  .certificado__qr :global(svg) {
-    @apply block w-full h-full;
-  }
-  .vista__acciones {
-    @apply grid grid-cols-3 gap-e3;
-  }
-  .vista__acciones :global(.boton) {
-    @apply w-full min-h-14;
-  }
-  .copiar-manual {
-    @apply flex flex-col gap-e2;
-  }
-  .copiar-manual input {
-    @apply min-h-control py-0 px-e3 border-0 rounded-control bg-white;
-    font: inherit;
-  }
-  @media (max-width: 1199px) {
-    .certificados__rejilla {
-      @apply grid-cols-[minmax(0,1fr)];
-    }
-  }
-  @media (max-width: 599px) {
-    .vista__acciones {
-      @apply grid-cols-[minmax(0,1fr)];
-    }
-    .certificado {
-      @apply p-2.5;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lista :global(.obtenido:hover),
-    .lista :global(.obtenido:active),
-    .lista :global(.en-progreso:hover) {
-      transform: none;
-    }
-  }
-}
-</style>

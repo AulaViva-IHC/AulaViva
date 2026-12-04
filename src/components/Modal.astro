@@ -15,14 +15,14 @@ interface Props {
 const { id, titulo, icono, tono = 'advertencia' } = Astro.props;
 ---
 
-<dialog class="modal" id={id} aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-texto`} data-modal>
+<dialog class="modal w-[min(560px,calc(100vw_-_32px))] max-h-[calc(100dvh_-_32px)] p-0 border-0 rounded-tarjeta bg-white text-ink [box-shadow:0_24px_64px_rgb(23_21_59_/_0.28)] backdrop:[background:rgb(23_21_59_/_0.55)] [&[open]]:[animation:modal-entra_var(--t-medio)_var(--curva-entrada)] [&[open]::backdrop]:[animation:modal-fondo-entra_var(--t-medio)_var(--curva-entrada)] [&[open][data-saliendo]]:pointer-events-none [&[open][data-saliendo]]:[animation:modal-sale_150ms_var(--curva-salida)_forwards] [&[open][data-saliendo]::backdrop]:[animation:modal-fondo-sale_150ms_var(--curva-salida)_forwards] [:root[data-tema=contraste]_&[open]]:[animation-name:modal-entra-quieto] [:root[data-tema=contraste]_&[open][data-saliendo]]:[animation-name:modal-sale-quieto] motion-reduce:[&[open]]:[animation:modal-entra-quieto_var(--t-medio)_linear]! motion-reduce:[&[open][data-saliendo]]:[animation:modal-sale-quieto_150ms_linear_forwards]!" id={id} aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-texto`} data-modal>
   <div class="modal__cuerpo flex flex-col gap-e3 pt-e6 pr-e6 pb-e5 pl-e6 max-sm:pt-e5 max-sm:pr-e4 max-sm:pb-e4 max-sm:pl-e4">
-    {icono && <span class:list={['modal__icono', `modal__icono--${tono}`]} aria-hidden="true"><Icono nombre={icono} tamano={32} /></span>}
+    {icono && <span class:list={[String.raw`modal__icono grid place-items-center w-16 h-16 mb-e2 rounded-[50%] [&[hidden]]:hidden [&.modal\_\_icono--advertencia]:bg-org-t [&.modal\_\_icono--advertencia]:text-org [&.modal\_\_icono--info]:bg-indigo-t [&.modal\_\_icono--info]:text-indigo3`, `modal__icono--${tono}`]} aria-hidden="true"><Icono nombre={icono} tamano={32} /></span>}
     <h2 class="modal__titulo text-[length:1.75rem] leading-[2.25rem] font-extrabold tracking-h1" id={`${id}-titulo`} data-modal-titulo>{titulo}</h2>
     <div class="modal__texto flex flex-col gap-e3 text-ink2 text-[length:1.0625rem] leading-[1.625rem]" id={`${id}-texto`}>
       <slot />
     </div>
-    <div class="modal__acciones">
+    <div class="modal__acciones grid grid-cols-[1fr_1fr] gap-e3 mt-e3 [&_.boton]:w-full max-sm:grid-cols-[1fr] max-sm:[&>:last-child]:-order-1">
       <slot name="acciones" />
     </div>
   </div>
@@ -32,94 +32,3 @@ const { id, titulo, icono, tono = 'advertencia' } = Astro.props;
   import { iniciarModales } from '../scripts/modal';
   iniciarModales();
 </script>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .modal {
-    @apply w-[min(560px,calc(100vw_-_32px))] max-h-[calc(100dvh_-_32px)] p-0 border-0 rounded-tarjeta bg-white text-ink;
-    box-shadow: 0 24px 64px rgb(23 21 59 / 0.28); /* flota sobre la página */
-  }
-  .modal::backdrop {
-    background: rgb(23 21 59 / 0.55);
-  }
-  .modal[open] {
-    animation: modal-entra var(--t-medio) var(--curva-entrada);
-  }
-  .modal[open]::backdrop {
-    animation: modal-fondo-entra var(--t-medio) var(--curva-entrada);
-  }
-  /* Act. 23 · Salida: baja 8 px y se desvanece en 150 ms con la curva de salida (más corta que la entrada);
-     modal.ts llama a close() al terminar. "forwards" evita que reaparezca un instante antes de cerrarse. */
-  .modal[open][data-saliendo] {
-    @apply pointer-events-none;
-    animation: modal-sale 150ms var(--curva-salida) forwards;
-  }
-  .modal[open][data-saliendo]::backdrop {
-    animation: modal-fondo-sale 150ms var(--curva-salida) forwards;
-  }
-  /* Movimiento reducido y alto contraste: solo cambia la opacidad (sin desplazarse ni escalar) */
-  :global(:root[data-tema='contraste']) .modal[open] {
-    animation-name: modal-entra-quieto;
-  }
-  :global(:root[data-tema='contraste']) .modal[open][data-saliendo] {
-    animation-name: modal-sale-quieto;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .modal[open] {
-      animation: modal-entra-quieto var(--t-medio) linear !important;
-    }
-    .modal[open][data-saliendo] {
-      animation: modal-sale-quieto 150ms linear forwards !important;
-    }
-  }
-  .modal__icono {
-    @apply grid place-items-center w-16 h-16 mb-e2 rounded-[50%];
-  }
-  .modal__icono[hidden] {
-    @apply hidden;
-  }
-  .modal__icono--advertencia { @apply bg-org-t text-org; }
-  .modal__icono--info { @apply bg-indigo-t text-indigo3; }
-  .modal__acciones {
-    @apply grid grid-cols-[1fr_1fr] gap-e3 mt-e3;
-  }
-  .modal__acciones :global(.boton) {
-    @apply w-full;
-  }
-  @media (max-width: 599px) {
-    .modal__acciones {
-      @apply grid-cols-[1fr];
-    }
-    /* En móvil la acción principal va arriba, al alcance del pulgar */
-    .modal__acciones > :global(:last-child) {
-      @apply -order-1;
-    }
-  }
-}
-
-  @keyframes modal-entra {
-    from { opacity: 0; transform: translateY(12px) scale(0.98); }
-    to { opacity: 1; transform: none; }
-  }
-
-@keyframes modal-fondo-entra {
-    from { opacity: 0; }
-  }
-
-@keyframes modal-sale {
-    to { opacity: 0; transform: translateY(8px); }
-  }
-
-@keyframes modal-fondo-sale {
-    to { opacity: 0; }
-  }
-
-@keyframes modal-entra-quieto {
-    from { opacity: 0; }
-  }
-
-@keyframes modal-sale-quieto {
-    to { opacity: 0; }
-  }
-</style>

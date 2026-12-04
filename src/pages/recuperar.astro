@@ -10,32 +10,17 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 <Publico titulo={t('recuperar.titulo')}>
   <a slot="cabecera" href="/login">{t('recuperar.iniciarSesion')}</a>
   <main class="contenido max-w-140 my-0 mx-auto py-e6 px-e3">
-    <section class="tarjeta">
+    <section class="tarjeta flex flex-col gap-e4 p-e5 bg-white rounded-tarjeta [&_h1+p]:mt-[calc(var(--e2)_-_var(--e4))]">
       <h1 class="h1">{t('recuperar.h1')}</h1>
       <p class="secundario">{t('recuperar.texto')}</p>
       <p class="aviso aviso--info">
         <Icono nombre="info" />
         <span>{t('recuperar.aviso')}</span>
       </p>
-      <a class="volver" href="/login">
+      <a class="volver inline-flex items-center gap-e2 self-start" href="/login">
         <Icono nombre="flecha-izq" tamano={18} />
         {t('recuperar.volver')}
       </a>
     </section>
   </main>
 </Publico>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .tarjeta {
-    @apply flex flex-col gap-e4 p-e5 bg-white rounded-tarjeta;
-  }
-  .tarjeta h1 + p {
-    @apply mt-[calc(var(--e2)_-_var(--e4))];
-  }
-  .volver {
-    @apply inline-flex items-center gap-e2 self-start;
-  }
-}
-</style>

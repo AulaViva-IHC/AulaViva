@@ -1,6 +1,4 @@
 // Utilidades compartidas por los scripts del navegador.
-import { LOCALE } from '../i18n';
-import { idiomaUI, tx } from './textos';
 
 export const $ = <T extends Element>(selector: string, raiz: ParentNode = document) =>
   raiz.querySelector<T>(selector)!;
@@ -65,22 +63,6 @@ export function anunciar(region: HTMLElement, texto: string): void {
 export function plantilla(nombre: string, raiz: ParentNode = document): DocumentFragment {
   const t = raiz.querySelector<HTMLTemplateElement>(`template[data-plantilla="${nombre}"]`)!;
   return t.content.cloneNode(true) as DocumentFragment;
-}
-
-/** Semáforo de entregas: siempre con texto (CLAUDE.md §5.7), en el idioma de la pantalla. */
-export function semaforo(dias: number): { tono: 'rojo' | 'naranja' | 'verde'; texto: string } {
-  if (dias <= 0) return { tono: 'rojo', texto: tx('comun.vencimiento.hoy') };
-  if (dias === 1) return { tono: 'naranja', texto: tx('comun.vencimiento.manana') };
-  if (dias === 2) return { tono: 'naranja', texto: tx('comun.vencimiento.dos') };
-  return { tono: 'verde', texto: tx('comun.vencimiento.dias', { n: dias }) };
-}
-
-/** "Mié 28" / "Wed 28" para una fecha a `dias` de hoy. */
-export function fechaCorta(dias: number): string {
-  const fecha = new Date();
-  fecha.setDate(fecha.getDate() + dias);
-  const dia = new Intl.DateTimeFormat(LOCALE[idiomaUI()], { weekday: 'short' }).format(fecha).replace('.', '');
-  return `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${fecha.getDate()}`;
 }
 
 /** Pide JSON con límite de tiempo. Lanza 'sin-conexion' | 'servidor' si no se pudo. */

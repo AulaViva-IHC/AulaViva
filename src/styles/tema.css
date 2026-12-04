@@ -1,6 +1,5 @@
 /* AulaViva · Tema de Tailwind: los tokens de tokens.css expuestos como utilidades (@theme inline).
-   Lo importa global.css y lo referencian los <style> de los componentes que usan @apply:
-     <style> @reference '../styles/tema.css'; … </style>
+   Lo importa global.css. Los componentes no llevan <style>: todo va en el marcado con estas utilidades.
    Se borra la paleta, las tipografías, los radios y las sombras por defecto de Tailwind: bg-blue-500 o rounded-xl
    no existen; solo los tokens. Cada utilidad apunta a la variable (bg-paper → var(--paper)), así que los temas
    Claro, Oscuro y Alto contraste siguen cambiando solo con <html data-tema> (cookie "tema"): nunca con dark:. */
@@ -100,6 +99,9 @@
   --animate-girar: girar 700ms linear infinite;
   --animate-sacudida: sacudida 320ms ease-in-out;
   --animate-aparecer: aparecer var(--t-medio) ease-out;
+  --animate-entra-der: entra-der 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-entra-izq: entra-izq 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-brillo: brillo 1.4s ease-in-out infinite;
 
   /* ─── Puntos de quiebre (las pantallas se diseñan de escritorio a móvil: se usan con max-*) ─── */
   --breakpoint-*: initial;

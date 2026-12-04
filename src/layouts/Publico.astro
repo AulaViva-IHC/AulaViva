@@ -10,7 +10,7 @@ import AvisoConexion from '../components/AvisoConexion.astro';
 import CabeceraPublica, { type SeccionPublica } from '../components/CabeceraPublica.astro';
 import PiePublico from '../components/PiePublico.astro';
 import MenuTema from '../components/MenuTema.astro';
-import { RUTAS_CON_QUECHUA, traductor } from '../i18n';
+import { soloEspanol, traductor } from '../i18n';
 import MenuIdioma from '../components/MenuIdioma.astro';
 import MenuUsuario from '../components/MenuUsuario.astro';
 
@@ -51,11 +51,12 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
   lang={idiomaUI}
   data-idioma={idioma}
   data-idioma-ui={idiomaUI}
-  data-quechua={RUTAS_CON_QUECHUA.includes(Astro.url.pathname) ? '' : undefined}
+  data-quechua={soloEspanol(Astro.url.pathname) ? undefined : ''}
   data-i18n-modo={estres ? 'estres' : undefined}
   data-i18n-titulo={claveTitulo}
   data-i18n-descripcion={claveDescripcion}
   data-tema={tema ?? undefined}
+  class="[&:has(.conexion:not([hidden]))]:scroll-pt-24 max-[640px]:[&:has([data-evaluacion])]:scroll-pb-[152px]"
 >
   <head>
     <meta charset="utf-8" />
@@ -91,7 +92,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     {seccion && <CabeceraPublica activo={seccion} />}
     {
       cabecera && !seccion && (
-        <header class="cabecera">
+        <header class="cabecera flex items-center justify-between gap-e3 min-h-18 py-e3 px-e5 bg-white font-normal max-sm:p-e3">
           <Logo />
           <div class="cabecera__acciones flex items-center gap-e3">
             <slot name="cabecera" />
@@ -107,16 +108,3 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <RegionesVivas />
   </body>
 </html>
-
-<style>
-  @reference '../styles/tema.css';
-  @layer components {
-  .cabecera { @apply flex items-center justify-between gap-e3 min-h-18 py-e3 px-e5 bg-white font-normal; /* explícito: no hereda el 700 del alto contraste (el encabezado no cambia de ancho) */
-  }
-  @media (max-width: 600px) {
-    .cabecera {
-      @apply p-e3;
-    }
-  }
-}
-</style>
