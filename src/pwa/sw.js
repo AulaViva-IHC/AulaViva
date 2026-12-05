@@ -23,8 +23,9 @@
 const VERSION = '__VERSION__';
 // Esquema de las cachés: subirlo obliga a borrar todas las anteriores aunque la huella coincidiera
 // (v2: usabilidad, evaluaciones por módulo, la cola de avance lleva lo visto del video;
-//  v3: niveles reales, miniaturas de YouTube en las tarjetas y su caché).
-const ESQUEMA = 'v3';
+//  v3: niveles reales, miniaturas de YouTube en las tarjetas y su caché;
+//  v4: tema Daltonismo con la paleta Okabe-Ito y estados con ícono + texto).
+const ESQUEMA = 'v4';
 const PRECACHE = /* __PRECACHE__ */ [];
 
 const ESTATICOS = `av-estaticos-${ESQUEMA}-${VERSION}`;

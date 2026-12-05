@@ -27,7 +27,7 @@ interface ResumenInicio {
     tituloLang: string;
     clase: { id: number; etiqueta: string; titulo: string };
     /** Color de la categoría (var(--cat-…)), icono y miniatura de YouTube de la portada mini. */
-    portada: { color: string; icono: string; miniatura: string | null };
+    portada: { color: string; icono: string; miniatura: string | null; categoria: string };
     ruta: { nombre: string; estado: 'completado' | 'en-curso' | 'pendiente' | 'bloqueada' }[];
   } | null;
   certificado: {
@@ -108,6 +108,8 @@ function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
   $<HTMLElement>('[data-portada-icono]', portada).append(plantilla(`icono-${datos.portada.icono}`));
   ponerMiniatura(caja, datos.portada.miniatura, datos.titulo, datos.tituloLang);
   $<HTMLElement>('[data-continuar-portada]').replaceChildren(portada);
+  // Nunca solo color: la categoría también se nombra
+  $<HTMLElement>('[data-categoria-nombre]').textContent = `${tx('catalogo.categoria')}: ${tx(`catalogo.categorias.${datos.portada.categoria}`)}`;
   // "Clase 4.4: " (interfaz) + el título de la clase (contenido en español)
   $<HTMLElement>('[data-clase]').replaceChildren(`${datos.clase.etiqueta}: `, conLang(crear('span', '', datos.clase.titulo), 'es'));
   $<HTMLAnchorElement>('[data-continuar]').href = `/clase/${datos.clase.id}`;

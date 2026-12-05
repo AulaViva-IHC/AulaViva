@@ -13,7 +13,8 @@
     "etiqueta": "Theme",
     "claro": "Light",
     "oscuro": "Dark",
-    "contraste": "High contrast"
+    "contraste": "High contrast",
+    "daltonismo": "Color blind"
   },
   "ilustracion": {
     "modulo": "Module",
@@ -945,6 +946,8 @@
     "estadoCompletada": ", completed",
     "estadoActual": ", current lesson",
     "estadoPendiente": ", pending",
+    "etiquetaCompletada": "Completed",
+    "etiquetaActual": "Current lesson",
     "indiceCargado": "The course index loaded.",
     "noDisponibleCorto": "Not available",
     "indiceSigue": "The index still didn't load. Check your connection and try again.",
@@ -1270,6 +1273,7 @@
     "tiempoEtiqueta": "Time for this question",
     "tiempoQueda": "{s} seconds left for this question",
     "avisoTiempo": "{s} seconds left for this question.",
+    "pocoTiempo": "Little time left",
     "tiempoAgotado": "Time's up: the question was left unanswered. Moving to the next one.",
     "atajosAyudaNueva": "Shortcuts: Alt+1 to Alt+4 choose A–D; Ctrl+→ confirms and goes on.",
     "eligeParaSeguir": "Choose an option to go on.",
@@ -1691,7 +1695,7 @@
       "modulo": "When you finish a module's classes its test unlocks: 3 questions, 60 seconds each, passing grade 13 and unlimited attempts. Passing it opens the next module.",
       "evaluacion": "The final test unlocks with 100% of the classes and every module passed. It has 5 questions of 60 seconds each, you can't go back, you need 14 out of 20 and you have 3 attempts.",
       "bloqueo": "Classes open in order: a class unlocks when you complete the previous one. To complete it watch at least 70% of the video; skipping ahead doesn't count.",
-      "tema": "Change the colors in the “Theme” menu at the top right: Light, Dark or High contrast.",
+      "tema": "Change the colors in the “Theme” menu at the top right: Light, Dark, High contrast or Color blind (colors that stay distinct with any type of color blindness).",
       "idioma": "Change the language in the “Language” menu at the top right: Spanish, Quechua or English.",
       "atajos": "Every shortcut uses Ctrl or Alt. Ctrl+/ opens the full list; here it is.",
       "deshacer": "After marking a class or leaving a course, “Undo” appears for 8 seconds. You can also press Ctrl+Z outside text fields.",

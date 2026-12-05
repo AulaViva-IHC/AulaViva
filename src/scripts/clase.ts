@@ -212,12 +212,19 @@ function iniciar(raiz: HTMLElement): void {
             const a = crear('a', 'clase-i');
             a.href = `/clase/${c.id}`;
             if (actual) a.setAttribute('aria-current', 'page');
+            // Nunca solo color: completada y actual llevan su marca (check / punto) y su nombre visible en una
+            // segunda línea bajo el título (como el motivo de las bloqueadas); pendiente, el círculo vacío y el
+            // texto para lector.
+            const etiqueta = c.completada ? tx('clase.etiquetaCompletada') : actual ? tx('clase.etiquetaActual') : '';
+            const textos = crear('span', 'clase-i__textos');
+            textos.append(conLangEs(crear('span', 'clase-i__titulo', `${c.codigo} ${c.titulo}`)));
+            if (etiqueta) textos.append(crear('span', 'clase-i__min clase-i__estado', etiqueta));
             a.append(
               marca(c.completada ? 'hecha' : actual ? 'actual' : 'pendiente'),
-              conLangEs(crear('span', 'clase-i__titulo', `${c.codigo} ${c.titulo}`)),
+              textos,
               crear('span', 'clase-i__min', `${c.duracionMin} min`),
-              crear('span', 'solo-lector', c.completada ? tx('clase.estadoCompletada') : actual ? tx('clase.estadoActual') : tx('clase.estadoPendiente')),
             );
+            if (!etiqueta) a.append(crear('span', 'solo-lector', tx('clase.estadoPendiente')));
             li.append(a);
           }
           ol.append(li);

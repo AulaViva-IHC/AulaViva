@@ -13,7 +13,8 @@
     "etiqueta": "Tema",
     "claro": "Claro",
     "oscuro": "Oscuro",
-    "contraste": "Alto contraste"
+    "contraste": "Alto contraste",
+    "daltonismo": "Daltonismo"
   },
   "ilustracion": {
     "modulo": "Módulo",
@@ -945,6 +946,8 @@
     "estadoCompletada": ", completada",
     "estadoActual": ", clase actual",
     "estadoPendiente": ", pendiente",
+    "etiquetaCompletada": "Completada",
+    "etiquetaActual": "Clase actual",
     "indiceCargado": "El índice del curso se cargó.",
     "noDisponibleCorto": "No disponible",
     "indiceSigue": "El índice sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.",
@@ -1270,6 +1273,7 @@
     "tiempoEtiqueta": "Tiempo para esta pregunta",
     "tiempoQueda": "Quedan {s} segundos para esta pregunta",
     "avisoTiempo": "Quedan {s} segundos para esta pregunta.",
+    "pocoTiempo": "Poco tiempo",
     "tiempoAgotado": "Se acabó el tiempo: la pregunta quedó sin responder. Pasamos a la siguiente.",
     "atajosAyudaNueva": "Atajos: Alt+1 a Alt+4 eligen A–D; Ctrl+→ confirma y sigue.",
     "eligeParaSeguir": "Elige una opción para seguir.",
@@ -1691,7 +1695,7 @@
       "modulo": "Al terminar las clases de un módulo se habilita su evaluación: 3 preguntas, 60 segundos cada una, nota mínima 13 e intentos sin límite. Al aprobarla se abre el siguiente módulo.",
       "evaluacion": "La evaluación final se habilita con el 100 % de las clases y todos los módulos aprobados. Son 5 preguntas de 60 segundos cada una, no puedes volver a la anterior, necesitas 14 de 20 y tienes 3 intentos.",
       "bloqueo": "Las clases se abren en orden: una clase se desbloquea al completar la anterior. Para completarla mira al menos el 70 % del video; adelantarlo no cuenta.",
-      "tema": "Cambia los colores en el menú «Tema», arriba a la derecha: Claro, Oscuro o Alto contraste.",
+      "tema": "Cambia los colores en el menú «Tema», arriba a la derecha: Claro, Oscuro, Alto contraste o Daltonismo (colores que se distinguen con cualquier tipo de daltonismo).",
       "idioma": "Cambia el idioma en el menú «Idioma», arriba a la derecha: español, quechua o inglés.",
       "atajos": "Todos los atajos usan Ctrl o Alt. Ctrl+/ abre la lista completa; te la muestro.",
       "deshacer": "Después de marcar una clase o salir de un curso aparece «Deshacer» durante 8 segundos. También puedes pulsar Ctrl+Z fuera de los campos de texto.",

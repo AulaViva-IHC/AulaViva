@@ -131,6 +131,7 @@ function iniciar(raiz: HTMLElement): void {
     }
     // Miniatura del primer video (alt = título en el idioma mostrado); si falla queda el color de la categoría.
     ponerMiniatura(portada, c.miniatura, traduccion?.titulo || c.titulo, traduccion?.titulo ? idiomaCursos : 'es');
+    $<HTMLElement>('[data-categoria-nombre]', t).textContent = `${tx('catalogo.categoria')}: ${tx(`catalogo.categorias.${c.categoria}`)}`;
     $<HTMLElement>('[data-clases]', t).textContent = tx('catalogo.clases', { n: c.clases });
     $<HTMLElement>('[data-horas]', t).textContent = tx('catalogo.horas', { n: c.horas });
     $<HTMLElement>('[data-nivel]', t).textContent = tx(`catalogo.nivelesTarjeta.${c.nivel}`);

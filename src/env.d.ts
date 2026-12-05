@@ -10,7 +10,7 @@ declare namespace App {
     idiomaUI: import('./i18n').Idioma;
     /** Prueba de estrés de traducciones (?i18n=estres, solo desarrollo). */
     estres: boolean;
-    /** Tema (cookie "tema"): 'claro', 'oscuro', 'contraste' o null si no eligió (manda el sistema). */
+    /** Tema (cookie "tema"): 'claro', 'oscuro', 'contraste', 'daltonismo' o null si no eligió (manda el sistema). */
     tema: import('./lib/tema').Tema | null;
   }
 }

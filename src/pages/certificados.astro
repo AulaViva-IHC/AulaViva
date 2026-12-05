@@ -165,6 +165,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         <span class="obtenido__textos [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:min-w-0">
           <span class="obtenido__titulo [.lista_&]:overflow-hidden [.lista_&]:font-bold [.lista_&]:[text-overflow:ellipsis] [.lista_&]:whitespace-nowrap" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
           <span class="obtenido__fecha [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno) [.lista_.obtenido[aria-pressed=true]_&]:text-ink2" data-fecha></span>
+          <span class="obtenido__categoria [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno)" data-categoria-nombre></span>
         </span>
         <span data-estado></span>
       </button>
@@ -179,6 +180,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         </span>
         <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-barra></span></span>
         <span class="en-progreso__falta [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno) [.lista_&]:font-medium" data-falta></span>
+        <span class="en-progreso__categoria [.lista_&]:inline-flex [.lista_&]:items-center [.lista_&]:gap-e2 [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno)"><Icono nombre="cuadricula" tamano={16} /><span data-categoria-nombre></span></span>
       </a>
     </li>
   </template>

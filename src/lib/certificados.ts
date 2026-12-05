@@ -30,7 +30,7 @@ export async function aJSONCertificado(c: CertificadoVista, origen: string, idio
     anulado: c.anuladoEn ? fechaLarga(c.anuladoEn) : null,
     emitidoUI: formatearFecha(c.emitidoEn, idioma),
     anuladoUI: c.anuladoEn ? formatearFecha(c.anuladoEn, idioma) : null,
-    curso: { titulo: c.curso.titulo, horas: c.curso.horas, color: c.curso.color, icono: c.curso.icono, slug: c.curso.slug },
+    curso: { titulo: c.curso.titulo, horas: c.curso.horas, color: c.curso.color, icono: c.curso.icono, slug: c.curso.slug, categoria: c.curso.categoria },
     enlace,
     enlaceCorto: enlace.replace(/^https?:\/\//, '').replace(/\?.*$/, ''),
     qr: await qrSVG(enlace),

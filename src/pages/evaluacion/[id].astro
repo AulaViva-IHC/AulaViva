@@ -122,8 +122,11 @@ const atajoSig = t('atajos.conAtajo', { accion: t('evaluacion.siguiente'), atajo
         <p class="avance__fila flex flex-wrap items-center justify-between gap-e2">
           <span class="avance__pregunta text-[length:1.125rem] font-bold" data-pregunta-de></span>
           <span class="reloj inline-flex items-center gap-e2 min-h-11 py-0 px-e3 rounded-control bg-paper text-ink font-extrabold text-[length:1.25rem] [font-variant-numeric:tabular-nums] [&[data-poco]]:bg-red-t [&[data-poco]]:text-red" role="timer" aria-label={t('evaluacion.tiempoEtiqueta')} data-reloj>
-            <Icono nombre="reloj" tamano={20} />
+            <!-- Nunca solo color: con 10 s o menos cambia también el ícono (reloj → alerta) y aparece «Poco tiempo». -->
+            <Icono nombre="reloj" tamano={20} class="[.reloj[data-poco]_&]:hidden" />
+            <Icono nombre="alerta" tamano={20} class="hidden [.reloj[data-poco]_&]:block" />
             <span data-reloj-texto>1:00</span>
+            <span class="hidden text-pequeno font-bold [.reloj[data-poco]_&]:inline" aria-hidden="true" data-i18n="evaluacion.pocoTiempo">{t("evaluacion.pocoTiempo")}</span>
           </span>
         </p>
         <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-avance-barra></span></span>

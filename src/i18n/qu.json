@@ -13,7 +13,8 @@
     "etiqueta": "Llimpi",
     "claro": "Achiq",
     "oscuro": "Tutayaq",
-    "contraste": "Chuya rikuy"
+    "contraste": "Chuya rikuy",
+    "daltonismo": "Daltonismo"
   },
   "ilustracion": {
     "modulo": "Raki",
@@ -945,6 +946,8 @@
     "estadoCompletada": ", tukusqa",
     "estadoActual": ", kunan yachachikuy",
     "estadoPendiente": ", suyachkan",
+    "etiquetaCompletada": "Tukusqa",
+    "etiquetaActual": "Kunan yachachikuy",
     "indiceCargado": "Yachaypa indicen apamusqañam.",
     "noDisponibleCorto": "Manam kanchu",
     "indiceSigue": "Indiceqa manaraqmi apamusqachu. Internet-niykita qaway, hinaspa yapamanta ruway.",
@@ -1270,6 +1273,7 @@
     "tiempoEtiqueta": "Kay tapukuypa pachan",
     "tiempoQueda": "Kay tapukuypaq {s} segundo-raq kachkan",
     "avisoTiempo": "Kay tapukuypaq {s} segundo-raq kachkan.",
+    "pocoTiempo": "Pisi pacha",
     "tiempoAgotado": "Pacha tukukunñam: tapukuyqa mana kutichisqa qiparqan. Qatiqmanmi rinchik.",
     "atajosAyudaNueva": "Utqay ñankuna: Alt+1 kaqmanta Alt+4 kaqkama A–D akllanku; Ctrl+→ takyachin hinaspa qatin.",
     "eligeParaSeguir": "Qatinaykipaq huk kutichiyta akllay.",
@@ -1691,7 +1695,7 @@
       "modulo": "Huk módulo-pa yachachikuyninkunata tukuptiyki tupuynin kichakun: 3 tapukuy, sapakama 60 segundo, 13 pisi nota, mana tukukuq kutikuna. Atipaptiyki qatiq módulo kichakun.",
       "evaluacion": "Tukupay tupuyqa llapan yachachikuykunata tukuptiyki, llapan módulo-kunata atipaptiyki kichakun. 5 tapukuymi, sapakama 60 segundo, manam ñawpaqmanqa kutinkichu, 20-manta 14-tam munanki, 3 kutiyuqmi kanki.",
       "bloqueo": "Yachachikuykunaqa sinrinpim kichakun: ñawpaq yachachikuyta tukuptiyki qatiq kichakun. Tukunaykipaq video-pa 70 % nisqantam qawanayki; ñawpaqman pasachiyqa manam yupakunchu.",
-      "tema": "Llimpikunata «Llimpi» menú-pi tikray, hanaq paña ladupi: Achiq, Tutayaq utaq Chuya rikuy.",
+      "tema": "Llimpikunata «Llimpi» menú-pi tikray, hanaq paña ladupi: Achiq, Tutayaq, Chuya rikuy utaq Daltonismo.",
       "idioma": "Simita «Simi» menú-pi tikray, hanaq paña ladupi: castellano, runasimi utaq inglés.",
       "atajos": "Llapan utqay ñankunam Ctrl utaq Alt-wan. Ctrl+/ llapanta kichan; qawachiykim.",
       "deshacer": "Huk yachachikuyta tukusqata markaptiyki utaq yachaymanta lluqsiptiyki «Kutichiy» 8 segundo-pi rikurin. Campo-kunamanta hawapi Ctrl+Z-tapas ñitiyta atinki.",
