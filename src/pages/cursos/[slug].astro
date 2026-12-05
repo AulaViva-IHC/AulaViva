@@ -116,6 +116,11 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
 
           {/* ─── Encabezado ─── */}
           <section class="detalle__heroe oscuro relative z-1 col-[1] row-[1] flex flex-col items-start gap-e3 pt-e5 pr-0 pb-e6 pl-0 text-blanco [.detalle--app_&]:col-span-full [.detalle--app_&]:p-e5 max-[999px]:col-[1] max-sm:[.detalle--app_&]:p-e4" aria-labelledby="curso-titulo">
+            <div class="flex flex-wrap items-center gap-y-e2 gap-x-e3">
+            <BotonMultimodal variante="secundario" href="/catalogo" modo="toque" class="volver-detalle [&.volver-detalle.volver-detalle]:min-h-11 [&.volver-detalle.volver-detalle]:py-0 [&.volver-detalle.volver-detalle]:px-e3" aria-label={t('migas.volverA', { destino: t('detalle.cursos') })} title={t('migas.volverA', { destino: t('detalle.cursos') })}>
+              <Icono nombre="flecha-izq" tamano={18} />
+              {t('migas.volver')}
+            </BotonMultimodal>
             <nav aria-label={t('detalle.migas')}>
               <ol class="migas flex flex-wrap items-center gap-y-e1 gap-x-e2 m-0 p-0 list-none text-(length:--t-pequeno) [&_li]:inline-flex [&_li]:items-center [&_li]:gap-e2 [&_li+li::before]:[content:'›'] [&_li+li::before]:[color:rgb(255_255_255_/_0.7)] [&.migas_a]:inline-flex [&.migas_a]:items-center [&_a]:min-h-8 [&_a]:[color:rgb(255_255_255_/_0.85)] [&_a]:font-medium [&_[aria-current]]:font-bold">
                 <li><a href="/catalogo">{t('detalle.cursos')}</a></li>
@@ -123,6 +128,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                 <li><span aria-current="page" lang={tituloCurso.lang}>{tituloCurso.texto}</span></li>
               </ol>
             </nav>
+            </div>
             <div class="detalle__etiquetas flex flex-wrap gap-e2 mt-e2">
               {curso.etiqueta === 'destacado' && <Badge tono="destacado">{t('catalogo.destacado')}</Badge>}
               {curso.etiqueta === 'nuevo' && <Badge tono="nuevo">{t('catalogo.nuevo')}</Badge>}
@@ -234,6 +240,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                         <span data-continuar-texto>{t('detalle.continuar')}</span>
                       </BotonMultimodal>
                       <p class="inscripcion__nota text-ink2 text-pequeno text-center" data-continuar-clase />
+                      <button type="button" class="enlace self-center min-h-11 text-pequeno [&[hidden]]:hidden" data-salir-curso>{t('misCursos.salir')}</button>
                     </div>
 
                     <EstadoParcial

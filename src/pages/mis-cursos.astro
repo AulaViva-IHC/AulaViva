@@ -141,6 +141,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
           <span data-continuar-texto>{t('misCursos.continuar')}</span><span class="solo-lector" data-continuar-curso></span>
         </BotonMultimodal>
         <span class="mi-curso__hace [.lista_&]:text-ink2 [.lista_&]:text-pequeno max-[679px]:[.lista_&]:text-center" data-hace></span>
+        <button type="button" class="enlace min-h-11 text-pequeno [&[hidden]]:hidden max-[679px]:self-center" data-salir>{t('misCursos.salir')}<span class="solo-lector" data-salir-curso></span></button>
       </div>
     </li>
   </template>

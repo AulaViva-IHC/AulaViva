@@ -7,8 +7,12 @@
 //   cargando → skeleton en el progreso y el índice
 //   error    → el servidor no pudo leer la clase: "Reintentar" (503)
 //   parcial  → el índice no cargó: "Reconectar"; el video y "Marcar como completada" siguen funcionando
-// "Marcar como completada" tiene el bucle perceptual completo (Act. 10) y la redundancia sensorial (§5.8).
-// La "Evaluación final" del índice se habilita solo al 100 % (CLAUDE.md §8).
+// Avance en orden (db/08): una clase bloqueada (se entra por la URL) dice por qué ("Se desbloquea al completar la
+// clase 2.3" o "al aprobar la evaluación del módulo 2") y lleva a lo que toca. Para completar hay que ver el 70 %
+// del video (YouTube IFrame Player API, segundos realmente vistos; lo revisa el servidor).
+// "Marcar como completada" tiene el bucle perceptual completo (Act. 10) y la redundancia sensorial (§5.8);
+// después aparece "Deshacer" 8 s y "Desmarcar". Ctrl+← / Ctrl+→ = clase anterior / siguiente (solo abiertas).
+// El administrador ve la clase en vista previa (todas abiertas, sin avance).
 // Lógica del navegador: src/scripts/clase.ts.
 import App from '../../layouts/App.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
@@ -16,15 +20,16 @@ import Boton from '../../components/Boton.astro';
 import BotonMultimodal from '../../components/BotonMultimodal.astro';
 import Badge from '../../components/Badge.astro';
 import Icono from '../../components/Icono.astro';
+import Migas, { type Miga } from '../../components/Migas.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
-import { claseParaEstudiante, type ClaseVista } from '../../lib/repositorio';
+import { claseParaEstudiante, VIDEO_MINIMO, type ClaseVista, type ResultadoClase } from '../../lib/repositorio';
 import { traductor } from '../../i18n';
-import { urlEmbebida } from '../../lib/youtube';
+import { urlEmbebidaApi } from '../../lib/youtube';
 
 const usuario = Astro.locals.usuario!;
-if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
+const esAdmin = usuario.rol === 'admin';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
@@ -32,29 +37,63 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
 
 let vista: ClaseVista | null = null;
 let noInscrito: { slug: string; titulo: string; tituloLang?: string } | null = null;
+let bloqueada: Extract<ResultadoClase, { estado: 'bloqueada' }> | null = null;
 let fallo = simular === 'error';
 if (!fallo) {
   try {
-    const r = simular === 'vacio' ? null : await claseParaEstudiante(usuario.id, Number(Astro.params.id));
+    const r = simular === 'vacio' ? null : await claseParaEstudiante(usuario.id, Number(Astro.params.id), usuario.rol);
     if (r?.estado === 'ok') vista = r.vista;
     else if (r?.estado === 'no-inscrito') noInscrito = r.curso;
+    else if (r?.estado === 'bloqueada') bloqueada = r;
     else if (simular === 'vacio') noInscrito = { slug: 'python-desde-cero', titulo: 'Python desde cero' };
   } catch {
     fallo = true;
   }
 }
 if (fallo) Astro.response.status = 503;
-// Act. 24: la clase no existe → la misma 404 de todo el sitio. "No inscrito" sigue aquí (no es un 404).
-else if (!vista && !noInscrito) return Astro.rewrite('/404');
+// Act. 24: la clase no existe → la misma 404 de todo el sitio. "No inscrito" y "bloqueada" siguen aquí (no son 404).
+else if (!vista && !noInscrito && !bloqueada) return Astro.rewrite('/404');
 else if (!vista) Astro.response.status = 403;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const ui = Astro.locals.idiomaUI;
 // Módulos y clases son contenido en español: lang="es" si la interfaz no lo es
-const langEs = Astro.locals.idiomaUI === 'es' ? undefined : 'es';
-const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : t('clase.titulo');
+const langEs = ui === 'es' ? undefined : 'es';
+const titulo = vista ? `${vista.clase.codigo} ${vista.clase.titulo}` : bloqueada ? `${bloqueada.clase.codigo} ${bloqueada.clase.titulo}` : t('clase.titulo');
 const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('§');
+
+const cursoDe = vista?.curso ?? bloqueada?.curso;
+const migas: Miga[] = cursoDe
+  ? [
+      esAdmin ? { texto: t('clase.admin'), href: '/admin/cursos' } : { texto: t('clase.misCursos'), href: '/mis-cursos' },
+      { texto: cursoDe.titulo, href: `/cursos/${cursoDe.slug}`, lang: cursoDe.tituloLang },
+      { texto: vista ? t('clase.migaClase', { codigo: vista.clase.codigo }) : t('clase.migaClase', { codigo: bloqueada!.clase.codigo }) },
+    ]
+  : [];
+
+const textoBloqueo = bloqueada
+  ? bloqueada.bloqueo.tipo === 'clase'
+    ? t('clase.bloqueadaClase', { codigo: bloqueada.bloqueo.codigo })
+    : t('clase.bloqueadaModulo', { n: bloqueada.bloqueo.numero })
+  : '';
+const hrefToca = bloqueada
+  ? bloqueada.toca.tipo === 'clase'
+    ? `/clase/${bloqueada.toca.id}`
+    : `/evaluacion/${bloqueada.curso.id}?modulo=${bloqueada.toca.id}`
+  : '';
+const textoToca = bloqueada
+  ? bloqueada.toca.tipo === 'clase'
+    ? t('clase.irAClase', { codigo: bloqueada.toca.codigo })
+    : t('clase.irAEvaluacionModulo', { n: bloqueada.toca.numero })
+  : '';
+
+const porVer = vista && !vista.vistaPrevia && !vista.completada;
+const videoListo = (vista?.video.porcentaje ?? 0) >= VIDEO_MINIMO;
+const atajoSig = t('atajos.conAtajo', { accion: t('clase.siguiente'), atajo: 'Ctrl+→' });
+const atajoAnt = t('atajos.conAtajo', { accion: t('clase.anterior'), atajo: 'Ctrl+←' });
+const src = vista ? urlEmbebidaApi(vista.video.youtubeId, Astro.url.origin) : '';
 ---
 
-<App titulo={titulo} activo="mis-cursos" simular={simular} barraTema>
+<App titulo={titulo} activo={esAdmin ? 'cursos' : 'mis-cursos'} simular={simular} barraTema>
   {
     fallo && (
       <Tarjeta data-reintentar-pagina>
@@ -86,6 +125,23 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
   }
 
   {
+    !fallo && bloqueada && (
+      <>
+        <Migas items={migas} />
+        <Tarjeta>
+          <h1 class="solo-lector" lang={langEs}>{titulo}</h1>
+          <EstadoVacio titulo={t('clase.bloqueadaTitulo')} texto={textoBloqueo} icono="candado">
+            <BotonMultimodal variante="principal" href={hrefToca} modo="toque" textoCargando={t('comun.abriendo')}>
+              {textoToca}
+              <Icono nombre="flecha-der" tamano={18} />
+            </BotonMultimodal>
+          </EstadoVacio>
+        </Tarjeta>
+      </>
+    )
+  }
+
+  {
     vista && (
       <div
         class="clase grid grid-cols-[minmax(0,1fr)_400px] gap-e6 items-start max-lg:grid-cols-[minmax(0,1fr)_340px] max-lg:gap-e5 max-[999px]:grid-cols-[minmax(0,1fr)]"
@@ -93,22 +149,29 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
         data-clase-id={vista.clase.id}
         data-curso-id={vista.curso.id}
         data-completada={vista.completada ? '' : undefined}
+        data-vista-previa={vista.vistaPrevia ? '' : undefined}
         data-siguiente={vista.siguiente?.id}
         data-siguiente-texto={vista.siguiente ? `${vista.siguiente.codigo} ${vista.siguiente.titulo}` : undefined}
+        data-siguiente-codigo={vista.siguiente?.codigo}
+        data-video-minimo={VIDEO_MINIMO}
+        data-video-porcentaje={vista.video.porcentaje}
+        data-video-duracion={vista.video.duracion}
       >
         <div class="clase__principal flex flex-col gap-e4 min-w-0">
-          <nav aria-label={t('clase.migas')}>
-            <ol class="migas flex flex-wrap gap-y-e1 gap-x-e2 m-0 p-0 list-none [&_li]:inline-flex [&_li]:items-center [&_li]:gap-e2 [&_li+li::before]:[content:'›'] [&_li+li::before]:text-ink3 [&.migas_a]:inline-flex [&.migas_a]:items-center [&_a]:min-h-8 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:font-bold">
-              <li><a href="/mis-cursos">{t('clase.misCursos')}</a></li>
-              <li><a href={`/cursos/${vista.curso.slug}`} lang={vista.curso.tituloLang === Astro.locals.idiomaUI ? undefined : vista.curso.tituloLang}>{vista.curso.titulo}</a></li>
-              <li><span aria-current="page">{t('clase.modulo', { n: vista.modulo.numero })}</span></li>
-            </ol>
-          </nav>
+          <Migas items={migas} />
+          {vista.vistaPrevia && (
+            <p class="aviso aviso--info" role="note">
+              <Icono nombre="info" />
+              <span>{t('clase.vistaPrevia')}</span>
+            </p>
+          )}
 
           <div class="video relative overflow-hidden rounded-tarjeta bg-indigo aspect-video [&_iframe]:block [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0 [&_iframe[hidden]]:hidden">
-            <!-- YouTube sin cookies de seguimiento; cc_load_policy=1 + cc_lang_pref=es: subtítulos en español activados -->
+            <!-- YouTube sin cookies de seguimiento; cc_load_policy=1 + cc_lang_pref=es: subtítulos en español activados.
+                 enablejsapi=1 + origin: la Clase mide los segundos realmente vistos (IFrame Player API). -->
             <iframe
-              src={urlEmbebida(vista.video.youtubeId)}
+              id="video-clase"
+              src={src}
               title={`Video: ${vista.clase.titulo}`}
               lang={langEs}
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -134,9 +197,21 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
             <p class="clase__descripcion max-w-[70ch] text-[length:1.125rem] leading-[1.75rem] text-ink2">{vista.clase.descripcion}</p>
           </header>
 
+          {porVer && (
+            <div class="visto flex flex-col gap-e2 p-e3 rounded-tarjeta bg-paper [&[hidden]]:hidden" data-visto>
+              <p class="flex flex-wrap items-center justify-between gap-e2">
+                <span class="font-semibold" data-visto-texto>
+                  {videoListo ? t('clase.videoListo') : t('clase.videoMira', { n: vista.video.porcentaje })}
+                </span>
+                <span class="text-ink2 text-pequeno">{t('clase.videoMinimo', { n: VIDEO_MINIMO })}</span>
+              </p>
+              <span class="progreso" aria-hidden="true"><span class="progreso__avance" style={`width:${vista.video.porcentaje}%`} data-visto-barra /></span>
+            </div>
+          )}
+
           <div class="clase__acciones flex flex-wrap items-center justify-between gap-e3 pt-e3 max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&_.boton]:w-full">
             {vista.anterior ? (
-              <BotonMultimodal variante="secundario" href={`/clase/${vista.anterior.id}`} modo="toque" textoCargando={t('clase.abriendoClase')}>
+              <BotonMultimodal variante="secundario" href={`/clase/${vista.anterior.id}`} modo="toque" textoCargando={t('clase.abriendoClase')} title={atajoAnt} aria-keyshortcuts="Control+ArrowLeft" data-atajo="anterior">
                 <Icono nombre="flecha-izq" tamano={18} />
                 {t('clase.anterior')}
               </BotonMultimodal>
@@ -145,32 +220,50 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
             )}
 
             <div class="clase__avanzar flex flex-wrap items-center justify-end gap-e3 [&_[hidden]]:hidden max-sm:flex-col-reverse max-sm:items-stretch">
-              <p class="clase__hecha flex flex-wrap gap-e2 [&[hidden]]:hidden" data-hecha hidden>
+              <p class="clase__hecha flex flex-wrap items-center gap-e2 [&[hidden]]:hidden" data-hecha hidden>
                 <Badge tono="verde">{t('clase.completada')}</Badge>
                 <!-- PWA: marcada sin red, espera en la cola del dispositivo -->
                 <span class="inline-flex [&[hidden]]:hidden" data-por-enviar hidden><Badge tono="naranja">{t('pwa.clasePorEnviar')}</Badge></span>
+                {!vista.vistaPrevia && (
+                  <button type="button" class="enlace min-h-11 text-pequeno [&[hidden]]:hidden" data-desmarcar>{t('clase.desmarcar')}</button>
+                )}
               </p>
-              <span data-completar-caja hidden={vista.completada}>
+              {!vista.vistaPrevia && (
+                <span data-completar-caja hidden={vista.completada}>
+                  <BotonMultimodal
+                    variante="principal"
+                    modo="completo"
+                    textoCargando={t('clase.guardando')}
+                    textoExito={t('clase.completadaExito')}
+                    anuncioExito={t('clase.marcadaAnuncio')}
+                    aria-disabled={videoListo ? undefined : 'true'}
+                    aria-describedby={porVer ? 'visto-ayuda' : undefined}
+                    data-completar
+                  >
+                    <Icono nombre="check" tamano={18} />
+                    {t('clase.marcar')}
+                  </BotonMultimodal>
+                </span>
+              )}
+              <span data-seguir-caja hidden>
                 <BotonMultimodal
                   variante="principal"
-                  modo="completo"
-                  textoCargando={t('clase.guardando')}
-                  textoExito={t('clase.completadaExito')}
-                  anuncioExito={t('clase.marcadaAnuncio')}
-                  data-completar
+                  href="#"
+                  modo="toque"
+                  textoCargando={t('comun.abriendo')}
+                  title={atajoSig}
+                  aria-keyshortcuts="Control+ArrowRight"
+                  data-atajo="siguiente"
+                  data-atajo-bloqueado={t('clase.siguienteBloqueada')}
+                  data-seguir
                 >
-                  <Icono nombre="check" tamano={18} />
-                  {t('clase.marcar')}
-                </BotonMultimodal>
-              </span>
-              <span data-seguir-caja hidden>
-                <BotonMultimodal variante="principal" href="#" modo="toque" textoCargando={t('comun.abriendo')} data-seguir>
                   <span data-seguir-texto>{t('clase.siguiente')}</span>
                   <Icono nombre="flecha-der" tamano={18} />
                 </BotonMultimodal>
               </span>
             </div>
           </div>
+          {porVer && <p id="visto-ayuda" class="solo-lector" data-visto-ayuda>{videoListo ? t('clase.videoListo') : t('clase.videoMira', { n: vista.video.porcentaje })}</p>}
           <p class="aviso aviso--error" role="alert" data-completar-error hidden>
             <Icono nombre="alerta" />
             <span data-completar-error-texto />
@@ -178,17 +271,19 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
         </div>
 
         <aside class="clase__lateral sticky top-e4 flex flex-col gap-e4 max-[1000px]:static" aria-label={t('clase.lateral')}>
-          <div class="progreso-curso flex flex-col gap-e2" data-progreso aria-busy="true">
-            <p class="progreso-curso__fila flex justify-between gap-e2">
-              <span class="progreso-curso__etiqueta text-ink2">{t('clase.progreso')}</span>
-              <span class="progreso-curso__valor font-bold" data-progreso-texto>
-                <span class="skeleton sk sk--valor inline-block w-37.5 h-5 align-middle" aria-hidden="true" />
-              </span>
-            </p>
-            <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-progreso-barra /></span>
-          </div>
+          {!vista.vistaPrevia && (
+            <div class="progreso-curso flex flex-col gap-e2" data-progreso aria-busy="true">
+              <p class="progreso-curso__fila flex justify-between gap-e2">
+                <span class="progreso-curso__etiqueta text-ink2">{t('clase.progreso')}</span>
+                <span class="progreso-curso__valor font-bold" data-progreso-texto>
+                  <span class="skeleton sk sk--valor inline-block w-37.5 h-5 align-middle" aria-hidden="true" />
+                </span>
+              </p>
+              <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-progreso-barra /></span>
+            </div>
+          )}
 
-          <section class="indice overflow-hidden rounded-tarjeta bg-white [&_.modulo-i]:rounded-control [&_.modulo-i\_\_resumen]:grid [&_.modulo-i\_\_resumen]:grid-cols-[24px_minmax(0,1fr)_auto] [&_.modulo-i\_\_resumen]:items-center [&_.modulo-i\_\_resumen]:gap-3 [&_.modulo-i\_\_resumen]:min-h-13 [&_.modulo-i\_\_resumen]:py-e2 [&_.modulo-i\_\_resumen]:px-e3 [&_.modulo-i\_\_resumen]:rounded-control [&_.modulo-i\_\_resumen]:list-none [&_.modulo-i\_\_resumen]:cursor-pointer [&_.modulo-i\_\_resumen]:font-semibold [&.indice.indice.indice.indice_.modulo-i\_\_resumen::-webkit-details-marker]:hidden [&.indice_.modulo-i\_\_resumen:hover]:bg-paper [&_.modulo-i\_\_estado]:text-grn [&_.modulo-i\_\_estado]:text-(length:--t-pequeno) [&.indice_.modulo-i\_\_estado]:font-semibold [&.indice.indice_.modulo-i[open]>.modulo-i\_\_resumen]:text-indigo3 [&.indice_.modulo-i\_\_clases]:flex [&_.modulo-i\_\_clases]:flex-col [&.indice_.modulo-i\_\_clases]:gap-0.5 [&_.modulo-i\_\_clases]:m-0 [&_.modulo-i\_\_clases]:pt-0 [&_.modulo-i\_\_clases]:pr-0 [&_.modulo-i\_\_clases]:pb-e2 [&_.modulo-i\_\_clases]:pl-0 [&.indice_.modulo-i\_\_clases]:list-none [&.indice.indice_.marca]:grid [&_.marca]:place-items-center [&_.marca]:w-6 [&_.marca]:h-6 [&.indice_.marca]:rounded-[50%] [&_.marca]:[box-shadow:inset_0_0_0_2px_var(--ink3)] [&_.marca--hecha]:[box-shadow:inset_0_0_0_2px_var(--grn)] [&.indice_.marca--hecha]:text-grn [&_.marca--actual]:bg-yellow [&.indice_.marca--actual]:shadow-none [&_.marca--actual::after]:[content:''] [&_.marca--actual::after]:w-2 [&_.marca--actual::after]:h-2 [&.indice.indice_.marca--actual::after]:rounded-[50%] [&.indice_.marca--actual::after]:bg-tinta [&.indice.indice.indice_.clase-i]:grid [&.indice_.clase-i]:grid-cols-[24px_minmax(0,1fr)_auto] [&.indice_.clase-i]:items-center [&.indice.indice_.clase-i]:gap-3 [&.indice_.clase-i]:min-h-13 [&.indice_.clase-i]:py-e2 [&.indice_.clase-i]:px-e3 [&.indice.indice_.clase-i]:rounded-control [&.indice.indice_.clase-i]:text-ink [&.indice.indice_.clase-i]:font-medium [&_.clase-i]:[transition:background-color_var(--t-rapido)_ease-out] [&.indice.indice_.clase-i:hover]:bg-paper [&_.clase-i:hover]:no-underline [&.indice.indice_.clase-i[aria-current=page]]:bg-indigo [&.indice.indice_.clase-i[aria-current=page]]:text-blanco [&.indice.indice.indice_.clase-i[aria-current=page]]:font-bold [&_.clase-i\_\_titulo]:overflow-hidden [&_.clase-i\_\_titulo]:[text-overflow:ellipsis] [&_.clase-i\_\_titulo]:whitespace-nowrap [&.indice.indice_.clase-i\_\_min]:text-ink2 [&.indice_.clase-i\_\_min]:text-(length:--t-pequeno) [&.indice.indice.indice_.clase-i[aria-current=page]_.clase-i\_\_min]:[color:rgb(255_255_255_/_0.85)] [&.indice.indice.indice_.evaluacion-i]:grid [&.indice_.evaluacion-i]:grid-cols-[24px_minmax(0,1fr)] [&.indice_.evaluacion-i]:items-center [&.indice.indice_.evaluacion-i]:gap-3 [&_.evaluacion-i]:mt-e2 [&_.evaluacion-i]:p-e3 [&.indice.indice_.evaluacion-i]:rounded-control [&.indice_.evaluacion-i]:bg-paper [&.indice.indice_.evaluacion-i]:text-ink [&.indice_a.evaluacion-i]:bg-mint [&_a.evaluacion-i]:[transition:transform_var(--t-rapido)_ease-out] [&_a.evaluacion-i:hover]:no-underline [&_a.evaluacion-i:hover]:[transform:scale(1.02)] [&.indice.indice.indice_.evaluacion-i\_\_titulo]:block [&.indice.indice_.evaluacion-i\_\_titulo]:font-bold [&.indice.indice.indice.indice_.evaluacion-i\_\_texto]:block [&.indice.indice_.evaluacion-i\_\_texto]:text-ink2 [&.indice_.evaluacion-i\_\_texto]:text-(length:--t-pequeno) [&.indice.indice.indice_.evaluacion-i\_\_texto]:font-medium" aria-labelledby="indice-titulo" data-indice aria-busy="true">
+          <section class="indice overflow-hidden rounded-tarjeta bg-white [&_.modulo-i]:rounded-control [&_.modulo-i\_\_resumen]:grid [&_.modulo-i\_\_resumen]:grid-cols-[24px_minmax(0,1fr)_auto] [&_.modulo-i\_\_resumen]:items-center [&_.modulo-i\_\_resumen]:gap-3 [&_.modulo-i\_\_resumen]:min-h-13 [&_.modulo-i\_\_resumen]:py-e2 [&_.modulo-i\_\_resumen]:px-e3 [&_.modulo-i\_\_resumen]:rounded-control [&_.modulo-i\_\_resumen]:list-none [&_.modulo-i\_\_resumen]:cursor-pointer [&_.modulo-i\_\_resumen]:font-semibold [&.indice.indice.indice.indice_.modulo-i\_\_resumen::-webkit-details-marker]:hidden [&.indice_.modulo-i\_\_resumen:hover]:bg-paper [&_.modulo-i\_\_estado]:text-grn [&_.modulo-i\_\_estado]:text-(length:--t-pequeno) [&.indice_.modulo-i\_\_estado]:font-semibold [&.indice.indice_.modulo-i[open]>.modulo-i\_\_resumen]:text-indigo3 [&.indice_.modulo-i\_\_clases]:flex [&_.modulo-i\_\_clases]:flex-col [&.indice_.modulo-i\_\_clases]:gap-0.5 [&_.modulo-i\_\_clases]:m-0 [&_.modulo-i\_\_clases]:pt-0 [&_.modulo-i\_\_clases]:pr-0 [&_.modulo-i\_\_clases]:pb-e2 [&_.modulo-i\_\_clases]:pl-0 [&.indice_.modulo-i\_\_clases]:list-none [&.indice.indice_.marca]:grid [&_.marca]:place-items-center [&_.marca]:w-6 [&_.marca]:h-6 [&.indice_.marca]:rounded-[50%] [&_.marca]:[box-shadow:inset_0_0_0_2px_var(--ink3)] [&_.marca--hecha]:[box-shadow:inset_0_0_0_2px_var(--grn)] [&.indice_.marca--hecha]:text-grn [&_.marca--actual]:bg-yellow [&.indice_.marca--actual]:shadow-none [&_.marca--actual::after]:[content:''] [&_.marca--actual::after]:w-2 [&_.marca--actual::after]:h-2 [&.indice.indice_.marca--actual::after]:rounded-[50%] [&.indice_.marca--actual::after]:bg-tinta [&.indice.indice.indice_.clase-i]:grid [&.indice_.clase-i]:grid-cols-[24px_minmax(0,1fr)_auto] [&.indice_.clase-i]:items-center [&.indice.indice_.clase-i]:gap-3 [&.indice_.clase-i]:min-h-13 [&.indice_.clase-i]:py-e2 [&.indice_.clase-i]:px-e3 [&.indice.indice_.clase-i]:rounded-control [&.indice.indice_.clase-i]:text-ink [&.indice.indice_.clase-i]:font-medium [&_.clase-i]:[transition:background-color_var(--t-rapido)_ease-out] [&.indice.indice_.clase-i:hover]:bg-paper [&_.clase-i:hover]:no-underline [&.indice.indice_.clase-i[aria-current=page]]:bg-indigo [&.indice.indice_.clase-i[aria-current=page]]:text-blanco [&.indice.indice.indice_.clase-i[aria-current=page]]:font-bold [&_.clase-i\_\_titulo]:overflow-hidden [&_.clase-i\_\_titulo]:[text-overflow:ellipsis] [&_.clase-i\_\_titulo]:whitespace-nowrap [&.indice.indice_.clase-i\_\_min]:text-ink2 [&.indice_.clase-i\_\_min]:text-(length:--t-pequeno) [&.indice.indice.indice_.clase-i[aria-current=page]_.clase-i\_\_min]:[color:rgb(255_255_255_/_0.85)] [&.indice.indice.indice_.evaluacion-i]:grid [&.indice_.evaluacion-i]:grid-cols-[24px_minmax(0,1fr)] [&.indice_.evaluacion-i]:items-center [&.indice.indice_.evaluacion-i]:gap-3 [&_.evaluacion-i]:mt-e2 [&_.evaluacion-i]:p-e3 [&.indice.indice_.evaluacion-i]:rounded-control [&.indice_.evaluacion-i]:bg-paper [&.indice.indice_.evaluacion-i]:text-ink [&.indice_a.evaluacion-i]:bg-mint [&_a.evaluacion-i]:[transition:transform_var(--t-rapido)_ease-out] [&_a.evaluacion-i:hover]:no-underline [&_a.evaluacion-i:hover]:[transform:scale(1.02)] [&.indice.indice.indice_.evaluacion-i\_\_titulo]:block [&.indice.indice_.evaluacion-i\_\_titulo]:font-bold [&.indice.indice.indice.indice_.evaluacion-i\_\_texto]:block [&.indice.indice_.evaluacion-i\_\_texto]:text-ink2 [&.indice_.evaluacion-i\_\_texto]:text-(length:--t-pequeno) [&.indice.indice.indice_.evaluacion-i\_\_texto]:font-medium [&_.clase-i--bloqueada]:text-ink2 [&.indice.indice.indice_.clase-i--bloqueada:hover]:bg-transparent [&_.clase-i\_\_textos]:flex [&_.clase-i\_\_textos]:flex-col [&_.clase-i\_\_textos]:min-w-0 [&_.clase-i\_\_bloqueo]:text-(length:--t-nota) [&_.clase-i\_\_bloqueo]:font-normal [&_.clase-i\_\_bloqueo]:text-ink2 [&_.clase-i--bloqueada_svg]:text-ink2" aria-labelledby="indice-titulo" data-indice aria-busy="true">
             <header class="indice__cabecera flex flex-col gap-e1 pt-e4 pr-e4 pb-e3 pl-e4">
               <h2 class="indice__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="indice-titulo" tabindex="-1">{t('clase.contenido')}</h2>
               <p class="indice__resumen text-ink2" data-indice-resumen />
@@ -207,6 +302,7 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
 
         <template data-plantilla="ic-check"><Icono nombre="check" tamano={16} /></template>
         <template data-plantilla="ic-candado"><Icono nombre="candado" tamano={20} /></template>
+        <template data-plantilla="ic-candado-chico"><Icono nombre="candado" tamano={16} /></template>
         <template data-plantilla="ic-portapapeles"><Icono nombre="portapapeles" tamano={20} /></template>
         <template data-plantilla="ic-chevron"><Icono nombre="chevron" tamano={20} /></template>
       </div>

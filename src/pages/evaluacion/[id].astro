@@ -1,19 +1,21 @@
 ---
-// Evaluación final · referencias/pantallas/07-evaluacion.png y modal-enviar-evaluacion.png
-// [id] = id del curso. Una pregunta a la vez (Ley de Miller), navegador 1–5, autoguardado de
-// cada respuesta con "Guardada" (Act. 10), "Intento X de 3" y el modal "Enviar evaluación"
-// que avisa si quedan preguntas sin responder.
-//   ideal    → preguntas y respuestas guardadas cargadas
-//   vacío    → no se puede rendir: faltan clases, sin intentos, ya aprobada o sin inscripción
-//   cargando → skeleton de la pregunta y del navegador
+// Evaluación · referencias/pantallas/07-evaluacion.png y modal-enviar-evaluacion.png
+// [id] = id del curso; ?modulo=ID = la evaluación de ese módulo (db/07); sin ?modulo = la evaluación final.
+// Modo de rendir (db/08), igual en las dos:
+//   - "Antes de empezar": cuántas preguntas, 60 s por pregunta, sin volver atrás, nota mínima e intento.
+//   - Una pregunta a la vez (Ley de Miller) con cuenta regresiva visible; a los 10 s se avisa por aria-live y al
+//     llegar a 0 la pregunta queda sin responder y pasa sola. El reloj lo lleva el servidor: recargar no lo reinicia.
+//   - Sin volver atrás: "Siguiente" se habilita al elegir una opción y, al confirmar, la respuesta ya no cambia.
+//   - La elección se autoguarda ("Guardada") antes de confirmar; en la última pregunta, el modal "¿Enviar?".
+//   - Orden de preguntas y opciones al azar en cada intento. Preguntas y opciones con lang="es" (son contenido).
+//   ideal    → la pregunta actual
+//   vacío    → no se puede rendir: faltan clases o módulos, sin intentos, ya aprobada o sin inscripción
+//   cargando → skeleton
 //   error    → no cargó la evaluación: "Reintentar"
-//   parcial  → cargaron las preguntas pero no tus respuestas guardadas: "Reconectar"
-// Ley de Hick: la única acción amarilla es "Enviar evaluación". Lógica: src/scripts/evaluacion.ts.
-// Act. 18 · modo de una mano (temblor, brazo enyesado, en el bus): atajos 1–9 / A–I para responder,
-// Enter para seguir y ← → para cambiar de pregunta (solo con el foco dentro de la evaluación y nunca en
-// un campo de texto, WCAG 2.1.4), con interruptor "Atajos de teclado" guardado en este dispositivo.
-// Filas de opción enteras clicables (≥ 48 px) y, en ≤ 640 px, la barra Anterior / Siguiente / Enviar
-// fija abajo sin tapar el foco (WCAG 2.4.11). Enviar sigue pidiendo confirmación.
+//   parcial  → cargó la pregunta pero no la opción ya elegida: "Reconectar" (se puede seguir respondiendo)
+// Ley de Hick: una sola acción amarilla ("Empezar", "Siguiente" o "Enviar evaluación").
+// Atajos (scripts/atajos.ts): Alt+1…4 eligen A–D y Ctrl+→ = Siguiente (solo con una opción elegida).
+// El asistente de ayuda se oculta en esta pantalla. Lógica: src/scripts/evaluacion.ts.
 import App from '../../layouts/App.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Boton from '../../components/Boton.astro';
@@ -21,132 +23,151 @@ import BotonMultimodal from '../../components/BotonMultimodal.astro';
 import Badge from '../../components/Badge.astro';
 import Icono from '../../components/Icono.astro';
 import Modal from '../../components/Modal.astro';
+import Migas, { type Miga } from '../../components/Migas.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import { traductor } from '../../i18n';
-import { existeCurso } from '../../lib/repositorio';
+import { cursoParaMigas } from '../../lib/repositorio';
 
 const usuario = Astro.locals.usuario!;
-if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
+if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos');
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const cursoId = Number(Astro.params.id) || 0;
-// Act. 24: si el curso no existe → la misma 404 de todo el sitio (no una pantalla vacía con estado 200).
+const moduloTexto = Astro.url.searchParams.get('modulo');
+const moduloId = moduloTexto ? Number(moduloTexto) : null;
+// Act. 24: si el curso (o el módulo) no existe → la misma 404 de todo el sitio.
 // Si el servidor falla al comprobarlo, la página sigue y el script muestra su propio error con "Reintentar".
-let cursoExiste = true;
-if (!simular) {
-  try {
-    cursoExiste = await existeCurso(cursoId);
-  } catch {
-    cursoExiste = true;
-  }
+let curso: Awaited<ReturnType<typeof cursoParaMigas>> = null;
+let fallo = false;
+try {
+  curso = await cursoParaMigas(cursoId, moduloId !== null && Number.isInteger(moduloId) && moduloId > 0 ? moduloId : moduloId === null ? null : -1);
+} catch {
+  fallo = true;
 }
-if (!cursoExiste) return Astro.rewrite('/404');
-const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
+if (!fallo && !curso && !simular) return Astro.rewrite('/404');
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const titulo = curso?.modulo ? t('evaluacion.tituloModulo', { n: curso.modulo.numero }) : t('evaluacion.titulo');
+const migas: Miga[] = [
+  { texto: t('clase.misCursos'), href: '/mis-cursos' },
+  ...(curso ? [{ texto: curso.titulo, href: `/cursos/${curso.slug}`, lang: curso.tituloLang }] : []),
+  { texto: titulo },
+];
+const atajoSig = t('atajos.conAtajo', { accion: t('evaluacion.siguiente'), atajo: 'Ctrl+→' });
 ---
 
-<App titulo={t('evaluacion.titulo')} activo="mis-cursos" simular={simular} barraTema>
-  <div class="evaluacion flex flex-col gap-e4 [&[data-atajos=no]_.opcion\_\_atajo]:hidden" data-evaluacion data-curso={cursoId} aria-busy="true">
-    <!-- Contenido (con skeleton mientras carga) -->
-    <div class="evaluacion__contenido flex flex-col gap-e4 [&[hidden]]:hidden" data-region="contenido">
+<App titulo={titulo} activo="mis-cursos" simular={simular} barraTema>
+  <div class="evaluacion flex flex-col gap-e4" data-evaluacion data-curso={cursoId} data-modulo={curso?.modulo?.id ?? (moduloId || undefined)} aria-busy="true">
+    <Migas items={migas} />
+
+    <!-- Cargando -->
+    <Tarjeta data-region="cargando" aria-hidden="true">
+      <div class="flex flex-col gap-e3">
+        <span class="skeleton sk block w-35 h-8"></span>
+        <span class="skeleton sk block w-[min(520px,80%)] h-11"></span>
+        <span class="skeleton sk block w-full h-18"></span>
+        <span class="skeleton sk block w-full h-18"></span>
+        <span class="skeleton sk block w-full h-18"></span>
+      </div>
+    </Tarjeta>
+
+    <!-- Antes de empezar -->
+    <Tarjeta data-region="inicio" hidden class="[&[data-region=inicio]]:flex [&[data-region=inicio]]:flex-col [&[data-region=inicio]]:gap-e4 [&[hidden]]:hidden!">
+      <header class="flex flex-col gap-e1">
+        <p class="text-indigo3 font-bold">{titulo}</p>
+        <h1 class="text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-sm:text-h1 max-sm:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-inicio>{t('evaluacion.antesTitulo')}</h1>
+        <p class="text-ink2 text-[length:1.125rem]" data-inicio-curso></p>
+      </header>
+      <ul class="reglas grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-e3 m-0 p-0 list-none [&_li]:flex [&_li]:items-start [&_li]:gap-e3 [&_li]:p-e3 [&_li]:rounded-tarjeta [&_li]:bg-paper [&_svg]:flex-none [&_svg]:text-indigo3 [&_strong]:block [&_strong]:text-ink">
+        <li><Icono nombre="portapapeles" /><span><strong data-regla-preguntas></strong><span class="text-ink2 text-pequeno">{t('evaluacion.reglaPreguntasTexto')}</span></span></li>
+        <li><Icono nombre="reloj" /><span><strong data-regla-tiempo></strong><span class="text-ink2 text-pequeno">{t('evaluacion.reglaTiempoTexto')}</span></span></li>
+        <li><Icono nombre="candado" /><span><strong>{t('evaluacion.reglaSinVolver')}</strong><span class="text-ink2 text-pequeno">{t('evaluacion.reglaSinVolverTexto')}</span></span></li>
+        <li><Icono nombre="estrella" /><span><strong data-regla-nota></strong><span class="text-ink2 text-pequeno" data-regla-intentos></span></span></li>
+      </ul>
+      <p class="aviso aviso--advertencia" role="note">
+        <Icono nombre="alerta" />
+        <span>{t('evaluacion.avisoInicio')}</span>
+      </p>
+      <p class="aviso aviso--error" role="alert" data-inicio-error hidden>
+        <Icono nombre="alerta" />
+        <span data-inicio-error-texto></span>
+      </p>
+      <div class="flex flex-wrap justify-end gap-e3 max-sm:[&_.boton]:w-full">
+        <BotonMultimodal variante="principal" modo="completo" textoCargando={t('evaluacion.empezando')} textoExito={t('evaluacion.empezada')} data-empezar>
+          {t('evaluacion.empezar')}
+          <Icono nombre="flecha-der" tamano={18} />
+        </BotonMultimodal>
+      </div>
+    </Tarjeta>
+
+    <!-- Pregunta actual -->
+    <div class="evaluacion__contenido flex flex-col gap-e4 [&[hidden]]:hidden" data-region="contenido" hidden>
       <header class="cabeza flex flex-wrap items-start justify-between gap-e3">
         <div class="cabeza__titulos flex flex-col gap-e1">
-          <p class="cabeza__ceja text-indigo3 font-bold">{t('evaluacion.titulo')}</p>
+          <p class="cabeza__ceja text-indigo3 font-bold">{titulo}</p>
           <h1 class="cabeza__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-sm:text-h1 max-sm:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>
-            <span class="skeleton sk block sk--titulo w-[min(520px,80vw)] h-11" aria-hidden="true" data-titulo-esqueleto></span>
             <span data-curso-titulo></span>
           </h1>
         </div>
-        <div class="cabeza__datos flex flex-wrap gap-e2 [&[hidden]]:hidden [&_.badge]:min-h-11 [&_.badge]:py-e2 [&_.badge]:px-e3 [&_.badge]:text-(length:--t-cuerpo)" data-datos hidden>
+        <div class="cabeza__datos flex flex-wrap gap-e2 [&_.badge]:min-h-11 [&_.badge]:py-e2 [&_.badge]:px-e3 [&_.badge]:text-(length:--t-cuerpo)">
           <Badge tono="neutro" icono="reintentar"><span data-intento></span></Badge>
           <Badge tono="lila" icono="estrella"><span data-nota-minima></span></Badge>
         </div>
       </header>
 
       <div class="avance flex flex-col gap-3">
-        <p class="avance__fila flex justify-between gap-e2">
-          <span class="avance__pregunta text-[length:1.125rem] font-bold" data-pregunta-de>{t('evaluacion.preguntaDe', { n: 1, total: 5 })}</span>
-          <span class="avance__respondidas text-ink2" data-respondidas></span>
+        <p class="avance__fila flex flex-wrap items-center justify-between gap-e2">
+          <span class="avance__pregunta text-[length:1.125rem] font-bold" data-pregunta-de></span>
+          <span class="reloj inline-flex items-center gap-e2 min-h-11 py-0 px-e3 rounded-control bg-paper text-ink font-extrabold text-[length:1.25rem] [font-variant-numeric:tabular-nums] [&[data-poco]]:bg-red-t [&[data-poco]]:text-red" role="timer" aria-label={t('evaluacion.tiempoEtiqueta')} data-reloj>
+            <Icono nombre="reloj" tamano={20} />
+            <span data-reloj-texto>1:00</span>
+          </span>
         </p>
         <span class="progreso" aria-hidden="true"><span class="progreso__avance" data-avance-barra></span></span>
       </div>
 
-      <div class="rejilla grid grid-cols-[minmax(0,1fr)_400px] gap-e5 items-start max-[1100px]:grid-cols-[minmax(0,1fr)]">
-        <Tarjeta class="pregunta [&.pregunta]:flex [&.pregunta]:flex-col [&.pregunta]:gap-e4" aria-labelledby="pregunta-enunciado">
-          <div class="esqueleto flex flex-col gap-e3 [&[hidden]]:hidden" data-pregunta-cargando aria-hidden="true">
-            <span class="skeleton sk block sk--etiqueta w-35 h-8"></span>
-            <span class="skeleton sk block sk--enunciado w-[90%] h-16"></span>
-            <span class="skeleton sk block sk--opcion w-full h-18"></span>
-            <span class="skeleton sk block sk--opcion w-full h-18"></span>
-            <span class="skeleton sk block sk--opcion w-full h-18"></span>
-            <span class="skeleton sk block sk--opcion w-full h-18"></span>
-          </div>
-          <form class="pregunta__form [&[hidden]]:hidden flex flex-col gap-e4" data-form hidden novalidate>
-            <p class="pregunta__fila flex flex-wrap items-center justify-between gap-e2">
-              <Badge tono="nuevo">{t('evaluacion.opcionMultiple')}</Badge>
-              <span class="guardado inline-flex items-center gap-1.5 min-h-8 text-(length:--t-pequeno) font-bold text-ink2 [&[data-estado=guardada]]:text-grn [&[data-estado=guardada]]:[animation:aparecer_var(--t-medio)_ease-out] [&_.girador]:w-3.5 [&_.girador]:h-3.5 [&_.girador]:border-2" data-guardado aria-hidden="true"></span>
-            </p>
-            <fieldset class="pregunta__campo m-0 p-0 border-0 min-w-0" aria-describedby="atajos-ayuda" data-campo-opciones>
-              <legend class="pregunta__enunciado mb-e4 p-0 text-[length:1.75rem] leading-[2.375rem] font-extrabold tracking-h1 outline-none max-sm:text-[length:1.375rem] max-sm:leading-[1.875rem]" id="pregunta-enunciado" tabindex="-1" data-enunciado></legend>
-              <div class="atajos flex flex-wrap items-center justify-between gap-y-e2 gap-x-e3 mb-e3">
-                <p class="atajos__ayuda text-ink2 text-pequeno font-semibold [&[hidden]]:hidden" id="atajos-ayuda" data-atajos-ayuda>{t('evaluacion.atajosAyuda', { rango: '1–4' })}</p>
-                <button type="button" class="atajos__interruptor inline-flex items-center gap-1.5 min-w-fit min-h-11 ml-auto py-0 px-3 border-0 rounded-control bg-paper text-ink text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t active:[transform:scale(0.97)] active:[transition-duration:40ms] [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] [&[data-estado=exito]]:bg-grn-t [&[data-estado=exito]]:text-grn [&[data-estado=exito]]:[box-shadow:inset_0_0_0_2px_var(--grn)] motion-reduce:active:[transform:none]" aria-pressed="true" data-atajos-interruptor>
-                  <Icono nombre="teclado" tamano={18} />
-                  <span>{t('evaluacion.atajos')}<span data-atajos-estado aria-hidden="true">{t('evaluacion.activados')}</span></span>
-                </button>
-              </div>
-              <div class="opciones flex flex-col gap-e3 [&_.opcion]:relative [&_.opcion]:flex [&_.opcion]:items-center [&_.opcion]:gap-e3 [&_.opcion]:min-h-18 [&_.opcion]:py-e3 [&_.opcion]:px-e4 [&_.opcion]:rounded-tarjeta [&_.opcion]:bg-paper [&_.opcion]:text-[length:1.125rem] [&_.opcion]:cursor-pointer [&_.opcion]:[transition:transform_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&_.opcion:hover]:[transform:scale(1.01)] [&_.opcion:hover]:shadow-2 [&.opciones_.opcion:active]:[transform:scale(0.98)] [&_.opcion:active]:[transition-duration:40ms] [&_.opcion_input]:absolute [&_.opcion_input]:opacity-[0] [&_.opcion_input]:pointer-events-none [&_.opcion:has(input:focus-visible)]:[outline:4px_solid_var(--foco)] [&_.opcion:has(input:focus-visible)]:[outline-offset:2px] [&_.opcion\_\_letra]:grid [&_.opcion\_\_letra]:flex-none [&_.opcion\_\_letra]:place-items-center [&_.opcion\_\_letra]:w-12 [&_.opcion\_\_letra]:h-12 [&_.opcion\_\_letra]:rounded-control [&_.opcion\_\_letra]:bg-white [&_.opcion\_\_letra]:font-extrabold [&_.opcion\_\_texto]:flex-1 [&.opciones_.opcion\_\_atajo]:grid [&.opciones_.opcion\_\_atajo]:flex-none [&.opciones_.opcion\_\_atajo]:place-items-center [&_.opcion\_\_atajo]:min-w-8 [&.opciones_.opcion\_\_atajo]:h-8 [&_.opcion\_\_atajo]:py-0 [&_.opcion\_\_atajo]:px-e2 [&.opciones_.opcion\_\_atajo]:rounded-control [&.opciones_.opcion\_\_atajo]:bg-white [&_.opcion\_\_atajo]:text-ink2 [&_.opcion\_\_atajo]:[font-family:inherit] [&_.opcion\_\_atajo]:text-(length:--t-pequeno) [&.opciones_.opcion\_\_atajo]:font-extrabold [&.opciones_.opcion\_\_check]:hidden [&_.opcion\_\_check]:text-indigo3 [&_.opcion:has(input:checked)]:bg-indigo-t [&_.opcion:has(input:checked)]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] [&_.opcion:has(input:checked)]:font-bold [&_.opcion:has(input:checked)_.opcion\_\_letra]:bg-indigo [&_.opcion:has(input:checked)_.opcion\_\_letra]:text-blanco [&_.opcion:has(input:checked)_.opcion\_\_check]:grid max-sm:[&_.opcion]:p-e3 max-sm:[&.opciones_.opcion]:text-(length:--t-cuerpo) motion-reduce:[&.opciones_.opcion:hover]:[transform:none] motion-reduce:[&.opciones_.opcion:active]:[transform:none]" data-opciones></div>
-            </fieldset>
-            <p class="aviso aviso--error" role="alert" data-guardado-error hidden>
-              <Icono nombre="alerta" />
-              <span data-guardado-error-texto></span>
-              <button type="button" class="enlace [.envio-error\_\_textos_&[hidden]]:hidden [[data-guardado-error]_&]:ml-auto [[data-guardado-error]_&]:whitespace-nowrap" data-reguardar>{t('evaluacion.reguardar')}</button>
-            </p>
-            <div class="pregunta__nav flex justify-between gap-e3 max-[640px]:sticky max-[640px]:bottom-0 max-[640px]:z-5 max-[640px]:grid max-[640px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[640px]:gap-e2 max-[640px]:mt-0 max-[640px]:-mx-e4 max-[640px]:-mb-e4 max-[640px]:py-3 max-[640px]:px-e4 max-[640px]:rounded-[0_0_var(--radio-tarjeta)_var(--radio-tarjeta)] max-[640px]:bg-white max-[640px]:[box-shadow:inset_0_2px_0_var(--paper)] max-[640px]:[&_.boton]:w-full max-[640px]:[&_.boton]:py-0 max-[640px]:[&_.boton]:px-3">
-              <BotonMultimodal variante="secundario" modo="toque" data-anterior>
-                <Icono nombre="flecha-izq" tamano={18} />
-                {t('evaluacion.anterior')}
-              </BotonMultimodal>
-              <BotonMultimodal variante="secundario" modo="toque" data-siguiente>
-                <span data-siguiente-texto>{t('evaluacion.siguiente')}</span>
-                <Icono nombre="flecha-der" tamano={18} />
-              </BotonMultimodal>
-              <!-- Solo en ≤ 640 px (el del navegador se oculta): una sola acción amarilla a la vista -->
-              <BotonMultimodal variante="principal" modo="toque" class="pregunta__enviar [.pregunta\_\_nav_&.pregunta\_\_enviar]:hidden max-[640px]:[.pregunta\_\_nav_&.pregunta\_\_enviar]:inline-grid max-[640px]:[.pregunta\_\_nav_&.pregunta\_\_enviar]:col-span-full" data-abrir-envio-movil>
-                <Icono nombre="enviar" tamano={18} />
-                {t('evaluacion.enviar')}
-              </BotonMultimodal>
-            </div>
-          </form>
-        </Tarjeta>
-
-        <Tarjeta como="aside" class="navegador [&.navegador]:sticky [&.navegador]:top-e4 [&.navegador]:flex [&.navegador]:flex-col [&.navegador]:gap-e4 max-[1099px]:[&.navegador]:static max-[1099px]:[&.navegador]:-order-1" aria-labelledby="navegador-titulo">
-          <h2 class="navegador__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="navegador-titulo" tabindex="-1">{t('evaluacion.preguntas')}</h2>
-          <div class="navegador__botones flex flex-wrap gap-3 [&_.num]:grid [&_.num]:place-items-center [&_.num]:w-16 [&_.num]:h-16 [&_.num]:border-0 [&_.num]:rounded-control [&_.num]:bg-paper [&_.num]:text-ink [&_.num]:text-[length:1.25rem] [&_.num]:font-extrabold [&_.num]:cursor-pointer [&_.num]:[transition:transform_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&_.num:hover]:[transform:scale(1.04)] [&.navegador\_\_botones_.num:active]:[transform:scale(0.97)] [&_.num:active]:[transition-duration:40ms] [&_.num[data-respondida]]:bg-indigo [&_.num[data-respondida]]:text-blanco [&_.num[aria-current=step]]:[box-shadow:0_0_0_3px_var(--white),0_0_0_6px_var(--yellow-d)] max-sm:[&_.num]:w-13 max-sm:[&_.num]:h-13 motion-reduce:[&.navegador\_\_botones_.num:hover]:[transform:none] motion-reduce:[&.navegador\_\_botones_.num:active]:[transform:none]" data-navegador role="group" aria-labelledby="navegador-titulo">
-            {[1, 2, 3, 4, 5].map(() => <span class="skeleton sk block sk--num w-16 h-16" aria-hidden="true" />)}
-          </div>
-          <ul class="leyenda flex flex-col gap-e2 m-0 p-0 list-none text-ink2 [&_li]:flex [&_li]:items-center [&_li]:gap-3" aria-label={t('evaluacion.leyenda')}>
-            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--respondida bg-indigo" aria-hidden="true"></span>{t('evaluacion.respondida')}</li>
-            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--pendiente bg-paper [box-shadow:inset_0_0_0_1px_var(--ink3)]" aria-hidden="true"></span>{t('evaluacion.sinResponder')}</li>
-            <li><span class="muestra w-5 h-5 rounded-[4px] muestra--actual [box-shadow:inset_0_0_0_3px_var(--yellow-d)]" aria-hidden="true"></span>{t('evaluacion.actual')}</li>
-          </ul>
-          <div class="navegador__parcial p-e3 rounded-tarjeta bg-paper [&[hidden]]:hidden" data-respuestas-error hidden>
-            <EstadoParcial texto={t('evaluacion.respuestasParcial')} multimodal />
-          </div>
-          <!-- PWA: sin red no se puede enviar (intentos y certificado); las respuestas siguen en el dispositivo. -->
-          <p class="aviso aviso--advertencia" role="status" id="envio-sin-red" data-envio-sin-red hidden>
-            <Icono nombre="sin-conexion" />
-            <span>{t('pwa.enviarSinRed')}</span>
+      <Tarjeta class="pregunta [&.pregunta]:flex [&.pregunta]:flex-col [&.pregunta]:gap-e4" aria-labelledby="pregunta-enunciado">
+        <form class="pregunta__form flex flex-col gap-e4" data-form novalidate autocomplete="off">
+          <p class="pregunta__fila flex flex-wrap items-center justify-between gap-e2">
+            <Badge tono="nuevo">{t('evaluacion.opcionMultiple')}</Badge>
+            <span class="guardado inline-flex items-center gap-1.5 min-h-8 text-(length:--t-pequeno) font-bold text-ink2 [&[data-estado=guardada]]:text-grn [&[data-estado=guardada]]:[animation:aparecer_var(--t-medio)_ease-out] [&_.girador]:w-3.5 [&_.girador]:h-3.5 [&_.girador]:border-2" data-guardado aria-hidden="true"></span>
           </p>
-          <BotonMultimodal variante="principal" bloque modo="toque" class="navegador__enviar max-[640px]:[&.navegador\_\_enviar]:hidden!" data-abrir-envio>
-            <Icono nombre="enviar" tamano={18} />
-            {t('evaluacion.enviar')}
-          </BotonMultimodal>
-        </Tarjeta>
-      </div>
+          <fieldset class="pregunta__campo m-0 p-0 border-0 min-w-0" aria-describedby="atajos-ayuda" data-campo-opciones>
+            <legend class="pregunta__enunciado mb-e4 p-0 text-[length:1.75rem] leading-[2.375rem] font-extrabold tracking-h1 outline-none max-sm:text-[length:1.375rem] max-sm:leading-[1.875rem]" id="pregunta-enunciado" tabindex="-1" data-enunciado></legend>
+            <p class="atajos__ayuda mb-e3 text-ink2 text-pequeno font-semibold" id="atajos-ayuda">{t('evaluacion.atajosAyudaNueva')}</p>
+            <div class="opciones flex flex-col gap-e3 [&_.opcion]:relative [&_.opcion]:flex [&_.opcion]:items-center [&_.opcion]:gap-e3 [&_.opcion]:min-h-18 [&_.opcion]:py-e3 [&_.opcion]:px-e4 [&_.opcion]:rounded-tarjeta [&_.opcion]:bg-paper [&_.opcion]:text-[length:1.125rem] [&_.opcion]:cursor-pointer [&_.opcion]:[transition:transform_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&_.opcion:hover]:[transform:scale(1.01)] [&_.opcion:hover]:shadow-2 [&.opciones_.opcion:active]:[transform:scale(0.98)] [&_.opcion:active]:[transition-duration:40ms] [&_.opcion_input]:absolute [&_.opcion_input]:opacity-[0] [&_.opcion_input]:pointer-events-none [&_.opcion:has(input:focus-visible)]:[outline:4px_solid_var(--foco)] [&_.opcion:has(input:focus-visible)]:[outline-offset:2px] [&_.opcion\_\_letra]:grid [&_.opcion\_\_letra]:flex-none [&_.opcion\_\_letra]:place-items-center [&_.opcion\_\_letra]:w-12 [&_.opcion\_\_letra]:h-12 [&_.opcion\_\_letra]:rounded-control [&_.opcion\_\_letra]:bg-white [&_.opcion\_\_letra]:font-extrabold [&_.opcion\_\_texto]:flex-1 [&.opciones_.opcion\_\_atajo]:grid [&.opciones_.opcion\_\_atajo]:flex-none [&.opciones_.opcion\_\_atajo]:place-items-center [&_.opcion\_\_atajo]:min-w-8 [&.opciones_.opcion\_\_atajo]:h-8 [&_.opcion\_\_atajo]:py-0 [&_.opcion\_\_atajo]:px-e2 [&.opciones_.opcion\_\_atajo]:rounded-control [&.opciones_.opcion\_\_atajo]:bg-white [&_.opcion\_\_atajo]:text-ink2 [&_.opcion\_\_atajo]:[font-family:inherit] [&_.opcion\_\_atajo]:text-(length:--t-pequeno) [&.opciones_.opcion\_\_atajo]:font-extrabold [&.opciones_.opcion\_\_check]:hidden [&_.opcion\_\_check]:text-indigo3 [&_.opcion:has(input:checked)]:bg-indigo-t [&_.opcion:has(input:checked)]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] [&_.opcion:has(input:checked)]:font-bold [&_.opcion:has(input:checked)_.opcion\_\_letra]:bg-indigo [&_.opcion:has(input:checked)_.opcion\_\_letra]:text-blanco [&_.opcion:has(input:checked)_.opcion\_\_check]:grid max-sm:[&_.opcion]:p-e3 max-sm:[&.opciones_.opcion]:text-(length:--t-cuerpo) motion-reduce:[&.opciones_.opcion:hover]:[transform:none] motion-reduce:[&.opciones_.opcion:active]:[transform:none]" data-opciones></div>
+          </fieldset>
+          <p class="aviso aviso--error" role="alert" data-guardado-error hidden>
+            <Icono nombre="alerta" />
+            <span data-guardado-error-texto></span>
+          </p>
+          <div class="pregunta__nav flex flex-wrap items-center justify-between gap-e3 max-[640px]:sticky max-[640px]:bottom-0 max-[640px]:z-5 max-[640px]:mt-0 max-[640px]:-mx-e4 max-[640px]:-mb-e4 max-[640px]:py-3 max-[640px]:px-e4 max-[640px]:rounded-[0_0_var(--radio-tarjeta)_var(--radio-tarjeta)] max-[640px]:bg-white max-[640px]:[box-shadow:inset_0_2px_0_var(--paper)] max-[640px]:[&_.boton]:w-full">
+            <p class="text-ink2 text-pequeno max-[640px]:hidden" data-nav-ayuda>{t('evaluacion.eligeParaSeguir')}</p>
+            <BotonMultimodal
+              variante="principal"
+              modo="toque"
+              textoCargando={t('evaluacion.confirmando')}
+              title={atajoSig}
+              aria-keyshortcuts="Control+ArrowRight"
+              aria-disabled="true"
+              aria-describedby="nav-ayuda-lector"
+              data-atajo="siguiente"
+              data-atajo-bloqueado={t('evaluacion.eligeParaSeguir')}
+              data-siguiente
+            >
+              <span data-siguiente-texto>{t('evaluacion.siguiente')}</span>
+              <Icono nombre="flecha-der" tamano={18} />
+            </BotonMultimodal>
+            <span id="nav-ayuda-lector" class="solo-lector" data-nav-ayuda-lector>{t('evaluacion.eligeParaSeguir')}</span>
+          </div>
+        </form>
+        <div class="p-e3 rounded-tarjeta bg-paper [&[hidden]]:hidden" data-respuestas-error hidden>
+          <EstadoParcial texto={t('evaluacion.respuestasParcialNueva')} multimodal />
+        </div>
+      </Tarjeta>
     </div>
 
     <!-- Vacío: no se puede rendir ahora -->
@@ -162,38 +183,27 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
 
     <!-- Error -->
     <Tarjeta data-region="error" hidden>
-      <EstadoError
-        titulo={t('evaluacion.errorTitulo')}
-        texto={t('evaluacion.errorTexto')}
-        multimodal
-      />
+      <EstadoError titulo={t('evaluacion.errorTitulo')} texto={t('evaluacion.errorTexto')} multimodal />
     </Tarjeta>
   </div>
   <p class="solo-lector" aria-live="polite" data-anuncio-evaluacion></p>
+  <p class="solo-lector" aria-live="assertive" data-anuncio-tiempo></p>
 
-  <!-- Modal "Enviar evaluación" (modal-enviar-evaluacion.png) -->
-  <Modal id="modal-enviar" titulo={t('evaluacion.faltaUna')} icono="alerta">
-    <p data-envio-texto>{t('evaluacion.faltanTexto')}</p>
-    <p class="aviso aviso--advertencia" role="status" id="envio-sin-red-modal" data-envio-sin-red hidden>
-      <Icono nombre="sin-conexion" />
-      <span>{t('pwa.enviarSinRed')}</span>
-    </p>
+  <!-- Modal de la última pregunta: enviar el intento -->
+  <Modal id="modal-enviar" titulo={t('evaluacion.confirmarTitulo')} icono="alerta">
+    <p data-envio-texto>{t('evaluacion.confirmarUltima')}</p>
     <p class="aviso aviso--error" role="alert" data-envio-error hidden>
       <Icono nombre="alerta" />
-      <span class="envio-error__textos flex flex-col items-start gap-e1">
-        <span data-envio-error-texto></span>
-        <a class="enlace [.envio-error\_\_textos_&[hidden]]:hidden [[data-guardado-error]_&]:ml-auto [[data-guardado-error]_&]:whitespace-nowrap" href={`/resultado/${cursoId}`} data-envio-error-resultado hidden>{t('excepciones.verResultado')}</a>
-      </span>
+      <span data-envio-error-texto></span>
     </p>
     <Fragment slot="acciones">
-      <Boton variante="secundario" data-revisar>{t('evaluacion.revisar')}</Boton>
+      <Boton variante="secundario" data-cerrar-modal>{t('evaluacion.revisarUltima')}</Boton>
       <BotonMultimodal
         variante="principal"
         modo="completo"
         textoCargando={t('evaluacion.enviando')}
         textoExito={t('evaluacion.enviadaExito')}
         anuncioExito={t('evaluacion.enviada')}
-        aria-describedby="envio-sin-red-modal"
         data-enviar
       >
         {t('evaluacion.enviar')}

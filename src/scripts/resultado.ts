@@ -29,6 +29,10 @@ interface Resultado {
   intentosMax: number;
   porcentajeContenido: number;
   repasar: { preguntas: number[]; clase: { id: number; codigo: string; titulo: string } }[];
+  /** Evaluación de módulo (sin certificado) o null = final. */
+  modulo: { id: number; numero: number; titulo: string } | null;
+  /** Módulo aprobado: lo que sigue (la primera clase del siguiente módulo o la evaluación final). */
+  siguiente: { tipo: 'clase'; id: number; codigo: string } | { tipo: 'final' } | null;
 }
 
 const simular = simulacion();
@@ -37,6 +41,10 @@ const conSufijo = (url: string) => (sufijo ? `${url}${url.includes('?') ? '&' : 
 
 const raiz = $<HTMLElement>('[data-resultado]');
 const cursoId = Number(raiz.dataset.curso);
+const moduloId = raiz.dataset.modulo ? Number(raiz.dataset.modulo) : null;
+const conModulo = moduloId ? `modulo=${moduloId}` : '';
+/** La evaluación de este resultado (con ?modulo si es de un módulo). */
+const hrefEvaluacion = `/evaluacion/${cursoId}${moduloId ? `?modulo=${moduloId}` : ''}`;
 const contenido = $<HTMLElement>('[data-region="contenido"]', raiz);
 const vacio = $<HTMLElement>('[data-region="vacio"]', raiz);
 const error = $<HTMLElement>('[data-region="error"]', raiz);
@@ -70,7 +78,7 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
 }
 
 function pintar(r: Resultado, primerNombre: string): void {
-  pintarCeja(r.curso);
+  pintarCeja(r.curso, r.modulo);
   $<HTMLElement>('[data-nota]').textContent = String(r.ultimo.nota);
   const anillo = $<HTMLElement>('[data-anillo]');
   anillo.setAttribute('aria-label', tx('resultado.notaEtiqueta', { n: r.ultimo.nota }));
@@ -86,9 +94,16 @@ function pintar(r: Resultado, primerNombre: string): void {
   $<HTMLElement>('[data-badge-aprobado]').hidden = !aprobo;
   $<HTMLElement>('[data-badge-desaprobado]').hidden = aprobo;
   $<HTMLElement>('[data-titulo-esqueleto]')?.remove();
-  const quedan = r.intentosMax - r.intentosUsados;
+  const sinLimite = r.intentosMax === 0;
+  const quedan = sinLimite ? Infinity : r.intentosMax - r.intentosUsados;
   $<HTMLElement>('[data-titulo]').textContent = aprobo ? tx('resultado.aprobaste', { nombre: primerNombre }) : tx('resultado.noAlcanzo', { nombre: primerNombre });
-  $<HTMLElement>('[data-texto]').textContent = aprobo
+  $<HTMLElement>('[data-texto]').textContent = r.modulo
+    ? aprobo
+      ? r.siguiente?.tipo === 'final'
+        ? tx('resultado.textoModuloFinal', { n: r.modulo.numero })
+        : tx('resultado.textoModuloAprobado', { n: r.modulo.numero })
+      : tx('resultado.textoModuloReprobado', { minima: r.notaMinima })
+    : aprobo
     ? r.ultimo.nota >= r.notaMinima
       ? tx('resultado.textoAprobado')
       : tx('resultado.textoMejor', { nota: r.ultimo.nota, mejor: r.mejorNota })
@@ -99,7 +114,9 @@ function pintar(r: Resultado, primerNombre: string): void {
       : tx('resultado.textoSinIntentos', { minima: r.notaMinima, max: r.intentosMax });
   $<HTMLElement>('[data-cifra="correctas"]').textContent = tx('resultado.deTotal', { n: r.ultimo.correctas, total: r.ultimo.total });
   $<HTMLElement>('[data-cifra="mejor"]').textContent = `${r.mejorNota}/20`;
-  $<HTMLElement>('[data-cifra="intentos"]').textContent = tx('resultado.deTotal', { n: r.intentosUsados, total: r.intentosMax });
+  $<HTMLElement>('[data-cifra="intentos"]').textContent = sinLimite
+    ? tx('resultado.intentosSinLimite', { n: r.intentosUsados })
+    : tx('resultado.deTotal', { n: r.intentosUsados, total: r.intentosMax });
   $<HTMLElement>('[data-cifra="contenido"]').textContent = `${r.porcentajeContenido} %`;
   pintarRepasar(r.repasar ?? []);
 }
@@ -135,10 +152,10 @@ function pintarRepasar(repasar: Resultado['repasar']): void {
 }
 
 /** "Evaluación final de <curso>": el título del curso lleva su propio lang si no es el de la interfaz. */
-function pintarCeja(curso: Resultado['curso']): void {
+function pintarCeja(curso: Resultado['curso'], modulo: Resultado['modulo']): void {
   const ceja = $<HTMLElement>('[data-ceja]');
   const marca = '@@curso@@';
-  const [antes, despues = ''] = tx('resultado.ceja', { curso: marca }).split(marca);
+  const [antes, despues = ''] = (modulo ? tx('resultado.cejaModulo', { n: modulo.numero, curso: marca }) : tx('resultado.ceja', { curso: marca })).split(marca);
   const titulo = document.createElement('span');
   titulo.textContent = curso.titulo;
   if (curso.tituloLang && curso.tituloLang !== document.documentElement.lang) titulo.lang = curso.tituloLang;
@@ -152,6 +169,24 @@ function pintarAccion(codigo: string | null): void {
   accionCertificado.hidden = true;
   accionEnlace.hidden = true;
   const texto = $<HTMLElement>('[data-accion-principal-texto]', accionPrincipal);
+  if (r.modulo) {
+    // Módulo: sin certificado. Aprobado → lo que sigue; reprobado → intentar de nuevo (intentos sin límite).
+    if (r.aprobado && r.siguiente?.tipo === 'clase') {
+      accionPrincipal.href = `/clase/${r.siguiente.id}`;
+      texto.textContent = tx('resultado.siguienteModulo', { codigo: r.siguiente.codigo });
+    } else if (r.aprobado && r.siguiente?.tipo === 'final') {
+      accionPrincipal.href = `/evaluacion/${cursoId}`;
+      texto.textContent = tx('resultado.irFinal');
+    } else if (r.aprobado) {
+      accionPrincipal.href = '/mis-cursos';
+      texto.textContent = tx('resultado.volver');
+    } else {
+      accionPrincipal.href = hrefEvaluacion;
+      texto.textContent = tx('resultado.intentarDeNuevo');
+    }
+    accionEnlace.hidden = false;
+    return;
+  }
   if (r.aprobado && !codigo) {
     accionCertificado.hidden = false;
     return;
@@ -170,7 +205,7 @@ function pintarAccion(codigo: string | null): void {
 
 async function cargarCertificado(reintento = false): Promise<boolean> {
   if (!resultado) return false;
-  if (!resultado.aprobado) {
+  if (!resultado.aprobado || resultado.modulo) {
     pintarAccion(null);
     return true;
   }
@@ -205,10 +240,10 @@ async function cargar(reintento = false): Promise<boolean> {
   const inicio = performance.now();
   try {
     const { respuesta, datos } = await pedirJSON<{ resultado: Resultado | null; estado: string; primerNombre: string }>(
-      conSufijo(`/api/resultado?curso=${cursoId}`),
+      conSufijo(`/api/resultado?curso=${cursoId}${conModulo ? `&${conModulo}` : ''}`),
     );
     if (respuesta.status === 401) {
-      window.location.assign(`/login?volver=/resultado/${cursoId}`);
+      window.location.assign(`/login?volver=${encodeURIComponent(location.pathname + location.search)}`);
       return false;
     }
     if (!respuesta.ok) throw new Error('servidor');

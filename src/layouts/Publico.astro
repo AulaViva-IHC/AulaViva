@@ -15,6 +15,9 @@ import MenuTema from '../components/MenuTema.astro';
 import { soloEspanol, traductor } from '../i18n';
 import MenuIdioma from '../components/MenuIdioma.astro';
 import MenuUsuario from '../components/MenuUsuario.astro';
+import AvisoDeshacer from '../components/AvisoDeshacer.astro';
+import PanelAtajos from '../components/PanelAtajos.astro';
+import Asistente from '../components/Asistente.astro';
 
 interface Props {
   titulo: string;
@@ -58,6 +61,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
   data-i18n-titulo={claveTitulo}
   data-i18n-descripcion={claveDescripcion}
   data-tema={tema ?? undefined}
+  data-sesion={Astro.locals.usuario?.rol}
   class="[&:has(.conexion:not([hidden]))]:scroll-pt-24 max-[640px]:[&:has([data-evaluacion])]:scroll-pb-[152px]"
 >
   <head>
@@ -122,9 +126,15 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     }
     <slot />
     {seccion && <PiePublico />}
+    <!-- Usabilidad (Nielsen): Deshacer 8 s, panel de atajos (Ctrl+/) y asistente de ayuda (Alt+P). -->
+    <AvisoDeshacer />
+    <PanelAtajos />
+    <Asistente />
     <RegionesVivas />
     <script>
       import '../scripts/pwa';
+      import { iniciarValidacionCampos } from '../scripts/validacion-campos';
+      iniciarValidacionCampos();
     </script>
   </body>
 </html>

@@ -1,524 +1,462 @@
-// Evaluación final: una pregunta a la vez, autoguardado y envío con confirmación.
-//   /api/evaluacion            → preguntas e intento (si falla: error con "Reintentar")
-//   /api/evaluacion/respuestas → lo ya guardado (si falla: parcial con "Reconectar"; se puede seguir respondiendo)
-// Autoguardado (Act. 10): al elegir una opción → "Guardando…" (giro) → "Guardada" con check,
-//   earcon y vibración suaves (§5.8, acción frecuente) y aviso al lector de pantalla.
-// Envío: el modal avisa cuántas faltan; "Enviar evaluación" (BotonMultimodal completo) no se envía dos veces.
-// Act. 18 · modo de una mano: atajos 1–9 y A–I (según cuántas opciones tenga la pregunta) eligen la opción
-//   con el mismo autoguardado, Enter pasa a la siguiente y ← → cambian de pregunta. Solo con el foco dentro
-//   de la evaluación, nunca en un campo de texto ni con Ctrl/Alt/Cmd (WCAG 2.1.4), ni con el modal abierto;
-//   una tecla mantenida (repetición) no cuenta dos veces (temblor). Interruptor recordado en localStorage.
+// Evaluación (final o de módulo): "Antes de empezar", una pregunta a la vez con 60 s y sin volver atrás.
+//   GET  /api/evaluacion?curso&modulo        → estado + resumen (+ la pregunta actual si ya hay un intento empezado)
+//   POST /api/evaluacion {curso, modulo}     → empieza el intento (orden al azar; el reloj corre desde ya)
+//   GET  /api/evaluacion/respuestas?intento  → la opción ya elegida en la pregunta actual (si falla: parcial)
+//   PUT  /api/evaluacion/respuestas          → autoguardado de la elección (borrador, aún se puede cambiar)
+//   POST /api/evaluacion/confirmar           → confirma y pasa a la siguiente; en la última, envía el intento
+// Reloj: el servidor manda el tiempo restante (recargar no lo reinicia). A los 10 s aviso por aria-live
+// (assertive) y en rojo con el número; en 0 se confirma sin respuesta y pasa sola.
+// "Siguiente" (Ctrl+→) queda aria-disabled hasta elegir; confirmar es definitivo (lo revisa el servidor).
+// Alt+1…4 (evento "atajo:opcion" de atajos.ts) eligen A–D. Autoguardado (Act. 10): "Guardando…" → "Guardada"
+// con earcon y vibración suaves (§5.8). Enviar el intento (modal) no se envía dos veces.
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
-import { quitarPendiente, registrarPendiente, sinRed } from './conexion';
-import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, guardarLocal, leerLocal, pedirJSON, plantilla, simulacion } from './util';
+import { sinRed } from './conexion';
+import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { tx } from './textos';
 
-interface Pregunta {
+interface CursoBreve {
+  id: number;
+  slug: string;
+  titulo: string;
+  tituloLang?: string;
+}
+interface ModuloBreve {
+  id: number;
   numero: number;
-  enunciado: string;
-  opciones: string[];
+  titulo: string;
 }
 interface Intento {
   id: number;
   numero: number;
   intentosMax: number;
   notaMinima: number;
-  curso: { id: number; slug: string; titulo: string; tituloLang?: string };
-  preguntas: Pregunta[];
+  curso: CursoBreve;
+  modulo: ModuloBreve | null;
+  total: number;
+  actual: number;
+  tiempo: number;
+  restanteMs: number;
+  pregunta: { enunciado: string; opciones: string[] };
+  elegida: number | null;
 }
 interface Resumen {
   estado: string;
-  curso: { id: number; slug: string; titulo: string; tituloLang?: string } | null;
+  curso: CursoBreve | null;
+  modulo: ModuloBreve | null;
   completadas: number;
   total: number;
   intentosUsados: number;
   intentosMax: number;
+  notaMinima: number;
+  preguntas: number;
+  tiempoPregunta: number;
   continuarClaseId: number | null;
+  moduloPendiente: ModuloBreve | null;
+  enCurso: boolean;
+}
+interface Respuesta {
+  estado?: string;
+  resumen?: Resumen;
+  intento?: Intento | null;
+  destino?: string | null;
+  mensaje?: string;
+  error?: string;
 }
 
-/** Hasta 9 opciones con atajo: 1–9 y A–I. */
-const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
-const MAX_ATAJOS = 9;
-const CLAVE_ATAJOS = 'aulaviva:atajos';
+const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const AVISO_S = 10;
 const simular = simulacion();
 const sufijo = simular ? `simular=${simular}` : '';
 const conSufijo = (url: string) => (sufijo ? `${url}${url.includes('?') ? '&' : '?'}${sufijo}` : url);
 
 const raiz = $<HTMLElement>('[data-evaluacion]');
 const cursoId = Number(raiz.dataset.curso);
-const contenido = $<HTMLElement>('[data-region="contenido"]', raiz);
-const vacio = $<HTMLElement>('[data-region="vacio"]', raiz);
-const error = $<HTMLElement>('[data-region="error"]', raiz);
-const reintentar = $<HTMLElement>('[data-accion="reintentar"]', error);
+const moduloId = raiz.dataset.modulo ? Number(raiz.dataset.modulo) : null;
+const regiones = {
+  cargando: $<HTMLElement>('[data-region="cargando"]', raiz),
+  inicio: $<HTMLElement>('[data-region="inicio"]', raiz),
+  contenido: $<HTMLElement>('[data-region="contenido"]', raiz),
+  vacio: $<HTMLElement>('[data-region="vacio"]', raiz),
+  error: $<HTMLElement>('[data-region="error"]', raiz),
+};
+const reintentar = $<HTMLElement>('[data-accion="reintentar"]', regiones.error);
 const anuncio = $<HTMLElement>('[data-anuncio-evaluacion]');
+const anuncioTiempo = $<HTMLElement>('[data-anuncio-tiempo]');
+
+const empezar = $<HTMLButtonElement>('[data-empezar]', regiones.inicio);
+const inicioError = $<HTMLElement>('[data-inicio-error]', regiones.inicio);
 
 const form = $<HTMLFormElement>('[data-form]', raiz);
-const cargandoPregunta = $<HTMLElement>('[data-pregunta-cargando]', raiz);
 const enunciado = $<HTMLElement>('[data-enunciado]', form);
 const opciones = $<HTMLElement>('[data-opciones]', form);
 const guardado = $<HTMLElement>('[data-guardado]', form);
 const guardadoError = $<HTMLElement>('[data-guardado-error]', form);
-const anterior = $<HTMLButtonElement>('[data-anterior]', form);
 const siguiente = $<HTMLButtonElement>('[data-siguiente]', form);
-const navegador = $<HTMLElement>('[data-navegador]', raiz);
+const navAyuda = $<HTMLElement>('[data-nav-ayuda]', form);
+const navAyudaLector = $<HTMLElement>('[data-nav-ayuda-lector]', form);
+const reloj = $<HTMLElement>('[data-reloj]', raiz);
+const relojTexto = $<HTMLElement>('[data-reloj-texto]', reloj);
 const respuestasError = $<HTMLElement>('[data-respuestas-error]', raiz);
 const reconectar = $<HTMLElement>('[data-accion="reconectar"]', respuestasError);
-const abrirEnvio = $<HTMLButtonElement>('[data-abrir-envio]', raiz);
-const abrirEnvioMovil = $<HTMLButtonElement>('[data-abrir-envio-movil]', raiz);
-const campoOpciones = $<HTMLElement>('[data-campo-opciones]', form);
-const atajosAyuda = $<HTMLElement>('[data-atajos-ayuda]', form);
-const atajosInterruptor = $<HTMLButtonElement>('[data-atajos-interruptor]', form);
 const enviar = $<HTMLButtonElement>('[data-enviar]');
 const envioError = $<HTMLElement>('[data-envio-error]');
 
+let resumen: Resumen | null = null;
 let intento: Intento | null = null;
-let respuestas: (number | null)[] = [];
-let actual = 0; // índice de la pregunta visible
-/** Ya respondió o navegó: la carga de respuestas guardadas no lo cambia de pregunta. */
-let interactuo = false;
-/** Guardados en curso por pregunta (se esperan antes de enviar). */
-const pendientes = new Map<number, Promise<boolean>>();
-/** Respuesta que falló al guardarse (para "Volver a guardar"). */
-let fallida: { pregunta: number; opcion: number } | null = null;
+let elegida: number | null = null;
+let fin = 0; // performance.now() en que vence la pregunta actual
+let tic = 0;
+let avisado = false;
+let confirmando = false;
+let guardadoTimer = 0;
 
-// ─── Act. 24 · Respuestas sin red ───────────────────────────────────
-// Las que no llegan al servidor quedan en este dispositivo (localStorage, por intento) y se vuelven a
-// guardar solas al volver la red (guardar una respuesta se puede deshacer: es seguro repetirlo).
-// Enviar la evaluación, en cambio, nunca se reenvía solo.
-const claveLocal = () => `aulaviva:evaluacion:${intento?.id ?? 0}`;
-function respuestasLocales(): Record<string, number> {
+const esEs = () => document.documentElement.lang === 'es';
+
+function mostrar(region: keyof typeof regiones): void {
+  for (const [nombre, el] of Object.entries(regiones)) el.hidden = nombre !== region;
+  raiz.setAttribute('aria-busy', String(region === 'cargando'));
+}
+
+function textoIntentos(r: { intentosMax: number; intentosUsados?: number; numero?: number }): string {
+  if (r.intentosMax === 0) return tx('evaluacion.intentosSinLimite');
+  const n = r.numero ?? (r.intentosUsados ?? 0) + 1;
+  return tx('evaluacion.intento', { n, max: r.intentosMax });
+}
+
+// ─── Antes de empezar ─────────────────────────────────────────────
+function pintarInicio(r: Resumen): void {
+  $<HTMLElement>('[data-inicio-curso]', regiones.inicio).textContent = r.curso?.titulo ?? '';
+  if (r.curso?.tituloLang && r.curso.tituloLang !== document.documentElement.lang) $<HTMLElement>('[data-inicio-curso]', regiones.inicio).lang = r.curso.tituloLang;
+  $<HTMLElement>('[data-regla-preguntas]', regiones.inicio).textContent = tx('evaluacion.reglaPreguntas', { n: r.preguntas });
+  $<HTMLElement>('[data-regla-tiempo]', regiones.inicio).textContent = tx('evaluacion.reglaTiempo', { n: r.tiempoPregunta });
+  $<HTMLElement>('[data-regla-nota]', regiones.inicio).textContent = tx('evaluacion.notaMinima', { n: r.notaMinima });
+  $<HTMLElement>('[data-regla-intentos]', regiones.inicio).textContent = textoIntentos(r);
+  mostrar('inicio');
+  enfocar($<HTMLElement>('[data-titulo-inicio]', regiones.inicio));
+  anunciar(anuncio, tx('evaluacion.antesAnuncio', { n: r.preguntas, s: r.tiempoPregunta }));
+}
+
+empezar.addEventListener('click', async () => {
+  if (estaOcupado(empezar)) return;
+  procesar(empezar);
+  inicioError.hidden = true;
+  const inicio = performance.now();
   try {
-    return JSON.parse(leerLocal(claveLocal()) ?? '{}') as Record<string, number>;
-  } catch {
-    return {};
+    const { respuesta, datos } = await pedirJSON<Respuesta>(conSufijo('/api/evaluacion'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ curso: cursoId, modulo: moduloId }),
+    });
+    await completarCarga(inicio);
+    if (!respuesta.ok) throw new Error('servidor');
+    if (datos.destino) return void window.location.assign(datos.destino);
+    if (!datos.intento) {
+      if (datos.resumen) mostrarVacio(datos.resumen);
+      return;
+    }
+    retroalimentar(empezar, 'exito', tx('evaluacion.empezadaAnuncio'));
+    await esperar(ESPERA_EXITO_MS / 2);
+    ponerEstado(empezar, 'normal');
+    pintarIntento(datos.intento, true);
+  } catch (e) {
+    await completarCarga(inicio);
+    const texto = (e as Error).message === 'sin-conexion' ? tx('evaluacion.sinRedEmpezar') : tx('evaluacion.errorEmpezar');
+    $<HTMLElement>('[data-inicio-error-texto]', inicioError).textContent = texto;
+    inicioError.hidden = false;
+    retroalimentar(empezar, 'error', texto);
   }
-}
-function anotarLocal(pregunta: number, opcion: number | null): void {
-  const m = respuestasLocales();
-  if (opcion === null) delete m[pregunta];
-  else m[pregunta] = opcion;
-  guardarLocal(claveLocal(), Object.keys(m).length ? JSON.stringify(m) : null);
-}
-/** Vuelve a guardar en el servidor lo que quedó en el dispositivo. true si ya no queda nada. */
-async function sincronizarLocales(): Promise<boolean> {
-  let todo = true;
-  for (const [p, o] of Object.entries(respuestasLocales())) {
-    if (!(await guardar(Number(p), o))) todo = false;
-  }
-  return todo;
-}
-function marcarPendienteGuardar(): void {
-  const n = Object.keys(respuestasLocales()).length;
-  if (!n) {
-    quitarPendiente('evaluacion-guardar');
-    return;
-  }
-  registrarPendiente({
-    id: 'evaluacion-guardar',
-    texto: n === 1 ? tx('evaluacion.guardarUna') : tx('evaluacion.guardarVarias', { n }),
-    automatico: true,
-    reintentar: () => sincronizarLocales(),
-  });
-}
-/** Reintentar "Enviar evaluación" solo cuando la persona lo pide: con el modal abierto envía; si no, lo abre. */
-function reintentarEnvio(): void {
-  const modal = document.getElementById('modal-enviar') as HTMLDialogElement | null;
-  if (modal?.open) enviar.click();
-  else abrirModalEnvio();
-}
+});
 
-function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
-  contenido.hidden = region !== 'contenido';
-  vacio.hidden = region !== 'vacio';
-  error.hidden = region !== 'error';
-}
+// ─── Pregunta actual ──────────────────────────────────────────────
+function pintarIntento(i: Intento, enfocarPregunta: boolean): void {
+  intento = i;
+  elegida = i.elegida;
+  const titulo = $<HTMLElement>('[data-curso-titulo]', raiz);
+  titulo.textContent = i.curso.titulo;
+  if (i.curso.tituloLang && i.curso.tituloLang !== document.documentElement.lang) titulo.lang = i.curso.tituloLang;
+  $<HTMLElement>('[data-intento]', raiz).textContent = textoIntentos(i);
+  $<HTMLElement>('[data-nota-minima]', raiz).textContent = tx('evaluacion.notaMinima', { n: i.notaMinima });
+  $<HTMLElement>('[data-pregunta-de]', raiz).textContent = tx('evaluacion.preguntaDe', { n: i.actual + 1, total: i.total });
+  const barra = $<HTMLElement>('[data-avance-barra]', raiz);
+  barra.style.width = `${Math.round((i.actual / i.total) * 100)}%`;
 
-const respondidas = () => respuestas.filter((r) => r !== null).length;
-
-// ─── Pintar ─────────────────────────────────────────────────────────
-function pintarAvance(): void {
-  const total = intento!.preguntas.length;
-  $<HTMLElement>('[data-pregunta-de]').textContent = tx('evaluacion.preguntaDe', { n: actual + 1, total });
-  $<HTMLElement>('[data-respondidas]').textContent = tx('evaluacion.respondidas', { n: respondidas(), total });
-  const barra = $<HTMLElement>('[data-avance-barra]');
-  barra.style.width = `${((actual + 1) / total) * 100}%`;
-}
-
-function pintarNavegador(): void {
-  navegador.replaceChildren(
-    ...intento!.preguntas.map((p, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'num';
-      b.textContent = String(p.numero);
-      const hecha = respuestas[i] !== null;
-      if (hecha) b.dataset.respondida = '';
-      if (i === actual) b.setAttribute('aria-current', 'step');
-      b.setAttribute(
-        'aria-label',
-        tx('evaluacion.numEtiqueta', { n: p.numero, estado: hecha ? tx('evaluacion.numRespondida') : tx('evaluacion.numSinResponder') }) +
-          (i === actual ? tx('evaluacion.numActual') : ''),
-      );
-      b.addEventListener('click', () => irA(i, true));
-      return b;
-    }),
-  );
-}
-
-function pintarPregunta(): void {
-  const p = intento!.preguntas[actual];
-  enunciado.textContent = `${p.numero}. ${p.enunciado}`;
-  // Preguntas y opciones son contenido de la base, en español
-  if (document.documentElement.lang !== 'es') enunciado.lang = 'es';
+  // Preguntas y opciones son contenido de la base, en español.
+  enunciado.textContent = `${i.actual + 1}. ${i.pregunta.enunciado}`;
+  if (!esEs()) enunciado.lang = 'es';
   opciones.replaceChildren(
-    ...p.opciones.map((texto, k) => {
+    ...i.pregunta.opciones.map((texto, k) => {
       const label = document.createElement('label');
       label.className = 'opcion';
       const input = document.createElement('input');
       input.type = 'radio';
-      input.name = `pregunta-${p.numero}`;
+      input.name = `pregunta-${i.id}-${i.actual}`;
       input.value = String(k);
-      input.checked = respuestas[actual] === k;
+      input.checked = elegida === k;
       const letra = document.createElement('span');
       letra.className = 'opcion__letra';
-      letra.textContent = LETRAS[k];
+      letra.textContent = LETRAS[k] ?? String(k + 1);
       letra.setAttribute('aria-hidden', 'true');
       const t = document.createElement('span');
       t.className = 'opcion__texto';
       t.textContent = texto;
-      if (document.documentElement.lang !== 'es') t.lang = 'es';
+      if (!esEs()) t.lang = 'es';
+      label.append(input, letra, t);
+      if (k < 4) {
+        const atajo = document.createElement('kbd');
+        atajo.className = 'opcion__atajo max-sm:hidden';
+        atajo.textContent = `Alt+${k + 1}`;
+        atajo.setAttribute('aria-hidden', 'true');
+        label.append(atajo);
+      }
       const check = document.createElement('span');
       check.className = 'opcion__check';
       check.setAttribute('aria-hidden', 'true');
       check.append(plantilla('ic-check'));
-      label.append(input, letra, t);
-      // Número del atajo (la ayuda de arriba ya lo dice al lector de pantalla)
-      if (k < MAX_ATAJOS) {
-        const atajo = document.createElement('kbd');
-        atajo.className = 'opcion__atajo';
-        atajo.textContent = String(k + 1);
-        atajo.setAttribute('aria-hidden', 'true');
-        label.append(atajo);
-      }
       label.append(check);
       return label;
     }),
   );
-  pintarAyudaAtajos(Math.min(p.opciones.length, MAX_ATAJOS));
   guardado.replaceChildren();
   delete guardado.dataset.estado;
   guardadoError.hidden = true;
-  anterior.setAttribute('aria-disabled', String(actual === 0));
-  const ultima = actual === intento!.preguntas.length - 1;
-  $<HTMLElement>('[data-siguiente-texto]', siguiente).textContent = ultima ? tx('evaluacion.irEnviar') : tx('evaluacion.siguiente');
-  pintarAvance();
-  pintarNavegador();
-}
-
-function irA(i: number, enfocarPregunta: boolean): void {
-  if (!intento || i < 0 || i >= intento.preguntas.length) return;
-  interactuo = true;
-  actual = i;
-  pintarPregunta();
+  const ultima = i.actual === i.total - 1;
+  $<HTMLElement>('[data-siguiente-texto]', siguiente).textContent = ultima ? tx('evaluacion.enviar') : tx('evaluacion.siguiente');
+  siguiente.title = tx('atajos.conAtajo', { accion: ultima ? tx('evaluacion.enviar') : tx('evaluacion.siguiente'), atajo: 'Ctrl+→' });
+  pintarSiguiente();
+  arrancarReloj(i.restanteMs);
+  mostrar('contenido');
   if (enfocarPregunta) enfocar(enunciado);
-  anunciar(anuncio, tx(respuestas[i] !== null ? 'evaluacion.anuncioPreguntaRespondida' : 'evaluacion.anuncioPregunta', { n: i + 1, total: intento.preguntas.length }));
+  anunciar(anuncio, tx('evaluacion.anunciarPregunta', { n: i.actual + 1, total: i.total, s: Math.ceil(i.restanteMs / 1000) }));
 }
 
-// ─── Autoguardado ───────────────────────────────────────────────────
-function estadoGuardado(estado: 'guardando' | 'guardada'): void {
+function pintarSiguiente(): void {
+  const listo = elegida !== null;
+  if (listo) siguiente.removeAttribute('aria-disabled');
+  else siguiente.setAttribute('aria-disabled', 'true');
+  const texto = listo ? tx('evaluacion.confirmarAyuda') : tx('evaluacion.eligeParaSeguir');
+  navAyuda.textContent = texto;
+  navAyudaLector.textContent = texto;
+}
+
+// ─── Reloj ────────────────────────────────────────────────────────
+function formatear(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function arrancarReloj(restanteMs: number): void {
+  window.clearInterval(tic);
+  fin = performance.now() + Math.max(0, restanteMs);
+  // Si llega (recargar, volver a la pestaña) con 10 s o menos, se avisa una vez con lo que queda de verdad.
+  avisado = restanteMs <= AVISO_S * 1000;
+  if (avisado && restanteMs > 0) anunciar(anuncioTiempo, tx('evaluacion.avisoTiempo', { s: Math.ceil(restanteMs / 1000) }));
+  delete reloj.dataset.poco;
+  const pintar = () => {
+    const quedan = fin - performance.now();
+    relojTexto.textContent = formatear(quedan);
+    reloj.setAttribute('aria-label', tx('evaluacion.tiempoQueda', { s: Math.max(0, Math.ceil(quedan / 1000)) }));
+    if (quedan <= AVISO_S * 1000) reloj.dataset.poco = '';
+    if (!avisado && quedan <= AVISO_S * 1000) {
+      avisado = true;
+      anunciar(anuncioTiempo, tx('evaluacion.avisoTiempo', { s: AVISO_S }));
+    }
+    if (quedan <= 0) {
+      window.clearInterval(tic);
+      void tiempoAgotado();
+    }
+  };
+  pintar();
+  tic = window.setInterval(pintar, 250);
+}
+
+async function tiempoAgotado(): Promise<void> {
+  if (!intento) return;
+  void cerrarModal('modal-enviar');
+  anunciar(anuncioTiempo, tx('evaluacion.tiempoAgotado'));
+  retroalimentar(null, 'error', tx('evaluacion.tiempoAgotado'));
+  await confirmar(null);
+}
+
+// ─── Elegir y autoguardar ─────────────────────────────────────────
+function elegir(k: number, desdeAtajo: boolean): void {
+  if (!intento || confirmando || k < 0 || k >= intento.pregunta.opciones.length) return;
+  elegida = k;
+  const input = opciones.querySelectorAll<HTMLInputElement>('input')[k];
+  if (input) {
+    input.checked = true;
+    if (desdeAtajo) input.focus();
+  }
+  pintarSiguiente();
+  window.clearTimeout(guardadoTimer);
+  guardadoTimer = window.setTimeout(() => void guardarBorrador(k), 250);
+}
+
+opciones.addEventListener('change', (e) => {
+  const input = e.target as HTMLInputElement;
+  if (input.type === 'radio') elegir(Number(input.value), false);
+});
+
+document.addEventListener('atajo:opcion', (e) => {
+  const { indice } = (e as CustomEvent<{ indice: number }>).detail;
+  if (!intento || regiones.contenido.hidden) return;
+  e.preventDefault();
+  if (indice >= intento.pregunta.opciones.length) return;
+  retroalimentar(null, 'presionar');
+  elegir(indice, true);
+});
+
+function pintarGuardado(estado: 'guardando' | 'guardada'): void {
   guardado.dataset.estado = estado;
   if (estado === 'guardando') {
     const giro = document.createElement('span');
     giro.className = 'girador';
+    giro.setAttribute('aria-hidden', 'true');
     guardado.replaceChildren(giro, document.createTextNode(tx('evaluacion.guardando')));
   } else {
     guardado.replaceChildren(plantilla('ic-guardada'), document.createTextNode(tx('evaluacion.guardada')));
   }
 }
 
-async function guardar(pregunta: number, opcion: number): Promise<boolean> {
-  const visible = () => actual === pregunta - 1;
-  if (visible()) estadoGuardado('guardando');
-  const inicio = performance.now();
-  let ok = false;
-  let mensaje = tx('evaluacion.noGuardada');
+async function guardarBorrador(k: number): Promise<void> {
+  if (!intento) return;
+  const indice = intento.actual;
+  pintarGuardado('guardando');
   try {
-    const { respuesta, datos } = await pedirJSON<{ mensaje?: string }>(conSufijo('/api/evaluacion/respuestas'), {
+    const { respuesta, datos } = await pedirJSON<Respuesta>(conSufijo('/api/evaluacion/respuestas'), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ intento: intento!.id, pregunta, opcion }),
+      body: JSON.stringify({ intento: intento.id, pregunta: indice, opcion: k }),
     });
-    ok = respuesta.ok;
-    if (!ok && datos.mensaje) mensaje = datos.mensaje;
+    if (intento?.actual !== indice) return;
+    if (respuesta.status === 409) {
+      // La pregunta ya venció o se confirmó: se recarga el estado real.
+      await recargarEstado(datos.mensaje);
+      return;
+    }
+    if (!respuesta.ok) throw new Error('servidor');
+    pintarGuardado('guardada');
+    guardadoError.hidden = true;
+    retroalimentar(null, 'exito-suave', tx('evaluacion.respuestaGuardada', { letra: LETRAS[k], n: indice + 1 }));
   } catch {
-    ok = false;
+    // No se guardó el borrador: no pasa nada grave, la respuesta se envía al confirmar.
+    guardado.replaceChildren();
+    delete guardado.dataset.estado;
   }
-  await completarCarga(inicio);
-  if (!ok && sinRed()) {
-    mensaje = tx('evaluacion.sinRedGuardada');
-  }
-  if (ok) {
-    fallida = null;
-    anotarLocal(pregunta, null);
-    marcarPendienteGuardar();
-    if (visible()) {
-      estadoGuardado('guardada');
-      guardadoError.hidden = true;
-    }
-    // Éxito suave (acción frecuente): earcon y vibración cortos + aviso al lector.
-    retroalimentar(null, 'exito-suave', tx('evaluacion.respuestaGuardada', { letra: LETRAS[opcion], n: pregunta }));
-  } else {
-    fallida = { pregunta, opcion };
-    anotarLocal(pregunta, opcion);
-    marcarPendienteGuardar();
-    if (visible()) {
-      guardado.replaceChildren();
-      $<HTMLElement>('[data-guardado-error-texto]', guardadoError).textContent = mensaje;
-      guardadoError.hidden = false;
-    }
-    retroalimentar(null, 'error', mensaje);
-  }
-  return ok;
 }
 
-let espera: number | undefined;
-opciones.addEventListener('change', (e) => {
-  const input = e.target as HTMLInputElement;
-  if (input.type !== 'radio') return;
-  const opcion = Number(input.value);
-  const pregunta = actual + 1;
-  interactuo = true;
-  respuestas[actual] = opcion; // la marca visual es inmediata
-  pintarAvance();
-  pintarNavegador();
-  // Con las flechas se recorren varias opciones seguidas: se guarda la última (250 ms).
-  window.clearTimeout(espera);
-  espera = window.setTimeout(() => {
-    const p = guardar(pregunta, opcion);
-    pendientes.set(pregunta, p);
-    void p.finally(() => pendientes.get(pregunta) === p && pendientes.delete(pregunta));
-  }, 250);
-});
-
-$<HTMLButtonElement>('[data-reguardar]', form).addEventListener('click', () => {
-  if (Object.keys(respuestasLocales()).length) void sincronizarLocales();
-  else if (fallida) void guardar(fallida.pregunta, fallida.opcion);
-});
-
-// ─── Navegación ─────────────────────────────────────────────────────
-anterior.addEventListener('click', () => {
-  if (actual > 0) irA(actual - 1, true);
-});
-/** El botón "Enviar evaluación" visible: el del navegador o, en ≤ 640 px, el de la barra fija. */
-const enviarVisible = () => (abrirEnvioMovil.offsetParent !== null ? abrirEnvioMovil : abrirEnvio);
-
-function avanzar(): void {
-  if (actual < intento!.preguntas.length - 1) irA(actual + 1, true);
-  else enfocar(enviarVisible());
-}
-siguiente.addEventListener('click', avanzar);
-
-// ─── Act. 18 · Atajos de teclado (modo de una mano) ──────────────────
-let atajos = leerLocal(CLAVE_ATAJOS) !== 'no';
-
-/** "Atajos: 1–4 para responder, Enter para seguir" con el rango real de la pregunta. */
-function pintarAyudaAtajos(n: number): void {
-  const rango = n > 1 ? `1–${n}` : '1';
-  atajosAyuda.textContent = tx('evaluacion.atajosAyuda', { rango });
-}
-
-function pintarAtajos(): void {
-  raiz.dataset.atajos = atajos ? 'si' : 'no';
-  atajosInterruptor.setAttribute('aria-pressed', String(atajos));
-  $<HTMLElement>('[data-atajos-estado]', atajosInterruptor).textContent = atajos ? tx('evaluacion.activados') : tx('evaluacion.desactivados');
-  atajosAyuda.hidden = !atajos;
-  if (atajos) campoOpciones.setAttribute('aria-describedby', 'atajos-ayuda');
-  else campoOpciones.removeAttribute('aria-describedby');
-}
-pintarAtajos();
-
-atajosInterruptor.addEventListener('click', async () => {
-  atajos = !atajos;
-  guardarLocal(CLAVE_ATAJOS, atajos ? null : 'no'); // try/catch dentro: sin almacenamiento, sigue igual
-  pintarAtajos();
-  retroalimentar(atajosInterruptor, 'exito', atajos ? tx('evaluacion.atajosActivados') : tx('evaluacion.atajosDesactivados'));
-  await esperar(ESPERA_EXITO_MS);
-  ponerEstado(atajosInterruptor, 'normal');
-});
-
-/** WCAG 2.1.4: los atajos de una tecla no actúan mientras se escribe. */
-function esCampoDeTexto(el: EventTarget | null): boolean {
-  if (!(el instanceof HTMLElement)) return false;
-  if (el.isContentEditable || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
-  if (el instanceof HTMLInputElement) return !['radio', 'checkbox', 'button', 'submit', 'reset'].includes(el.type);
-  return false;
-}
-
-/** Elige la opción k de la pregunta visible (dispara el mismo autoguardado que el clic). */
-function elegir(k: number): void {
-  const input = opciones.querySelectorAll<HTMLInputElement>('input[type="radio"]')[k];
-  if (!input) return;
-  input.focus();
-  if (input.checked) return; // ya estaba elegida: no se guarda otra vez
-  input.checked = true;
-  input.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
-raiz.addEventListener('keydown', (e) => {
-  if (!atajos || !intento || form.hidden || contenido.hidden) return;
-  if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
-  if (esCampoDeTexto(e.target) || document.querySelector('dialog[open]')) return;
-
-  const total = Math.min(intento.preguntas[actual].opciones.length, MAX_ATAJOS);
-  const tecla = e.key;
-  let k = -1;
-  if (/^[1-9]$/.test(tecla)) k = Number(tecla) - 1;
-  else if (tecla.length === 1) k = LETRAS.indexOf(tecla.toUpperCase());
-  if (k >= 0) {
-    if (k >= total) return; // fuera del rango de esta pregunta: no hace nada
-    e.preventDefault();
-    if (!e.repeat) elegir(k);
+// ─── Confirmar ────────────────────────────────────────────────────
+siguiente.addEventListener('click', () => {
+  if (!intento || estaOcupado(siguiente) || confirmando) return;
+  if (siguiente.getAttribute('aria-disabled') === 'true') {
+    retroalimentar(siguiente, 'error', tx('evaluacion.eligeParaSeguir'));
+    window.setTimeout(() => ponerEstado(siguiente, 'normal'), 600);
     return;
   }
-
-  // Enter sobre un botón o un enlace conserva su acción normal
-  const enControl = (e.target as HTMLElement).closest('button, a, summary');
-  if (tecla === 'Enter' && !enControl) {
-    e.preventDefault();
-    if (!e.repeat) avanzar();
-  } else if (tecla === 'ArrowRight' || tecla === 'ArrowLeft') {
-    // También sobre los radios: ← → cambian de pregunta (↑ ↓ siguen moviéndose entre opciones)
-    e.preventDefault();
-    if (e.repeat) return;
-    if (tecla === 'ArrowRight') avanzar();
-    else if (actual > 0) irA(actual - 1, true);
-  }
-});
-
-// ─── Envío ──────────────────────────────────────────────────────────
-function abrirModalEnvio(): void {
-  if (!intento) return;
-  const faltan = intento.preguntas.length - respondidas();
-  const titulo = $<HTMLElement>('#modal-enviar [data-modal-titulo]');
-  const texto = $<HTMLElement>('[data-envio-texto]');
-  const icono = $<HTMLElement>('#modal-enviar .modal__icono');
-  if (faltan > 0) {
-    titulo.textContent = faltan === 1 ? tx('evaluacion.faltaUna') : tx('evaluacion.faltan', { n: faltan });
-    texto.textContent = tx('evaluacion.faltanTexto');
-    icono.hidden = false;
-  } else {
-    titulo.textContent = tx('evaluacion.confirmarTitulo');
-    texto.textContent = tx('evaluacion.confirmarTexto', { n: intento.preguntas.length });
-    icono.hidden = true;
-  }
-  envioError.hidden = true;
-  ponerEstado(enviar, 'normal');
-  // Foco en la acción segura: revisar (prevención de errores).
-  abrirModal('modal-enviar', $<HTMLElement>('[data-revisar]'));
-}
-abrirEnvio.addEventListener('click', abrirModalEnvio);
-abrirEnvioMovil.addEventListener('click', abrirModalEnvio);
-
-$<HTMLButtonElement>('[data-revisar]').addEventListener('click', async () => {
-  await cerrarModal('modal-enviar'); // Act. 23: espera la salida antes de llevar el foco a la pregunta
-  const primeraSinResponder = respuestas.findIndex((r) => r === null);
-  irA(primeraSinResponder >= 0 ? primeraSinResponder : actual, true);
-});
-
-// ─── PWA · Enviar necesita red ──────────────────────────────────────
-// Sin conexión "Enviar evaluación" queda deshabilitado (aria-disabled) con el aviso; las respuestas siguen en
-// el borrador del dispositivo. Al volver la red se habilita otra vez (no se envía solo).
-function pintarEnvioRed(): void {
-  const sin = sinRed();
-  for (const aviso of document.querySelectorAll<HTMLElement>('[data-envio-sin-red]')) aviso.hidden = !sin;
-  if (enviar.dataset.estado === 'cargando' || enviar.dataset.estado === 'exito') return;
-  if (sin) enviar.setAttribute('aria-disabled', 'true');
-  else enviar.removeAttribute('aria-disabled');
-}
-window.addEventListener('offline', pintarEnvioRed);
-window.addEventListener('online', pintarEnvioRed);
-pintarEnvioRed();
-
-enviar.addEventListener('click', async () => {
-  if (sinRed()) {
-    pintarEnvioRed();
-    retroalimentar(enviar, 'error', tx('pwa.enviarSinRed'));
-    pintarEnvioRed(); // retroalimentar no debe devolverle el estado activo
+  if (intento.actual === intento.total - 1) {
+    envioError.hidden = true;
+    abrirModal('modal-enviar', enviar);
     return;
   }
-  if (estaOcupado(enviar) || !intento) return; // ningún envío doble
-  procesar(enviar);
-  envioError.hidden = true;
+  void confirmar(elegida, siguiente);
+});
+
+enviar.addEventListener('click', () => {
+  if (estaOcupado(enviar) || confirmando) return;
+  void confirmar(elegida, enviar);
+});
+
+async function confirmar(opcion: number | null, boton?: HTMLButtonElement): Promise<void> {
+  if (!intento || confirmando) return;
+  confirmando = true;
+  window.clearTimeout(guardadoTimer);
+  if (boton) procesar(boton);
   const inicio = performance.now();
-  await Promise.all(pendientes.values()); // primero, lo que se estaba guardando
+  const indice = intento.actual;
   let status = 0;
-  let datos: { destino?: string; mensaje?: string } = {};
-  let sinConexion = false;
-  // Act. 24: antes de enviar, las respuestas que quedaron en el dispositivo tienen que llegar al servidor
-  // (si no, contarían como sin responder).
-  const locales = Object.keys(respuestasLocales()).length;
-  if (locales && !(await sincronizarLocales())) {
-    sinConexion = sinRed();
-    datos.mensaje = sinConexion
-      ? tx('evaluacion.sinRedEnvioLocal')
-      : tx('evaluacion.pendientesServidor');
-  } else try {
-    const r = await pedirJSON<typeof datos>(conSufijo('/api/evaluacion/enviar'), {
+  let datos: Respuesta & { ok?: boolean; nota?: number; aprobado?: boolean } = {};
+  try {
+    const r = await pedirJSON<typeof datos>(conSufijo('/api/evaluacion/confirmar'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ intento: intento.id, curso: cursoId }),
+      body: JSON.stringify({ intento: intento.id, pregunta: indice, opcion, curso: cursoId, modulo: moduloId }),
     });
     status = r.respuesta.status;
     datos = r.datos;
   } catch (e) {
-    sinConexion = (e as Error).message === 'sin-conexion';
-    datos.mensaje = sinConexion
-      ? tx('evaluacion.sinRedEnvio')
-      : tx('evaluacion.servidorEnvio');
+    datos.mensaje = (e as Error).message === 'sin-conexion' || sinRed() ? tx('evaluacion.sinRedConfirmar') : tx('evaluacion.servidorConfirmar');
   }
   await completarCarga(inicio);
-  // Enviar no se puede deshacer: queda pendiente y solo se reintenta cuando la persona lo pide.
-  if (sinConexion) registrarPendiente({ id: 'enviar-evaluacion', texto: tx('evaluacion.pendienteEnviar'), reintentar: reintentarEnvio });
-  else quitarPendiente('enviar-evaluacion');
+  confirmando = false;
+
   if (status === 200 && datos.destino) {
-    guardarLocal(claveLocal(), null);
-    retroalimentar(enviar, 'exito');
+    if (boton) retroalimentar(boton, 'exito', tx('evaluacion.enviada'));
+    else retroalimentar(null, 'exito', tx('evaluacion.enviada'));
+    window.clearInterval(tic);
     await esperar(ESPERA_EXITO_MS);
     window.location.assign(datos.destino);
     return;
   }
-  const texto = datos.mensaje ?? tx('evaluacion.noEnviada');
-  $<HTMLElement>('[data-envio-error-texto]').textContent = texto;
-  // Act. 23: si ya se había enviado (409), el aviso trae el enlace a su resultado.
-  $<HTMLElement>('[data-envio-error-resultado]').hidden = status !== 409;
-  envioError.hidden = false;
-  retroalimentar(enviar, 'error', texto);
-});
+  if (status === 200 && datos.intento) {
+    if (boton) ponerEstado(boton, 'normal');
+    pintarIntento(datos.intento, true);
+    return;
+  }
+  if (status === 409) {
+    // Ya confirmada o vencida: el servidor dice dónde sigue.
+    if (boton) ponerEstado(boton, 'normal');
+    await cerrarModal('modal-enviar');
+    if (datos.destino) return void window.location.assign(datos.destino);
+    if (datos.intento) {
+      pintarIntento(datos.intento, true);
+      if (datos.mensaje) anunciar(anuncioTiempo, datos.mensaje);
+      return;
+    }
+  }
+  if (status === 401) return void window.location.assign(`/login?volver=${encodeURIComponent(location.pathname + location.search)}`);
+  const texto = datos.mensaje ?? tx('evaluacion.servidorConfirmar');
+  const destino = boton === enviar ? envioError : guardadoError;
+  $<HTMLElement>(boton === enviar ? '[data-envio-error-texto]' : '[data-guardado-error-texto]', destino).textContent = texto;
+  destino.hidden = false;
+  if (boton) retroalimentar(boton, 'error', texto);
+  else anunciar(anuncioTiempo, texto);
+  // Sin respuesta por el tiempo y sin red: se vuelve a intentar en unos segundos.
+  if (opcion === null && !boton) window.setTimeout(() => void confirmar(null), 3000);
+}
 
-// ─── Carga ──────────────────────────────────────────────────────────
+async function recargarEstado(mensaje?: string): Promise<void> {
+  const r = await pedirJSON<Respuesta>(conSufijo(`/api/evaluacion?curso=${cursoId}${moduloId ? `&modulo=${moduloId}` : ''}`)).catch(() => null);
+  if (!r?.respuesta.ok) return;
+  if (r.datos.destino) return void window.location.assign(r.datos.destino);
+  if (r.datos.intento) pintarIntento(r.datos.intento, true);
+  if (mensaje) anunciar(anuncioTiempo, mensaje);
+}
+
+// ─── Vacío ────────────────────────────────────────────────────────
 function mostrarVacio(r: Resumen): void {
-  const h2 = $<HTMLElement>('h2', vacio);
-  const p = $<HTMLElement>('.vacio__texto', vacio);
-  const accion = $<HTMLAnchorElement>('[data-vacio-accion]', vacio);
-  const textoAccion = $<HTMLElement>('[data-vacio-accion-texto]', vacio);
+  const h2 = $<HTMLElement>('h2', regiones.vacio);
+  const p = $<HTMLElement>('.vacio__texto', regiones.vacio);
+  const accion = $<HTMLAnchorElement>('[data-vacio-accion]', regiones.vacio);
+  const textoAccion = $<HTMLElement>('[data-vacio-accion-texto]', regiones.vacio);
   const curso = r.curso?.titulo ?? tx('evaluacion.esteCurso');
+  const m = r.modulo;
+  const conModulo = m ? `?modulo=${m.id}` : '';
   const textos: Record<string, [string, string, string, string]> = {
-    bloqueada: [
-      tx('evaluacion.bloqueada.titulo'),
-      tx('evaluacion.bloqueada.texto', { completadas: r.completadas, total: r.total, curso }),
-      tx('evaluacion.continuarCurso'),
-      `/clase/${r.continuarClaseId}`,
+    bloqueada: m
+      ? [tx('evaluacion.bloqueadaModulo.titulo', { n: m.numero }), tx('evaluacion.bloqueadaModulo.texto', { completadas: r.completadas, total: r.total, n: m.numero }), tx('evaluacion.continuarCurso'), `/clase/${r.continuarClaseId}`]
+      : [tx('evaluacion.bloqueada.titulo'), tx('evaluacion.bloqueada.texto', { completadas: r.completadas, total: r.total, curso }), tx('evaluacion.continuarCurso'), `/clase/${r.continuarClaseId}`],
+    'modulos-pendientes': [
+      tx('evaluacion.modulosPendientes.titulo'),
+      tx('evaluacion.modulosPendientes.texto', { n: r.moduloPendiente?.numero ?? '' }),
+      tx('evaluacion.modulosPendientes.accion', { n: r.moduloPendiente?.numero ?? '' }),
+      `/evaluacion/${cursoId}?modulo=${r.moduloPendiente?.id ?? ''}`,
     ],
-    'sin-intentos': [tx('evaluacion.sinIntentos.titulo', { n: r.intentosMax }), tx('evaluacion.sinIntentos.texto'), tx('evaluacion.verResultado'), `/resultado/${cursoId}`],
-    'sin-evaluacion': [
-      tx('evaluacion.sinEvaluacion.titulo'),
-      tx('evaluacion.sinEvaluacion.texto', { curso }),
-      tx('evaluacion.sinEvaluacion.accion'),
-      `/clase/${r.continuarClaseId}`,
-    ],
-    aprobada: [tx('evaluacion.aprobada.titulo'), tx('evaluacion.aprobada.texto', { curso }), tx('evaluacion.verResultado'), `/resultado/${cursoId}`],
+    'sin-intentos': [tx('evaluacion.sinIntentos.titulo', { n: r.intentosMax }), tx('evaluacion.sinIntentos.texto'), tx('evaluacion.verResultado'), `/resultado/${cursoId}${conModulo}`],
+    'sin-evaluacion': [tx('evaluacion.sinEvaluacion.titulo'), tx('evaluacion.sinEvaluacion.texto', { curso }), tx('evaluacion.sinEvaluacion.accion'), `/clase/${r.continuarClaseId}`],
+    aprobada: m
+      ? [tx('evaluacion.aprobadaModulo.titulo', { n: m.numero }), tx('evaluacion.aprobadaModulo.texto'), tx('evaluacion.verResultado'), `/resultado/${cursoId}${conModulo}`]
+      : [tx('evaluacion.aprobada.titulo'), tx('evaluacion.aprobada.texto', { curso }), tx('evaluacion.verResultado'), `/resultado/${cursoId}`],
     'no-inscrito': [tx('evaluacion.noInscrito.titulo'), tx('evaluacion.noInscrito.texto'), tx('evaluacion.noInscrito.accion'), `/cursos/${r.curso?.slug ?? ''}`],
     'no-encontrada': [tx('evaluacion.noEncontrada.titulo'), tx('evaluacion.noEncontrada.texto'), tx('evaluacion.noEncontrada.accion'), '/mis-cursos'],
   };
@@ -531,113 +469,78 @@ function mostrarVacio(r: Resumen): void {
   anunciar(anuncio, titulo);
 }
 
-async function cargarRespuestas(reintento = false): Promise<boolean> {
-  if (!intento) return false;
-  const inicio = performance.now();
+// ─── Cargar ───────────────────────────────────────────────────────
+async function cargarBorrador(reintento = false): Promise<void> {
+  if (!intento) return;
+  const id = intento.id;
   try {
-    const { respuesta, datos } = await pedirJSON<{ respuestas: (number | null)[] }>(
-      conSufijo(`/api/evaluacion/respuestas?intento=${intento.id}`),
-    );
+    const { respuesta, datos } = await pedirJSON<{ actual: number; elegida: number | null }>(conSufijo(`/api/evaluacion/respuestas?intento=${id}`));
     if (!respuesta.ok) throw new Error('servidor');
-    await completarCarga(inicio);
+    respuestasError.hidden = true;
     if (reintento) {
       retroalimentar(reconectar, 'exito', tx('evaluacion.respuestasCargadas'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reconectar, 'normal');
     }
-    // Lo que ya respondió en esta sesión gana a lo guardado (es más nuevo).
-    respuestas = datos.respuestas.map((r, i) => respuestas[i] ?? r);
-    respuestasError.hidden = true;
-    // Act. 24: lo que quedó en el dispositivo sin red se vuelve a guardar (si ya hay conexión).
-    if (Object.keys(respuestasLocales()).length) {
-      marcarPendienteGuardar();
-      if (!sinRed()) void sincronizarLocales();
+    if (intento?.id === id && intento.actual === datos.actual && datos.elegida !== null && elegida === null) {
+      elegida = datos.elegida;
+      const input = opciones.querySelectorAll<HTMLInputElement>('input')[datos.elegida];
+      if (input) input.checked = true;
+      pintarSiguiente();
     }
-    // Retoma en la primera sin responder (solo si aún no empezó a responder: no se le mueve de pregunta).
-    if (!reintento && !interactuo) {
-      const primera = respuestas.findIndex((r) => r === null);
-      actual = primera >= 0 ? primera : 0;
-    }
-    pintarPregunta();
-    return true;
   } catch {
-    await completarCarga(inicio);
     respuestasError.hidden = false;
     if (reintento) retroalimentar(reconectar, 'error', tx('evaluacion.respuestasSiguen'));
-    return false;
   }
 }
 
-async function cargar(reintento = false): Promise<boolean> {
-  raiz.setAttribute('aria-busy', 'true');
-  if (simular === 'cargando') return new Promise(() => {});
+async function cargar(reintento = false): Promise<void> {
+  if (simular === 'cargando') {
+    mostrar('cargando');
+    return;
+  }
   const inicio = performance.now();
   try {
-    const { respuesta, datos } = await pedirJSON<{ estado: string; resumen: Resumen; intento: Intento | null }>(
-      conSufijo(`/api/evaluacion?curso=${cursoId}`),
-    );
-    if (respuesta.status === 401) {
-      window.location.assign(`/login?volver=/evaluacion/${cursoId}`);
-      return false;
-    }
-    if (!respuesta.ok) throw new Error('servidor');
+    const { respuesta, datos } = await pedirJSON<Respuesta>(conSufijo(`/api/evaluacion?curso=${cursoId}${moduloId ? `&modulo=${moduloId}` : ''}`));
+    if (respuesta.status === 401) return void window.location.assign(`/login?volver=${encodeURIComponent(location.pathname + location.search)}`);
+    if (!respuesta.ok || !datos.resumen) throw new Error('servidor');
     await completarCarga(inicio);
     if (reintento) {
       retroalimentar(reintentar, 'exito', tx('evaluacion.cargada'));
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(reintentar, 'normal');
     }
-    if (!datos.intento) {
-      mostrarVacio(datos.resumen);
-      return true;
+    resumen = datos.resumen;
+    if (datos.destino) return void window.location.assign(datos.destino);
+    if (datos.estado !== 'disponible') return mostrarVacio(resumen);
+    if (datos.intento) {
+      pintarIntento(datos.intento, false);
+      void cargarBorrador();
+      return;
     }
-    intento = datos.intento;
-    respuestas = intento.preguntas.map(() => null);
-    // Act. 24: respuestas que quedaron en este dispositivo sin red (son las más nuevas).
-    for (const [p, o] of Object.entries(respuestasLocales())) {
-      if (Number(p) >= 1 && Number(p) <= respuestas.length) respuestas[Number(p) - 1] = o;
-    }
-    $<HTMLElement>('[data-titulo-esqueleto]').remove();
-    const cursoTitulo = $<HTMLElement>('[data-curso-titulo]');
-    cursoTitulo.textContent = intento.curso.titulo;
-    // El título del curso es contenido (puede estar en quechua con la interfaz en español)
-    if (intento.curso.tituloLang && intento.curso.tituloLang !== document.documentElement.lang) cursoTitulo.lang = intento.curso.tituloLang;
-    $<HTMLElement>('[data-intento]').textContent = tx('evaluacion.intento', { n: intento.numero, max: intento.intentosMax });
-    $<HTMLElement>('[data-nota-minima]').textContent = tx('evaluacion.notaMinima', { n: intento.notaMinima });
-    $<HTMLElement>('[data-datos]').hidden = false;
-    cargandoPregunta.hidden = true;
-    form.hidden = false;
-    mostrar('contenido');
-    pintarPregunta();
-    const ok = await cargarRespuestas();
-    anunciar(anuncio, tx('evaluacion.anuncioInicio', { curso: intento.curso.titulo, n: intento.numero, max: intento.intentosMax, actual: actual + 1, total: intento.preguntas.length }));
-    return ok || true;
+    pintarInicio(resumen);
   } catch {
     await completarCarga(inicio);
     mostrar('error');
     if (reintento) retroalimentar(reintentar, 'error', tx('evaluacion.sigue'));
     else anunciar(anuncio, tx('evaluacion.errorAnuncio'));
-    return false;
-  } finally {
-    raiz.setAttribute('aria-busy', 'false');
   }
 }
 
-reintentar.addEventListener('click', async () => {
+reintentar.addEventListener('click', () => {
   if (estaOcupado(reintentar)) return;
   procesar(reintentar);
-  if (await cargar(true)) enfocar($<HTMLElement>('[data-titulo-pagina]'));
+  void cargar(true);
 });
-
-reconectar.addEventListener('click', async () => {
+reconectar.addEventListener('click', () => {
   if (estaOcupado(reconectar)) return;
   procesar(reconectar);
-  if (await cargarRespuestas(true)) enfocar($<HTMLElement>('#navegador-titulo'));
+  void cargarBorrador(true);
 });
 
-// Mientras hay respuestas sin guardar, avisar antes de salir (prevención de errores).
-window.addEventListener('beforeunload', (e) => {
-  if (pendientes.size || fallida) e.preventDefault();
+// Volver a la pestaña: el reloj del servidor manda (por si el navegador frenó los temporizadores).
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && intento && !regiones.contenido.hidden && !confirmando && !simular) void recargarEstado();
 });
 
 void cargar();

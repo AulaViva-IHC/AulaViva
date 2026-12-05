@@ -19,7 +19,8 @@ import Modal from '../../components/Modal.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
-import { existeCurso } from '../../lib/repositorio';
+import Migas, { type Miga } from '../../components/Migas.astro';
+import { cursoParaMigas } from '../../lib/repositorio';
 import { traductor } from '../../i18n';
 
 const usuario = Astro.locals.usuario!;
@@ -29,25 +30,36 @@ const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const cursoId = Number(Astro.params.id) || 0;
-// Act. 24: si el curso no existe → la misma 404 de todo el sitio (no una pantalla vacía con estado 200).
+// ?modulo=ID = resultado de la evaluación de ese módulo (sin certificado; si aprobó, se abre el siguiente módulo).
+const moduloTexto = Astro.url.searchParams.get('modulo');
+const moduloPedido = moduloTexto ? Number(moduloTexto) : null;
+// Act. 24: si el curso (o el módulo) no existe → la misma 404 de todo el sitio (no una pantalla vacía con estado 200).
 // Si el servidor falla al comprobarlo, la página sigue y el script muestra su propio error con "Reintentar".
-let cursoExiste = true;
-if (!simular) {
-  try {
-    cursoExiste = await existeCurso(cursoId);
-  } catch {
-    cursoExiste = true;
-  }
+let curso: Awaited<ReturnType<typeof cursoParaMigas>> = null;
+let fallo = false;
+try {
+  curso = await cursoParaMigas(cursoId, moduloPedido === null ? null : Number.isInteger(moduloPedido) && moduloPedido > 0 ? moduloPedido : -1);
+} catch {
+  fallo = true;
 }
-if (!cursoExiste) return Astro.rewrite('/404');
+if (!fallo && !curso && !simular) return Astro.rewrite('/404');
+const moduloId = curso?.modulo?.id ?? (moduloPedido || null);
 
 const RADIO = 96;
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const titulo = curso?.modulo ? t('resultado.tituloModulo', { n: curso.modulo.numero }) : t('resultado.titulo');
+const migas: Miga[] = [
+  { texto: t('clase.misCursos'), href: '/mis-cursos' },
+  ...(curso ? [{ texto: curso.titulo, href: `/cursos/${curso.slug}`, lang: curso.tituloLang }] : []),
+  { texto: titulo },
+];
+const hrefEvaluacion = `/evaluacion/${cursoId}${moduloId ? `?modulo=${moduloId}` : ''}`;
 ---
 
-<App titulo={t('resultado.titulo')} activo="mis-cursos" simular={simular} barraTema>
-  <div class="resultado flex flex-col max-w-270 w-full my-0 mx-auto" data-resultado data-curso={cursoId} aria-busy="true">
+<App titulo={titulo} activo="mis-cursos" simular={simular} barraTema>
+  <Migas items={migas} class="max-w-270 w-full my-0 mx-auto" />
+  <div class="resultado flex flex-col max-w-270 w-full my-0 mx-auto" data-resultado data-curso={cursoId} data-modulo={moduloId ?? undefined} aria-busy="true">
     <!-- Ideal (con skeleton) -->
     <Tarjeta class="resultado__tarjeta [&.resultado\_\_tarjeta]:relative [&.resultado\_\_tarjeta]:flex [&.resultado\_\_tarjeta]:flex-col [&.resultado\_\_tarjeta]:items-center [&.resultado\_\_tarjeta]:gap-e4 [&.resultado\_\_tarjeta.resultado\_\_tarjeta]:py-e6! [&.resultado\_\_tarjeta.resultado\_\_tarjeta]:px-e7! [&.resultado\_\_tarjeta]:overflow-hidden [&.resultado\_\_tarjeta]:text-center max-md:[&.resultado\_\_tarjeta.resultado\_\_tarjeta]:py-e5! max-md:[&.resultado\_\_tarjeta.resultado\_\_tarjeta]:px-e4!" data-region="contenido">
       <p class="resultado__ceja text-indigo3 font-bold" data-ceja>
@@ -126,7 +138,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         texto={t('resultado.vacioTexto')}
         icono="portapapeles"
       >
-        <Boton variante="principal" href={`/evaluacion/${cursoId}`} data-vacio-accion>
+        <Boton variante="principal" href={hrefEvaluacion} data-vacio-accion>
           {t('resultado.irEvaluacion')}
         </Boton>
       </EstadoVacio>
@@ -173,7 +185,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 
     <form class="corregir flex flex-col gap-e3 [&[hidden]]:hidden" data-vista="corregir" novalidate hidden>
       <p>{t('resultado.escribelo')}</p>
-      <Campo id="nombre-nuevo" etiqueta={t('resultado.nombre')} autocomplete="name" maxlength="80" required data-nombre-nuevo />
+      <Campo id="nombre-nuevo" etiqueta={t('resultado.nombre')} autocomplete="name" maxlength="80" required data-solo="letras" data-nombre-nuevo />
       <div class="modal-acciones grid grid-cols-[1fr_1fr] gap-e3 mt-e2 [&_.boton]:w-full max-sm:grid-cols-[1fr] max-sm:[&>:last-child]:-order-1">
         <Boton variante="secundario" data-cancelar-correccion>{t('resultado.cancelar')}</Boton>
         <BotonMultimodal

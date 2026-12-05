@@ -356,12 +356,25 @@
       "vacioAnuncio": "Aún no hay estudiantes.",
       "vacioAccion": "Ver los cursos",
       "errorTitulo": "No pudimos cargar los estudiantes",
-      "errorSigue": "Los estudiantes siguen sin cargar. Revisa tu conexión y vuelve a intentarlo."
+      "errorSigue": "Los estudiantes siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.",
+      "noExiste": "No encontramos ese estudiante.",
+      "colEstado": "Estado",
+      "activo": "Activa",
+      "desactivado": "Desactivada",
+      "desactivar": "Desactivar",
+      "activar": "Activar",
+      "desactivarEtiqueta": "Desactivar la cuenta de {nombre}",
+      "activarEtiqueta": "Activar la cuenta de {nombre}",
+      "desactivadoAviso": "Cuenta de {nombre} desactivada",
+      "activadoAviso": "Cuenta de {nombre} activada",
+      "desactivadoDeshecho": "La cuenta de {nombre} volvió a estar activa",
+      "activadoDeshecho": "La cuenta de {nombre} volvió a estar desactivada",
+      "cambioFallo": "No pudimos cambiar el estado de la cuenta. Vuelve a intentarlo."
     },
     "certificados": {
       "titulo": "Certificados emitidos",
       "migas": "Certificados",
-      "bajada": "Anular un certificado no se puede deshacer: quien lo verifique verá «Anulado».",
+      "bajada": "Anular pide confirmación y, después, tienes 8 segundos para deshacerlo. Pasado ese tiempo, quien lo verifique verá «Anulado».",
       "cargando": "Cargando los certificados",
       "cargados": "{n} certificados.",
       "cargadosUno": "1 certificado.",
@@ -387,7 +400,7 @@
       "sinResultados": "Ningún certificado coincide con «{q}». Revisa el código letra por letra o busca por el nombre del estudiante; «Limpiar búsqueda» muestra todos.",
       "sinResultadosFiltro": "No hay certificados en «{filtro}». Pulsa «Limpiar búsqueda» para ver todos.",
       "modalTitulo": "Anular certificado",
-      "modalTexto": "El certificado de {estudiante} en {curso} dejará de ser válido. Esta acción no se puede deshacer.",
+      "modalTexto": "El certificado de {estudiante} en {curso} dejará de ser válido. Después de anularlo tendrás 8 segundos para deshacerlo.",
       "motivoEtiqueta": "Motivo de la anulación",
       "motivoElige": "Elige un motivo",
       "motivoAyuda": "Queda registrado quién, cuándo y por qué.",
@@ -419,7 +432,8 @@
       "motivo2": "Emitido por error",
       "motivo3": "Fraude o copia en la evaluación",
       "motivo4": "Solicitud del estudiante",
-      "pendienteAnular": "Anular el certificado {codigo}"
+      "pendienteAnular": "Anular el certificado {codigo}",
+      "anulacionDeshecha": "El certificado {codigo} volvió a ser válido"
     },
     "crear": {
       "mediaAvisoUno": "A 1 clase le falta el enlace de YouTube, y sin él no podrás publicar el curso. Puedes completarla ahora o seguir y volver antes de publicar.",
@@ -698,7 +712,8 @@
       "cursos": "Cursos en el catálogo",
       "clases": "Clases en video",
       "certificados": "Certificados emitidos"
-    }
+    },
+    "evaluacionModulo": "Evaluación del módulo {n}"
   },
   "stepper": {
     "progreso": "Progreso: paso {n} de {total}",
@@ -758,7 +773,9 @@
     "passwordFalta": "A tu contraseña le falta: {faltan}.",
     "confirmacionVacia": "Vuelve a escribir tu contraseña.",
     "confirmacionDistinta": "Las contraseñas no coinciden. Vuelve a escribirla igual.",
-    "terminos": "Marca la casilla para aceptar los términos."
+    "terminos": "Marca la casilla para aceptar los términos.",
+    "soloLetras": "Solo letras, espacios, apóstrofo (') o guion (-). Quitamos lo demás.",
+    "soloNumeros": "Solo números (0–9). Quitamos lo demás."
   },
   "login": {
     "titulo": "Iniciar sesión",
@@ -788,7 +805,8 @@
     "bloqueoAnuncio": "Demasiados intentos fallidos. Vuelve a intentarlo en {cuenta} minutos.",
     "revisaCorreo": "Revisa el correo: {error}",
     "revisaPassword": "Revisa la contraseña: {error}",
-    "credencialesServidor": "Correo o contraseña incorrectos. Revisa los datos o recupera tu contraseña."
+    "credencialesServidor": "Correo o contraseña incorrectos. Revisa los datos o recupera tu contraseña.",
+    "desactivada": "Tu cuenta está desactivada. Escribe a la administración de AulaViva para reactivarla."
   },
   "registro": {
     "titulo": "Crear cuenta",
@@ -941,7 +959,35 @@
     "sesion": "Tu sesión terminó. Vuelve a iniciar sesión.",
     "noGuardado": "No pudimos guardar tu avance. Vuelve a intentarlo.",
     "indiceListo": "Índice del curso cargado.",
-    "completadaExito": "¡Completada!"
+    "completadaExito": "¡Completada!",
+    "admin": "Cursos",
+    "migaClase": "Clase {codigo}",
+    "bloqueadaTitulo": "Esta clase todavía está bloqueada",
+    "bloqueadaClase": "Se desbloquea al completar la clase {codigo}.",
+    "bloqueadaModulo": "Se desbloquea al aprobar la evaluación del módulo {n}.",
+    "irAClase": "Ir a la clase {codigo}",
+    "irAEvaluacionModulo": "Ir a la evaluación del módulo {n}",
+    "vistaPrevia": "Vista previa del administrador: ves todas las clases abiertas y tu avance no se guarda.",
+    "vistaPreviaIndice": "Vista previa: todas las clases abiertas.",
+    "videoMira": "Mira el video para completar ({n} %)",
+    "videoListo": "Viste lo suficiente del video: ya puedes completar la clase.",
+    "videoListoAnuncio": "Ya viste el 70 % del video. “Marcar como completada” está disponible.",
+    "videoMinimo": "Mínimo: {n} % visto; adelantar no cuenta",
+    "videoFalta": "Mira al menos el 70 % del video para completar la clase. Llevas {n} %.",
+    "desmarcar": "Desmarcar",
+    "desmarcada": "Clase desmarcada",
+    "desmarcadaDeshecha": "La clase volvió a quedar completada",
+    "completadaDeshacer": "Clase completada",
+    "completadaDeshecha": "La clase volvió a quedar sin completar",
+    "noDesmarcar": "Ya aprobaste este curso: sus clases no se pueden desmarcar.",
+    "siguienteBloqueada": "La siguiente clase se desbloquea al completar esta.",
+    "faltanModulos": "Aprueba las evaluaciones de los módulos que faltan ({n}).",
+    "evaluacionModulo": "Evaluación del módulo {n}",
+    "moduloAprobado": "Aprobada con {nota}/20. Ver resultado.",
+    "moduloPendiente": "Habilitada: 3 preguntas, intentos sin límite.",
+    "moduloBloqueado": "Se habilita al completar las clases del módulo.",
+    "estadoBloqueada": ", bloqueada",
+    "irEvaluacionModulo": "Evaluación del módulo {n}"
   },
   "curso": {
     "canalYoutube": "Canal de YouTube"
@@ -978,7 +1024,9 @@
     "cursoNoExiste": "Ese curso ya no existe.",
     "certNoExiste": "Ese certificado ya no existe.",
     "certYaAnulado": "Ese certificado ya estaba anulado.",
-    "codigoNoCoincide": "El código escrito no coincide."
+    "codigoNoCoincide": "El código escrito no coincide.",
+    "preguntaConfirmada": "Esa pregunta ya se respondió y no se puede cambiar. Sigue con la que toca.",
+    "tiempoAgotado": "Se acabó el tiempo de esa pregunta: quedó sin responder. Sigue con la siguiente."
   },
   "misCursos": {
     "repasar": "Repasar",
@@ -1018,7 +1066,15 @@
     "terminaste": "Ya terminaste {curso}",
     "aprobasteListo": "Aprobaste con {nota}/20. Tu certificado está listo.",
     "aprobasteConfirma": "Aprobaste con {nota}/20. Confirma tu nombre para obtener tu certificado.",
-    "avisoSigue": "El aviso sigue sin cargar. Revisa tu conexión y vuelve a intentarlo."
+    "avisoSigue": "El aviso sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.",
+    "noSalirAprobado": "Ya aprobaste este curso: no puedes salir de él.",
+    "noInscrito": "No estás inscrito en este curso.",
+    "rendirModulo": "Evaluación del módulo {n}",
+    "salir": "Salir del curso",
+    "saliste": "Saliste del curso",
+    "salirDeshecho": "Volviste al curso con tu avance",
+    "salirSinRed": "No hay conexión: no saliste del curso. Revisa tu red.",
+    "salirFallo": "No pudimos sacarte del curso. Vuelve a intentarlo."
   },
   "recuperar": {
     "titulo": "Recuperar contraseña",
@@ -1194,7 +1250,51 @@
     "anuncioInicio": "Evaluación de {curso}, intento {n} de {max}. Pregunta {actual} de {total}.",
     "sigue": "La evaluación sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.",
     "errorAnuncio": "No pudimos cargar la evaluación. Pulsa Reintentar.",
-    "enviadaExito": "¡Enviada!"
+    "enviadaExito": "¡Enviada!",
+    "tituloModulo": "Evaluación del módulo {n}",
+    "antesTitulo": "Antes de empezar",
+    "reglaPreguntas": "{n} preguntas",
+    "reglaPreguntasTexto": "Una a la vez, en orden al azar.",
+    "reglaTiempo": "{n} segundos por pregunta",
+    "reglaTiempoTexto": "Si se acaba el tiempo, la pregunta queda sin responder y pasa sola.",
+    "reglaSinVolver": "Sin volver atrás",
+    "reglaSinVolverTexto": "Al pulsar «Siguiente» tu respuesta queda fija y no puedes regresar.",
+    "avisoInicio": "Cuando empieces, el tiempo corre aunque recargues o cierres la página.",
+    "empezar": "Empezar evaluación",
+    "empezando": "Empezando…",
+    "empezada": "¡Empezamos!",
+    "empezadaAnuncio": "Evaluación empezada.",
+    "antesAnuncio": "Antes de empezar: {n} preguntas, {s} segundos por pregunta, sin volver atrás.",
+    "sinRedEmpezar": "No hay conexión: la evaluación no empezó. Revisa tu red y vuelve a pulsar «Empezar evaluación».",
+    "errorEmpezar": "No pudimos empezar la evaluación. Vuelve a intentarlo.",
+    "tiempoEtiqueta": "Tiempo para esta pregunta",
+    "tiempoQueda": "Quedan {s} segundos para esta pregunta",
+    "avisoTiempo": "Quedan {s} segundos para esta pregunta.",
+    "tiempoAgotado": "Se acabó el tiempo: la pregunta quedó sin responder. Pasamos a la siguiente.",
+    "atajosAyudaNueva": "Atajos: Alt+1 a Alt+4 eligen A–D; Ctrl+→ confirma y sigue.",
+    "eligeParaSeguir": "Elige una opción para seguir.",
+    "confirmarAyuda": "Al seguir, tu respuesta queda fija.",
+    "confirmando": "Guardando…",
+    "respuestasParcialNueva": "No se pudo cargar la opción que ya habías elegido. Puedes elegir de nuevo; tu tiempo sigue.",
+    "confirmarUltima": "Es la última pregunta. Al enviar, tu respuesta queda fija y verás tu nota.",
+    "revisarUltima": "Seguir en la pregunta",
+    "intentosSinLimite": "Intentos sin límite",
+    "anunciarPregunta": "Pregunta {n} de {total}. Tienes {s} segundos.",
+    "sinRedConfirmar": "No hay conexión: tu respuesta no se guardó. Revisa tu red; el tiempo sigue corriendo.",
+    "servidorConfirmar": "El servidor no respondió. Vuelve a pulsar «Siguiente».",
+    "bloqueadaModulo": {
+      "titulo": "Completa las clases del módulo {n}",
+      "texto": "Llevas {completadas} de {total} clases del módulo {n}. Su evaluación se habilita al terminarlas."
+    },
+    "modulosPendientes": {
+      "titulo": "Primero aprueba las evaluaciones de los módulos",
+      "texto": "La evaluación final se habilita con todas las clases vistas y todos los módulos aprobados. Te falta la del módulo {n}.",
+      "accion": "Ir a la evaluación del módulo {n}"
+    },
+    "aprobadaModulo": {
+      "titulo": "Ya aprobaste la evaluación del módulo {n}",
+      "texto": "El siguiente módulo ya está abierto. Puedes ver tu resultado."
+    }
   },
   "resultado": {
     "titulo": "Resultado",
@@ -1264,7 +1364,16 @@
     "sinRedEmitir": "No hay conexión: el certificado no se emitió. Tu nota está guardada. Cuando vuelva la red, pulsa «Reintentar lo pendiente» o «Confirmar y emitir».",
     "servidorEmitir": "El servidor no respondió: el certificado no se emitió. Tu nota está guardada; vuelve a intentarlo en unos segundos.",
     "pendienteEmitir": "Emitir tu certificado",
-    "noEmitido": "No pudimos emitir tu certificado. Vuelve a intentarlo."
+    "noEmitido": "No pudimos emitir tu certificado. Vuelve a intentarlo.",
+    "tituloModulo": "Resultado del módulo {n}",
+    "cejaModulo": "Evaluación del módulo {n} de {curso}",
+    "textoModuloAprobado": "Aprobaste la evaluación del módulo {n}: el siguiente módulo ya está abierto.",
+    "textoModuloFinal": "Aprobaste la evaluación del módulo {n}. Con todos los módulos aprobados, la evaluación final está habilitada.",
+    "textoModuloReprobado": "Necesitas {minima}/20. Repasa las clases de abajo e inténtalo de nuevo: los intentos no tienen límite.",
+    "intentosSinLimite": "{n} (sin límite)",
+    "siguienteModulo": "Ir a la clase {codigo}",
+    "irFinal": "Ir a la evaluación final",
+    "intentarDeNuevo": "Intentar de nuevo"
   },
   "certificados": {
     "titulo": "Mis certificados",
@@ -1314,7 +1423,8 @@
     "pdfSinRed": "No hay conexión: el PDF no se descargó. Revisa tu red y vuelve a pulsar “Descargar PDF”.",
     "pdfError": "No pudimos generar el PDF. Vuelve a intentarlo en un momento.",
     "enlaceCopiado": "Enlace de verificación copiado. Pégalo donde quieras compartirlo.",
-    "noCopia": "Tu navegador no dejó copiar. El enlace está seleccionado: cópialo con Ctrl + C."
+    "noCopia": "Tu navegador no dejó copiar. El enlace está seleccionado: cópialo con Ctrl + C.",
+    "faltaModulo": "Te falta aprobar la evaluación del módulo {n}"
   },
   "codigo": {
     "ambiguos": "Los códigos no usan {letras} (se confunden). Revisa el certificado: quizá es {opciones}.",
@@ -1474,5 +1584,120 @@
     "videoSinRedTexto": "Los videos son de YouTube y no se guardan en el dispositivo. Puedes leer la descripción de la clase y marcarla como completada; el video volverá a aparecer al reconectar.",
     "enviarSinRed": "Para enviar necesitas conexión. Tus respuestas quedan guardadas en este dispositivo y podrás enviar al reconectar.",
     "necesitaRed": "Esta acción necesita conexión a internet. Vuelve a intentarlo al reconectar."
+  },
+  "migas": {
+    "volver": "Volver",
+    "volverA": "Volver a {destino}",
+    "etiqueta": "Ruta de navegación"
+  },
+  "deshacer": {
+    "region": "Acción que puedes deshacer",
+    "boton": "Deshacer",
+    "cerrar": "Cerrar aviso",
+    "cerrado": "Aviso cerrado",
+    "anuncio": "Puedes deshacerlo durante 8 segundos con el botón Deshacer o Ctrl+Z.",
+    "vencido": "Ya pasó el tiempo para deshacer esta acción.",
+    "fallo": "No pudimos deshacer: revisa tu conexión y vuelve a intentarlo."
+  },
+  "atajos": {
+    "conAtajo": "{accion} ({atajo})",
+    "titulo": "Atajos de teclado",
+    "intro": "Todos los atajos usan Ctrl o Alt y no funcionan mientras escribes en un campo.",
+    "nota": "En teclados latinoamericanos Ctrl+/ es Ctrl+Shift+7; también sirve la / del teclado numérico.",
+    "grupoGeneral": "En todo el sitio",
+    "grupoClase": "En una clase",
+    "grupoEvaluacion": "En una evaluación",
+    "abrirPanel": "Abrir esta lista de atajos",
+    "buscar": "Buscar cursos",
+    "inicio": "Ir al inicio",
+    "asistente": "Abrir el asistente de ayuda",
+    "deshacer": "Deshacer la última acción",
+    "cerrar": "Cerrar menús, ventanas y el asistente",
+    "siguienteClase": "Clase siguiente (si ya está abierta)",
+    "anteriorClase": "Clase anterior",
+    "opcion": "Elegir la opción A, B, C o D",
+    "siguientePregunta": "Confirmar y pasar a la siguiente pregunta",
+    "cerrarPanel": "Cerrar",
+    "panelAbierto": "Lista de atajos de teclado abierta.",
+    "enBuscador": "Estás en el buscador de cursos.",
+    "sinSiguiente": "No hay un “siguiente” en esta pantalla.",
+    "sinAnterior": "No hay un “anterior” en esta pantalla.",
+    "noDisponible": "Esa acción todavía no está disponible.",
+    "soloEvaluacion": "Alt+1 a Alt+4 eligen una opción solo durante una evaluación.",
+    "asistenteEvaluacion": "El asistente no está disponible mientras rindes una evaluación.",
+    "nadaQueDeshacer": "No hay nada que deshacer."
+  },
+  "asistente": {
+    "boton": "Ayuda",
+    "abrir": "Abrir el asistente de ayuda",
+    "titulo": "Asistente de ayuda",
+    "cerrar": "Cerrar el asistente",
+    "cerrado": "Asistente cerrado",
+    "conversacion": "Conversación con el asistente",
+    "bienvenida": "Hola, soy el asistente de AulaViva. Pregúntame cómo buscar cursos, cómo vas, cómo rendir la evaluación o cómo obtener y verificar tu certificado.",
+    "sugerencias": "Preguntas sugeridas",
+    "etiqueta": "Escribe tu pregunta",
+    "placeholder": "Por ejemplo: busca Python",
+    "enviar": "Enviar pregunta",
+    "hablar": "Dictar la pregunta con el micrófono",
+    "dejarDeHablar": "Dejar de escuchar",
+    "escuchando": "Te escucho…",
+    "pensando": "Buscando la respuesta…",
+    "error": "No pude responder ahora. Revisa tu conexión y vuelve a preguntar.",
+    "leerEnVoz": "Leer las respuestas en voz alta",
+    "silenciar": "Silenciar la voz del asistente",
+    "vozActivada": "Respuestas en voz alta activadas",
+    "vozSilenciada": "Voz del asistente silenciada",
+    "avisoVoz": "El dictado de Chrome y Edge envía tu voz a sus servidores para reconocerla: necesita Internet.",
+    "soloTextoQuechua": "En quechua el asistente funciona solo por escrito.",
+    "micSinPermiso": "No hay permiso para usar el micrófono. Escribe tu pregunta.",
+    "micSinRed": "El dictado necesita Internet. Escribe tu pregunta.",
+    "micSinVoz": "No te escuché. Pulsa el micrófono y habla, o escribe tu pregunta.",
+    "micNoHay": "No encontramos un micrófono. Escribe tu pregunta.",
+    "sug": {
+      "buscar": "Busca cursos de diseño",
+      "progreso": "¿Cómo voy en mis cursos?",
+      "evaluacion": "¿Cómo rindo la evaluación?",
+      "certificado": "¿Cómo obtengo mi certificado?"
+    },
+    "l": {
+      "catalogo": "Ver el catálogo",
+      "login": "Iniciar sesión",
+      "panelAdmin": "Ir al panel",
+      "misCursos": "Ir a Mis cursos",
+      "continuar": "Continuar mi última clase",
+      "evaluacionModulo": "Rendir la evaluación del módulo {n}",
+      "evaluacionFinal": "Rendir la evaluación final",
+      "certificados": "Ver mis certificados",
+      "verificar": "Verificar un certificado",
+      "recuperar": "Recuperar mi contraseña"
+    },
+    "r": {
+      "vacio": "Escribe o dicta tu pregunta.",
+      "saludo": "¡Hola! ¿En qué te ayudo? Puedo buscar cursos, decirte cómo vas o explicarte la evaluación y el certificado.",
+      "gracias": "¡De nada! Si necesitas algo más, aquí estoy.",
+      "buscar": "Encontré {n} cursos para «{q}»:",
+      "buscarUno": "Encontré 1 curso para «{q}»:",
+      "buscarNada": "No encontré cursos para «{q}». Prueba con otra palabra o mira el catálogo.",
+      "progresoSinSesion": "Para ver tu progreso inicia sesión.",
+      "progresoAdmin": "Tu cuenta es de administración: no tiene cursos. En el panel ves los cursos, estudiantes y certificados.",
+      "progresoVacio": "Aún no estás inscrito en ningún curso. Elige uno del catálogo: la inscripción es gratis.",
+      "progresoCurso": "{curso}: {hechas} de {total} clases ({porcentaje} %).",
+      "progresoModulo": "Te toca la evaluación del módulo {n} de {curso}.",
+      "progresoAprobados": "Cursos aprobados: {n}.",
+      "progresoAprobadosUno": "Cursos aprobados: 1.",
+      "verificar": "Para verificar un certificado abre Verificar y escribe su código de 10 caracteres o escanea su QR. Verás si es válido, si fue anulado o si no existe.",
+      "certificado": "Para obtener tu certificado completa todas las clases, aprueba la evaluación de cada módulo y luego la final con 14 o más. Confirma tu nombre y se emite con un código y un QR.",
+      "modulo": "Al terminar las clases de un módulo se habilita su evaluación: 3 preguntas, 60 segundos cada una, nota mínima 13 e intentos sin límite. Al aprobarla se abre el siguiente módulo.",
+      "evaluacion": "La evaluación final se habilita con el 100 % de las clases y todos los módulos aprobados. Son 5 preguntas de 60 segundos cada una, no puedes volver a la anterior, necesitas 14 de 20 y tienes 3 intentos.",
+      "bloqueo": "Las clases se abren en orden: una clase se desbloquea al completar la anterior. Para completarla mira al menos el 70 % del video; adelantarlo no cuenta.",
+      "tema": "Cambia los colores en el menú «Tema», arriba a la derecha: Claro, Oscuro o Alto contraste.",
+      "idioma": "Cambia el idioma en el menú «Idioma», arriba a la derecha: español, quechua o inglés.",
+      "atajos": "Todos los atajos usan Ctrl o Alt. Ctrl+/ abre la lista completa; te la muestro.",
+      "deshacer": "Después de marcar una clase o salir de un curso aparece «Deshacer» durante 8 segundos. También puedes pulsar Ctrl+Z fuera de los campos de texto.",
+      "contrasena": "Si olvidaste tu contraseña, usa «¿Olvidaste tu contraseña?» en Iniciar sesión.",
+      "inscribir": "Abre un curso del catálogo y pulsa «Inscribirme gratis». Necesitas una cuenta.",
+      "noEntendi": "No entendí tu pregunta. Prueba con una de estas sugerencias o escribe el nombre de un curso."
+    }
   }
 }

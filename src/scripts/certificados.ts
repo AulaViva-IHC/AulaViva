@@ -30,6 +30,7 @@ interface EnCurso {
   completadas: number;
   total: number;
   sinIntentos?: boolean;
+  moduloPendiente?: { id: number; numero: number } | null;
   color: string;
   accion: { href: string };
 }
@@ -115,6 +116,7 @@ function filaObtenido(c: Cert): DocumentFragment {
 // ─── En progreso ────────────────────────────────────────────────────
 function falta(c: EnCurso): string {
   if (c.sinIntentos) return tx('certificados.sinIntentos');
+  if (c.moduloPendiente) return tx('certificados.faltaModulo', { n: c.moduloPendiente.numero });
   if (c.completadas >= c.total) return tx('certificados.faltaEvaluacion');
   const n = c.total - c.completadas;
   return n === 1 ? tx('certificados.faltaUna') : tx('certificados.faltan', { n });

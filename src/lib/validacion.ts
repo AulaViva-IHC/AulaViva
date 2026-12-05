@@ -39,11 +39,17 @@ export function normalizarNombre(nombre: string): string {
   return nombre.trim().replace(/\s+/g, ' ');
 }
 
+/** Nombres: letras de cualquier idioma (con tildes, ñ), espacios, apóstrofo (' o ’) y guion. */
+export const SOLO_LETRAS = /^[\p{L}\p{M}' ’-]+$/u;
+/** Un carácter que sí se puede escribir en un nombre (scripts/validacion-campos.ts lo usa al teclear y pegar). */
+export const CARACTER_LETRA = /^[\p{L}\p{M}' ’-]$/u;
+
 export function validarNombre(nombre: string, idioma: Idioma = 'es'): string | null {
   const limpio = normalizarNombre(nombre);
   if (!limpio) return t(idioma, 'validacion.nombreVacio');
   if (limpio.length > 100) return t(idioma, 'validacion.nombreLargo');
-  if (!/^[\p{L}\p{M}' .-]+$/u.test(limpio)) return t(idioma, 'validacion.nombreCaracteres');
+  // Misma regla en el navegador (al teclear, pegar y salir del campo) y aquí (servidor).
+  if (!SOLO_LETRAS.test(limpio)) return t(idioma, 'validacion.nombreCaracteres');
   if (limpio.split(' ').length < 2) return t(idioma, 'validacion.nombreApellido');
   return null;
 }

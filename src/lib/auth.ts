@@ -90,7 +90,9 @@ async function estadoBloqueo(correo: string) {
 export type ResultadoLogin =
   | { tipo: 'ok'; usuario: Usuario }
   | { tipo: 'incorrecto'; restantes: number }
-  | { tipo: 'bloqueado'; segundos: number };
+  | { tipo: 'bloqueado'; segundos: number }
+  /** db/08: contraseña correcta, pero un administrador desactivó la cuenta (solo se dice con la contraseña bien). */
+  | { tipo: 'desactivado' };
 
 /** Revisa el bloqueo, verifica la contraseña y deja registrado el intento. */
 export async function autenticar(correo: string, password: string, ip: string): Promise<ResultadoLogin> {
@@ -102,6 +104,7 @@ export async function autenticar(correo: string, password: string, ip: string): 
   const exito = valida && usuario !== null;
   await registrarIntento({ correo, ip, exito });
 
+  if (exito && !usuario.activo) return { tipo: 'desactivado' };
   if (exito) return { tipo: 'ok', usuario };
   const despues = await estadoBloqueo(correo);
   if (despues.segundos > 0) return { tipo: 'bloqueado', segundos: despues.segundos };

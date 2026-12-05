@@ -258,6 +258,11 @@ async function iniciarSesion(): Promise<void> {
   } else if (respuesta.status === 429) {
     retroalimentar(enviar, 'error', ''); // iniciarBloqueo anuncia la cuenta regresiva
     iniciarBloqueo(Number(datos.segundos) || 300);
+  } else if (respuesta.status === 403 && datos.error === 'desactivado') {
+    // db/08: cuenta desactivada por un administrador (solo se dice si la contraseña era correcta).
+    mostrarError(password, datos.mensaje, { sacudir: true });
+    retroalimentar(enviar, 'error', datos.mensaje);
+    password.focus();
   } else if (respuesta.status === 422 && datos.campo) {
     const campo = datos.campo === 'correo' ? correo : password;
     mostrarError(campo, datos.mensaje, { sacudir: true });

@@ -6,6 +6,7 @@ import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { abrirModal, cerrarModal } from './modal';
 import { accionSinRed, quitarPendiente, sinRed } from './conexion';
+import { ofrecerDeshacer } from './deshacer';
 import { limpiarError, mostrarError } from './campo';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla } from './util';
 import {
@@ -357,9 +358,9 @@ anular.addEventListener('click', async () => {
   const codigo = actual.codigo;
   const inicio = performance.now();
   let respuesta: Response | null = null;
-  let datos: { certificado?: Certificado; mensaje?: string } = {};
+  let datos: { certificado?: Certificado; mensaje?: string; deshacer?: string | null } = {};
   try {
-    ({ respuesta, datos } = await pedirJSON<{ certificado?: Certificado; mensaje?: string }>(`/api/admin/certificados${sufijoEscritura}`, {
+    ({ respuesta, datos } = await pedirJSON<{ certificado?: Certificado; mensaje?: string; deshacer?: string | null }>(`/api/admin/certificados${sufijoEscritura}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ codigo, motivo: motivo.value, confirmacion: confirmar.value }),
@@ -381,7 +382,7 @@ anular.addEventListener('click', async () => {
     await cargar({ silencioso: true });
     return;
   }
-  // Act. 24: anular no se puede deshacer. Sin red queda pendiente y solo se reintenta cuando la persona lo pide
+  // Act. 24: sin red, anular queda pendiente y solo se reintenta cuando la persona lo pide
   // (vuelve a pulsar "Anular", con la espera de 3 s de siempre). Si cierra el modal, se descarta.
   if (!respuesta && sinRed()) {
     accionSinRed(anular, {
@@ -412,7 +413,17 @@ anular.addEventListener('click', async () => {
   await cerrarModal('modal-anular'); // Act. 23: espera la salida antes de mover el foco
   // La página se vuelve a pedir (sin skeleton): con el filtro "Válidos" la fila sale; contadores al día
   await cargar({ silencioso: true });
-  mostrarAvisoFlotante(mensaje);
+  // Confirmación de 3 s antes (§5.3) y, después, "Deshacer" 8 s (control y libertad del usuario): vuelve a válido.
+  if (datos.deshacer) {
+    ofrecerDeshacer({
+      texto: mensaje,
+      token: datos.deshacer,
+      textoDeshecho: tx('certificados.anulacionDeshecha', { codigo }),
+      alDeshacer: async () => {
+        await cargar({ silencioso: true });
+      },
+    });
+  } else mostrarAvisoFlotante(mensaje);
   // El botón "Anular" de esa fila ya no existe: el foco va a su código, o al título si la fila salió del filtro
   enfocar(filas.querySelector<HTMLElement>(`[data-codigo-fila="${codigo}"] [data-codigo]`) ?? $<HTMLElement>('[data-titulo-pagina]'));
 });

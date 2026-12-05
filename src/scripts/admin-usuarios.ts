@@ -5,6 +5,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla } from './util';
+import { ofrecerDeshacer } from './deshacer';
 import { escribirUrl, filasSkeleton, iniciarPaginacion, iniciarResumen, paginaDeUrl, pintarPaginacion, sufijos, tx } from './admin-util';
 
 interface Usuario {
@@ -16,6 +17,7 @@ interface Usuario {
   aprobados: number;
   certificados: number;
   ultimoAcceso: string | null;
+  activo: boolean;
 }
 interface Respuesta {
   usuarios: Usuario[];
@@ -24,7 +26,7 @@ interface Respuesta {
   paginas: number;
 }
 
-const COLUMNAS = 6;
+const COLUMNAS = 7;
 const { principal, simular } = sufijos();
 const raiz = $<HTMLElement>('[data-usuarios]');
 const contenido = $<HTMLElement>('[data-region="contenido"]', raiz);
@@ -63,6 +65,7 @@ function pintar(datos: Respuesta): void {
       $<HTMLElement>('[data-aprobados]', f).textContent = String(u.aprobados);
       $<HTMLElement>('[data-certificados]', f).textContent = String(u.certificados);
       $<HTMLElement>('[data-acceso]', f).textContent = u.ultimoAcceso ?? tx('comun.nunca');
+      pintarEstado(f, u);
       return f;
     }),
   );
@@ -75,6 +78,66 @@ function pintar(datos: Respuesta): void {
   $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = tx('usuarios.sinResultados', { q });
   envoltura.hidden = datos.total === 0;
 }
+
+/** Estado de la cuenta (insignia con texto) y el botón Desactivar / Activar de la fila. */
+function pintarEstado(raizFila: ParentNode, u: Pick<Usuario, 'id' | 'nombre' | 'activo'>): void {
+  $<HTMLElement>('[data-estado-activo]', raizFila).hidden = !u.activo;
+  $<HTMLElement>('[data-estado-inactivo]', raizFila).hidden = u.activo;
+  const b = $<HTMLButtonElement>('[data-cambiar-estado]', raizFila);
+  b.dataset.usuario = String(u.id);
+  b.dataset.nombre = u.nombre;
+  b.dataset.accion = u.activo ? 'desactivar' : 'activar';
+  b.textContent = u.activo ? tx('usuarios.desactivar') : tx('usuarios.activar');
+  b.setAttribute('aria-label', tx(u.activo ? 'usuarios.desactivarEtiqueta' : 'usuarios.activarEtiqueta', { nombre: u.nombre }));
+}
+
+/** Desactivar / Activar una cuenta (reversible: "Deshacer" 8 s). Desactivar cierra sus sesiones. */
+async function cambiarEstado(b: HTMLButtonElement): Promise<void> {
+  if (estaOcupado(b)) return;
+  const id = Number(b.dataset.usuario);
+  const nombre = b.dataset.nombre ?? '';
+  const accion = b.dataset.accion as 'desactivar' | 'activar';
+  procesar(b);
+  let ok = false;
+  let datos: { activo?: boolean; deshacer?: string | null; mensaje?: string } = {};
+  try {
+    const r = await pedirJSON<typeof datos>(`/api/admin/usuarios/estado${principal}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usuario: id, accion }),
+    });
+    ok = r.respuesta.ok;
+    datos = r.datos;
+  } catch {
+    datos.mensaje = tx('usuarios.cambioFallo');
+  }
+  if (!ok) {
+    retroalimentar(b, 'error', datos.mensaje ?? tx('usuarios.cambioFallo'));
+    window.setTimeout(() => ponerEstado(b, 'normal'), 1500);
+    return;
+  }
+  ponerEstado(b, 'normal');
+  const fila = b.closest('tr')!;
+  const activo = datos.activo ?? accion === 'activar';
+  pintarEstado(fila, { id, nombre, activo });
+  const aviso = tx(activo ? 'usuarios.activadoAviso' : 'usuarios.desactivadoAviso', { nombre });
+  retroalimentar(null, 'exito-suave', aviso);
+  b.focus();
+  if (datos.deshacer) {
+    ofrecerDeshacer({
+      texto: aviso,
+      token: datos.deshacer,
+      textoDeshecho: tx(activo ? 'usuarios.activadoDeshecho' : 'usuarios.desactivadoDeshecho', { nombre }),
+      alDeshacer: () => {
+        if (fila.isConnected) pintarEstado(fila, { id, nombre, activo: !activo });
+      },
+    });
+  }
+}
+filas.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-cambiar-estado]');
+  if (b) void cambiarEstado(b);
+});
 
 /** Pide la página `pagina` con la búsqueda actual. Devuelve true si cargó. */
 async function cargar({ reintento = false } = {}): Promise<boolean> {

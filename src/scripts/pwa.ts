@@ -40,8 +40,8 @@ function mensaje<T>(datos: unknown): Promise<T | null> {
 
 // ─── Cola de avance ─────────────────────────────────────────────────
 /** Deja "Marcar como completada" en la cola del dispositivo. false si no se pudo (sin service worker). */
-export async function encolarAvance(clase: number): Promise<boolean> {
-  const r = await mensaje<{ ok: boolean }>({ tipo: 'encolar', clase });
+export async function encolarAvance(clase: number, video?: { duracion: number; tramos: [number, number][] }): Promise<boolean> {
+  const r = await mensaje<{ ok: boolean }>({ tipo: 'encolar', clase, video });
   return r?.ok === true;
 }
 

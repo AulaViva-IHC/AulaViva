@@ -9,6 +9,7 @@ import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
 import { tx } from './textos';
+import { salirDelCurso } from './salir-curso';
 
 type Estado =
   | { inscrito: false; cerrado?: boolean }
@@ -50,6 +51,8 @@ function iniciar(raiz: HTMLElement): void {
     claseTitulo.textContent = e.continuar.titulo;
     if (document.documentElement.lang !== 'es') claseTitulo.lang = 'es';
     $<HTMLElement>('[data-continuar-clase]', inscrito).replaceChildren(tx('detalle.ultimaClase', { codigo: e.continuar.codigo }), claseTitulo);
+    // "Salir del curso" (con Deshacer): no en un curso aprobado.
+    $<HTMLElement>('[data-salir-curso]', inscrito).hidden = e.aprobado;
     mostrar('inscrito');
     // Ya visible: se calcula el ancho inicial (0) y la barra crece con transición.
     const barra = $<HTMLElement>('[data-inscripcion-barra]', inscrito);
@@ -144,6 +147,22 @@ function iniciar(raiz: HTMLElement): void {
     $<HTMLElement>('[data-inscripcion-mensaje-texto]', mensaje).textContent = texto;
     mensaje.hidden = false;
     retroalimentar(inscribirme, 'error', texto);
+  });
+
+  const salir = $<HTMLButtonElement>('[data-salir-curso]', inscrito);
+  salir.addEventListener('click', () => {
+    void salirDelCurso(
+      salir,
+      slug,
+      async () => {
+        await cargar();
+        enfocar(inscribirme);
+      },
+      async () => {
+        await cargar();
+        enfocar($<HTMLElement>('[data-continuar]', inscrito));
+      },
+    );
   });
 
   // Al volver con "Atrás" desde la clase, la tarjeta se actualiza (ya estás inscrito).
