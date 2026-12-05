@@ -1,0 +1,119 @@
+---
+// Asistente de ayuda (heurística de Nielsen: ayuda y documentación). Uno por página (Publico.astro).
+// Botón flotante "Ayuda" abajo a la derecha (el de "Instalar app" queda encima, en bottom-20, para no chocar).
+// Abre un <dialog> con showModal(): atrapa el foco, Esc lo cierra y devuelve el foco al botón.
+// Respuestas: POST /api/asistente (reglas + datos de la base, sin servicios de pago ni claves).
+// Voz: micrófono con la Web Speech API (es-PE, en-US; en quechua solo texto) y lectura en voz alta con
+// speechSynthesis, con botón para silenciarla (localStorage aulaviva:asistenteVoz). Si el navegador no puede
+// dictar, el micrófono no aparece. Chrome envía el audio a sus servidores para reconocerlo: se avisa.
+// Oculto (y Alt+P desactivado) mientras se rinde una evaluación: [data-evaluacion] en la página.
+import Icono from './Icono.astro';
+import BotonMultimodal from './BotonMultimodal.astro';
+import { traductor } from '../i18n';
+
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const sugerencias = [t('asistente.sug.buscar'), t('asistente.sug.progreso'), t('asistente.sug.evaluacion'), t('asistente.sug.certificado')];
+const chips = String.raw`[&_.chip-sug]:inline-flex [&_.chip-sug]:items-center [&_.chip-sug]:min-h-11 [&_.chip-sug]:py-0 [&_.chip-sug]:px-e3 [&_.chip-sug]:border-0 [&_.chip-sug]:rounded-control [&_.chip-sug]:bg-mint [&_.chip-sug]:text-ink [&_.chip-sug]:text-pequeno [&_.chip-sug]:font-semibold [&_.chip-sug]:cursor-pointer [&_.chip-sug]:text-left [&_.chip-sug:hover]:[transform:scale(1.02)] [&_.chip-sug:active]:[transform:scale(0.97)] motion-reduce:[&_.chip-sug]:[transform:none]!`;
+---
+
+<button
+  type="button"
+  class="asistente__abrir fixed right-e3 bottom-e3 z-60 inline-flex items-center gap-e2 min-h-14 py-0 pr-e4 pl-e3 border-2 border-borde-control rounded-[999px] bg-indigo text-blanco font-bold cursor-pointer shadow-2 [transition:transform_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] hover:[transform:scale(1.02)] active:[transform:scale(0.97)] [html:has([data-evaluacion])_&]:hidden motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none] max-[640px]:[html:has(.aviso-deshacer:not([hidden]))_&]:hidden"
+  aria-haspopup="dialog"
+  aria-controls="asistente"
+  aria-keyshortcuts="Alt+P"
+  title={t('atajos.conAtajo', { accion: t('asistente.abrir'), atajo: 'Alt+P' })}
+  data-asistente-abrir
+>
+  <Icono nombre="ayuda" tamano={22} />
+  <span>{t('asistente.boton')}</span>
+</button>
+
+<dialog
+  id="asistente"
+  class="asistente fixed m-0 inset-auto right-e3 bottom-e3 w-[min(420px,calc(100vw_-_32px))] h-[min(640px,calc(100dvh_-_32px))] max-h-[calc(100dvh_-_32px)] p-0 border-0 rounded-tarjeta bg-white text-ink [box-shadow:0_24px_64px_rgb(23_21_59_/_0.28)] backdrop:[background:rgb(23_21_59_/_0.35)] [&[open]]:flex [&[open]]:flex-col [&[open]]:[animation:modal-entra_var(--t-medio)_var(--curva-entrada)] [:root[data-tema=contraste]_&[open]]:[animation-name:modal-entra-quieto] motion-reduce:[&[open]]:[animation:modal-entra-quieto_var(--t-medio)_linear]! max-[480px]:right-2 max-[480px]:bottom-2 max-[480px]:w-[calc(100vw_-_16px)] max-[480px]:h-[calc(100dvh_-_16px)]"
+  aria-labelledby="asistente-titulo"
+  data-asistente
+>
+  <header class="oscuro flex items-center gap-e2 py-e2 pr-e2 pl-e4 bg-indigo text-blanco rounded-t-tarjeta">
+    <Icono nombre="ayuda" tamano={22} class="flex-none" />
+    <h2 id="asistente-titulo" class="flex-1 text-cuerpo font-bold">{t('asistente.titulo')}</h2>
+    <button
+      type="button"
+      class="asistente__voz grid place-items-center w-11 h-11 border-0 rounded-control bg-transparent text-blanco cursor-pointer hover:[background:rgb(255_255_255_/_0.12)] [&[hidden]]:hidden"
+      aria-pressed="true"
+      aria-label={t('asistente.leerEnVoz')}
+      title={t('asistente.leerEnVoz')}
+      data-asistente-voz
+      hidden
+    >
+      <span class="[[aria-pressed=false]>&]:hidden"><Icono nombre="volumen" tamano={20} /></span>
+      <span class="[[aria-pressed=true]>&]:hidden"><Icono nombre="silencio" tamano={20} /></span>
+    </button>
+    <button
+      type="button"
+      class="grid place-items-center w-11 h-11 border-0 rounded-control bg-transparent text-blanco cursor-pointer hover:[background:rgb(255_255_255_/_0.12)]"
+      aria-label={t('asistente.cerrar')}
+      title={t('atajos.conAtajo', { accion: t('asistente.cerrar'), atajo: 'Esc' })}
+      data-asistente-cerrar
+    >
+      <Icono nombre="cerrar" tamano={20} />
+    </button>
+  </header>
+
+  <div
+    class={`asistente__mensajes flex-1 min-h-0 overflow-y-auto flex flex-col gap-e3 p-e3 bg-paper [&_.msg]:max-w-[88%] [&_.msg]:py-e2 [&_.msg]:px-e3 [&_.msg]:rounded-tarjeta [&_.msg]:text-pequeno [&_.msg]:wrap-anywhere [&_.msg--bot]:self-start [&_.msg--bot]:bg-white [&_.msg--yo]:self-end [&_.msg--yo]:bg-indigo-t [&_.msg--yo]:text-indigo-texto [&_.msg\_\_enlaces]:flex [&_.msg\_\_enlaces]:flex-col [&_.msg\_\_enlaces]:gap-e1 [&_.msg\_\_enlaces]:mt-e2 [&_.msg\_\_enlaces_a]:inline-flex [&_.msg\_\_enlaces_a]:items-center [&_.msg\_\_enlaces_a]:gap-e1 [&_.msg\_\_enlaces_a]:min-h-11 [&_.msg\_\_enlaces_a]:font-semibold [&_.msg\_\_enlaces_a]:text-indigo3 [&_.msg--pensando]:text-ink2 ${chips}`}
+    role="log"
+    aria-live="polite"
+    aria-relevant="additions"
+    aria-label={t('asistente.conversacion')}
+    tabindex="0"
+    data-asistente-mensajes
+  >
+    <p class="msg msg--bot">{t('asistente.bienvenida')}</p>
+  </div>
+
+  <div class={`asistente__sugerencias flex flex-wrap gap-e2 px-e3 pt-e2 bg-white [&:empty]:hidden ${chips}`} role="group" aria-label={t('asistente.sugerencias')} data-asistente-sugerencias>
+    {sugerencias.map((s) => <button type="button" class="chip-sug">{s}</button>)}
+  </div>
+
+  <form class="flex flex-col gap-e1 p-e3 bg-white rounded-b-tarjeta" data-asistente-form novalidate>
+    <label for="asistente-texto" class="text-pequeno font-semibold">{t('asistente.etiqueta')}</label>
+    <div class="flex items-center gap-e2">
+      <input
+        id="asistente-texto"
+        type="text"
+        maxlength="300"
+        autocomplete="off"
+        enterkeyhint="send"
+        class="flex-1 min-w-0 h-control px-e3 border-2 border-borde-control rounded-control bg-paper text-ink [font:inherit] outline-none focus:border-indigo3 focus:shadow-anillo"
+        placeholder={t('asistente.placeholder')}
+        aria-describedby="asistente-aviso-voz"
+        data-asistente-texto
+      />
+      <button
+        type="button"
+        class="asistente__mic grid place-items-center flex-none w-12 h-12 border-0 rounded-control bg-mint text-ink cursor-pointer [&[hidden]]:hidden [&[aria-pressed=true]]:bg-red-t [&[aria-pressed=true]]:text-red"
+        aria-pressed="false"
+        aria-label={t('asistente.hablar')}
+        title={t('asistente.hablar')}
+        data-asistente-mic
+        hidden
+      >
+        <Icono nombre="microfono" tamano={22} />
+      </button>
+      <BotonMultimodal tipo="submit" variante="principal" modo="exito-suave" class="asistente__enviar [&.asistente\_\_enviar.asistente\_\_enviar]:px-e3" aria-label={t('asistente.enviar')} title={t('asistente.enviar')}>
+        <Icono nombre="enviar" tamano={20} />
+      </BotonMultimodal>
+    </div>
+    <p id="asistente-aviso-voz" class="text-nota text-ink2 [&:empty]:hidden" data-asistente-aviso></p>
+    <button type="button" class="enlace self-start min-h-11 text-pequeno" aria-keyshortcuts="Control+/" data-abrir-atajos>
+      {t('atajos.conAtajo', { accion: t('atajos.titulo'), atajo: 'Ctrl+/' })}
+    </button>
+  </form>
+</dialog>
+
+<script>
+  import { iniciarAsistente } from '../scripts/asistente';
+  iniciarAsistente();
+</script>

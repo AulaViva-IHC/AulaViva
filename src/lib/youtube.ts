@@ -31,3 +31,12 @@ export function extraerIdYoutube(texto: string | null | undefined): string | nul
 export function urlEmbebida(id: string): string {
   return `https://www.youtube-nocookie.com/embed/${id}?cc_load_policy=1&cc_lang_pref=es&hl=es&rel=0`;
 }
+
+/**
+ * Igual, con la IFrame Player API activada (enablejsapi=1): la Clase mide cuánto del video se vio de verdad.
+ * `origin` debe ser el origen de la página (YouTube solo le habla a ese origen); el navegador lo corrige si el
+ * servidor está detrás de un proxy y ve otro.
+ */
+export function urlEmbebidaApi(id: string, origin: string): string {
+  return `${urlEmbebida(id)}&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
+}

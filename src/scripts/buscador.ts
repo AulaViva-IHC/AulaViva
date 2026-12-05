@@ -281,12 +281,6 @@ function iniciar(raiz: HTMLElement): void {
     anunciar(anuncio, tx('buscador.historialBorrado'));
   });
 
-  document.addEventListener('keydown', (e) => {
-    // Atajo: "/" lleva al buscador (si no se está escribiendo en otro campo).
-    const t = e.target as HTMLElement;
-    if (e.key === '/' && !t.closest('input, textarea, select, [contenteditable]')) {
-      e.preventDefault();
-      input.focus();
-    }
-  });
+  // Atajo para llegar aquí: Alt+C (scripts/atajos.ts). El antiguo "/" sin modificador se quitó (chocaba con
+  // la búsqueda rápida de Firefox y se disparaba sin querer).
 }

@@ -40,11 +40,17 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
 
 <Admin titulo={tc('titulo')} activo="cursos">
   <Topbar titulo={tc('titulo')}>
-    <nav slot="migas" class="migas flex items-center gap-e2 text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold" aria-label={ta('comun.migas')}>
+    <div slot="migas" class="flex flex-wrap items-center gap-y-e2 gap-x-e3">
+    <BotonMultimodal variante="secundario" href="/admin/cursos" modo="toque" class="volver-crear [&.volver-crear.volver-crear]:min-h-11 [&.volver-crear.volver-crear]:py-0 [&.volver-crear.volver-crear]:px-e3" aria-label={t('migas.volverA', { destino: tc('cursos') })} title={t('migas.volverA', { destino: tc('cursos') })}>
+      <Icono nombre="flecha-izq" tamano={18} />
+      {t('migas.volver')}
+    </BotonMultimodal>
+    <nav class="migas flex items-center gap-e2 text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold" aria-label={ta('comun.migas')}>
       <a href="/admin/cursos">{tc('cursos')}</a>
       <Icono nombre="chevron" tamano={16} class="migas__flecha [.migas_&.migas\_\_flecha]:[transform:rotate(-90deg)]" />
       <span aria-current="page" data-miga>{tc('miga', { paso: PASOS[0] })}</span>
     </nav>
+    </div>
     <Badge slot="acciones" tono="neutro" icono="guardar" data-estado-borrador>{tc('borradorSinGuardar')}</Badge>
   </Topbar>
 
@@ -102,7 +108,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
             <Campo como="select" id="nivel" etiqueta={tc('nivel')} data-ruta="nivel">
               {NIVELES.map((n) => <option value={n.id}>{t(`catalogo.niveles.${n.id}`)}</option>)}
             </Campo>
-            <Campo id="horas" type="number" inputmode="numeric" min={LIMITES.horas[0]} max={LIMITES.horas[1]} etiqueta={tc('horas')} placeholder={tc('horasEj')} ayuda={tc('horasAyuda')} data-ruta="horas" />
+            <Campo id="horas" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-solo="numeros" min={LIMITES.horas[0]} max={LIMITES.horas[1]} etiqueta={tc('horas')} placeholder={tc('horasEj')} ayuda={tc('horasAyuda')} data-ruta="horas" />
           </div>
 
           <div class="grupo flex flex-col gap-e2 min-w-0 m-0 p-0 border-0" data-campo>
@@ -161,9 +167,9 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
               <button type="button" class="enlace [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" aria-expanded="false" aria-controls="reglas-campos" data-cambiar-reglas>{tc('cambiar')}</button>
             </div>
             <div class="fila fila--3 grid-cols-3 max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden" id="reglas-campos" data-reglas-campos hidden>
-              <Campo id="nota" type="number" inputmode="numeric" min={LIMITES.nota[0]} max={LIMITES.nota[1]} etiqueta={tc('nota')} ayuda={tc('notaAyuda')} sobreGris data-ruta="evaluacion.notaMinima" />
-              <Campo id="intentos" type="number" inputmode="numeric" min={LIMITES.intentos[0]} max={LIMITES.intentos[1]} etiqueta={tc('intentos')} ayuda={tc('intentosAyuda')} sobreGris data-ruta="evaluacion.intentos" />
-              <Campo id="tiempo" type="number" inputmode="numeric" min={LIMITES.tiempo[0]} max={LIMITES.tiempo[1]} etiqueta={tc('tiempo')} ayuda={tc('tiempoAyuda')} sobreGris data-ruta="evaluacion.tiempoMin" />
+              <Campo id="nota" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-solo="numeros" min={LIMITES.nota[0]} max={LIMITES.nota[1]} etiqueta={tc('nota')} ayuda={tc('notaAyuda')} sobreGris data-ruta="evaluacion.notaMinima" />
+              <Campo id="intentos" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-solo="numeros" min={LIMITES.intentos[0]} max={LIMITES.intentos[1]} etiqueta={tc('intentos')} ayuda={tc('intentosAyuda')} sobreGris data-ruta="evaluacion.intentos" />
+              <Campo id="tiempo" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-solo="numeros" min={LIMITES.tiempo[0]} max={LIMITES.tiempo[1]} etiqueta={tc('tiempo')} ayuda={tc('tiempoAyuda')} sobreGris data-ruta="evaluacion.tiempoMin" />
             </div>
           </div>
 
@@ -312,7 +318,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
         <div class="editor-clase [.modulos_.clase[data-abierto]_&]:pt-e2 [.modulos_.clase[data-abierto]_&]:pr-e4 [.modulos_.clase[data-abierto]_&]:pb-0 [.modulos_.clase[data-abierto]_&]:pl-e4 flex flex-col gap-e4 max-[700px]:[.modulos_.clase[data-abierto]_&]:pt-e2 max-[700px]:[.modulos_.clase[data-abierto]_&]:pr-e3 max-[700px]:[.modulos_.clase[data-abierto]_&]:pb-0 max-[700px]:[.modulos_.clase[data-abierto]_&]:pl-e3" data-editor-clase>
           <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden">
             <Campo id="clase-titulo" etiqueta={tc('claseTitulo')} maxlength={LIMITES.tituloClase} placeholder={tc('claseTituloEj')} data-editor-campo="titulo" />
-            <Campo id="clase-duracion" type="number" inputmode="numeric" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta={tc('duracion')} placeholder="12" data-editor-campo="duracionMin" />
+            <Campo id="clase-duracion" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-solo="numeros" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta={tc('duracion')} placeholder="12" data-editor-campo="duracionMin" />
           </div>
           <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden">
             <Campo

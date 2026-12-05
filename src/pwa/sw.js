@@ -18,11 +18,14 @@
 // (Background Sync "avance" donde exista; si no, el evento online o la apertura de la app).
 /* eslint-disable no-restricted-globals */
 const VERSION = '__VERSION__';
+// Esquema de las cachés: subirlo obliga a borrar todas las anteriores aunque la huella coincidiera
+// (v2: usabilidad, evaluaciones por módulo, la cola de avance lleva lo visto del video).
+const ESQUEMA = 'v2';
 const PRECACHE = /* __PRECACHE__ */ [];
 
-const ESTATICOS = `av-estaticos-${VERSION}`;
-const PAGINAS = `av-paginas-${VERSION}`;
-const DATOS = `av-datos-${VERSION}`;
+const ESTATICOS = `av-estaticos-${ESQUEMA}-${VERSION}`;
+const PAGINAS = `av-paginas-${ESQUEMA}-${VERSION}`;
+const DATOS = `av-datos-${ESQUEMA}-${VERSION}`;
 const LIMITE_PAGINAS = 40;
 const LIMITE_DATOS = 60;
 const SIN_RED = '/sin-red';
@@ -212,7 +215,7 @@ function enviarCola() {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ clase: item.clase }),
+            body: JSON.stringify({ clase: item.clase, video: item.video }),
           });
         } catch {
           fallo = true; // sin red otra vez: se queda en la cola
@@ -222,8 +225,10 @@ function enviarCola() {
         if (respuesta.status === 200 && (!cuenta || cuenta === item.cuenta)) {
           await quitarDeCola(item.clase);
           enviados++;
-        } else if (respuesta.status === 404 || respuesta.status === 400) {
-          await quitarDeCola(item.clase); // la clase ya no existe o ya no está inscrito: no tiene sentido reintentar
+        } else if ([400, 403, 404, 409].includes(respuesta.status)) {
+          // La clase ya no existe, ya no está inscrito, está bloqueada o falta ver el video: reintentar no cambia
+          // nada. Se quita y la página, al abrir la clase, muestra el estado real.
+          await quitarDeCola(item.clase);
         } else {
           fallo = true; // 401 (sesión vencida) o error del servidor: se reintenta después
           break;
@@ -279,7 +284,10 @@ self.addEventListener('message', (evento) => {
       (async () => {
         if (cuentaEnMemoria === undefined) cuentaEnMemoria = await leerCuenta();
         if (!Number.isInteger(clase) || clase <= 0 || !cuentaEnMemoria || cuentaEnMemoria === 'anonimo') return responder({ ok: false });
-        await operacion('cola-avance', 'readwrite', (s) => s.put({ clase, cuenta: cuentaEnMemoria, fecha: Date.now() }));
+        // video = lo visto (tramos del reproductor) que no se pudo enviar sin red: el servidor lo une antes de
+        // revisar el 70 %.
+        const video = datos.video && typeof datos.video === 'object' ? datos.video : undefined;
+        await operacion('cola-avance', 'readwrite', (s) => s.put({ clase, video, cuenta: cuentaEnMemoria, fecha: Date.now() }));
         try {
           await self.registration.sync?.register('avance');
         } catch {

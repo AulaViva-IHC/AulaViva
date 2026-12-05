@@ -356,12 +356,25 @@
       "vacioAnuncio": "No students yet.",
       "vacioAccion": "See the courses",
       "errorTitulo": "We couldn't load the students",
-      "errorSigue": "The students still didn't load. Check your connection and try again."
+      "errorSigue": "The students still didn't load. Check your connection and try again.",
+      "noExiste": "We couldn't find that student.",
+      "colEstado": "Status",
+      "activo": "Active",
+      "desactivado": "Deactivated",
+      "desactivar": "Deactivate",
+      "activar": "Activate",
+      "desactivarEtiqueta": "Deactivate {nombre}'s account",
+      "activarEtiqueta": "Activate {nombre}'s account",
+      "desactivadoAviso": "{nombre}'s account deactivated",
+      "activadoAviso": "{nombre}'s account activated",
+      "desactivadoDeshecho": "{nombre}'s account is active again",
+      "activadoDeshecho": "{nombre}'s account is deactivated again",
+      "cambioFallo": "We couldn't change the account status. Try again."
     },
     "certificados": {
       "titulo": "Issued certificates",
       "migas": "Certificates",
-      "bajada": "Revoking a certificate can't be undone: anyone who verifies it will see «Revoked».",
+      "bajada": "Revoking asks for confirmation and then you have 8 seconds to undo it. After that, anyone who verifies it will see «Revoked».",
       "cargando": "Loading the certificates",
       "cargados": "{n} certificates.",
       "cargadosUno": "1 certificate.",
@@ -387,7 +400,7 @@
       "sinResultados": "No certificate matches «{q}». Check the code letter by letter or search by the student's name; «Clear search» shows all.",
       "sinResultadosFiltro": "There are no certificates in «{filtro}». Press «Clear search» to see all.",
       "modalTitulo": "Revoke certificate",
-      "modalTexto": "The certificate of {estudiante} in {curso} will no longer be valid. This can't be undone.",
+      "modalTexto": "The certificate of {estudiante} in {curso} will no longer be valid. After revoking it you'll have 8 seconds to undo it.",
       "motivoEtiqueta": "Reason for revoking",
       "motivoElige": "Choose a reason",
       "motivoAyuda": "Who, when and why is recorded.",
@@ -419,7 +432,8 @@
       "motivo2": "Issued by mistake",
       "motivo3": "Fraud or cheating on the assessment",
       "motivo4": "Student's request",
-      "pendienteAnular": "Revoke certificate {codigo}"
+      "pendienteAnular": "Revoke certificate {codigo}",
+      "anulacionDeshecha": "Certificate {codigo} is valid again"
     },
     "crear": {
       "mediaAvisoUno": "1 lesson is missing its YouTube link, and without it you won't be able to publish the course. You can complete it now or continue and come back before publishing.",
@@ -698,7 +712,8 @@
       "cursos": "Courses in the catalog",
       "clases": "Video lessons",
       "certificados": "Certificates issued"
-    }
+    },
+    "evaluacionModulo": "Module {n} test"
   },
   "stepper": {
     "progreso": "Progress: step {n} of {total}",
@@ -758,7 +773,9 @@
     "passwordFalta": "Your password is missing: {faltan}.",
     "confirmacionVacia": "Type your password again.",
     "confirmacionDistinta": "The passwords don't match. Type it again exactly the same.",
-    "terminos": "Check the box to accept the terms."
+    "terminos": "Check the box to accept the terms.",
+    "soloLetras": "Letters, spaces, apostrophe (') or hyphen (-) only. We removed the rest.",
+    "soloNumeros": "Numbers (0–9) only. We removed the rest."
   },
   "login": {
     "titulo": "Log in",
@@ -788,7 +805,8 @@
     "bloqueoAnuncio": "Too many failed attempts. Try again in {cuenta} minutes.",
     "revisaCorreo": "Check the email: {error}",
     "revisaPassword": "Check the password: {error}",
-    "credencialesServidor": "Wrong email or password. Check your details or reset your password."
+    "credencialesServidor": "Wrong email or password. Check your details or reset your password.",
+    "desactivada": "Your account is deactivated. Contact the AulaViva administration to reactivate it."
   },
   "registro": {
     "titulo": "Sign up",
@@ -941,7 +959,35 @@
     "sesion": "Your session ended. Log in again.",
     "noGuardado": "We couldn't save your progress. Try again.",
     "indiceListo": "Course index loaded.",
-    "completadaExito": "Completed!"
+    "completadaExito": "Completed!",
+    "admin": "Courses",
+    "migaClase": "Class {codigo}",
+    "bloqueadaTitulo": "This class is still locked",
+    "bloqueadaClase": "It unlocks when you complete class {codigo}.",
+    "bloqueadaModulo": "It unlocks when you pass the module {n} test.",
+    "irAClase": "Go to class {codigo}",
+    "irAEvaluacionModulo": "Go to the module {n} test",
+    "vistaPrevia": "Admin preview: every class is open and no progress is saved.",
+    "vistaPreviaIndice": "Preview: every class is open.",
+    "videoMira": "Watch the video to complete it ({n}%)",
+    "videoListo": "You watched enough of the video: you can complete the class now.",
+    "videoListoAnuncio": "You watched 70% of the video. “Mark as completed” is available.",
+    "videoMinimo": "Minimum: {n}% watched; skipping ahead doesn't count",
+    "videoFalta": "Watch at least 70% of the video to complete the class. You're at {n}%.",
+    "desmarcar": "Unmark",
+    "desmarcada": "Class unmarked",
+    "desmarcadaDeshecha": "The class is completed again",
+    "completadaDeshacer": "Class completed",
+    "completadaDeshecha": "The class is not completed anymore",
+    "noDesmarcar": "You already passed this course: its classes can't be unmarked.",
+    "siguienteBloqueada": "The next class unlocks when you complete this one.",
+    "faltanModulos": "Pass the remaining module tests ({n}).",
+    "evaluacionModulo": "Module {n} test",
+    "moduloAprobado": "Passed with {nota}/20. See result.",
+    "moduloPendiente": "Available: 3 questions, unlimited attempts.",
+    "moduloBloqueado": "Unlocks when you complete the module's classes.",
+    "estadoBloqueada": ", locked",
+    "irEvaluacionModulo": "Module {n} test"
   },
   "curso": {
     "canalYoutube": "YouTube channel"
@@ -978,7 +1024,9 @@
     "cursoNoExiste": "That course no longer exists.",
     "certNoExiste": "That certificate no longer exists.",
     "certYaAnulado": "That certificate was already revoked.",
-    "codigoNoCoincide": "The code you typed doesn't match."
+    "codigoNoCoincide": "The code you typed doesn't match.",
+    "preguntaConfirmada": "That question was already answered and can't be changed. Go on with the current one.",
+    "tiempoAgotado": "Time ran out on that question: it was left unanswered. Go on with the next one."
   },
   "misCursos": {
     "repasar": "Review",
@@ -1018,7 +1066,15 @@
     "terminaste": "You finished {curso}",
     "aprobasteListo": "You passed with {nota}/20. Your certificate is ready.",
     "aprobasteConfirma": "You passed with {nota}/20. Confirm your name to get your certificate.",
-    "avisoSigue": "The notice still didn't load. Check your connection and try again."
+    "avisoSigue": "The notice still didn't load. Check your connection and try again.",
+    "noSalirAprobado": "You already passed this course: you can't leave it.",
+    "noInscrito": "You're not enrolled in this course.",
+    "rendirModulo": "Module {n} test",
+    "salir": "Leave course",
+    "saliste": "You left the course",
+    "salirDeshecho": "You're back in the course with your progress",
+    "salirSinRed": "No connection: you didn't leave the course. Check your network.",
+    "salirFallo": "We couldn't remove you from the course. Try again."
   },
   "recuperar": {
     "titulo": "Reset password",
@@ -1194,7 +1250,51 @@
     "anuncioInicio": "Test for {curso}, attempt {n} of {max}. Question {actual} of {total}.",
     "sigue": "The test still didn't load. Check your connection and try again.",
     "errorAnuncio": "We couldn't load the test. Press Try again.",
-    "enviadaExito": "Submitted!"
+    "enviadaExito": "Submitted!",
+    "tituloModulo": "Module {n} test",
+    "antesTitulo": "Before you start",
+    "reglaPreguntas": "{n} questions",
+    "reglaPreguntasTexto": "One at a time, in random order.",
+    "reglaTiempo": "{n} seconds per question",
+    "reglaTiempoTexto": "If time runs out, the question is left unanswered and moves on by itself.",
+    "reglaSinVolver": "No going back",
+    "reglaSinVolverTexto": "When you press “Next” your answer is final and you can't return.",
+    "avisoInicio": "Once you start, the clock keeps running even if you reload or close the page.",
+    "empezar": "Start test",
+    "empezando": "Starting…",
+    "empezada": "Let's go!",
+    "empezadaAnuncio": "Test started.",
+    "antesAnuncio": "Before you start: {n} questions, {s} seconds per question, no going back.",
+    "sinRedEmpezar": "No connection: the test didn't start. Check your network and press “Start test” again.",
+    "errorEmpezar": "We couldn't start the test. Try again.",
+    "tiempoEtiqueta": "Time for this question",
+    "tiempoQueda": "{s} seconds left for this question",
+    "avisoTiempo": "{s} seconds left for this question.",
+    "tiempoAgotado": "Time's up: the question was left unanswered. Moving to the next one.",
+    "atajosAyudaNueva": "Shortcuts: Alt+1 to Alt+4 choose A–D; Ctrl+→ confirms and goes on.",
+    "eligeParaSeguir": "Choose an option to go on.",
+    "confirmarAyuda": "When you go on, your answer is final.",
+    "confirmando": "Saving…",
+    "respuestasParcialNueva": "We couldn't load the option you had chosen. You can choose again; your time keeps running.",
+    "confirmarUltima": "This is the last question. When you submit, your answer is final and you'll see your grade.",
+    "revisarUltima": "Stay on the question",
+    "intentosSinLimite": "Unlimited attempts",
+    "anunciarPregunta": "Question {n} of {total}. You have {s} seconds.",
+    "sinRedConfirmar": "No connection: your answer wasn't saved. Check your network; the clock keeps running.",
+    "servidorConfirmar": "The server didn't respond. Press “Next” again.",
+    "bloqueadaModulo": {
+      "titulo": "Complete the classes of module {n}",
+      "texto": "You've done {completadas} of {total} classes of module {n}. Its test unlocks when you finish them."
+    },
+    "modulosPendientes": {
+      "titulo": "First pass the module tests",
+      "texto": "The final test unlocks with every class watched and every module passed. You still need module {n}.",
+      "accion": "Go to the module {n} test"
+    },
+    "aprobadaModulo": {
+      "titulo": "You already passed the module {n} test",
+      "texto": "The next module is already open. You can see your result."
+    }
   },
   "resultado": {
     "titulo": "Result",
@@ -1264,7 +1364,16 @@
     "sinRedEmitir": "No connection: the certificate was not issued. Your grade is saved. When the connection is back, press «Retry pending» or «Confirm and issue».",
     "servidorEmitir": "The server didn't respond: the certificate was not issued. Your grade is saved; try again in a few seconds.",
     "pendienteEmitir": "Issue your certificate",
-    "noEmitido": "We couldn't issue your certificate. Try again."
+    "noEmitido": "We couldn't issue your certificate. Try again.",
+    "tituloModulo": "Module {n} result",
+    "cejaModulo": "Module {n} test of {curso}",
+    "textoModuloAprobado": "You passed the module {n} test: the next module is now open.",
+    "textoModuloFinal": "You passed the module {n} test. With every module passed, the final test is unlocked.",
+    "textoModuloReprobado": "You need {minima}/20. Review the classes below and try again: attempts are unlimited.",
+    "intentosSinLimite": "{n} (unlimited)",
+    "siguienteModulo": "Go to class {codigo}",
+    "irFinal": "Go to the final test",
+    "intentarDeNuevo": "Try again"
   },
   "certificados": {
     "titulo": "My certificates",
@@ -1314,7 +1423,8 @@
     "pdfSinRed": "No connection: the PDF was not downloaded. Check your network and press “Download PDF” again.",
     "pdfError": "We couldn't generate the PDF. Try again in a moment.",
     "enlaceCopiado": "Verification link copied. Paste it wherever you want to share it.",
-    "noCopia": "Your browser didn't allow copying. The link is selected: copy it with Ctrl + C."
+    "noCopia": "Your browser didn't allow copying. The link is selected: copy it with Ctrl + C.",
+    "faltaModulo": "You still need to pass the module {n} test"
   },
   "codigo": {
     "ambiguos": "Codes don't use {letras} (they're easy to confuse). Check the certificate: maybe it's {opciones}.",
@@ -1474,5 +1584,120 @@
     "videoSinRedTexto": "Videos come from YouTube and aren’t saved on the device. You can read the lesson description and mark it as completed; the video will come back when you reconnect.",
     "enviarSinRed": "You need a connection to submit. Your answers are saved on this device and you can submit when you reconnect.",
     "necesitaRed": "This action needs an internet connection. Try again when you reconnect."
+  },
+  "migas": {
+    "volver": "Back",
+    "volverA": "Back to {destino}",
+    "etiqueta": "Breadcrumb"
+  },
+  "deshacer": {
+    "region": "Action you can undo",
+    "boton": "Undo",
+    "cerrar": "Close notice",
+    "cerrado": "Notice closed",
+    "anuncio": "You can undo it for 8 seconds with the Undo button or Ctrl+Z.",
+    "vencido": "The time to undo this action is over.",
+    "fallo": "We couldn't undo it: check your connection and try again."
+  },
+  "atajos": {
+    "conAtajo": "{accion} ({atajo})",
+    "titulo": "Keyboard shortcuts",
+    "intro": "Every shortcut uses Ctrl or Alt and none works while you type in a field.",
+    "nota": "On Latin American keyboards Ctrl+/ is Ctrl+Shift+7; the numeric keypad / also works.",
+    "grupoGeneral": "Anywhere",
+    "grupoClase": "In a class",
+    "grupoEvaluacion": "In a test",
+    "abrirPanel": "Open this list of shortcuts",
+    "buscar": "Search courses",
+    "inicio": "Go home",
+    "asistente": "Open the help assistant",
+    "deshacer": "Undo the last action",
+    "cerrar": "Close menus, dialogs and the assistant",
+    "siguienteClase": "Next class (if already unlocked)",
+    "anteriorClase": "Previous class",
+    "opcion": "Choose option A, B, C or D",
+    "siguientePregunta": "Confirm and go to the next question",
+    "cerrarPanel": "Close",
+    "panelAbierto": "Keyboard shortcuts list opened.",
+    "enBuscador": "You are in the course search.",
+    "sinSiguiente": "There is no “next” on this screen.",
+    "sinAnterior": "There is no “previous” on this screen.",
+    "noDisponible": "That action is not available yet.",
+    "soloEvaluacion": "Alt+1 to Alt+4 choose an option only during a test.",
+    "asistenteEvaluacion": "The assistant is not available while you take a test.",
+    "nadaQueDeshacer": "There is nothing to undo."
+  },
+  "asistente": {
+    "boton": "Help",
+    "abrir": "Open the help assistant",
+    "titulo": "Help assistant",
+    "cerrar": "Close the assistant",
+    "cerrado": "Assistant closed",
+    "conversacion": "Conversation with the assistant",
+    "bienvenida": "Hi, I'm the AulaViva assistant. Ask me how to find courses, how you're doing, how to take the test or how to get and verify your certificate.",
+    "sugerencias": "Suggested questions",
+    "etiqueta": "Type your question",
+    "placeholder": "For example: search Python",
+    "enviar": "Send question",
+    "hablar": "Dictate the question with the microphone",
+    "dejarDeHablar": "Stop listening",
+    "escuchando": "Listening…",
+    "pensando": "Looking for the answer…",
+    "error": "I couldn't answer right now. Check your connection and ask again.",
+    "leerEnVoz": "Read answers aloud",
+    "silenciar": "Mute the assistant's voice",
+    "vozActivada": "Answers read aloud",
+    "vozSilenciada": "Assistant voice muted",
+    "avisoVoz": "Chrome and Edge dictation sends your voice to their servers to recognize it: it needs the Internet.",
+    "soloTextoQuechua": "In Quechua the assistant works in writing only.",
+    "micSinPermiso": "There is no permission to use the microphone. Type your question.",
+    "micSinRed": "Dictation needs the Internet. Type your question.",
+    "micSinVoz": "I didn't hear you. Press the microphone and speak, or type your question.",
+    "micNoHay": "We couldn't find a microphone. Type your question.",
+    "sug": {
+      "buscar": "Search design courses",
+      "progreso": "How am I doing in my courses?",
+      "evaluacion": "How do I take the test?",
+      "certificado": "How do I get my certificate?"
+    },
+    "l": {
+      "catalogo": "See the catalog",
+      "login": "Log in",
+      "panelAdmin": "Go to the dashboard",
+      "misCursos": "Go to My courses",
+      "continuar": "Continue my last class",
+      "evaluacionModulo": "Take the module {n} test",
+      "evaluacionFinal": "Take the final test",
+      "certificados": "See my certificates",
+      "verificar": "Verify a certificate",
+      "recuperar": "Recover my password"
+    },
+    "r": {
+      "vacio": "Type or dictate your question.",
+      "saludo": "Hi! How can I help? I can find courses, tell you how you're doing or explain the test and the certificate.",
+      "gracias": "You're welcome! I'm here if you need anything else.",
+      "buscar": "I found {n} courses for “{q}”:",
+      "buscarUno": "I found 1 course for “{q}”:",
+      "buscarNada": "I found no courses for “{q}”. Try another word or browse the catalog.",
+      "progresoSinSesion": "Log in to see your progress.",
+      "progresoAdmin": "Yours is an admin account: it has no courses. The dashboard shows courses, students and certificates.",
+      "progresoVacio": "You're not enrolled in any course yet. Pick one from the catalog: enrolling is free.",
+      "progresoCurso": "{curso}: {hechas} of {total} classes ({porcentaje}%).",
+      "progresoModulo": "Next up: the module {n} test of {curso}.",
+      "progresoAprobados": "Courses passed: {n}.",
+      "progresoAprobadosUno": "Courses passed: 1.",
+      "verificar": "To verify a certificate open Verify and type its 10-character code or scan its QR. You'll see whether it's valid, revoked or not found.",
+      "certificado": "To get your certificate complete every class, pass each module's test and then the final with 14 or more. Confirm your name and it's issued with a code and a QR.",
+      "modulo": "When you finish a module's classes its test unlocks: 3 questions, 60 seconds each, passing grade 13 and unlimited attempts. Passing it opens the next module.",
+      "evaluacion": "The final test unlocks with 100% of the classes and every module passed. It has 5 questions of 60 seconds each, you can't go back, you need 14 out of 20 and you have 3 attempts.",
+      "bloqueo": "Classes open in order: a class unlocks when you complete the previous one. To complete it watch at least 70% of the video; skipping ahead doesn't count.",
+      "tema": "Change the colors in the “Theme” menu at the top right: Light, Dark or High contrast.",
+      "idioma": "Change the language in the “Language” menu at the top right: Spanish, Quechua or English.",
+      "atajos": "Every shortcut uses Ctrl or Alt. Ctrl+/ opens the full list; here it is.",
+      "deshacer": "After marking a class or leaving a course, “Undo” appears for 8 seconds. You can also press Ctrl+Z outside text fields.",
+      "contrasena": "If you forgot your password, use “Forgot your password?” on the log-in page.",
+      "inscribir": "Open a course from the catalog and press “Enroll for free”. You need an account.",
+      "noEntendi": "I didn't understand your question. Try one of these suggestions or type a course name."
+    }
   }
 }

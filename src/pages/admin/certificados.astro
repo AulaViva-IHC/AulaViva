@@ -18,6 +18,7 @@
 // Lógica del navegador: src/scripts/admin-certificados.ts.
 import Admin from '../../layouts/Admin.astro';
 import Topbar from '../../components/Topbar.astro';
+import Migas from '../../components/Migas.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Campo from '../../components/Campo.astro';
 import Boton from '../../components/Boton.astro';
@@ -40,13 +41,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 
 <Admin titulo={ta('certificados.titulo')} activo="certificados" simular={simular}>
   <Topbar titulo={ta('certificados.titulo')}>
-    <nav slot="migas" aria-label={ta('comun.migas')}>
-      <ol class="migas flex flex-wrap items-center gap-e2 m-0 p-0 list-none text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold">
-        <li><a href="/admin">{ta('comun.panel')}</a></li>
-        <li aria-hidden="true"><Icono nombre="chevron" tamano={16} class="migas__flecha [.migas_&.migas\_\_flecha]:[transform:rotate(-90deg)]" /></li>
-        <li aria-current="page">{ta('certificados.migas')}</li>
-      </ol>
-    </nav>
+    <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('certificados.migas') }]} />
     <Fragment slot="bajada">{ta('certificados.bajada')}</Fragment>
   </Topbar>
 

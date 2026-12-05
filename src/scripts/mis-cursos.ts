@@ -6,6 +6,7 @@ import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { irAPestana } from './pestanas';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { tx } from './textos';
+import { salirDelCurso } from './salir-curso';
 
 interface MiCurso {
   slug: string;
@@ -69,6 +70,11 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
   boton.href = c.accion.href;
   $<HTMLElement>('[data-continuar-texto]', t).textContent = c.accion.texto;
   $<HTMLElement>('[data-continuar-curso]', t).textContent = `: ${c.titulo}`;
+  // "Salir del curso" (con Deshacer): solo en los cursos sin aprobar.
+  const salir = $<HTMLButtonElement>('[data-salir]', t);
+  salir.dataset.slug = c.slug;
+  $<HTMLElement>('[data-salir-curso]', t).textContent = `: ${c.titulo}`;
+  if (completado) salir.remove();
   if (completado) {
     const aprobado = plantilla('aprobado');
     $<HTMLElement>('[data-badge-texto]', aprobado).textContent = tx('misCursos.aprobadoNota', { nota: c.nota ?? '' });
@@ -88,6 +94,22 @@ function animarBarras(): void {
   }
 }
 document.addEventListener('pestana', animarBarras);
+
+raiz.addEventListener('click', (e) => {
+  const boton = (e.target as Element).closest<HTMLButtonElement>('[data-salir]');
+  if (!boton?.dataset.slug) return;
+  void salirDelCurso(
+    boton,
+    boton.dataset.slug,
+    async () => {
+      await cargar();
+      enfocar($<HTMLElement>('[data-titulo-pagina]'));
+    },
+    async () => {
+      await cargar();
+    },
+  );
+});
 
 function contador(id: string, n: number): void {
   const c = $<HTMLElement>(`[data-pestana="${id}"] [data-contador]`);

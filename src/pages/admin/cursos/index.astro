@@ -14,6 +14,7 @@
 // casilla + espera de 3 s. Habilitar es directo (se puede volver atrás). Lógica: src/scripts/admin-cursos.ts.
 import Admin from '../../../layouts/Admin.astro';
 import Topbar from '../../../components/Topbar.astro';
+import Migas from '../../../components/Migas.astro';
 import Tarjeta from '../../../components/Tarjeta.astro';
 import Campo from '../../../components/Campo.astro';
 import Boton from '../../../components/Boton.astro';
@@ -47,13 +48,7 @@ const FILTROS = [
 
 <Admin titulo={ta('cursos.titulo')} activo="cursos" simular={simular}>
   <Topbar titulo={ta('cursos.titulo')}>
-    <nav slot="migas" aria-label={ta('comun.migas')}>
-      <ol class="migas flex flex-wrap items-center gap-e2 m-0 p-0 list-none text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold">
-        <li><a href="/admin">{ta('comun.panel')}</a></li>
-        <li aria-hidden="true"><Icono nombre="chevron" tamano={16} class="migas__flecha [.migas_&.migas\_\_flecha]:[transform:rotate(-90deg)]" /></li>
-        <li aria-current="page">{ta('cursos.titulo')}</li>
-      </ol>
-    </nav>
+    <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('cursos.titulo') }]} />
     <Fragment slot="bajada">{ta('cursos.bajada')}</Fragment>
     <span slot="acciones" data-accion-crear>
       <Boton variante="principal" href="/admin/cursos/nuevo" textoCargando={ta('comun.abriendo')}>

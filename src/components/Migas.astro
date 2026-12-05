@@ -1,0 +1,54 @@
+---
+// Migas de pan + "Volver" (heurística de Nielsen: control y libertad del usuario).
+// "Volver" lleva al nivel anterior de las migas (no al historial del navegador: siempre se sabe a dónde va).
+// El último elemento es la página actual (aria-current="page", sin enlace). Los títulos que son contenido en
+// otro idioma (cursos en quechua, clases en español) llevan su `lang`.
+// Uso: <Migas items={[{ texto: 'Mis cursos', href: '/mis-cursos' }, { texto: curso, href, lang }, { texto: 'Clase 2.3' }]} />
+import BotonMultimodal from './BotonMultimodal.astro';
+import Icono from './Icono.astro';
+import { traductor } from '../i18n';
+
+export interface Miga {
+  texto: string;
+  href?: string;
+  lang?: string;
+}
+
+interface Props {
+  items: Miga[];
+  /** Sin "Volver" (p. ej. la portada de una sección). */
+  sinVolver?: boolean;
+  class?: string;
+}
+
+const { items, sinVolver = false, class: clase } = Astro.props;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const ui = Astro.locals.idiomaUI;
+const anterior = [...items].reverse().find((m, i) => i > 0 && m.href);
+---
+
+<div class:list={['migas-volver flex flex-wrap items-center gap-y-e2 gap-x-e3', clase]} data-migas>
+  {
+    !sinVolver && anterior && (
+      <BotonMultimodal variante="secundario" href={anterior.href} modo="toque" class="migas__volver [&.migas\_\_volver.migas\_\_volver]:min-h-11 [&.migas\_\_volver.migas\_\_volver]:py-0 [&.migas\_\_volver.migas\_\_volver]:px-e3" aria-label={t('migas.volverA', { destino: anterior.texto })} title={t('migas.volverA', { destino: anterior.texto })}>
+        <Icono nombre="flecha-izq" tamano={18} />
+        {t('migas.volver')}
+      </BotonMultimodal>
+    )
+  }
+  <nav aria-label={t('migas.etiqueta')} class="min-w-0">
+    <ol class="migas flex flex-wrap gap-y-e1 gap-x-e2 m-0 p-0 list-none [&_li]:inline-flex [&_li]:items-center [&_li]:gap-e2 [&_li]:min-w-0 [&_li+li::before]:[content:'›'] [&_li+li::before]:text-ink3 [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-11 [&_a]:text-ink2 [&_a]:font-medium [&_a]:wrap-anywhere [&_[aria-current]]:font-bold [&_[aria-current]]:wrap-anywhere">
+      {
+        items.map((m, i) => (
+          <li>
+            {i === items.length - 1 || !m.href ? (
+              <span aria-current={i === items.length - 1 ? 'page' : undefined} lang={m.lang && m.lang !== ui ? m.lang : undefined}>{m.texto}</span>
+            ) : (
+              <a href={m.href} lang={m.lang && m.lang !== ui ? m.lang : undefined}>{m.texto}</a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</div>

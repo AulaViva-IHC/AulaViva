@@ -4,7 +4,7 @@
 //      conteos: cuántos hay de cada estado con la búsqueda aplicada (los números de los chips).
 // GET  /api/admin/certificados?limite=5  →  { certificados: [...], motivos }   (los últimos, para el Panel)
 // POST /api/admin/certificados  { codigo, motivo, confirmacion }  →  anula (admin-06 a admin-10)
-//   200 { ok, certificado }
+//   200 { ok, certificado, deshacer }   (deshacer: token del aviso "Deshacer" de 8 s, POST /api/deshacer)
 //   404 no existe · 409 ya estaba anulado
 //   422 { error: 'validacion', errores: { motivo?, confirmacion? } }  (confirmacion debe ser igual al código)
 // Queda registrado quién, cuándo y por qué. La verificación pública pasa a decir "Anulado".
@@ -87,5 +87,5 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
   if (resultado.estado === 'ya-anulado') {
     return json({ error: 'ya-anulado', mensaje: t(locals.idiomaUI, 'api.certYaAnulado'), certificado: aJson(resultado.certificado, locals.idiomaUI) }, 409);
   }
-  return json({ ok: true, certificado: aJson(resultado.certificado, locals.idiomaUI) });
+  return json({ ok: true, certificado: aJson(resultado.certificado, locals.idiomaUI), deshacer: resultado.deshacer });
 };

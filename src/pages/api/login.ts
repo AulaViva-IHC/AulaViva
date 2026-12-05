@@ -44,6 +44,9 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress, locals }
   if (resultado.tipo === 'bloqueado') {
     return json({ error: 'bloqueo', segundos: resultado.segundos }, 429);
   }
+  if (resultado.tipo === 'desactivado') {
+    return json({ error: 'desactivado', mensaje: t(locals.idiomaUI, 'login.desactivada') }, 403);
+  }
   if (resultado.tipo === 'incorrecto') {
     // Mismo mensaje exista o no el correo: nunca revelamos qué correos están registrados.
     return json(

@@ -1,5 +1,5 @@
 // GET /api/admin/usuarios?q=&pagina=  →  { usuarios: [{ id, nombre, correo, registrado, cursos, aprobados, certificados,
-//   ultimoAcceso }], total, pagina, paginas, porPagina }
+//   ultimoAcceso, activo }], total, pagina, paginas, porPagina }   (desactivar/activar: POST /api/admin/usuarios/estado)
 // 20 por página (LIMIT/OFFSET en MySQL); q busca en el nombre o el correo, en el servidor. Una página fuera de rango
 // devuelve la última. Solo rol admin. Nunca devuelve contraseñas. En desarrollo: ?simular=vacio | error.
 import type { APIRoute } from 'astro';
@@ -31,6 +31,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
       aprobados: u.aprobados,
       certificados: u.certificados,
       ultimoAcceso: u.ultimoAcceso ? haceCuanto(u.ultimoAcceso, locals.idiomaUI) : null,
+      activo: u.activo,
     })),
   });
 };

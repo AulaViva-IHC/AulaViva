@@ -1,12 +1,14 @@
 // Inscripción del estudiante en un curso (02-detalle).
 //   GET  /api/inscripcion?curso=slug  →  { inscrito: false, cerrado: boolean } | { inscrito: true, porcentaje, aprobado, continuar: { id, codigo, titulo } }
 //   POST /api/inscripcion  { curso: slug }  →  201 { ok, destino: "/clase/{id}" }
+//   DELETE /api/inscripcion  { curso: slug }  →  { ok, deshacer }   Salir del curso (el avance de las clases se conserva;
+//     "Deshacer" de 8 s con POST /api/deshacer). 409 aprobado: ya lo aprobó (no se sale).
 //   401 sin sesión · 403 cuenta de administrador · 404 curso inexistente
 //   409 { error: 'cerrado', titulo, mensaje } curso deshabilitado (Act. 23) · 409 { error: 'sin-clases' }
 // Inscribirse dos veces no duplica nada: devuelve la misma inscripción.
 // En desarrollo: GET ?simular=parcial responde con fallo (la tarjeta muestra "Reconectar").
 import type { APIRoute } from 'astro';
-import { aceptaInscripciones, avanceEnCurso, cursoPorSlug, inscribir } from '../../lib/repositorio';
+import { aceptaInscripciones, avanceEnCurso, cursoPorSlug, inscribir, salirDelCurso } from '../../lib/repositorio';
 import { json, leerCuerpo, simulacionDe, texto } from '../../lib/respuestas';
 import { t } from '../../i18n';
 
@@ -45,4 +47,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const avance = await inscribir(usuario.id, curso.id);
   if (!avance) return json({ error: 'sin-clases', mensaje: t(locals.idiomaUI, 'api.sinClases') }, 409);
   return json({ ok: true, destino: `/clase/${avance.ultimaClase.id}` }, 201);
+};
+
+export const DELETE: APIRoute = async ({ request, locals }) => {
+  const usuario = locals.usuario;
+  if (!usuario || usuario.rol !== 'estudiante') return json({ error: 'sin-sesion', mensaje: t(locals.idiomaUI, 'comun.sesionTerminada') }, 401);
+  const cuerpo = await leerCuerpo(request);
+  const curso = await cursoPorSlug(texto(cuerpo?.curso));
+  if (!curso) return json({ error: 'no-encontrado', mensaje: t(locals.idiomaUI, 'api.cursoNoDisponible') }, 404);
+  const r = await salirDelCurso(usuario.id, curso.id);
+  if (r.estado === 'aprobado') return json({ error: r.estado, mensaje: t(locals.idiomaUI, 'misCursos.noSalirAprobado') }, 409);
+  if (r.estado !== 'ok') return json({ error: r.estado, mensaje: t(locals.idiomaUI, 'misCursos.noInscrito') }, 404);
+  return json({ ok: true, deshacer: r.deshacer });
 };

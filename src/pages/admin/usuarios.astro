@@ -13,6 +13,8 @@
 // Nunca se muestran contraseñas. Lógica del navegador: src/scripts/admin-usuarios.ts.
 import Admin from '../../layouts/Admin.astro';
 import Topbar from '../../components/Topbar.astro';
+import Migas from '../../components/Migas.astro';
+import Badge from '../../components/Badge.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Campo from '../../components/Campo.astro';
 import Boton from '../../components/Boton.astro';
@@ -31,13 +33,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 
 <Admin titulo={ta('usuarios.titulo')} activo="usuarios" simular={simular}>
   <Topbar titulo={ta('usuarios.titulo')}>
-    <nav slot="migas" aria-label={ta('comun.migas')}>
-      <ol class="migas flex flex-wrap items-center gap-e2 m-0 p-0 list-none text-ink2 [&_a]:text-ink2 [&_a]:font-medium [&_[aria-current]]:text-ink [&_[aria-current]]:font-bold">
-        <li><a href="/admin">{ta('comun.panel')}</a></li>
-        <li aria-hidden="true"><Icono nombre="chevron" tamano={16} class="migas__flecha [.migas_&.migas\_\_flecha]:[transform:rotate(-90deg)]" /></li>
-        <li aria-current="page">{ta('usuarios.titulo')}</li>
-      </ol>
-    </nav>
+    <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('usuarios.titulo') }]} />
     <Fragment slot="bajada">{ta('usuarios.bajada')}</Fragment>
   </Topbar>
 
@@ -68,13 +64,14 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
               <th scope="col">{ta('usuarios.colAprobados')}</th>
               <th scope="col">{ta('usuarios.colCertificados')}</th>
               <th scope="col">{ta('usuarios.colAcceso')}</th>
+              <th scope="col">{ta('usuarios.colEstado')}</th>
             </tr>
           </thead>
           <tbody data-filas>
             {
               [0, 1, 2, 3, 4].map(() => (
                 <tr class="sk-fila [.tabla-adm_&_td]:h-16" aria-hidden="true">
-                  {[0, 1, 2, 3, 4, 5].map(() => (
+                  {[0, 1, 2, 3, 4, 5, 6].map(() => (
                     <td><span class="skeleton [.tabla-adm_.sk-fila_&]:block [.tabla-adm_.sk-fila_&]:h-5 [.tabla-adm_.sk-fila_&]:rounded-control" /></td>
                   ))}
                 </tr>
@@ -118,6 +115,13 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
       <td class="celda-num [.tabla-adm_&]:tabular-nums" data-aprobados></td>
       <td class="celda-num [.tabla-adm_&]:tabular-nums" data-certificados></td>
       <td data-acceso></td>
+      <td>
+        <span class="flex flex-wrap items-center gap-e2">
+          <span data-estado-activo><Badge tono="verde">{ta('usuarios.activo')}</Badge></span>
+          <span data-estado-inactivo hidden><Badge tono="neutro" icono="candado">{ta('usuarios.desactivado')}</Badge></span>
+          <button type="button" class="enlace min-h-11 text-pequeno whitespace-nowrap" data-cambiar-estado></button>
+        </span>
+      </td>
     </tr>
   </template>
 

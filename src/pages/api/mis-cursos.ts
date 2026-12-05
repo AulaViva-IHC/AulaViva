@@ -15,17 +15,21 @@ const aJSON = (c: MiCurso, idioma: Idioma) => ({
   porcentaje: c.porcentaje,
   nota: c.nota,
   sinIntentos: c.sinIntentos,
+  moduloPendiente: c.moduloPendiente,
+  evaluacionHabilitada: c.evaluacionHabilitada,
   color: c.color,
   icono: c.icono,
   ultimaClase: c.ultimaClase,
   hace: haceCuanto(c.ultimoAcceso, idioma),
-  // A dónde lleva el botón: repasar, ver el resultado (usó sus 3 intentos sin aprobar), rendir la evaluación
-  // (al 100 %, si el curso ya la tiene) o la última clase vista.
+  // A dónde lleva el botón: repasar, ver el resultado (usó sus 3 intentos sin aprobar), la evaluación del módulo
+  // que toca (terminó sus clases), la final (habilitada: 100 % y módulos aprobados) o la última clase vista.
   accion: c.aprobado
     ? { texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` }
     : c.sinIntentos
       ? { texto: t(idioma, 'misCursos.verResultado'), href: `/resultado/${c.cursoId}` }
-      : c.completadas >= c.total && c.tieneEvaluacion
+      : c.moduloPendiente
+        ? { texto: t(idioma, 'misCursos.rendirModulo', { n: c.moduloPendiente.numero }), href: `/evaluacion/${c.cursoId}?modulo=${c.moduloPendiente.id}` }
+        : c.evaluacionHabilitada
         ? { texto: t(idioma, 'misCursos.rendir'), href: `/evaluacion/${c.cursoId}` }
         : c.completadas >= c.total
           ? { texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` }

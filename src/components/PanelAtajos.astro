@@ -1,0 +1,84 @@
+---
+// Panel "Atajos de teclado" (heurística de Nielsen: flexibilidad y eficiencia de uso). Uno por página (Publico.astro).
+// Se abre con Ctrl+/ (en teclados latinoamericanos Ctrl+Shift+7, y con la / del teclado numérico) o desde el
+// asistente de ayuda. Es un <dialog> de Modal.astro: atrapa el foco, Esc lo cierra y devuelve el foco.
+// Todos los atajos llevan modificador y nunca actúan dentro de un campo de texto (scripts/atajos.ts).
+import Modal from './Modal.astro';
+import BotonMultimodal from './BotonMultimodal.astro';
+import { traductor } from '../i18n';
+
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+
+const grupos: { titulo: string; filas: { teclas: string[][]; accion: string }[] }[] = [
+  {
+    titulo: t('atajos.grupoGeneral'),
+    filas: [
+      { teclas: [['Ctrl', '/']], accion: t('atajos.abrirPanel') },
+      { teclas: [['Alt', 'C']], accion: t('atajos.buscar') },
+      { teclas: [['Alt', 'I']], accion: t('atajos.inicio') },
+      { teclas: [['Alt', 'P']], accion: t('atajos.asistente') },
+      { teclas: [['Ctrl', 'Z']], accion: t('atajos.deshacer') },
+      { teclas: [['Esc']], accion: t('atajos.cerrar') },
+    ],
+  },
+  {
+    titulo: t('atajos.grupoClase'),
+    filas: [
+      { teclas: [['Ctrl', '→']], accion: t('atajos.siguienteClase') },
+      { teclas: [['Ctrl', '←']], accion: t('atajos.anteriorClase') },
+    ],
+  },
+  {
+    titulo: t('atajos.grupoEvaluacion'),
+    filas: [
+      { teclas: [['Alt', '1'], ['Alt', '4']], accion: t('atajos.opcion') },
+      { teclas: [['Ctrl', '→']], accion: t('atajos.siguientePregunta') },
+    ],
+  },
+];
+---
+
+<Modal id="modal-atajos" titulo={t('atajos.titulo')} icono="teclado" tono="info">
+  <p>{t('atajos.intro')}</p>
+  <div class="atajos flex flex-col gap-e4">
+    {
+      grupos.map((g) => (
+        <section class="flex flex-col gap-e2" aria-label={g.titulo}>
+          <h3 class="text-cuerpo font-bold text-ink">{g.titulo}</h3>
+          <dl class="m-0 flex flex-col gap-e1 rounded-tarjeta bg-paper p-e2">
+            {g.filas.map((f) => (
+              <div class="flex flex-wrap items-center justify-between gap-y-e1 gap-x-e3 min-h-11 px-e2">
+                <dt class="text-ink text-pequeno font-semibold">{f.accion}</dt>
+                <dd class="m-0 flex items-center gap-e1 text-nota text-ink2">
+                  {f.teclas.map((combo, i) => (
+                    <>
+                      {i > 0 && <span aria-hidden="true">–</span>}
+                      <span class="inline-flex items-center gap-1">
+                        {combo.map((k, j) => (
+                          <>
+                            {j > 0 && <span aria-hidden="true">+</span>}
+                            <kbd class="inline-grid place-items-center min-w-8 h-8 px-e1 rounded-control bg-white text-ink font-bold [font:inherit] [font-weight:700] shadow-1">{k}</kbd>
+                          </>
+                        ))}
+                      </span>
+                    </>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))
+    }
+  </div>
+  <p class="text-pequeno">{t('atajos.nota')}</p>
+  <Fragment slot="acciones">
+    <span aria-hidden="true" class="max-sm:hidden"></span>
+    <BotonMultimodal tipo="button" variante="secundario" modo="toque" data-cerrar-modal>{t('atajos.cerrarPanel')}</BotonMultimodal>
+  </Fragment>
+</Modal>
+
+<script>
+  import { iniciarAtajos } from '../scripts/atajos';
+  iniciarAtajos();
+</script>
