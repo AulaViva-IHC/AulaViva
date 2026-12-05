@@ -176,9 +176,9 @@
     "navegacion": "Pie de página"
   },
   "conexion": {
-    "sinRedTitulo": "Sin conexión a internet",
-    "sinRedTexto": "Lo que estás haciendo se queda en esta página. Lo que envíes quedará pendiente y podrás reintentarlo cuando vuelva la red.",
-    "recuperadaTitulo": "Conexión recuperada",
+    "sinRedTitulo": "Sin conexión",
+    "sinRedTexto": "Tus avances se guardarán y se enviarán al reconectar.",
+    "recuperadaTitulo": "Conexión restablecida",
     "recuperadaTexto": "Ya puedes seguir. Volvimos a cargar lo que había fallado.",
     "recuperadaPendientes": "Lo pendiente no se envió solo: revísalo y pulsa «Reintentar lo pendiente» cuando quieras.",
     "pendientes": "Pendiente:",
@@ -1449,5 +1449,30 @@
     "requisitosFalta": "Escribe los requisitos previos o deja “{ninguno}”.",
     "fechaFalta": "Elige la fecha de publicación.",
     "fechaPasada": "La fecha no puede ser anterior a hoy."
+  },
+  "pwa": {
+    "sinRedTitulo": "Sin conexión",
+    "sinRedH1": "Esta página no está guardada en este dispositivo",
+    "sinRedTexto": "No hay conexión a internet y todavía no habías abierto esta página. Las que ya visitaste, como Mis cursos y tus clases, sí se pueden ver sin red. Tus avances se guardan y se envían al reconectar.",
+    "sinRedReintentar": "Reintentar",
+    "sinRedMisCursos": "Mis cursos",
+    "sinRedPortada": "Ir a la portada",
+    "instalar": "Instalar app",
+    "instalarIosTitulo": "Instala AulaViva en tu iPhone o iPad",
+    "instalarIosTexto": "En Safari, toca Compartir y luego «Agregar a inicio».",
+    "instalarCerrar": "Entendido",
+    "instalarAhoraNo": "Ahora no",
+    "instalada": "AulaViva quedó instalada en este dispositivo.",
+    "nuevaVersion": "Hay una nueva versión de AulaViva.",
+    "actualizar": "Actualizar",
+    "actualizando": "Actualizando…",
+    "sincronizadoUno": "1 avance sincronizado.",
+    "sincronizados": "{n} avances sincronizados.",
+    "claseGuardadaLocal": "Sin conexión: la clase quedó marcada en este dispositivo y se enviará al reconectar.",
+    "clasePorEnviar": "Por enviar al reconectar",
+    "videoSinRedTitulo": "El video necesita conexión",
+    "videoSinRedTexto": "Los videos son de YouTube y no se guardan en el dispositivo. Puedes leer la descripción de la clase y marcarla como completada; el video volverá a aparecer al reconectar.",
+    "enviarSinRed": "Para enviar necesitas conexión. Tus respuestas quedan guardadas en este dispositivo y podrás enviar al reconectar.",
+    "necesitaRed": "Esta acción necesita conexión a internet. Vuelve a intentarlo al reconectar."
   }
 }

@@ -1,0 +1,61 @@
+---
+// PWA · "Instalar app". Nace oculto: src/scripts/pwa.ts lo muestra solo cuando el navegador permite instalar
+// (evento beforeinstallprompt) y lo vuelve a ocultar al instalarse (appinstalled) o si ya corre instalada.
+// En iPhone/iPad (Safari no tiene beforeinstallprompt) abre una nota: "Compartir > Agregar a inicio".
+// Va fijo abajo a la derecha (uno por página, en Publico.astro): aparece después de cargar y, al no estar en el
+// flujo, no mueve nada (sin cambio de diseño acumulado, CLS). "Ahora no" lo oculta 30 días en este dispositivo.
+// En ≤ 640 px no sale en la evaluación (allí abajo está la barra de envío).
+// Usa las clases de los menús de la cabecera (.menu-op__boton, .menu-op__lista): mismo aspecto en los tres temas
+// y las mismas reglas de contraste.css. Textos en el idioma elegido (es, qu, en) con data-i18n.
+import Icono from './Icono.astro';
+import { traductor } from '../i18n';
+
+const { idioma, estres } = Astro.locals;
+const t = traductor(idioma ?? 'es', estres ?? false);
+---
+
+<div
+  class="menu-op instalar fixed right-e3 bottom-e3 z-60 flex items-center gap-1 p-1 rounded-control bg-white shadow-2 [&[hidden]]:hidden max-[640px]:[html:has([data-evaluacion])_&]:hidden"
+  lang={idioma}
+  data-i18n-lang
+  role="region"
+  aria-label={t('pwa.instalar')}
+  data-i18n-attr="aria-label:pwa.instalar"
+  data-instalar
+  hidden
+>
+  <button
+    type="button"
+    class="menu-op__boton inline-flex items-center gap-1.5 min-w-fit min-h-11 py-0 px-3 border-0 rounded-control bg-yellow text-tinta text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:transform_var(--t-rapido)_ease-out] hover:[transform:scale(1.02)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]"
+    id="instalar-boton"
+    data-instalar-boton
+  >
+    <Icono nombre="descargar" tamano={16} />
+    <span data-i18n="pwa.instalar">{t('pwa.instalar')}</span>
+  </button>
+  <button
+    type="button"
+    class="menu-op__boton inline-flex items-center min-w-fit min-h-11 py-0 px-3 border-0 rounded-control bg-transparent text-ink2 text-pequeno font-bold whitespace-nowrap cursor-pointer hover:bg-paper hover:text-ink"
+    data-instalar-ocultar
+  >
+    <span data-i18n="pwa.instalarAhoraNo">{t('pwa.instalarAhoraNo')}</span>
+  </button>
+  <div
+    class="menu-op__lista instalar__ios absolute right-0 bottom-[calc(100%_+_8px)] z-45 flex flex-col gap-e2 w-72 max-w-[calc(100vw_-_2_*_var(--e3))] p-e3 rounded-control bg-white text-ink text-pequeno [box-shadow:var(--sombra-2),inset_0_0_0_1px_var(--borde-suave)] [&[hidden]]:hidden"
+    id="instalar-ios"
+    role="dialog"
+    aria-labelledby="instalar-ios-titulo"
+    data-instalar-ios
+    hidden
+  >
+    <p class="font-bold" id="instalar-ios-titulo" data-i18n="pwa.instalarIosTitulo">{t('pwa.instalarIosTitulo')}</p>
+    <p class="text-ink2" data-i18n="pwa.instalarIosTexto">{t('pwa.instalarIosTexto')}</p>
+    <button
+      type="button"
+      class="menu-op__boton self-end inline-flex items-center min-h-11 py-0 px-3 border-0 rounded-control bg-paper text-ink text-pequeno font-bold cursor-pointer hover:bg-indigo-t"
+      data-instalar-cerrar
+    >
+      <span data-i18n="pwa.instalarCerrar">{t('pwa.instalarCerrar')}</span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,34 @@
+---
+// PWA · "Hay una nueva versión de AulaViva" + "Actualizar". Nace oculto: src/scripts/pwa.ts lo muestra cuando
+// hay un service worker nuevo esperando. Al pulsar "Actualizar" se activa la versión nueva (se borran las
+// cachés de la anterior) y la página se recarga. Abajo y a un lado: no tapa la cabecera ni el aviso de conexión.
+// aria-live polite: se anuncia una vez al aparecer, sin interrumpir.
+import Icono from './Icono.astro';
+import { traductor } from '../i18n';
+
+const { idioma, estres } = Astro.locals;
+const t = traductor(idioma ?? 'es', estres ?? false);
+---
+
+<div
+  class="aviso-version fixed bottom-e3 left-e3 z-70 max-w-[min(420px,calc(100vw_-_2_*_var(--e3)))] [&[hidden]]:hidden"
+  lang={idioma}
+  data-i18n-lang
+  data-aviso-version
+  hidden
+>
+  <div class="aviso-version__caja flex flex-wrap items-center gap-e2 py-e2 pr-e2 pl-e3 rounded-tarjeta bg-indigo text-blanco text-pequeno shadow-2" aria-live="polite">
+    <span class="aviso-version__icono inline-flex flex-none" aria-hidden="true"><Icono nombre="info" tamano={20} /></span>
+    <p class="flex-1 min-w-[min(100%,180px)] font-bold" data-i18n="pwa.nuevaVersion">{t('pwa.nuevaVersion')}</p>
+    <button
+      type="button"
+      class="aviso-version__boton inline-flex items-center gap-e1 min-h-11 min-w-fit py-0 px-e3 border-0 rounded-control bg-yellow text-tinta text-pequeno font-bold cursor-pointer [transition:transform_var(--t-rapido)_ease-out] hover:[transform:scale(1.02)] active:[transform:scale(0.97)] motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]"
+      data-actualizar
+      data-texto-actualizando={t('pwa.actualizando')}
+      data-i18n-attr="data-texto-actualizando:pwa.actualizando"
+    >
+      <Icono nombre="reintentar" tamano={18} />
+      <span data-actualizar-texto data-i18n="pwa.actualizar">{t('pwa.actualizar')}</span>
+    </button>
+  </div>
+</div>

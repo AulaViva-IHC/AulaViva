@@ -14,6 +14,9 @@
 //   sinRed()                                                    → navigator.onLine === false
 //   envioExitoso(form)                                          → borra lo conservado de ese formulario
 //
+// PWA: cuando el service worker envía la cola de avance (scripts/pwa.ts → evento pwa:sincronizado), el aviso dice
+// "Conexión restablecida" + "N avances sincronizados" (polite).
+//
 // Formularios con data-conservar: mientras no hay red, sus campos se copian a sessionStorage y se restauran
 // al volver a la página (p. ej. si la persona tocó un enlace sin red). Nunca se guardan contraseñas, códigos
 // de confirmación (data-no-conservar / autocomplete="one-time-code") ni archivos. Se borran al enviar con éxito.
@@ -21,6 +24,7 @@ import { EVENTO_IDIOMA } from './idioma';
 import { retroalimentar } from './multimodal';
 import { simulacion } from './util';
 import { tx } from './textos';
+import { EVENTO_SINCRONIZADO, type DetalleSincronizado } from './pwa';
 
 export interface Pendiente {
   id: string;
@@ -268,12 +272,28 @@ export function envioExitoso(form: HTMLFormElement | null | undefined): void {
   }
 }
 
+// ─── PWA: la cola de avance se envió ────────────────────────────────
+function alSincronizar(e: Event): void {
+  const { enviados } = (e as CustomEvent<DetalleSincronizado>).detail;
+  if (!aviso || enviados <= 0 || sinRed()) return;
+  const manuales = [...pendientes.values()].filter((p) => !p.automatico);
+  pintar('recuperada');
+  const hecho = enviados === 1 ? tx('pwa.sincronizadoUno') : tx('pwa.sincronizados', { n: enviados });
+  aviso.querySelector<HTMLElement>('[data-conexion-detalle]')!.textContent = manuales.length
+    ? `${hecho} ${texto('recuperadaPendientes')}`
+    : hecho;
+  mostrar();
+  retroalimentar(null, 'exito', `${texto('recuperadaTitulo')}, ${hecho}`);
+  programarOcultar(manuales.length ? OCULTAR_CON_PENDIENTES_MS : OCULTAR_MS);
+}
+
 // ─── Inicio ─────────────────────────────────────────────────────────
 // Un solo arranque por documento aunque varios scripts importen este módulo.
 if (aviso && !aviso.dataset.listo) {
   aviso.dataset.listo = '1';
   window.addEventListener('offline', alPerderRed);
   window.addEventListener('online', alVolverRed);
+  document.addEventListener(EVENTO_SINCRONIZADO, alSincronizar);
   // Cambio de idioma con el aviso a la vista: idioma.ts ya tradujo los textos ocultos; se vuelve a pintar.
   document.addEventListener(EVENTO_IDIOMA, () => {
     if (!aviso.hidden) pintar(aviso.dataset.estado === 'sin-red' ? 'sin-red' : 'recuperada');

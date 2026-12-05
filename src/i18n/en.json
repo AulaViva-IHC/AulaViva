@@ -176,8 +176,8 @@
     "navegacion": "Footer"
   },
   "conexion": {
-    "sinRedTitulo": "No internet connection",
-    "sinRedTexto": "What you're doing stays on this page. Anything you send will be kept pending and you can retry it when the connection is back.",
+    "sinRedTitulo": "No connection",
+    "sinRedTexto": "Your progress will be saved and sent when you reconnect.",
     "recuperadaTitulo": "Connection restored",
     "recuperadaTexto": "You can keep going. We reloaded what had failed.",
     "recuperadaPendientes": "Pending actions weren't sent automatically: review them and press «Retry pending» when you're ready.",
@@ -1449,5 +1449,30 @@
     "requisitosFalta": "Write the prerequisites or leave “{ninguno}”.",
     "fechaFalta": "Choose the publication date.",
     "fechaPasada": "The date can't be earlier than today."
+  },
+  "pwa": {
+    "sinRedTitulo": "No connection",
+    "sinRedH1": "This page isn’t saved on this device",
+    "sinRedTexto": "There’s no internet connection and you hadn’t opened this page yet. The ones you already visited, like My courses and your lessons, can be viewed offline. Your progress is saved and sent when you reconnect.",
+    "sinRedReintentar": "Try again",
+    "sinRedMisCursos": "My courses",
+    "sinRedPortada": "Go to the home page",
+    "instalar": "Install app",
+    "instalarIosTitulo": "Install AulaViva on your iPhone or iPad",
+    "instalarIosTexto": "In Safari, tap Share and then «Add to Home Screen».",
+    "instalarCerrar": "Got it",
+    "instalarAhoraNo": "Not now",
+    "instalada": "AulaViva is now installed on this device.",
+    "nuevaVersion": "A new version of AulaViva is available.",
+    "actualizar": "Update",
+    "actualizando": "Updating…",
+    "sincronizadoUno": "1 progress update synced.",
+    "sincronizados": "{n} progress updates synced.",
+    "claseGuardadaLocal": "No connection: the lesson was marked on this device and will be sent when you reconnect.",
+    "clasePorEnviar": "To be sent when you reconnect",
+    "videoSinRedTitulo": "The video needs a connection",
+    "videoSinRedTexto": "Videos come from YouTube and aren’t saved on the device. You can read the lesson description and mark it as completed; the video will come back when you reconnect.",
+    "enviarSinRed": "You need a connection to submit. Your answers are saved on this device and you can submit when you reconnect.",
+    "necesitaRed": "This action needs an internet connection. Try again when you reconnect."
   }
 }

@@ -1,0 +1,79 @@
+---
+// PWA · Vista sin red. Es la respuesta del service worker cuando no hay conexión y la página pedida no está
+// guardada en el dispositivo (o no se guarda nunca: evaluación, resultado, admin). Se genera al construir
+// (prerender): no lleva sesión ni datos de nadie y se guarda en el app shell al instalar el service worker.
+// Como el servidor no ve las cookies al generarla, el idioma (es, qu, en) y el tema se aplican en el navegador
+// (cookies "idioma" y "tema"; los textos llevan data-i18n). Qué pasó · por qué importa · qué hacer.
+import Publico from '../layouts/Publico.astro';
+import Tarjeta from '../components/Tarjeta.astro';
+import Boton from '../components/Boton.astro';
+import Icono from '../components/Icono.astro';
+import { traductor } from '../i18n';
+
+export const prerender = true;
+
+const t = traductor('es', false);
+---
+
+<Publico titulo={t('pwa.sinRedTitulo')} claveTitulo="pwa.sinRedTitulo">
+  <main class="sin-red flex flex-col w-full max-w-220 my-0 mx-auto py-e6 px-e3 outline-none" id="contenido" tabindex="-1">
+    <Tarjeta>
+      <div class="sin-red__caja flex flex-col items-center gap-e2 py-e5 px-e3 text-center">
+        <span class="sin-red__icono grid place-items-center w-16 h-16 mb-e2 rounded-[50%] bg-org-t text-org"><Icono nombre="sin-conexion" tamano={28} /></span>
+        <h1 class="h1" data-i18n="pwa.sinRedH1">{t('pwa.sinRedH1')}</h1>
+        <p class="secundario max-w-[56ch]" data-i18n="pwa.sinRedTexto">{t('pwa.sinRedTexto')}</p>
+        <ul class="sin-red__acciones flex flex-wrap justify-center gap-e2 mt-e3 mr-0 mb-0 ml-0 p-0 list-none [&_.boton]:min-w-fit" role="list">
+          <li>
+            <Boton variante="principal" data-reintentar-pagina>
+              <Icono nombre="reintentar" tamano={18} />
+              <span data-i18n="pwa.sinRedReintentar">{t('pwa.sinRedReintentar')}</span>
+            </Boton>
+          </li>
+          <li>
+            <Boton variante="secundario" href="/mis-cursos">
+              <Icono nombre="libro" tamano={18} />
+              <span data-i18n="pwa.sinRedMisCursos">{t('pwa.sinRedMisCursos')}</span>
+            </Boton>
+          </li>
+          <li>
+            <Boton variante="secundario" href="/">
+              <Icono nombre="casa" tamano={18} />
+              <span data-i18n="pwa.sinRedPortada">{t('pwa.sinRedPortada')}</span>
+            </Boton>
+          </li>
+        </ul>
+      </div>
+    </Tarjeta>
+  </main>
+</Publico>
+
+<script>
+  import { aplicarIdioma } from '../scripts/idioma';
+  import { marcarOpcion } from '../scripts/menu-opciones';
+  import { COOKIE_IDIOMA, esIdioma, t } from '../i18n';
+
+  // Idioma elegido (cookie): la página se generó en español.
+  const cookie = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_IDIOMA}=([a-z]+)`))?.[1];
+  if (esIdioma(cookie) && cookie !== 'es') {
+    const html = document.documentElement;
+    html.lang = cookie;
+    html.dataset.idioma = cookie;
+    html.dataset.idiomaUi = cookie;
+    aplicarIdioma(cookie);
+    document.title = `${t(cookie, 'pwa.sinRedTitulo')} · AulaViva`;
+    // El menú de idioma muestra el elegido ("Simi: Runasimi", "Language: English") y lo marca en la lista.
+    for (const grupo of document.querySelectorAll<HTMLElement>('[data-selector-idioma]')) {
+      const actual = grupo.querySelector<HTMLElement>('[data-idioma-actual]');
+      if (actual) actual.textContent = t(cookie, 'idioma.boton');
+      grupo.querySelector('[data-menu-boton]')?.setAttribute('lang', cookie);
+      marcarOpcion(grupo, cookie);
+    }
+  }
+
+  // "Reintentar": vuelve a pedir la página que se quiso abrir (la dirección no cambió: el service worker
+  // respondió con esta vista en su lugar). Si se abrió /sin-red directamente, va a la portada.
+  document.querySelector('[data-reintentar-pagina]')?.addEventListener('click', () => {
+    if (location.pathname === '/sin-red') location.href = '/';
+    else location.reload();
+  });
+</script>

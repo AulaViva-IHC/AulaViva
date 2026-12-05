@@ -1,6 +1,7 @@
 // Se ejecuta antes de cada página o API: lee la sesión y protege las rutas.
 import { defineMiddleware } from 'astro:middleware';
-import { usuarioDeCookie } from './lib/sesiones';
+import type { APIContext, MiddlewareNext } from 'astro';
+import { ENCABEZADO_CUENTA, huellaCuenta, usuarioDeCookie } from './lib/sesiones';
 import { destinoPorRol } from './lib/auth';
 import { buscarUsuarioPorId } from './lib/repositorio';
 import { COOKIE_IDIOMA, IDIOMA_POR_DEFECTO, esIdioma, idiomaDeInterfaz } from './i18n';
@@ -30,6 +31,27 @@ function empiezaCon(ruta: string, prefijo: string): boolean {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // Páginas generadas al construir (manifest, /sin-red): sin sesión, cookies ni encabezados. Se pintan en
+  // español y el navegador aplica el idioma y el tema elegidos (cookies) al abrirlas.
+  if (context.isPrerendered) {
+    context.locals.usuario = null;
+    context.locals.idioma = IDIOMA_POR_DEFECTO;
+    context.locals.idiomaUI = IDIOMA_POR_DEFECTO;
+    context.locals.estres = false;
+    return next();
+  }
+  const respuesta = await atender(context, next);
+  // PWA: cada respuesta dice de qué cuenta es (o "anonimo"); el service worker no sirve una de otra cuenta.
+  // /api/login y /api/logout cambian la sesión a mitad de la petición: el service worker los trata aparte.
+  try {
+    respuesta.headers.set(ENCABEZADO_CUENTA, huellaCuenta(context.locals.usuario));
+  } catch {
+    /* respuesta con encabezados inmutables (redirect de Astro): no lleva huella */
+  }
+  return respuesta;
+});
+
+async function atender(context: APIContext, next: MiddlewareNext): Promise<Response> {
   const { pathname, search, searchParams } = context.url;
   const simulando = import.meta.env.DEV && searchParams.has('simular');
 
@@ -82,4 +104,4 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   return conContexto(contexto, () => next());
-});
+}

@@ -7,6 +7,8 @@ import '../styles/global.css'; // Tailwind + tokens + base + animaciones + menú
 import Logo from '../components/Logo.astro';
 import RegionesVivas from '../components/RegionesVivas.astro';
 import AvisoConexion from '../components/AvisoConexion.astro';
+import AvisoVersion from '../components/AvisoVersion.astro';
+import BotonInstalar from '../components/BotonInstalar.astro';
 import CabeceraPublica, { type SeccionPublica } from '../components/CabeceraPublica.astro';
 import PiePublico from '../components/PiePublico.astro';
 import MenuTema from '../components/MenuTema.astro';
@@ -64,6 +66,10 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <meta name="description" content={descripcionFinal} />
     <meta name="theme-color" content="#1B1750" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- PWA: manifiesto (src/pages/manifest.webmanifest.ts) e ícono de iOS; el service worker lo registra scripts/pwa.ts -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="AulaViva" />
     <title>{tituloFinal} · AulaViva</title>
     <!-- Tema: sin cookie "tema", decide el sistema antes de pintar (sin parpadeo):
          prefers-contrast: more → Alto contraste; prefers-color-scheme: dark → Oscuro; si no, Claro.
@@ -71,7 +77,14 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <script is:inline>
       (function () {
         var html = document.documentElement;
-        if (html.dataset.tema || !window.matchMedia) return;
+        if (html.dataset.tema) return;
+        // Páginas generadas al construir (/sin-red): el servidor no vio la cookie "tema"; se lee aquí.
+        var cookie = document.cookie.match(/(?:^|; )tema=(claro|oscuro|contraste)(?:;|$)/);
+        if (cookie) {
+          html.dataset.tema = cookie[1];
+          return;
+        }
+        if (!window.matchMedia) return;
         var contraste = window.matchMedia('(prefers-contrast: more)');
         var oscuro = window.matchMedia('(prefers-color-scheme: dark)');
         var aplicar = function () {
@@ -89,6 +102,10 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
   <body data-simular={simular || undefined}>
     <!-- Act. 24: aviso global de conexión (sin red / conexión recuperada), en todos los layouts. -->
     <AvisoConexion />
+    <!-- PWA: "Hay una nueva versión" (abajo a la izquierda) e "Instalar app" (abajo a la derecha); ocultos hasta
+         que hagan falta y fuera del flujo, así no mueven el contenido. -->
+    <AvisoVersion />
+    <BotonInstalar />
     {seccion && <CabeceraPublica activo={seccion} />}
     {
       cabecera && !seccion && (
@@ -106,5 +123,8 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <slot />
     {seccion && <PiePublico />}
     <RegionesVivas />
+    <script>
+      import '../scripts/pwa';
+    </script>
   </body>
 </html>

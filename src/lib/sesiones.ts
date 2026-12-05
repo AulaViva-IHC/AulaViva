@@ -55,3 +55,11 @@ export async function cerrarSesion(cookies: AstroCookies): Promise<void> {
   if (token) await eliminarSesion(idDeToken(token));
   cookies.delete(COOKIE_SESION, opcionesCookie());
 }
+
+/** Encabezado con la huella de la cuenta: el service worker no guarda ni sirve respuestas de otra cuenta. */
+export const ENCABEZADO_CUENTA = 'X-AulaViva-Cuenta';
+/** Huella opaca de la cuenta (HMAC del id; no revela el id ni sirve para entrar). "anonimo" sin sesión. */
+export function huellaCuenta(usuario: Pick<Usuario, 'id'> | null | undefined): string {
+  if (!usuario) return 'anonimo';
+  return createHmac('sha256', secreto()).update(`cuenta:${usuario.id}`).digest('hex').slice(0, 24);
+}
