@@ -427,7 +427,27 @@ $<HTMLButtonElement>('[data-revisar]').addEventListener('click', async () => {
   irA(primeraSinResponder >= 0 ? primeraSinResponder : actual, true);
 });
 
+// ─── PWA · Enviar necesita red ──────────────────────────────────────
+// Sin conexión "Enviar evaluación" queda deshabilitado (aria-disabled) con el aviso; las respuestas siguen en
+// el borrador del dispositivo. Al volver la red se habilita otra vez (no se envía solo).
+function pintarEnvioRed(): void {
+  const sin = sinRed();
+  for (const aviso of document.querySelectorAll<HTMLElement>('[data-envio-sin-red]')) aviso.hidden = !sin;
+  if (enviar.dataset.estado === 'cargando' || enviar.dataset.estado === 'exito') return;
+  if (sin) enviar.setAttribute('aria-disabled', 'true');
+  else enviar.removeAttribute('aria-disabled');
+}
+window.addEventListener('offline', pintarEnvioRed);
+window.addEventListener('online', pintarEnvioRed);
+pintarEnvioRed();
+
 enviar.addEventListener('click', async () => {
+  if (sinRed()) {
+    pintarEnvioRed();
+    retroalimentar(enviar, 'error', tx('pwa.enviarSinRed'));
+    pintarEnvioRed(); // retroalimentar no debe devolverle el estado activo
+    return;
+  }
   if (estaOcupado(enviar) || !intento) return; // ningún envío doble
   procesar(enviar);
   envioError.hidden = true;

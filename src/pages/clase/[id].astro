@@ -105,7 +105,7 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
             </ol>
           </nav>
 
-          <div class="video overflow-hidden rounded-tarjeta bg-indigo aspect-video [&_iframe]:block [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0">
+          <div class="video relative overflow-hidden rounded-tarjeta bg-indigo aspect-video [&_iframe]:block [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0 [&_iframe[hidden]]:hidden">
             <!-- YouTube sin cookies de seguimiento; cc_load_policy=1 + cc_lang_pref=es: subtítulos en español activados -->
             <iframe
               src={urlEmbebida(vista.video.youtubeId)}
@@ -114,7 +114,14 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowfullscreen
               referrerpolicy="strict-origin-when-cross-origin"
+              data-video
             ></iframe>
+            <!-- PWA: sin red el video de YouTube no puede cargarse; en su lugar, qué pasó y qué sí se puede hacer. -->
+            <div class="video__sin-red absolute inset-0 flex flex-col items-center justify-center gap-e2 p-e4 bg-paper text-ink text-center [&[hidden]]:hidden max-sm:p-e3" role="status" data-video-sin-red hidden>
+              <span class="grid place-items-center w-12 h-12 rounded-[50%] bg-org-t text-org" aria-hidden="true"><Icono nombre="sin-conexion" tamano={24} /></span>
+              <p class="font-bold">{t('pwa.videoSinRedTitulo')}</p>
+              <p class="max-w-[52ch] text-ink2 text-pequeno max-sm:hidden">{t('pwa.videoSinRedTexto')}</p>
+            </div>
           </div>
           <p class="video__nota flex items-center gap-e2 mt-[calc(-1_*_var(--e2))] text-ink2 text-pequeno">
             <Icono nombre="subtitulos" tamano={18} />
@@ -138,8 +145,10 @@ const [inscAntes, inscDespues] = t('clase.inscribete', { curso: '§' }).split('�
             )}
 
             <div class="clase__avanzar flex flex-wrap items-center justify-end gap-e3 [&_[hidden]]:hidden max-sm:flex-col-reverse max-sm:items-stretch">
-              <p class="clase__hecha [&[hidden]]:hidden" data-hecha hidden>
+              <p class="clase__hecha flex flex-wrap gap-e2 [&[hidden]]:hidden" data-hecha hidden>
                 <Badge tono="verde">{t('clase.completada')}</Badge>
+                <!-- PWA: marcada sin red, espera en la cola del dispositivo -->
+                <span class="inline-flex [&[hidden]]:hidden" data-por-enviar hidden><Badge tono="naranja">{t('pwa.clasePorEnviar')}</Badge></span>
               </p>
               <span data-completar-caja hidden={vista.completada}>
                 <BotonMultimodal

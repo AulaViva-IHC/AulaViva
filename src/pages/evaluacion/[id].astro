@@ -136,6 +136,11 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
           <div class="navegador__parcial p-e3 rounded-tarjeta bg-paper [&[hidden]]:hidden" data-respuestas-error hidden>
             <EstadoParcial texto={t('evaluacion.respuestasParcial')} multimodal />
           </div>
+          <!-- PWA: sin red no se puede enviar (intentos y certificado); las respuestas siguen en el dispositivo. -->
+          <p class="aviso aviso--advertencia" role="status" id="envio-sin-red" data-envio-sin-red hidden>
+            <Icono nombre="sin-conexion" />
+            <span>{t('pwa.enviarSinRed')}</span>
+          </p>
           <BotonMultimodal variante="principal" bloque modo="toque" class="navegador__enviar max-[640px]:[&.navegador\_\_enviar]:hidden!" data-abrir-envio>
             <Icono nombre="enviar" tamano={18} />
             {t('evaluacion.enviar')}
@@ -169,6 +174,10 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
   <!-- Modal "Enviar evaluación" (modal-enviar-evaluacion.png) -->
   <Modal id="modal-enviar" titulo={t('evaluacion.faltaUna')} icono="alerta">
     <p data-envio-texto>{t('evaluacion.faltanTexto')}</p>
+    <p class="aviso aviso--advertencia" role="status" id="envio-sin-red-modal" data-envio-sin-red hidden>
+      <Icono nombre="sin-conexion" />
+      <span>{t('pwa.enviarSinRed')}</span>
+    </p>
     <p class="aviso aviso--error" role="alert" data-envio-error hidden>
       <Icono nombre="alerta" />
       <span class="envio-error__textos flex flex-col items-start gap-e1">
@@ -184,6 +193,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres); // Act. 23
         textoCargando={t('evaluacion.enviando')}
         textoExito={t('evaluacion.enviadaExito')}
         anuncioExito={t('evaluacion.enviada')}
+        aria-describedby="envio-sin-red-modal"
         data-enviar
       >
         {t('evaluacion.enviar')}

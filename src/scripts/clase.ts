@@ -4,10 +4,15 @@
 //   → éxito: verde con check, earcon y vibración de éxito, "Clase marcada…" por aria-live (~200 ms)
 //   → error: sacudida, earcon grave y el mensaje de qué hacer.
 // Después del éxito la acción principal pasa a ser "Siguiente clase" o "Ir a la evaluación" (al 100 %).
+// PWA: sin red, "Marcar como completada" queda en la cola del dispositivo (IndexedDB, scripts/pwa.ts) con la
+// etiqueta "Por enviar al reconectar"; el service worker la envía al volver la red. Sin red, el video de
+// YouTube se reemplaza por un mensaje (no se puede guardar en el dispositivo).
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { tx } from './textos';
+import { sinRed } from './conexion';
+import { EVENTO_SINCRONIZADO, clasesPendientes, encolarAvance } from './pwa';
 
 interface ClaseIndice {
   id: number;
@@ -47,6 +52,7 @@ function iniciar(raiz: HTMLElement): void {
   const seguir = $<HTMLAnchorElement>('[data-seguir]', raiz);
   const hecha = $<HTMLElement>('[data-hecha]', raiz);
   const errorCompletar = $<HTMLElement>('[data-completar-error]', raiz);
+  const porEnviar = $<HTMLElement>('[data-por-enviar]', raiz);
 
   let ultimoIndice: Indice | null = null;
 
@@ -238,6 +244,17 @@ function iniciar(raiz: HTMLElement): void {
     const inicio = performance.now();
     let status = 0;
     let datos: { indice?: Indice; siguiente?: { id: number; codigo: string; titulo: string } | null; mensaje?: string } = {};
+    // Sin red: a la cola del dispositivo (si hay service worker); se envía sola al reconectar.
+    if (sinRed() && !simular && (await encolarAvance(claseId))) {
+      await completarCarga(inicio);
+      retroalimentar(completar, 'exito', tx('pwa.claseGuardadaLocal'));
+      marcarPorEnviar();
+      await esperar(ESPERA_EXITO_MS);
+      ponerEstado(completar, 'normal');
+      prepararSiguiente(ultimoIndice, true, null);
+      enfocar(seguir);
+      return;
+    }
     try {
       const r = await pedirJSON<typeof datos>(`/api/progreso${sufijo ? `?${sufijo}` : ''}`, {
         method: 'POST',
@@ -280,6 +297,62 @@ function iniciar(raiz: HTMLElement): void {
     retroalimentar(completar, 'error', texto);
   });
 
+  // ─── PWA: avance en la cola del dispositivo ───────────────────────
+  /** La clase quedó marcada en este dispositivo: etiqueta "Por enviar" y progreso local hasta sincronizar. */
+  function marcarPorEnviar(): void {
+    raiz.dataset.completada = '';
+    porEnviar.hidden = false;
+    if (!ultimoIndice) return;
+    const i: Indice = structuredClone(ultimoIndice);
+    let cambio = false;
+    for (const m of i.modulos) {
+      for (const c of m.clases) {
+        if (c.id !== claseId || c.completada) continue;
+        c.completada = true;
+        cambio = true;
+      }
+      m.completado = m.clases.every((c) => c.completada);
+    }
+    if (!cambio) return;
+    i.completadas += 1;
+    i.porcentaje = Math.round((i.completadas / Math.max(1, i.total)) * 100);
+    ultimoIndice = i;
+    pintarProgreso(i);
+    pintarIndice(i);
+  }
+
+  async function revisarCola(): Promise<void> {
+    const pendiente = (await clasesPendientes()).includes(claseId);
+    if (pendiente) {
+      marcarPorEnviar();
+      prepararSiguiente(ultimoIndice, true, null);
+    } else if (!porEnviar.hidden) {
+      porEnviar.hidden = true; // ya se envió: el índice del servidor manda
+      void cargar();
+    }
+  }
+  document.addEventListener(EVENTO_SINCRONIZADO, () => void revisarCola());
+
+  // ─── PWA: video sin red ───────────────────────────────────────────
+  const video = raiz.querySelector<HTMLIFrameElement>('[data-video]');
+  const videoSinRed = raiz.querySelector<HTMLElement>('[data-video-sin-red]');
+  let videoFallo = false;
+  function pintarVideo(): void {
+    if (!video || !videoSinRed) return;
+    const sin = sinRed();
+    if (sin) videoFallo = true;
+    video.hidden = sin;
+    videoSinRed.hidden = !sin;
+    // Volvió la red: el reproductor que no pudo cargar se vuelve a pedir.
+    if (!sin && videoFallo) {
+      videoFallo = false;
+      video.src = video.src;
+    }
+  }
+  window.addEventListener('offline', pintarVideo);
+  window.addEventListener('online', pintarVideo);
+  pintarVideo();
+
   reconectar.addEventListener('click', async () => {
     if (estaOcupado(reconectar)) return;
     procesar(reconectar);
@@ -288,5 +361,9 @@ function iniciar(raiz: HTMLElement): void {
 
   // Sin esperar al índice: el estado inicial del botón sale de lo que sabe el servidor.
   prepararSiguiente(ultimoIndice, raiz.dataset.completada !== undefined, null);
-  void cargar().then((ok) => ok && anunciar(anuncio, tx('clase.indiceListo')));
+  void cargar()
+    .then((ok) => {
+      if (ok) anunciar(anuncio, tx('clase.indiceListo'));
+    })
+    .finally(() => void revisarCola());
 }

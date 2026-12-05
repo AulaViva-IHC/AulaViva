@@ -65,9 +65,12 @@ export function plantilla(nombre: string, raiz: ParentNode = document): Document
   return t.content.cloneNode(true) as DocumentFragment;
 }
 
-/** Pide JSON con límite de tiempo. Lanza 'sin-conexion' | 'servidor' si no se pudo. */
+/** Pide JSON con límite de tiempo. Lanza 'sin-conexion' | 'servidor' si no se pudo.
+ *  Sin red, un GET igual pasa por el service worker (PWA) si controla la página: puede responder con lo
+ *  último guardado de esta cuenta (Mis cursos, índice de la clase…). Lo demás falla al instante. */
 export async function pedirJSON<T>(url: string, init: RequestInit = {}, ms = 12000): Promise<{ respuesta: Response; datos: T }> {
-  if (!navigator.onLine) throw new Error('sin-conexion');
+  const esGet = (init.method ?? 'GET').toUpperCase() === 'GET';
+  if (!navigator.onLine && !(esGet && navigator.serviceWorker?.controller)) throw new Error('sin-conexion');
   let respuesta: Response;
   try {
     respuesta = await fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(ms) });

@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
+import pwa from './src/pwa/integracion.mjs';
 
 export default defineConfig({
   output: 'server',
@@ -12,4 +13,6 @@ export default defineConfig({
   server: { port: 4321 },
   // Tailwind CSS v4 con su plugin oficial de Vite; la entrada es src/styles/global.css (importada en Publico.astro).
   vite: { plugins: [tailwindcss()] },
+  // PWA: escribe dist/client/sw.js al terminar el build (src/pwa/sw.js + versión + app shell).
+  integrations: [pwa()],
 });

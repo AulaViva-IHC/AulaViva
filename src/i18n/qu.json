@@ -177,7 +177,7 @@
   },
   "conexion": {
     "sinRedTitulo": "Internet manam kanchu",
-    "sinRedTexto": "Ruwachkasqaykiqa kay paginapim qipan. Apachisqaykiqa suyachkanqa, internet kutimuptinmi yapamanta ruwayta atinki.",
+    "sinRedTexto": "Purisqaykiqa waqaychakunqam, internet kutimuptinmi apachikunqa.",
     "recuperadaTitulo": "Internet kutimunñam",
     "recuperadaTexto": "Ñam qatiyta atinki. Mana apamuyta atisqanchikkunata yapamanta apamurqanchikñam.",
     "recuperadaPendientes": "Suyachkaqkunaqa manam kikillanmanta apachikurqanchu: qawariy, hinaspa munasqaykipi «Suyachkaqta yapamanta ruway» nisqata ñitiy.",
@@ -1449,5 +1449,30 @@
     "requisitosFalta": "Ñawpaqta yachanakunata qillqay utaq “{ninguno}” nisqata saqiy.",
     "fechaFalta": "Rikuchina punchawta akllay.",
     "fechaPasada": "Punchawqa manam kunanmanta ñawpaqchu kanman."
+  },
+  "pwa": {
+    "sinRedTitulo": "Internet manam kanchu",
+    "sinRedH1": "Kay paginaqa manam kay aparatopi waqaychasqachu",
+    "sinRedTexto": "Internet manam kanchu, kay paginatapas manaraqmi kicharqankichu. Ña kicharqasqayki paginakunataqa, Yachayniykunata yachachikuyniykikunatapas, internet mana kaptinpas qawayta atinkim. Purisqaykiqa waqaychakunmi, internet kutimuptinmi apachikun.",
+    "sinRedReintentar": "Yapamanta ruway",
+    "sinRedMisCursos": "Yachayniykuna",
+    "sinRedPortada": "Qallariyman riy",
+    "instalar": "Appta churay",
+    "instalarIosTitulo": "AulaVivata iPhone utaq iPad-niykipi churay",
+    "instalarIosTexto": "Safari-pi «Compartir» nisqata ñitiy, hinaspa «Agregar a inicio» nisqata.",
+    "instalarCerrar": "Yacharqanim",
+    "instalarAhoraNo": "Manaraqmi",
+    "instalada": "AulaVivaqa kay aparatopi churasqañam.",
+    "nuevaVersion": "AulaVivapa musuq versionninmi kachkan.",
+    "actualizar": "Musuqyachiy",
+    "actualizando": "Musuqyachichkan…",
+    "sincronizadoUno": "1 purisqaykim apachikurqanña.",
+    "sincronizados": "{n} purisqaykim apachikurqanña.",
+    "claseGuardadaLocal": "Internet manam kanchu: yachachikuyqa kay aparatopim markasqa qipan, internet kutimuptinmi apachikunqa.",
+    "clasePorEnviar": "Internet kutimuptin apachinapaq",
+    "videoSinRedTitulo": "Videoqa internetta munan",
+    "videoSinRedTexto": "Videokunaqa YouTube-manta kanku, manam aparatopi waqaychakunchu. Yachachikuypa willakuyninta ñawinchayta, tukusqata markaytapas atinkim; internet kutimuptinmi videoqa yapamanta rikurinqa.",
+    "enviarSinRed": "Apachinaykipaqqa internetmi kanan. Kutichisqaykikunaqa kay aparatopim waqaychasqa kachkan, internet kutimuptinmi apachiyta atinki.",
+    "necesitaRed": "Kay ruwayqa internettam munan. Internet kutimuptin yapamanta ruway."
   }
 }
