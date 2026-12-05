@@ -133,8 +133,11 @@ export interface Curso {
   /** Fecha ISO de inicio, o null si no tiene (la base aún no la guarda). */
   inicio: string | null;
   etiqueta: EtiquetaCurso;
+  /** Color de la portada: el token de su categoría (var(--cat-…)), cambia con el tema. */
   color: string;
   icono: IconoCurso;
+  /** ID de YouTube del primer video (miniatura de la tarjeta: i.ytimg.com/vi/<id>/mqdefault.jpg), o null. */
+  miniatura: string | null;
   instructor: { nombre: string; rol: string; bio: string };
   temas: string[];
   modulos: Modulo[];
@@ -186,8 +189,11 @@ export interface CursoResumen {
   /** Fecha ISO de inicio (-05:00) o null. */
   inicio: string | null;
   etiqueta: EtiquetaCurso;
+  /** Token de la categoría (var(--cat-…)). */
   color: string;
   icono: IconoCurso;
+  /** ID de YouTube del primer video del curso (miniatura), o null. */
+  miniatura: string | null;
   /** Texto en el que se busca (título, resumen, temas y clases), ya normalizado. */
   buscable: string;
 }
@@ -203,6 +209,8 @@ export interface ResumenInicio {
     tituloLang: Idioma;
     /** "Clase 4.4" (idioma de la interfaz) + el título de la clase (contenido, en español). */
     clase: { id: number; etiqueta: string; titulo: string };
+    /** Portada mini de la tarjeta "Continúa": color de la categoría, icono y miniatura de YouTube. */
+    portada: { color: string; icono: IconoCurso; miniatura: string | null };
     ruta: { nombre: string; estado: EstadoPaso }[];
   } | null;
   /** El curso sin certificado más avanzado; `evaluacion` = ya vio todo y puede rendir la evaluación final. */
@@ -273,8 +281,11 @@ export interface MiCurso extends Avance {
   titulo: string;
   tituloLang: Idioma;
   categoria: Categoria;
+  /** Token de la categoría (var(--cat-…)). */
   color: string;
   icono: IconoCurso;
+  /** ID de YouTube del primer video del curso (miniatura), o null. */
+  miniatura: string | null;
 }
 
 /** En MySQL: certificados. */
@@ -472,12 +483,15 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
   const ids = cursos.map((c) => c.id as number);
   const modulos = await filas('SELECT id, curso_id, numero, titulo FROM modulos WHERE curso_id IN (?) ORDER BY curso_id, numero', [ids]);
   const clases = await filas(
-    `SELECT cl.id, cl.modulo_id, cl.codigo, cl.titulo, cl.duracion_min
+    `SELECT cl.id, cl.modulo_id, m.curso_id, cl.codigo, cl.titulo, cl.duracion_min, cl.video_youtube_id
        FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
       WHERE m.curso_id IN (?)
       ORDER BY m.curso_id, cl.posicion`,
     [ids],
   );
+  // Miniatura: el video de la primera clase (posición más baja) de cada curso.
+  const miniaturas = new Map<number, string | null>();
+  for (const cl of clases) if (!miniaturas.has(cl.curso_id)) miniaturas.set(cl.curso_id, cl.video_youtube_id ?? null);
   const clasesPorModulo = new Map<number, Clase[]>();
   for (const cl of clases) {
     const lista = clasesPorModulo.get(cl.modulo_id) ?? [];
@@ -509,8 +523,9 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
       precio: Number(c.precio),
       inicio: null,
       etiqueta: c.etiqueta ?? null,
-      color: c.color,
+      color: colorDeCategoria(c.categoria),
       icono: c.icono,
+      miniatura: miniaturas.get(c.id) ?? null,
       instructor: { nombre: c.instructor, rol: t(idiomaInterfaz(), 'curso.canalYoutube'), bio: '' },
       temas: titulosModulos,
       modulos: mods,
@@ -550,6 +565,7 @@ function aResumen(c: Curso): CursoResumen {
     etiqueta: c.etiqueta,
     color: c.color,
     icono: c.icono,
+    miniatura: c.miniatura,
     buscable,
   };
 }
@@ -632,7 +648,7 @@ async function modulosConEvaluacion(usuarioId: number, cursoIds: number[]): Prom
 /** Avance (y datos de la tarjeta) de las inscripciones del estudiante, del último abierto al más antiguo. */
 async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]> {
   const lista = await filas(
-    `SELECT i.curso_id, c.slug, c.titulo, c.titulo_qu, c.titulo_en, cat.slug AS categoria, c.color, c.icono,
+    `SELECT i.curso_id, c.slug, c.titulo, c.titulo_qu, c.titulo_en, cat.slug AS categoria, c.icono, i.miniatura,
             COALESCE(i.ultimo_acceso, i.inscrito_en) AS ultimo_acceso,
             (SELECT COUNT(*) FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = i.curso_id) AS total,
             (SELECT COUNT(*) FROM progreso_clases p JOIN clases cl ON cl.id = p.clase_id JOIN modulos m ON m.id = cl.modulo_id
@@ -648,7 +664,10 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
               -- Se calcula aquí (tabla derivada) porque TiDB no acepta subconsultas dentro del ON de un JOIN.
               SELECT ii.*, COALESCE(ii.ultima_clase_id,
                        (SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
-                         WHERE m.curso_id = ii.curso_id ORDER BY cl.posicion LIMIT 1)) AS clase_mostrada
+                         WHERE m.curso_id = ii.curso_id ORDER BY cl.posicion LIMIT 1)) AS clase_mostrada,
+                     -- Miniatura de la tarjeta: el video de la primera clase del curso.
+                     (SELECT cl.video_youtube_id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
+                       WHERE m.curso_id = ii.curso_id ORDER BY cl.posicion LIMIT 1) AS miniatura
                 FROM inscripciones ii
                WHERE ii.usuario_id = ? ${cursoId === undefined ? '' : 'AND ii.curso_id = ?'}
             ) i
@@ -686,8 +705,9 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
         ultimoAcceso: f.ultimo_acceso,
         ...tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
         categoria: f.categoria,
-        color: f.color,
+        color: colorDeCategoria(f.categoria),
         icono: f.icono,
+        miniatura: f.miniatura ?? null,
       };
     });
 }
@@ -801,6 +821,7 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
       titulo: actual.titulo,
       tituloLang: actual.tituloLang,
       clase: { id: actual.ultimaClase.id, etiqueta: t(idiomaInterfaz(), 'inicio.clase', { codigo: actual.ultimaClase.codigo }), titulo: actual.ultimaClase.titulo },
+      portada: { color: actual.color, icono: actual.icono, miniatura: actual.miniatura },
       ruta,
     },
     certificado: proximo
@@ -907,6 +928,18 @@ export async function listarInstructores(): Promise<string[]> {
 export async function ultimoInstructor(): Promise<string> {
   const f = await fila('SELECT instructor FROM cursos ORDER BY creado_por IS NOT NULL DESC, id DESC LIMIT 1');
   return f?.instructor ?? '';
+}
+
+/** Color de portada que se muestra: el token de la categoría (tokens.css, un color por categoría y por tema).
+    cursos.color sigue en la base (NOT NULL) pero ya no se usa en pantalla. */
+const TOKEN_CATEGORIA: Record<Categoria, string> = {
+  tecnologia: 'var(--cat-tecnologia)',
+  diseno: 'var(--cat-diseno)',
+  negocios: 'var(--cat-negocios)',
+  'habilidades-blandas': 'var(--cat-habilidades)',
+};
+export function colorDeCategoria(categoria: Categoria): string {
+  return TOKEN_CATEGORIA[categoria] ?? 'var(--indigo2)';
 }
 
 const COLOR_CATEGORIA: Record<Categoria, string> = {
@@ -2146,8 +2179,8 @@ export interface CertificadoVista extends Certificado {
 
 const SELECT_CERTIFICADO = `
   SELECT ce.codigo, ce.usuario_id, ce.curso_id, ce.nombre, ce.emitido_en, ce.estado, ce.motivo, ce.anulado_por, ce.anulado_en,
-         c.slug, c.titulo, c.horas, c.color, c.icono
-    FROM certificados ce JOIN cursos c ON c.id = ce.curso_id`;
+         c.slug, c.titulo, c.horas, cat.slug AS categoria, c.icono
+    FROM certificados ce JOIN cursos c ON c.id = ce.curso_id JOIN categorias cat ON cat.id = c.categoria_id`;
 
 function aCertificadoVista(f: Fila): CertificadoVista {
   return {
@@ -2160,7 +2193,7 @@ function aCertificadoVista(f: Fila): CertificadoVista {
     motivo: f.motivo,
     anuladoEn: f.anulado_en,
     anuladoPor: f.anulado_por,
-    curso: { id: f.curso_id, slug: f.slug, titulo: f.titulo, horas: f.horas, color: f.color, icono: f.icono },
+    curso: { id: f.curso_id, slug: f.slug, titulo: f.titulo, horas: f.horas, color: colorDeCategoria(f.categoria), icono: f.icono },
   };
 }
 

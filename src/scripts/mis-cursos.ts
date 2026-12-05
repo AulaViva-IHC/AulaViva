@@ -4,7 +4,7 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { irAPestana } from './pestanas';
-import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
+import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, ponerMiniatura, simulacion } from './util';
 import { tx } from './textos';
 import { salirDelCurso } from './salir-curso';
 
@@ -17,8 +17,11 @@ interface MiCurso {
   completadas: number;
   porcentaje: number;
   nota: number | null;
+  /** Token de la categoría (var(--cat-…)): fondo de la portada y franja de avance. */
   color: string;
   icono: string;
+  /** ID de YouTube del primer video (miniatura), o null. */
+  miniatura: string | null;
   ultimaClase: { id: number; codigo: string; titulo: string };
   hace: string;
   accion: { texto: string; href: string };
@@ -48,7 +51,9 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
 
 function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFragment {
   const t = plantilla('mi-curso');
-  $<HTMLElement>('[data-portada]', t).style.setProperty('--portada', c.color);
+  const portada = $<HTMLElement>('[data-portada]', t);
+  portada.style.setProperty('--portada', c.color);
+  ponerMiniatura(portada, c.miniatura, c.titulo, c.tituloLang);
   $<HTMLElement>('[data-portada-icono]', t).append(plantilla(`icono-${c.icono}`));
   $<HTMLElement>('[data-categoria]', t).textContent = c.categoria;
   $<HTMLElement>('[data-clases]', t).textContent = tx('misCursos.clases', { n: c.total });

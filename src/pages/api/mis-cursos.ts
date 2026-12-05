@@ -19,6 +19,7 @@ const aJSON = (c: MiCurso, idioma: Idioma) => ({
   evaluacionHabilitada: c.evaluacionHabilitada,
   color: c.color,
   icono: c.icono,
+  miniatura: c.miniatura,
   ultimaClase: c.ultimaClase,
   hace: haceCuanto(c.ultimoAcceso, idioma),
   // A dónde lleva el botón: repasar, ver el resultado (usó sus 3 intentos sin aprobar), la evaluación del módulo

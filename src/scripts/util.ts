@@ -65,6 +65,34 @@ export function plantilla(nombre: string, raiz: ParentNode = document): Document
   return t.content.cloneNode(true) as DocumentFragment;
 }
 
+/** Ancho mínimo de una miniatura real: con un ID que no existe YouTube responde 404 con una imagen gris de
+    120×90 que el <img> sí carga (no dispara "error"); la real mide 320×180. */
+const ANCHO_MINIMO_MINIATURA = 200;
+
+/**
+ * Pone en la portada de un curso (PortadaCurso con conMiniatura) la miniatura de su primer video de YouTube.
+ * Sin ID, si la imagen falla (sin red, bloqueada) o si es la imagen gris de "no existe", la quita: queda el
+ * fondo con el color de la categoría y su icono. `titulo` es el texto alternativo (con su lang si lo tiene).
+ */
+export function ponerMiniatura(portada: ParentNode, id: string | null | undefined, titulo: string, lang?: string): void {
+  const img = portada.querySelector<HTMLImageElement>('[data-portada-miniatura]');
+  if (!img) return;
+  if (!id) {
+    img.remove();
+    return;
+  }
+  const quitar = () => img.remove();
+  const revisar = () => {
+    if (img.naturalWidth < ANCHO_MINIMO_MINIATURA) quitar();
+  };
+  img.addEventListener('error', quitar, { once: true });
+  img.addEventListener('load', revisar, { once: true });
+  img.alt = titulo;
+  if (lang && lang !== document.documentElement.lang) img.lang = lang;
+  else img.removeAttribute('lang');
+  img.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+}
+
 /** Pide JSON con límite de tiempo. Lanza 'sin-conexion' | 'servidor' si no se pudo.
  *  Sin red, un GET igual pasa por el service worker (PWA) si controla la página: puede responder con lo
  *  último guardado de esta cuenta (Mis cursos, índice de la clase…). Lo demás falla al instante. */

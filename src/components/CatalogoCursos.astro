@@ -46,6 +46,8 @@ const t = traductor(idioma, Astro.locals.estres);
 const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
+<!-- Miniaturas de YouTube de las tarjetas: abre la conexión antes (rel=preconnect vale en el body) -->
+<link rel="preconnect" href="https://i.ytimg.com" crossorigin />
 <div
   class="catalogo flex flex-col gap-e4"
   data-catalogo
@@ -104,7 +106,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
     {
       [0, 1, 2, 3, 4, 5].map(() => (
         <li class="curso curso--esqueleto [.rejilla_&]:flex [.rejilla_&]:flex-col [.rejilla_&]:min-w-0 [.rejilla_&]:overflow-hidden [.rejilla_&]:rounded-tarjeta [.rejilla_&]:bg-white" aria-hidden="true" data-esqueleto>
-          <span class="skeleton sk-portada [.curso--esqueleto_&]:block [.curso--esqueleto_&]:aspect-[2_/_1] [.curso--esqueleto_&]:rounded-none" />
+          <span class="skeleton sk-portada [.curso--esqueleto_&]:block [.curso--esqueleto_&]:aspect-video [.curso--esqueleto_&]:rounded-none" />
           <span class="curso__cuerpo [.rejilla_&]:flex [.rejilla_&]:flex-1 [.rejilla_&]:flex-col [.rejilla_&]:gap-e2 [.rejilla_&]:p-e4 flex flex-1 flex-col gap-e2 p-e4">
             <span class="skeleton sk block sk--titulo w-[75%] h-6.5" />
             <span class="skeleton sk block sk--linea w-[90%] h-4" />
@@ -152,7 +154,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
   <!-- Plantillas que usa el script -->
   <template data-plantilla="curso">
     <li class="curso [.rejilla_&]:flex [.rejilla_&]:flex-col [.rejilla_&]:min-w-0 [.rejilla_&]:overflow-hidden [.rejilla_&]:rounded-tarjeta [.rejilla_&]:bg-white">
-      <PortadaCurso />
+      <PortadaCurso conMiniatura />
       <div class="curso__cuerpo [.rejilla_&]:flex [.rejilla_&]:flex-1 [.rejilla_&]:flex-col [.rejilla_&]:gap-e2 [.rejilla_&]:p-e4 flex flex-1 flex-col gap-e2 p-e4">
         <!-- Contenido del curso: catalogo.ts lo pinta en el idioma actual y ajusta el lang -->
         <TituloCurso class="curso__titulo [.rejilla_&.curso\_\_titulo]:text-[length:1.25rem] [.rejilla_&.curso\_\_titulo]:leading-[1.75rem] [.rejilla_&.curso\_\_titulo]:font-extrabold [.rejilla_&.curso\_\_titulo]:tracking-h2 [.rejilla_&.curso\_\_titulo]:wrap-anywhere" lang="es" data-titulo></TituloCurso>

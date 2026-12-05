@@ -72,7 +72,7 @@ async function borrarDeLaCuenta(): Promise<void> {
   if ('caches' in window) {
     tareas.push(
       caches.keys().then((nombres) =>
-        Promise.all(nombres.filter((n) => n.startsWith('av-paginas-') || n.startsWith('av-datos-')).map((n) => caches.delete(n))),
+        Promise.all(nombres.filter((n) => n.startsWith('av-paginas-') || n.startsWith('av-datos-') || n.startsWith('av-miniaturas-')).map((n) => caches.delete(n))),
       ),
     );
   }

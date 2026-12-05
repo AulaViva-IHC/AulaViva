@@ -6,6 +6,9 @@
 //   av-paginas-<v>    páginas HTML visitadas (máx. LIMITE_PAGINAS).                → network-first
 //   av-datos-<v>      GET de datos: /api/cursos (stale-while-revalidate) y los      → network-first
 //                     datos de la cuenta (/api/mis-cursos, /api/indice…; máx. LIMITE_DATOS)
+//   av-miniaturas-<esquema>  miniaturas de YouTube de las tarjetas (i.ytimg.com/vi/<id>/mqdefault.jpg) que ya se
+//                     vieron (máx. LIMITE_MINIATURAS). Sin la versión del build: no se pierden en cada build.  → cache-first
+//                     Solo respuestas 200 con CORS (la <img> lleva crossorigin): ni opacas ni la imagen gris del 404.
 // Nunca a caché: lo que no es GET, las respuestas con error o redirección, /evaluacion/*, /resultado/*,
 // /admin/*, /api/admin/*, login/logout y cualquier API que no esté en la lista de datos.
 //
@@ -19,15 +22,18 @@
 /* eslint-disable no-restricted-globals */
 const VERSION = '__VERSION__';
 // Esquema de las cachés: subirlo obliga a borrar todas las anteriores aunque la huella coincidiera
-// (v2: usabilidad, evaluaciones por módulo, la cola de avance lleva lo visto del video).
-const ESQUEMA = 'v2';
+// (v2: usabilidad, evaluaciones por módulo, la cola de avance lleva lo visto del video;
+//  v3: niveles reales, miniaturas de YouTube en las tarjetas y su caché).
+const ESQUEMA = 'v3';
 const PRECACHE = /* __PRECACHE__ */ [];
 
 const ESTATICOS = `av-estaticos-${ESQUEMA}-${VERSION}`;
 const PAGINAS = `av-paginas-${ESQUEMA}-${VERSION}`;
 const DATOS = `av-datos-${ESQUEMA}-${VERSION}`;
+const MINIATURAS = `av-miniaturas-${ESQUEMA}`;
 const LIMITE_PAGINAS = 40;
 const LIMITE_DATOS = 60;
+const LIMITE_MINIATURAS = 60;
 const SIN_RED = '/sin-red';
 const CUENTA = 'X-AulaViva-Cuenta';
 
@@ -37,6 +43,9 @@ const PAGINAS_SOLO_RED = ['/evaluacion', '/resultado', '/admin', '/estados', '/a
 const DATOS_SWR = ['/api/cursos'];
 /** GET de datos de la cuenta: primero la red; sin conexión, lo último guardado de esa misma cuenta. */
 const DATOS_RED_PRIMERO = ['/api/mis-cursos', '/api/indice', '/api/inicio', '/api/esta-semana', '/api/mi-avance', '/api/notificaciones', '/api/certificado-listo'];
+
+/** Miniatura de un video de YouTube (la que pintan las tarjetas). */
+const esMiniatura = (url) => url.origin === 'https://i.ytimg.com' && /^\/vi\/[\w-]{11}\/mqdefault\.jpg$/.test(url.pathname);
 
 const empiezaCon = (ruta, prefijo) => ruta === prefijo || ruta.startsWith(prefijo + '/');
 const esEstatico = (ruta) =>
@@ -83,7 +92,9 @@ const quitarDeCola = (clase) => operacion('cola-avance', 'readwrite', (s) => s.d
 // ─── Borrar lo de la cuenta ─────────────────────────────────────────
 async function borrarPrivado() {
   const nombres = await caches.keys();
-  await Promise.all(nombres.filter((n) => n.startsWith('av-paginas-') || n.startsWith('av-datos-')).map((n) => caches.delete(n)));
+  // Las miniaturas también: las de Mis cursos e Inicio dicen en qué cursos está inscrita la cuenta.
+  const privadas = ['av-paginas-', 'av-datos-', 'av-miniaturas-'];
+  await Promise.all(nombres.filter((n) => privadas.some((p) => n.startsWith(p))).map((n) => caches.delete(n)));
   await operacion('cola-avance', 'readwrite', (s) => s.clear()).catch(() => undefined);
 }
 
@@ -192,6 +203,17 @@ async function datosSWR(evento) {
   return deRed;
 }
 
+/** Miniaturas: cache-first. Sin red y sin guardar, la <img> falla y la tarjeta muestra el color de la categoría. */
+async function miniatura(evento) {
+  const guardada = await caches.match(evento.request, { cacheName: MINIATURAS });
+  if (guardada) return guardada;
+  const respuesta = await fetch(evento.request);
+  if (respuesta.status === 200 && respuesta.type === 'cors') {
+    evento.waitUntil(guardar(MINIATURAS, evento.request, respuesta.clone(), LIMITE_MINIATURAS).catch(() => undefined));
+  }
+  return respuesta;
+}
+
 // ─── Cola de avance ─────────────────────────────────────────────────
 let envioEnCurso = null;
 
@@ -266,7 +288,7 @@ self.addEventListener('install', (evento) => {
 self.addEventListener('activate', (evento) => {
   evento.waitUntil(
     (async () => {
-      const vigentes = [ESTATICOS, PAGINAS, DATOS];
+      const vigentes = [ESTATICOS, PAGINAS, DATOS, MINIATURAS];
       for (const nombre of await caches.keys()) if (nombre.startsWith('av-') && !vigentes.includes(nombre)) await caches.delete(nombre);
       await self.clients.claim();
     })(),
@@ -316,7 +338,11 @@ self.addEventListener('sync', (evento) => {
 self.addEventListener('fetch', (evento) => {
   const peticion = evento.request;
   const url = new URL(peticion.url);
-  if (url.origin !== self.location.origin) return; // YouTube y lo externo: siempre a la red
+  if (peticion.method === 'GET' && esMiniatura(url)) {
+    evento.respondWith(miniatura(evento).catch(() => Response.error()));
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // el video de YouTube y lo demás externo: siempre a la red
 
   if (peticion.method !== 'GET') {
     if (url.pathname === '/api/login' || url.pathname === '/api/logout') {

@@ -11,7 +11,7 @@
 // Inicio y precio con los formatos regionales de src/i18n (DD/MM/AAAA · hora, S/ 49.90 o "Gratis").
 import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
-import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
+import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, ponerMiniatura, simulacion } from './util';
 import { normalizarBusqueda } from '../lib/validacion';
 import { formatearFechaHora, formatearPrecio, type Idioma, type Variables } from '../i18n';
 import { EVENTO_IDIOMA, idiomaActual, tr } from './idioma';
@@ -31,8 +31,11 @@ interface CursoResumen {
   precio: number;
   inicio: string | null;
   etiqueta: 'destacado' | 'nuevo' | null;
+  /** Token de la categoría (var(--cat-…)). */
   color: string;
   icono: string;
+  /** ID de YouTube del primer video (miniatura), o null. */
+  miniatura: string | null;
   buscable: string;
 }
 interface Avance {
@@ -126,6 +129,8 @@ function iniciar(raiz: HTMLElement): void {
       el.textContent = otro || es;
       el.lang = otro ? idiomaCursos : 'es';
     }
+    // Miniatura del primer video (alt = título en el idioma mostrado); si falla queda el color de la categoría.
+    ponerMiniatura(portada, c.miniatura, traduccion?.titulo || c.titulo, traduccion?.titulo ? idiomaCursos : 'es');
     $<HTMLElement>('[data-clases]', t).textContent = tx('catalogo.clases', { n: c.clases });
     $<HTMLElement>('[data-horas]', t).textContent = tx('catalogo.horas', { n: c.horas });
     $<HTMLElement>('[data-nivel]', t).textContent = tx(`catalogo.nivelesTarjeta.${c.nivel}`);

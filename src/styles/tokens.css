@@ -29,6 +29,12 @@
   --grn-t: #dcfce7;
   --grn: #166534;
   --borde-suave: #f4f4f8; /* contorno de 1 px de paneles flotantes (menús) */
+  /* Categorías de los cursos: fondo de la portada (bajo la miniatura de YouTube, con el icono en --blanco)
+     y franja de avance. Uno por categoría. Blanco encima ≥ 5,4:1; sobre la tarjeta ≥ 4,9:1. */
+  --cat-tecnologia: #1e5e9e;
+  --cat-diseno: #2a2477;
+  --cat-negocios: #22766a;
+  --cat-habilidades: #7a3a86;
 
   /* Fijos: no cambian con el tema */
   --blanco: #ffffff; /* texto e iconos sobre las franjas índigo (.oscuro, .lateral) */
@@ -120,6 +126,11 @@
   --grn-t: #123321;
   --grn: #8ee6a8;
   --borde-suave: #2c2a55;
+  /* Categorías: blanco encima ≥ 4,1:1 (icono) y ≥ 3,3:1 sobre la superficie (franja de avance). */
+  --cat-tecnologia: #3a7cc0;
+  --cat-diseno: #6a5fd0;
+  --cat-negocios: #2a8a7c;
+  --cat-habilidades: #a052ae;
   --sobre-fuerte: #17153b;
   --indigo-texto: #d4d0ff;
   --borde-control: #7a77a3;

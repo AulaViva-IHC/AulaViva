@@ -1,6 +1,10 @@
 ---
-// Portada de un curso (01-catalogo, 02-detalle, 05-mis-cursos): fondo de color del curso,
-// el icono del tema (aria-hidden: el título ya lo dice) y la etiqueta "Destacado" / "Nuevo", que sí se lee.
+// Portada de un curso (01-catalogo, 02-detalle, 05-mis-cursos, Continúa del Inicio): fondo con el color de su
+// categoría (token --cat-…, cambia con el tema), el icono del tema (aria-hidden: el título ya lo dice) y la
+// etiqueta "Destacado" / "Nuevo", que sí se lee.
+// Miniatura: con `miniatura` (el servidor) o en las plantillas (`conMiniatura`, el script pone el src con
+// ponerMiniatura de scripts/util.ts) la imagen del primer video de YouTube (i.ytimg.com, 320×180, lazy) tapa
+// el fondo. Si falla o no hay red, se quita y queda el color de la categoría con su icono.
 // Act. 18 (minimalismo funcional): sin la ruta punteada ni los 3 puntos decorativos.
 // En las listas que pinta el navegador se usa sin props dentro de un <template>:
 // el script pone el color (style), el icono ([data-portada-icono]) y la etiqueta.
@@ -12,6 +16,14 @@ import { traductor } from '../i18n';
 
 interface Props {
   color?: string;
+  /** ID de YouTube del primer video del curso: muestra su miniatura encima del fondo. */
+  miniatura?: string | null;
+  /** Título del curso: texto alternativo de la miniatura. */
+  titulo?: string;
+  /** Lang del título (si no es el de la página). */
+  tituloLang?: string;
+  /** En un <template>: deja la <img> vacía para que el script le ponga la miniatura. */
+  conMiniatura?: boolean;
   icono?: IconoCurso;
   etiqueta?: EtiquetaCurso;
   /** "normal" (tarjeta), "grande" (detalle) o "mini" (fila de Mis cursos). */
@@ -20,16 +32,30 @@ interface Props {
   i18n?: boolean;
   class?: string;
 }
-const { color, icono, etiqueta = null, tamano = 'normal', i18n = false, class: clase } = Astro.props;
+const { color, icono, miniatura = null, titulo = '', tituloLang, conMiniatura = false, etiqueta = null, tamano = 'normal', i18n = false, class: clase } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const k = (clave: string) => (i18n ? clave : undefined);
 ---
 
-<div class:list={['portada [--portada:var(--indigo2)] relative overflow-hidden aspect-[2_/_1] [background:var(--portada)] text-blanco [&.portada--grande]:aspect-[2.1_/_1] [&.portada--mini]:aspect-[1.55_/_1] [&.portada--mini]:rounded-tarjeta', `portada--${tamano}`, clase]} style={color ? `--portada: ${color}` : undefined} data-portada>
+<div class:list={['portada [--portada:var(--indigo2)] relative overflow-hidden aspect-video [background:var(--portada)] text-blanco [&.portada--grande]:aspect-[2.1_/_1] [&.portada--mini]:rounded-tarjeta', `portada--${tamano}`, clase]} style={color ? `--portada: ${color}` : undefined} data-portada>
   <span class="portada__icono absolute right-[9%] bottom-[13%] grid" aria-hidden="true" data-portada-icono>
     {icono && <Icono nombre={icono} tamano={tamano === 'mini' ? 28 : 40} />}
   </span>
-  <span class="portada__etiqueta absolute left-0 max-w-[70%] top-e3 [&_.badge]:min-w-fit [&_.badge]:max-w-full [&_.badge]:whitespace-normal [&_.badge]:min-h-7 [&_.badge]:py-0.5 [&_.badge]:px-2.5 [&_.badge]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&_.badge]:text-nota [&:empty]:hidden" data-portada-etiqueta>
+  {(miniatura || conMiniatura) && (
+    <img
+      class="portada__miniatura absolute inset-0 block w-full h-full object-cover"
+      src={miniatura ? `https://i.ytimg.com/vi/${miniatura}/mqdefault.jpg` : undefined}
+      width="320"
+      height="180"
+      loading="lazy"
+      decoding="async"
+      crossorigin="anonymous"
+      alt={titulo}
+      lang={tituloLang}
+      data-portada-miniatura
+    />
+  )}
+  <span class="portada__etiqueta absolute z-1 left-0 max-w-[70%] top-e3 [&_.badge]:min-w-fit [&_.badge]:max-w-full [&_.badge]:whitespace-normal [&_.badge]:min-h-7 [&_.badge]:py-0.5 [&_.badge]:px-2.5 [&_.badge]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&_.badge]:text-nota [&:empty]:hidden" data-portada-etiqueta>
     {etiqueta === 'destacado' && <Badge tono="destacado"><span data-i18n={k('catalogo.destacado')}>{t('catalogo.destacado')}</span></Badge>}
     {etiqueta === 'nuevo' && <Badge tono="nuevo"><span data-i18n={k('catalogo.nuevo')}>{t('catalogo.nuevo')}</span></Badge>}
   </span>
