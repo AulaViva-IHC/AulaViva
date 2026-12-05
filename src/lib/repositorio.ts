@@ -643,13 +643,20 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
               WHERE ie.usuario_id = i.usuario_id AND ie.evaluacion_id = e.id AND ie.enviado_en IS NOT NULL) AS enviados,
             ${COLUMNAS_EVALUACION},
             uc.id, uc.codigo, uc.titulo AS clase_titulo, uc.duracion_min
-       FROM inscripciones i
+       FROM (
+              -- Clase que muestra la tarjeta: la última vista o, si no hay, la primera del curso.
+              -- Se calcula aquí (tabla derivada) porque TiDB no acepta subconsultas dentro del ON de un JOIN.
+              SELECT ii.*, COALESCE(ii.ultima_clase_id,
+                       (SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
+                         WHERE m.curso_id = ii.curso_id ORDER BY cl.posicion LIMIT 1)) AS clase_mostrada
+                FROM inscripciones ii
+               WHERE ii.usuario_id = ? ${cursoId === undefined ? '' : 'AND ii.curso_id = ?'}
+            ) i
        JOIN cursos c ON c.id = i.curso_id
        JOIN categorias cat ON cat.id = c.categoria_id
        LEFT JOIN evaluaciones e ON e.curso_id = c.id AND e.modulo_id IS NULL
-       LEFT JOIN clases uc ON uc.id = COALESCE(i.ultima_clase_id,
-            (SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id WHERE m.curso_id = i.curso_id ORDER BY cl.posicion LIMIT 1))
-      WHERE i.usuario_id = ? AND ${VISIBLE} ${cursoId === undefined ? '' : 'AND i.curso_id = ?'}
+       LEFT JOIN clases uc ON uc.id = i.clase_mostrada
+      WHERE ${VISIBLE}
       ORDER BY ultimo_acceso DESC, i.id DESC`,
     cursoId === undefined ? [usuarioId] : [usuarioId, cursoId],
   );
