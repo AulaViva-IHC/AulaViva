@@ -1,5 +1,5 @@
 /* AulaViva · Tokens del sistema de diseño (CLAUDE.md §4)
-   Temas (menú "Tema", <html data-tema>): Claro (este bloque), Oscuro (bloque [data-tema='oscuro'] de abajo)
+   Temas (menú "Tema", <html data-tema>): Claro (este bloque), Oscuro y Daltonismo (bloques de abajo)
    y Alto contraste (src/styles/contraste.css). Los componentes solo usan tokens: ningún color suelto.
    .siempre-claro vuelve a declarar los colores claros dentro de un elemento (mini certificado, chips de la
    ilustración y vista previa del certificado): conservan fondo claro y texto oscuro en cualquier tema. */
@@ -143,4 +143,82 @@
   --anillo: 0 0 0 4px var(--indigo-t);
   --foco: var(--indigo3);
   color-scheme: dark;
+}
+
+/* ─── Tema Daltonismo ─────────────────────────────────────────────────────────────────
+   Paleta Okabe-Ito: Okabe, M. e Ito, K. (2002/2008), «Color Universal Design (CUD): How to make figures
+   and presentations that are friendly to colorblind people» (https://jfly.uni-koeln.de/color/).
+   Los 8 colores: negro #000000, naranja #E69F00, celeste #56B4E9, verde azulado #009E73, amarillo #F0E442,
+   azul #0072B2, bermellón #D55E00, púrpura rojizo #CC79A7. Se distinguen con protanopia, deuteranopia y
+   tritanopia; nunca hay rojo contra verde. Parte del tema Claro y solo cambia los colores.
+   Papeles: primario y enlaces = azul · éxito = verde azulado · error = bermellón · advertencia = naranja ·
+   información (acción secundaria) = celeste · acento (etiquetas, avatares) = púrpura rojizo ·
+   acción principal = amarillo · texto = negro.
+   Ajustes (solo la luminosidad, mismo tono y saturación HSL) y contraste real (WCAG 2.2):
+     azul #0072B2 sin cambio · 5,19:1 sobre blanco, 4,76:1 sobre el fondo y 4,58:1 sobre la selección
+     verde azulado #009E73 → #007555 · 3,42 → 5,71:1 sobre blanco, 5,24:1 sobre el fondo, 5,30:1 sobre --grn-t
+       y 4,83:1 sobre --mint (insignias «Nuevo» y «Sugerido»)
+     bermellón #D55E00 → #803800 · 3,87 → 8,4:1 sobre blanco, 7,8:1 sobre el fondo, 6,6:1 sobre --red-t #FFDDC2
+     naranja #E69F00 → #946600 · 2,25 → 5,0:1 sobre blanco, 4,6:1 sobre el fondo, 4,7:1 sobre --org-t #FFF7E5
+       (error más oscuro que advertencia a propósito: con deuteranopia el bermellón y el naranja oscurecidos
+       a la misma luminosidad daban ΔE 1,6; así quedan a ΔE ≥ 16 en el texto y ≥ 10,6 en los fondos)
+     éxito, error y advertencia entre sí: ΔE ≥ 16 (texto) y ≥ 6,4 (fondos pastel) en las 3 simulaciones; los
+       estados nunca dependen solo del color: siempre llevan ícono y texto
+     amarillo #F0E442 sin cambio, solo de fondo (botón principal) con --tinta · 13,16:1
+     celeste #56B4E9 y púrpura rojizo #CC79A7 no llegan como texto (2,31 y 3,06:1): solo como fondo claro
+       (tintes --mint #DBEFFA y --lila #F2DEE9) con texto oscuro · 17,7:1 y 10,6:1
+     franjas --indigo #00314D / --indigo2 #004E7A (azul oscurecido) · texto blanco 13,6:1 / 8,9:1;
+       el foco sobre ellas es amarillo (.oscuro en base.css) · 10,3:1 / 6,7:1
+     texto ink #000000 · 19,3:1 · ink2 #494949 · 8,3:1 · ink3 #646464 · 5,4:1 sobre el fondo
+     borde de campo #808080 · 3,95:1 sobre blanco y 3,62:1 sobre el fondo
+   Categorías (ícono blanco encima ≥ 3:1 y franja de avance ≥ 3:1 sobre la tarjeta y el fondo). Su luminosidad se
+   eligió simulando protanopia, deuteranopia y tritanopia (matrices de Machado, Oliveira y Fernandes, 2009) para que
+   la distancia mínima entre dos categorías sea ΔE (CIELAB) ≥ 20 en las tres (con los valores sin ajustar era 13:
+   en tritanopia el azul y el verde azulado casi se igualan). Blanco encima / franja sobre el fondo:
+     Tecnología azul #0072B2 → #004166 · 10,8:1 / 9,9:1 · Negocios verde azulado #009E73 → #007555 · 5,7:1 / 5,2:1
+     Diseño púrpura rojizo #CC79A7 → #C25F96 · 3,9:1 / 3,6:1 · Habilidades naranja #E69F00 → #946700 · 5,0:1 / 4,6:1
+   El naranja se repite en advertencia y en Habilidades: las advertencias siempre llevan ícono + texto y la
+   categoría siempre muestra su nombre. */
+:root[data-tema='daltonismo'] {
+  --ink: #000000;
+  --ink2: #494949;
+  --ink3: #646464;
+  --paper: #f5f5f5;
+  --white: #ffffff;
+  --indigo: #00314d;
+  --indigo2: #004e7a;
+  --indigo3: #0072b2;
+  --indigo-t: #e0f4ff;
+  --yellow: #f0e442;
+  --yellow-d: #eddf1c;
+  --yellow-t: #fbf7c6;
+  --mint: #dbeffa;
+  --mint-d: #bbe1f6;
+  --mint-acento: #56b4e9;
+  --lila: #f2dee9;
+  --red-t: #ffddc2;
+  --red: #803800;
+  --org-t: #fff7e5;
+  --org: #946600;
+  --grn-t: #d6fff4;
+  --grn: #007555;
+  --borde-suave: #ebebeb;
+  --cat-tecnologia: #004166;
+  --cat-diseno: #c25f96;
+  --cat-negocios: #007555;
+  --cat-habilidades: #946700;
+  --ilus-monte: #002438;
+  --ilus-lila: #cc79a7;
+  --sobre-fuerte: #ffffff;
+  --indigo-texto: #00314d;
+  --borde-control: transparent;
+  --borde-campo: #808080;
+  --sk-brillo: #ebebeb;
+  --tinte-1: rgb(0 0 0 / 0.04);
+  --tinte-2: rgb(0 0 0 / 0.06);
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.08);
+  --sombra-2: 0 4px 12px rgb(0 0 0 / 0.16);
+  --anillo: 0 0 0 4px var(--indigo-t);
+  --foco: var(--indigo3);
+  color-scheme: light;
 }

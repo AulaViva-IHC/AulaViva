@@ -1,8 +1,8 @@
 ---
-// Menú "Tema: Claro ▾" → Claro / Oscuro / Alto contraste (menuitemradio). Mismo diseño y teclado que el
+// Menú "Tema: Claro ▾" → Claro / Oscuro / Alto contraste / Daltonismo (menuitemradio). Mismo diseño y teclado que el
 // menú de idioma (mismas utilidades de Tailwind + src/scripts/menu-opciones.ts). Reemplaza al interruptor
 // "Alto contraste" de la Act. 18: el alto contraste es ahora una opción de este menú, con todo lo que hacía.
-// Al elegir se aplica al instante (src/scripts/tema.ts), guarda la cookie tema=claro|oscuro|contraste
+// Al elegir se aplica al instante (src/scripts/tema.ts), guarda la cookie tema=claro|oscuro|contraste|daltonismo
 // (1 año) y confirma con la firma de Éxito. Sin cookie decide el sistema (prefers-contrast / prefers-color-scheme).
 // Está en todas las cabeceras: CabeceraPublica, Topbar, la barra de App (Clase, Evaluación, Resultado),
 // la cabecera simple de Publico y las pantallas de acceso.
@@ -27,6 +27,7 @@ const VISIBLE: Record<string, string> = {
   claro: '[:root:not([data-tema])_&]:visible [:root[data-tema=claro]_&]:visible',
   oscuro: '[:root[data-tema=oscuro]_&]:visible',
   contraste: '[:root[data-tema=contraste]_&]:visible',
+  daltonismo: '[:root[data-tema=daltonismo]_&]:visible',
 };
 ---
 

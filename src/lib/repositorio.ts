@@ -209,8 +209,9 @@ export interface ResumenInicio {
     tituloLang: Idioma;
     /** "Clase 4.4" (idioma de la interfaz) + el título de la clase (contenido, en español). */
     clase: { id: number; etiqueta: string; titulo: string };
-    /** Portada mini de la tarjeta "Continúa": color de la categoría, icono y miniatura de YouTube. */
-    portada: { color: string; icono: IconoCurso; miniatura: string | null };
+    /** Portada mini de la tarjeta "Continúa": color de la categoría, icono y miniatura de YouTube.
+     *  La categoría también se nombra en la tarjeta (nunca solo color). */
+    portada: { color: string; icono: IconoCurso; miniatura: string | null; categoria: Categoria };
     ruta: { nombre: string; estado: EstadoPaso }[];
   } | null;
   /** El curso sin certificado más avanzado; `evaluacion` = ya vio todo y puede rendir la evaluación final. */
@@ -821,7 +822,7 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
       titulo: actual.titulo,
       tituloLang: actual.tituloLang,
       clase: { id: actual.ultimaClase.id, etiqueta: t(idiomaInterfaz(), 'inicio.clase', { codigo: actual.ultimaClase.codigo }), titulo: actual.ultimaClase.titulo },
-      portada: { color: actual.color, icono: actual.icono, miniatura: actual.miniatura },
+      portada: { color: actual.color, icono: actual.icono, miniatura: actual.miniatura, categoria: actual.categoria },
       ruta,
     },
     certificado: proximo
@@ -2174,7 +2175,7 @@ async function nuevoCodigo(): Promise<string> {
 }
 
 export interface CertificadoVista extends Certificado {
-  curso: { id: number; slug: string; titulo: string; horas: number; color: string; icono: IconoCurso };
+  curso: { id: number; slug: string; titulo: string; horas: number; color: string; icono: IconoCurso; categoria: Categoria };
 }
 
 const SELECT_CERTIFICADO = `
@@ -2193,7 +2194,7 @@ function aCertificadoVista(f: Fila): CertificadoVista {
     motivo: f.motivo,
     anuladoEn: f.anulado_en,
     anuladoPor: f.anulado_por,
-    curso: { id: f.curso_id, slug: f.slug, titulo: f.titulo, horas: f.horas, color: colorDeCategoria(f.categoria), icono: f.icono },
+    curso: { id: f.curso_id, slug: f.slug, titulo: f.titulo, horas: f.horas, color: colorDeCategoria(f.categoria), icono: f.icono, categoria: f.categoria },
   };
 }
 

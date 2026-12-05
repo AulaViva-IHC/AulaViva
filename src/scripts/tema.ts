@@ -1,6 +1,6 @@
-// Menú "Tema" (MenuTema.astro): Claro / Oscuro / Alto contraste, sin recargar la página.
+// Menú "Tema" (MenuTema.astro): Claro / Oscuro / Alto contraste / Daltonismo, sin recargar la página.
 // Al elegir:
-//   1. <html data-tema="…">: tokens.css (oscuro) y contraste.css hacen el resto;
+//   1. <html data-tema="…">: tokens.css (oscuro, daltonismo) y contraste.css hacen el resto;
 //   2. cookie "tema" (1 año, SameSite=Lax, path=/): la próxima página ya llega así desde el servidor
 //      (middleware.ts → Astro.locals.tema → Publico.astro), sin parpadeo;
 //   3. todos los menús de tema de la página quedan iguales (valor del botón + aria-checked);

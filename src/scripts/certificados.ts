@@ -18,7 +18,7 @@ interface Cert {
   anulado: string | null;
   emitidoUI: string;
   anuladoUI: string | null;
-  curso: { titulo: string; horas: number; color: string; icono: string; slug: string };
+  curso: { titulo: string; horas: number; color: string; icono: string; slug: string; categoria: string };
   enlace: string;
   enlaceCorto: string;
   qr: string;
@@ -31,6 +31,8 @@ interface EnCurso {
   total: number;
   sinIntentos?: boolean;
   moduloPendiente?: { id: number; numero: number } | null;
+  /** Nombre de la categoría ya traducido (/api/mis-cursos). */
+  categoria: string;
   color: string;
   accion: { href: string };
 }
@@ -108,6 +110,8 @@ function filaObtenido(c: Cert): DocumentFragment {
   icono.append(plantilla(`icono-${c.curso.icono}`));
   $<HTMLElement>('[data-titulo]', t).textContent = c.curso.titulo;
   $<HTMLElement>('[data-fecha]', t).textContent = c.emitidoUI;
+  // Nunca solo color: el icono lleva el color de la categoría y aquí se nombra
+  $<HTMLElement>('[data-categoria-nombre]', t).textContent = `${tx('catalogo.categoria')}: ${tx(`catalogo.categorias.${c.curso.categoria}`)}`;
   $<HTMLElement>('[data-estado]', t).append(plantilla(c.estado === 'valido' ? 'valido' : 'anulado'));
   b.addEventListener('click', () => elegir(c, true));
   return t;
@@ -150,6 +154,7 @@ async function cargarProgreso(reintento = false): Promise<boolean> {
         barra.style.background = c.color;
         barra.dataset.ancho = `${c.porcentaje}%`;
         $<HTMLElement>('[data-falta]', t).textContent = falta(c);
+        $<HTMLElement>('[data-categoria-nombre]', t).textContent = `${tx('catalogo.categoria')}: ${c.categoria}`;
         return t;
       }),
     );

@@ -83,7 +83,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
         var html = document.documentElement;
         if (html.dataset.tema) return;
         // Páginas generadas al construir (/sin-red): el servidor no vio la cookie "tema"; se lee aquí.
-        var cookie = document.cookie.match(/(?:^|; )tema=(claro|oscuro|contraste)(?:;|$)/);
+        var cookie = document.cookie.match(/(?:^|; )tema=(claro|oscuro|contraste|daltonismo)(?:;|$)/);
         if (cookie) {
           html.dataset.tema = cookie[1];
           return;
