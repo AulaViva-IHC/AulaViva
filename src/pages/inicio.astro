@@ -15,6 +15,8 @@ import Icono from '../components/Icono.astro';
 import EstadoVacio from '../components/EstadoVacio.astro';
 import EstadoError from '../components/EstadoError.astro';
 import EstadoParcial from '../components/EstadoParcial.astro';
+import PortadaCurso from '../components/PortadaCurso.astro';
+import type { IconoCurso } from '../lib/repositorio';
 import { traductor } from '../i18n';
 
 const usuario = Astro.locals.usuario!;
@@ -32,11 +34,14 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const primerNombre = usuario.nombre.split(' ')[0];
 const saludo = t(hora < 12 ? 'inicio.buenosDias' : hora < 19 ? 'inicio.buenasTardes' : 'inicio.buenasNoches', { nombre: primerNombre });
 
+const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chispa'];
 const RADIO = 52;
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 ---
 
 <App titulo={t('inicio.titulo')} activo="inicio" simular={simular}>
+  <!-- Miniaturas de YouTube de las tarjetas: abre la conexión antes (rel=preconnect vale en el body) -->
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <Topbar titulo={saludo} buscador notificaciones />
 
   <div class="inicio" data-inicio aria-busy="true">
@@ -44,17 +49,26 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
     <div class="rejilla grid grid-cols-[minmax(0,2.35fr)_minmax(280px,1fr)] gap-e5 items-stretch [&[hidden]]:hidden max-[1099px]:grid-cols-[minmax(0,1fr)] max-[1099px]:gap-e4" data-region="contenido">
       <Tarjeta class="continuar" aria-labelledby="continuar-curso">
         <div data-esqueleto aria-hidden="true" class="esqueleto flex flex-col gap-e3 [&[hidden]]:hidden">
-          <span class="skeleton sk block sk--ceja w-50 h-5"></span>
-          <span class="skeleton sk block sk--titulo w-[70%] h-9"></span>
-          <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
+          <div class="flex items-center gap-e4 max-sm:flex-col max-sm:items-start">
+            <span class="skeleton sk block sk--portada w-40 aspect-video rounded-tarjeta shrink-0 max-sm:w-48"></span>
+            <div class="flex flex-1 flex-col gap-e3 w-full">
+              <span class="skeleton sk block sk--ceja w-50 h-5"></span>
+              <span class="skeleton sk block sk--titulo w-[70%] h-9"></span>
+              <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
+            </div>
+          </div>
           <span class="skeleton sk block sk--ruta w-full h-24 mt-e3"></span>
           <span class="skeleton sk block sk--boton w-50 h-14 mt-e3"></span>
         </div>
         <div data-contenido hidden class="[&[hidden]]:hidden! continuar__contenido flex flex-col gap-e5">
-          <div class="continuar__textos flex flex-col gap-e2">
-            <p class="ceja text-indigo3 font-bold">{t('inicio.continua')}</p>
-            <h2 class="continuar__curso text-h1 leading-[var(--lh-h1)] font-extrabold tracking-h1" id="continuar-curso" data-curso></h2>
-            <p class="continuar__clase text-[length:1.125rem] leading-[1.75rem] text-ink2" data-clase></p>
+          <div class="continuar__cabeza flex items-center gap-e4 max-sm:flex-col max-sm:items-start">
+            <!-- Portada mini del curso (miniatura de YouTube o color de la categoría): inicio.ts la pone aquí -->
+            <div class="continuar__portada w-40 shrink-0 max-sm:w-48" data-continuar-portada></div>
+            <div class="continuar__textos flex flex-col gap-e2 min-w-0">
+              <p class="ceja text-indigo3 font-bold">{t('inicio.continua')}</p>
+              <h2 class="continuar__curso text-h1 leading-[var(--lh-h1)] font-extrabold tracking-h1" id="continuar-curso" data-curso></h2>
+              <p class="continuar__clase text-[length:1.125rem] leading-[1.75rem] text-ink2" data-clase></p>
+            </div>
           </div>
           <ol class="ruta grid [grid-auto-columns:minmax(0,1fr)] [grid-auto-flow:column] m-0 p-0 list-none [&_.paso]:relative [&_.paso]:flex [&_.paso]:flex-col [&_.paso]:items-center [&_.paso]:gap-e1 [&_.paso]:text-center [&_.paso+.paso::before]:[content:''] [&_.paso+.paso::before]:absolute [&_.paso+.paso::before]:top-6.5 [&_.paso+.paso::before]:right-1/2 [&_.paso+.paso::before]:w-full [&_.paso+.paso::before]:h-1 [&_.paso+.paso::before]:bg-paper [&_.paso[data-linea=hecha]::before]:bg-indigo3 [&_.paso\_\_circulo]:relative [&_.paso\_\_circulo]:z-1 [&_.paso\_\_circulo]:grid [&_.paso\_\_circulo]:place-items-center [&_.paso\_\_circulo]:w-14 [&_.paso\_\_circulo]:h-14 [&_.paso\_\_circulo]:mb-e2 [&_.paso\_\_circulo]:rounded-[50%] [&_.paso\_\_circulo]:bg-paper [&_.paso\_\_circulo]:text-ink3 [&_.paso[data-estado=completado]_.paso\_\_circulo]:bg-indigo [&_.paso[data-estado=completado]_.paso\_\_circulo]:text-blanco [&_.paso[data-estado=en-curso]_.paso\_\_circulo]:bg-yellow [&_.paso[data-estado=en-curso]_.paso\_\_circulo]:[box-shadow:0_0_0_6px_color-mix(in_srgb,var(--yellow)_30%,var(--white))] [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:[content:''] [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:w-4 [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:h-4 [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:rounded-[50%] [&_.paso[data-estado=en-curso]_.paso\_\_circulo::after]:bg-tinta [&_.paso\_\_textos]:flex [&_.paso\_\_textos]:flex-col [&_.paso\_\_nombre]:font-semibold [&_.paso\_\_estado]:text-pequeno [&_.paso\_\_estado]:text-ink3 [&_.paso[data-estado=completado]_.paso\_\_estado]:text-grn [&_.paso[data-estado=en-curso]_.paso\_\_estado]:text-ink [&_.paso[data-estado=en-curso]_.paso\_\_estado]:font-bold max-sm:[grid-auto-flow:row] max-sm:gap-e3 max-sm:[&.ruta_.paso]:flex-row max-sm:[&_.paso]:text-left max-sm:[&_.paso]:gap-e3 max-sm:[&_.paso+.paso::before]:hidden max-sm:[&_.paso\_\_circulo]:w-10 max-sm:[&_.paso\_\_circulo]:h-10 max-sm:[&_.paso\_\_circulo]:m-0 max-sm:[&_.paso\_\_circulo]:flex-none" aria-label={t('inicio.avanceModulos')} data-ruta></ol>
           <div>
@@ -174,6 +188,8 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 
   <template data-plantilla="pendiente-evaluacion"><Badge tono="naranja" icono="portapapeles">{t('semana.evaluacionPendiente')}</Badge></template>
   <template data-plantilla="pendiente-clase"><Badge tono="neutro" icono="play">{t('inicio.clase', { codigo: '1.1' })}</Badge></template>
+  <template data-plantilla="portada-continuar"><PortadaCurso tamano="mini" conMiniatura /></template>
+  {ICONOS.map((i) => <template data-plantilla={`icono-${i}`}><Icono nombre={i} tamano={28} /></template>)}
   <template data-plantilla="paso-completado"><Icono nombre="check" tamano={22} /></template>
   <template data-plantilla="paso-bloqueada"><Icono nombre="candado" tamano={20} /></template>
 </App>

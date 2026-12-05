@@ -35,6 +35,8 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <App titulo={t('misCursos.titulo')} activo="mis-cursos" simular={simular}>
+  <!-- Miniaturas de YouTube de las tarjetas: abre la conexión antes (rel=preconnect vale en el body) -->
+  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <Topbar titulo={t('misCursos.titulo')} buscador notificaciones>
     <Fragment slot="bajada">{t('misCursos.bajada')}</Fragment>
   </Topbar>
@@ -55,7 +57,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
           {
             [0, 1, 2].map(() => (
               <li class="mi-curso mi-curso--esqueleto [.lista_&]:grid [.lista_&]:grid-cols-[240px_minmax(0,1fr)_auto] [.lista_&]:items-center [.lista_&]:gap-e5 [.lista_&]:p-e4 [.lista_&]:rounded-tarjeta [.lista_&]:bg-white grid grid-cols-[240px_minmax(0,1fr)_auto] items-center gap-e5 p-e4 rounded-tarjeta bg-white max-lg:[.lista_&]:grid-cols-[180px_minmax(0,1fr)] max-lg:[.lista_&]:gap-y-e3 max-lg:[.lista_&]:gap-x-e4 max-lg:grid-cols-[180px_minmax(0,1fr)] max-lg:gap-y-e3 max-lg:gap-x-e4 max-[679px]:[.lista_&]:grid-cols-[minmax(0,1fr)] max-[679px]:[.lista_&]:p-e3 max-[679px]:grid-cols-[minmax(0,1fr)] max-[679px]:p-e3" aria-hidden="true">
-                <span class="skeleton sk block sk--portada w-full aspect-[1.55_/_1] rounded-tarjeta" />
+                <span class="skeleton sk block sk--portada w-full aspect-video rounded-tarjeta" />
                 <span class="mi-curso__info [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:gap-e2 [.lista_&]:min-w-0 flex flex-col gap-e2 min-w-0">
                   <span class="skeleton sk block sk--etiquetas w-45 h-7" />
                   <span class="skeleton sk block sk--titulo w-[60%] h-7.5" />
@@ -122,7 +124,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   <!-- Plantillas -->
   <template data-plantilla="mi-curso">
     <li class="mi-curso [.lista_&]:grid [.lista_&]:grid-cols-[240px_minmax(0,1fr)_auto] [.lista_&]:items-center [.lista_&]:gap-e5 [.lista_&]:p-e4 [.lista_&]:rounded-tarjeta [.lista_&]:bg-white grid grid-cols-[240px_minmax(0,1fr)_auto] items-center gap-e5 p-e4 rounded-tarjeta bg-white max-lg:[.lista_&]:grid-cols-[180px_minmax(0,1fr)] max-lg:[.lista_&]:gap-y-e3 max-lg:[.lista_&]:gap-x-e4 max-lg:grid-cols-[180px_minmax(0,1fr)] max-lg:gap-y-e3 max-lg:gap-x-e4 max-[679px]:[.lista_&]:grid-cols-[minmax(0,1fr)] max-[679px]:[.lista_&]:p-e3 max-[679px]:grid-cols-[minmax(0,1fr)] max-[679px]:p-e3">
-      <PortadaCurso tamano="mini" />
+      <PortadaCurso tamano="mini" conMiniatura />
       <div class="mi-curso__info [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:gap-e2 [.lista_&]:min-w-0 flex flex-col gap-e2 min-w-0">
         <p class="mi-curso__etiquetas [.lista_&]:flex [.lista_&]:flex-wrap [.lista_&]:gap-e2 [.lista_&_.badge]:rounded-control">
           <Badge tono="neutro"><span data-categoria></span></Badge>

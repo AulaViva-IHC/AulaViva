@@ -16,6 +16,7 @@ import {
   esperar,
   pedirJSON,
   plantilla,
+  ponerMiniatura,
   simulacion,
 } from './util';
 import { tx } from './textos';
@@ -25,6 +26,8 @@ interface ResumenInicio {
     titulo: string;
     tituloLang: string;
     clase: { id: number; etiqueta: string; titulo: string };
+    /** Color de la categoría (var(--cat-…)), icono y miniatura de YouTube de la portada mini. */
+    portada: { color: string; icono: string; miniatura: string | null };
     ruta: { nombre: string; estado: 'completado' | 'en-curso' | 'pendiente' | 'bloqueada' }[];
   } | null;
   certificado: {
@@ -98,6 +101,13 @@ function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
   curso.textContent = datos.titulo;
   curso.removeAttribute('lang');
   conLang(curso, datos.tituloLang);
+  // Portada mini: miniatura del primer video; si falla o no hay red, el color de la categoría con su icono.
+  const portada = plantilla('portada-continuar');
+  const caja = $<HTMLElement>('[data-portada]', portada);
+  caja.style.setProperty('--portada', datos.portada.color);
+  $<HTMLElement>('[data-portada-icono]', portada).append(plantilla(`icono-${datos.portada.icono}`));
+  ponerMiniatura(caja, datos.portada.miniatura, datos.titulo, datos.tituloLang);
+  $<HTMLElement>('[data-continuar-portada]').replaceChildren(portada);
   // "Clase 4.4: " (interfaz) + el título de la clase (contenido en español)
   $<HTMLElement>('[data-clase]').replaceChildren(`${datos.clase.etiqueta}: `, conLang(crear('span', '', datos.clase.titulo), 'es'));
   $<HTMLAnchorElement>('[data-continuar]').href = `/clase/${datos.clase.id}`;
