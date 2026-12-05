@@ -7,23 +7,28 @@
 USE aulaviva;
 SET SQL_SAFE_UPDATES = 0;
 
+-- TiDB Cloud no deja crear un índice o una clave foránea sobre una columna que se agrega en el mismo ALTER: van en ALTER separados.
 ALTER TABLE evaluaciones
   ADD COLUMN modulo_id INT UNSIGNED NULL AFTER curso_id,
-  ADD COLUMN tiempo_pregunta_seg SMALLINT UNSIGNED NOT NULL DEFAULT 60,
+  ADD COLUMN tiempo_pregunta_seg SMALLINT UNSIGNED NOT NULL DEFAULT 60;
+ALTER TABLE evaluaciones
   ADD INDEX ix_eval_curso (curso_id),
-  ADD UNIQUE KEY uq_eval_modulo (modulo_id),
+  ADD UNIQUE KEY uq_eval_modulo (modulo_id);
+ALTER TABLE evaluaciones  -- aparte: así la clave foránea usa uq_eval_modulo (en el mismo ALTER TiDB le crea otro índice)
   ADD CONSTRAINT fk_eval_modulo FOREIGN KEY (modulo_id) REFERENCES modulos(id) ON DELETE CASCADE;
 ALTER TABLE evaluaciones DROP INDEX curso_id;  -- un curso ahora tiene varias evaluaciones (la final y las de sus módulos)
 
+ALTER TABLE intentos_evaluacion ADD COLUMN evaluacion_id INT UNSIGNED NULL AFTER curso_id;
 ALTER TABLE intentos_evaluacion
-  ADD COLUMN evaluacion_id INT UNSIGNED NULL AFTER curso_id,
   ADD INDEX ix_int_usuario (usuario_id),
   ADD CONSTRAINT fk_int_eval FOREIGN KEY (evaluacion_id) REFERENCES evaluaciones(id) ON DELETE CASCADE;
 UPDATE intentos_evaluacion i JOIN evaluaciones e ON e.curso_id = i.curso_id AND e.modulo_id IS NULL
   SET i.evaluacion_id = e.id;
+-- TiDB Cloud no deja borrar y volver a crear un índice con el mismo nombre en un solo ALTER: van en dos.
 ALTER TABLE intentos_evaluacion
   MODIFY evaluacion_id INT UNSIGNED NOT NULL,
-  DROP INDEX uq_intento,
+  DROP INDEX uq_intento;
+ALTER TABLE intentos_evaluacion
   ADD UNIQUE KEY uq_intento (usuario_id, evaluacion_id, numero);
 
 INSERT INTO evaluaciones (id, curso_id, modulo_id, nota_minima, intentos, tiempo_pregunta_seg) VALUES

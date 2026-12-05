@@ -102,6 +102,70 @@ El proyecto usa **Tailwind CSS v4** con su plugin oficial de Vite (`@tailwindcss
 - **Migas:** `<Migas items={[{ texto, href }, …, { texto }]} />` (la última es la página actual).
 - **Asistente "Ayuda"** (`Asistente.astro` + `POST /api/asistente`): reglas y datos de la base, sin APIs de pago. Para una pregunta nueva, agrega la intención en `src/pages/api/asistente.ts` y sus textos `asistente.*` en los 3 idiomas. Se oculta durante una evaluación.
 
+## Despliegue: Render (app) + TiDB Cloud (base)
+
+La app es un **Web Service de Node** en Render (región Virginia) y la base es **TiDB Cloud Starter** (compatible con MySQL 8, región AWS us-east-1, **exige TLS**). Las credenciales nunca van en git: en local están en `.env.produccion` (ignorado por `.gitignore`) y en Render, como variables de entorno del servicio.
+
+### 1. Base de datos en TiDB Cloud (una vez, o para reiniciar los datos)
+
+1. En TiDB Cloud crea el cluster Starter en us-east-1 y copia los datos de conexión (Connect → "General").
+2. En la raíz del proyecto crea `.env.produccion` con estas variables (los valores reales no se suben):
+   ```
+   SESSION_SECRET=   DB_HOST=   DB_PORT=   DB_USER=   DB_PASSWORD=   DB_NAME=aulaviva   DB_SSL=true
+   ```
+3. Crea la base `aulaviva` en TiDB (**la borra si existe**) con los mismos scripts de `db/`:
+   ```bash
+   npm run db:setup -- --env .env.produccion
+   ```
+   Debe terminar con "Conteos verificados: 1002 usuarios, 30 cursos, 475 clases, 133 evaluaciones y 459 preguntas."
+   Con `DB_SSL=true` la conexión usa TLS 1.2 o superior y verifica el certificado del servidor con los certificados del sistema. Sin `DB_SSL` (MySQL local) se conecta como siempre.
+
+### 2. Web Service en Render
+
+Con el Blueprint: Render → New → Blueprint → este repositorio (lee `render.yaml`). O a mano: New → Web Service, con estos datos:
+
+| Campo | Valor |
+| --- | --- |
+| Runtime / región | Node · Virginia (US East) |
+| Branch | `main` |
+| Build Command | `npm ci && npm run build` |
+| Start Command | `npm start` (= `node ./dist/server/entry.mjs`) |
+
+Variables de entorno del servicio:
+
+| Variable | Valor |
+| --- | --- |
+| `NODE_VERSION` | `24` (igual que `engines` de `package.json`) |
+| `HOST` | `0.0.0.0` |
+| `TZ` | `America/Lima` (saludo, fechas del certificado y registros en hora de Perú) |
+| `DB_SSL` | `true` |
+| `DB_NAME` | `aulaviva` |
+| `SESSION_SECRET` | secreta: cadena aleatoria de 32 bytes o más |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` | secretas: las de TiDB Cloud |
+| `SITE_URL` | opcional: solo con dominio propio (`https://…`) |
+
+`PORT` y `RENDER_EXTERNAL_URL` los pone Render solo: no los agregues.
+
+### 3. Cómo funciona detrás del proxy HTTPS de Render
+
+- `astro.config.mjs` toma la URL pública de `SITE_URL` o, si no está, de `RENDER_EXTERNAL_URL`. Con ella fija `site` y `security.allowedDomains`: Astro confía en `X-Forwarded-Proto`, `X-Forwarded-Host` y `X-Forwarded-For` **solo** para ese dominio. Así `Astro.url` es `https://<dominio>` (origin de la YouTube IFrame API, QR y PDF del certificado), `checkOrigin` acepta los POST de la propia página y el límite de intentos por IP usa la IP real.
+- La cookie de sesión es `httpOnly`, `sameSite=lax` y `secure` en producción.
+- El manifest de la PWA lleva `id`, `start_url` y `scope` con la URL pública. El service worker solo funciona con HTTPS, y Render lo da.
+- Hora: cada conexión hace `SET time_zone` con el desfase de Node (`src/lib/opciones-db.ts`). TiDB está en UTC; con `TZ=America/Lima`, `NOW()` y las fechas que escribe Node quedan en hora de Perú.
+
+### 4. Probar el build de producción contra TiDB en tu PC
+
+```bash
+npm run build
+# Git Bash:
+TZ=America/Lima PORT=8090 node --env-file=.env.produccion ./dist/server/entry.mjs
+```
+Abre http://localhost:8090. Borra después los datos de prueba que crees, porque es la base de producción.
+
+### Compatibilidad con TiDB (ya aplicada en `db/`)
+
+TiDB no acepta en un mismo `ALTER TABLE`: (1) poner una columna `AFTER` otra que se agrega en ese mismo ALTER; (2) crear un índice o una clave foránea sobre una columna que se agrega en ese mismo ALTER; (3) borrar y volver a crear un índice con el mismo nombre. Por eso los scripts 03, 05, 06, 07 y 08 separan esos ALTER en varios. Los datos y el esquema final son los mismos: se comprobó comparando columnas, índices y claves foráneas de MySQL 8.4 y TiDB. Si escribes un script nuevo, sigue la misma regla.
+
 ## CLAUDE.md
 
 `CLAUDE.md` está en `.gitignore`, así que no viaja por git. **Cuando se actualice, se pasa la copia** a quien lo necesite para trabajar con las mismas reglas.

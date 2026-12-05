@@ -16,14 +16,17 @@ function token(nombre: string): string {
   return m[1]!;
 }
 
-export const GET: APIRoute = () => {
+export const GET: APIRoute = ({ site }) => {
+  // Con URL pública (site = SITE_URL o RENDER_EXTERNAL_URL, ver astro.config.mjs) id, start_url y scope van
+  // absolutos con el dominio de producción; en local quedan relativos ("/"), que el navegador resuelve igual.
+  const raiz = site ? new URL('/', site).href : '/';
   const manifiesto = {
     name: 'AulaViva',
     short_name: 'AulaViva',
     description: t('es', 'meta.descripcion'),
-    id: '/',
-    start_url: '/',
-    scope: '/',
+    id: raiz,
+    start_url: raiz,
+    scope: raiz,
     display: 'standalone',
     orientation: 'any',
     lang: 'es',

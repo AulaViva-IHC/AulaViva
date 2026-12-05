@@ -5,7 +5,9 @@
 USE aulaviva;
 
 DELETE FROM evaluaciones;  -- borra la versión anterior (las preguntas y opciones se borran en cascada)
-ALTER TABLE preguntas ADD COLUMN clase_id INT UNSIGNED NULL AFTER numero,
+-- TiDB Cloud no deja crear un índice o una clave foránea sobre una columna que se agrega en el mismo ALTER: van en ALTER separados.
+ALTER TABLE preguntas ADD COLUMN clase_id INT UNSIGNED NULL AFTER numero;
+ALTER TABLE preguntas
   ADD CONSTRAINT fk_preg_clase FOREIGN KEY (clase_id) REFERENCES clases(id) ON DELETE SET NULL;
 
 INSERT INTO evaluaciones (id, curso_id, nota_minima, intentos, tiempo_min) VALUES
