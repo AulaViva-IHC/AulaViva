@@ -2,6 +2,9 @@ node_modules/
 dist/
 .astro/
 .env
+# Variables reales de otros entornos (p. ej. .env.produccion con TiDB Cloud): nunca a git.
+.env.*
+!.env.example
 *.log
 CLAUDE.md
 .claude/

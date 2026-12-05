@@ -26,10 +26,10 @@ CREATE TABLE vistas_video (
   CONSTRAINT fk_vista_clase   FOREIGN KEY (clase_id)   REFERENCES clases(id)   ON DELETE CASCADE
 );
 
-ALTER TABLE intentos_evaluacion
-  ADD COLUMN orden JSON NULL AFTER numero,                                   -- [{"p": pregunta_id, "o": [opcion_id, …]}, …]
-  ADD COLUMN pregunta_actual TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER orden, -- índice (0…n) en `orden`; n = terminado
-  ADD COLUMN pregunta_inicio DATETIME(3) NULL AFTER pregunta_actual;          -- cuándo empezó a correr la pregunta actual
+-- TiDB Cloud no deja ubicar una columna AFTER otra que se agrega en el mismo ALTER: van en ALTER separados (mismo orden final).
+ALTER TABLE intentos_evaluacion ADD COLUMN orden JSON NULL AFTER numero;                                   -- [{"p": pregunta_id, "o": [opcion_id, …]}, …]
+ALTER TABLE intentos_evaluacion ADD COLUMN pregunta_actual TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER orden; -- índice (0…n) en `orden`; n = terminado
+ALTER TABLE intentos_evaluacion ADD COLUMN pregunta_inicio DATETIME(3) NULL AFTER pregunta_actual;          -- cuándo empezó a correr la pregunta actual
 
 ALTER TABLE respuestas
   ADD COLUMN confirmada_en DATETIME(3) NULL AFTER opcion_id;                  -- NULL = borrador (aún se puede cambiar)

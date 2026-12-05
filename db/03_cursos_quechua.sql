@@ -3,9 +3,9 @@
 -- Traducción aproximada: conviene que la revise un hablante de quechua. Ejecutar después de 00, 01 y 02.
 USE aulaviva;
 
-ALTER TABLE cursos
-  ADD COLUMN resumen_qu VARCHAR(255) NULL AFTER descripcion,
-  ADD COLUMN descripcion_qu TEXT NULL AFTER resumen_qu;
+-- TiDB Cloud no deja ubicar una columna AFTER otra que se agrega en el mismo ALTER: van en ALTER separados (mismo orden final).
+ALTER TABLE cursos ADD COLUMN resumen_qu VARCHAR(255) NULL AFTER descripcion;
+ALTER TABLE cursos ADD COLUMN descripcion_qu TEXT NULL AFTER resumen_qu;
 
 UPDATE cursos SET resumen_qu = 'Python nisqapi programayta yachay, sapa pasopi ejerciciokunawan.', descripcion_qu = 'Python churaymanta condicionalkunakama, bucleskunakama, sapa temapi ejercicio practicokunawan.' WHERE id = 1;
 UPDATE cursos SET resumen_qu = 'Huk redpi internetpipas willakuy imaynam purisqanta hamutay.', descripcion_qu = 'IP pública privadapas, DNS, puertokuna, modelo OSI, switchkuna, fibra óptica, VLANkunapas, chiqap ejemplokunawan.' WHERE id = 2;

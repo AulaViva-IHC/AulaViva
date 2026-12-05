@@ -3,10 +3,11 @@
 -- Ejecutar después de 04.
 USE aulaviva;
 
+-- TiDB Cloud no deja ubicar una columna AFTER otra que se agrega en el mismo ALTER: van en ALTER separados (mismo orden final).
 ALTER TABLE cursos
   ADD COLUMN titulo_en VARCHAR(150) NULL AFTER titulo_qu,
-  ADD COLUMN resumen_en VARCHAR(255) NULL AFTER descripcion_qu,
-  ADD COLUMN descripcion_en TEXT NULL AFTER resumen_en;
+  ADD COLUMN resumen_en VARCHAR(255) NULL AFTER descripcion_qu;
+ALTER TABLE cursos ADD COLUMN descripcion_en TEXT NULL AFTER resumen_en;
 
 UPDATE cursos SET titulo_en = 'Python from scratch', resumen_en = 'Learn to program in Python step by step, with exercises.', descripcion_en = 'From installation to conditionals and loops, with hands-on exercises in every topic.' WHERE id = 1;
 UPDATE cursos SET titulo_en = 'Networking fundamentals', resumen_en = 'Understand how information travels across a network and the internet.', descripcion_en = 'Public and private IP, DNS, ports, the OSI model, switches, fiber optics and VLANs, with real examples.' WHERE id = 2;

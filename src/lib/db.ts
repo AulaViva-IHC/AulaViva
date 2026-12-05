@@ -1,24 +1,29 @@
-// Conexión a MySQL: UN solo pool para todo el proyecto (solo servidor).
-// Lo usa únicamente src/lib/repositorio.ts. Las credenciales salen de .env (ver .env.example).
+// Conexión a MySQL (local) o TiDB Cloud (producción): UN solo pool para todo el proyecto (solo servidor).
+// Lo usa únicamente src/lib/repositorio.ts. Las credenciales salen de .env o de las variables del sistema
+// (Render): ver .env.example. Con DB_SSL=true la conexión va cifrada con TLS (src/lib/opciones-db.ts).
 import { existsSync } from 'node:fs';
 import mysql, { type Pool } from 'mysql2/promise';
+import { desfaseNode, opcionesConexion } from './opciones-db';
 
 // Node lee el .env por sí mismo; las variables del sistema tienen prioridad.
 if (!process.env.DB_NAME && existsSync('.env')) process.loadEnvFile('.env');
 
 function crearPool(): Pool {
-  return mysql.createPool({
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? 3306),
-    user: process.env.DB_USER ?? 'root',
-    password: process.env.DB_PASSWORD ?? '',
+  const pool = mysql.createPool({
+    ...opcionesConexion(),
     database: process.env.DB_NAME ?? 'aulaviva',
     connectionLimit: 10,
-    // Las fechas DATETIME se leen y se escriben en la hora local del servidor (la misma que usa NOW()).
-    timezone: 'local',
     // DECIMAL (precio, nota) llega como número, no como texto.
     decimalNumbers: true,
   });
+  // Cada conexión nueva usa la zona de Node: NOW() y las fechas que escribe Node quedan en la misma hora.
+  // Se usa el pool interno (de callbacks): mysql2 encola este SET antes de la primera consulta de la conexión.
+  pool.pool.on('connection', (conexion) => {
+    conexion.query('SET time_zone = ?', [desfaseNode()], (error) => {
+      if (error) console.error('No se pudo fijar la zona horaria de la conexión:', error.message);
+    });
+  });
+  return pool;
 }
 
 // En desarrollo Vite recarga los módulos al guardar: guardarlo en globalThis evita abrir pools nuevos.

@@ -1,0 +1,34 @@
+# Render Blueprint de AulaViva: un Web Service de Node (Astro 7 + @astrojs/node standalone).
+# La base de datos NO está en Render: es TiDB Cloud Starter (compatible con MySQL, us-east-1, exige TLS).
+# Las credenciales (sync: false) se escriben en el panel de Render al crear el servicio; nunca van en git.
+services:
+  - type: web
+    name: aulaviva
+    runtime: node
+    region: virginia          # misma zona que TiDB Cloud (AWS us-east-1)
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start   # node ./dist/server/entry.mjs (lee HOST y PORT)
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION     # igual que "engines" de package.json
+        value: "24"
+      - key: HOST             # escuchar en todas las interfaces (PORT lo pone Render)
+        value: 0.0.0.0
+      - key: TZ               # hora de Perú: saludo, fechas del certificado y registros
+        value: America/Lima
+      - key: DB_SSL           # TiDB Cloud exige TLS
+        value: "true"
+      - key: DB_NAME
+        value: aulaviva
+      - key: SESSION_SECRET
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
