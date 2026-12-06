@@ -152,8 +152,15 @@ const k = (clave: string) => (i18n ? clave : undefined);
   <p class="solo-lector" aria-live="polite" data-anuncio-catalogo></p>
 
   <!-- Plantillas que usa el script -->
+  <!-- Tarjeta completa clicable (patrón de enlace extendido): «Ver curso» es el único enlace y su ::after cubre la
+       tarjeta (el <li> es relative). Una sola parada de Tab, el nombre accesible sigue siendo «Ver curso: <título>»
+       y el clic da el earcon y la vibración de siempre (el destino del clic es el <a>). El bucle perceptual (§5.4)
+       pasa a la tarjeta: crece 2 % y sube la sombra al pasar el puntero, se hunde a 97 % al pulsar (con .curso.curso para ganarle a la regla del hover) y lleva el anillo
+       de foco. El botón queda static y sin transform dentro de la tarjeta: un transform lo haría contenedor del
+       ::after y el área clicable encogería al pasar el puntero o al pulsar. En Alto contraste no hay sombra y se
+       subraya el título; con movimiento reducido, sin escala. -->
   <template data-plantilla="curso">
-    <li class="curso [.rejilla_&]:flex [.rejilla_&]:flex-col [.rejilla_&]:min-w-0 [.rejilla_&]:overflow-hidden [.rejilla_&]:rounded-tarjeta [.rejilla_&]:bg-white">
+    <li class="curso [.rejilla_&]:relative [.rejilla_&]:flex [.rejilla_&]:flex-col [.rejilla_&]:min-w-0 [.rejilla_&]:overflow-hidden [.rejilla_&]:rounded-tarjeta [.rejilla_&]:bg-white [.rejilla_&]:[transition:transform_var(--t-rapido)_var(--curva-estandar),box-shadow_var(--t-rapido)_var(--curva-estandar)] [.rejilla_&:has(.curso\_\_boton:hover)]:[transform:scale(1.02)] [.rejilla_&:has(.curso\_\_boton:hover)]:shadow-2 [.rejilla_&.curso.curso:has(.curso\_\_boton:active)]:[transform:scale(0.97)] [.rejilla_&.curso.curso:has(.curso\_\_boton:active)]:shadow-1 [.rejilla_&.curso.curso:has(.curso\_\_boton:active)]:[transition-duration:var(--t-instante)] [.rejilla_&:has(.curso\_\_boton:focus-visible)]:[outline:4px_solid_var(--foco)] [.rejilla_&:has(.curso\_\_boton:focus-visible)]:[outline-offset:2px] [:root[data-tema=contraste]_.rejilla_&:has(.curso\_\_boton:hover)_.curso\_\_titulo]:underline [:root[data-tema=contraste]_.rejilla_&:has(.curso\_\_boton:hover)_.curso\_\_titulo]:[text-underline-offset:3px] motion-reduce:[.rejilla_&]:[transform:none]!">
       <PortadaCurso conMiniatura />
       <div class="curso__cuerpo [.rejilla_&]:flex [.rejilla_&]:flex-1 [.rejilla_&]:flex-col [.rejilla_&]:gap-e2 [.rejilla_&]:p-e4 flex flex-1 flex-col gap-e2 p-e4">
         <!-- Contenido del curso: catalogo.ts lo pinta en el idioma actual y ajusta el lang -->
@@ -173,7 +180,7 @@ const k = (clave: string) => (i18n ? clave : undefined);
           variante="secundario"
           href="#"
           bloque
-          class="curso__boton [.rejilla_&.curso\_\_boton]:mt-auto"
+          class="curso__boton [.rejilla_&.curso\_\_boton]:mt-auto [.rejilla_&.curso\_\_boton]:static [.rejilla_&.curso\_\_boton]:[transform:none]! [.rejilla_&.curso\_\_boton]:after:absolute [.rejilla_&.curso\_\_boton]:after:inset-0 [.rejilla_&.curso\_\_boton]:after:z-2 [.rejilla_&.curso\_\_boton]:after:content-[]"
           textoCargando={t('heroe.abriendoCurso')}
           claveCargando={k('heroe.abriendoCurso')}
           data-ver
