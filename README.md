@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:4321
+Sección "Demo en línea" con https://aulaviva-7jtv.onrender.com y la nota: "Está en Render gratuito; si estuvo inactiva, la primera carga tarda unos segundos".
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
