@@ -47,7 +47,7 @@ const FILTROS = [
 ---
 
 <Admin titulo={ta('cursos.titulo')} activo="cursos" simular={simular}>
-  <Topbar titulo={ta('cursos.titulo')}>
+  <Topbar titulo={ta('cursos.titulo')} notificaciones>
     <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('cursos.titulo') }]} />
     <Fragment slot="bajada">{ta('cursos.bajada')}</Fragment>
     <span slot="acciones" data-accion-crear>

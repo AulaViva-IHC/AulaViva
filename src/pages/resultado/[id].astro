@@ -8,6 +8,7 @@
 //   error    → no cargó el resultado: "Reintentar"
 //   parcial  → el resultado cargó pero no el estado del certificado: "Reconectar"
 // Lógica del navegador: src/scripts/resultado.ts.
+import { destinoPorRol } from '../../lib/auth';
 import App from '../../layouts/App.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Boton from '../../components/Boton.astro';
@@ -24,7 +25,7 @@ import { cursoParaMigas } from '../../lib/repositorio';
 import { traductor } from '../../i18n';
 
 const usuario = Astro.locals.usuario!;
-if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
+if (usuario.rol === 'admin') return Astro.redirect(destinoPorRol(usuario));
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';

@@ -32,7 +32,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <App titulo={t('certificados.titulo')} activo="certificados" simular={simular}>
-  <Topbar titulo={t('certificados.titulo')} buscador notificaciones>
+  <Topbar titulo={t('certificados.titulo')} notificaciones>
     <Fragment slot="bajada">{t('certificados.bajada')}</Fragment>
   </Topbar>
 
@@ -141,7 +141,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             texto={t('certificados.vacioTexto')}
             icono="medalla"
           >
-            <Boton variante="principal" href="/mis-cursos">{t('certificados.irMisCursos')}</Boton>
+            <Boton variante="principal" href="/catalogo">{t('nav.explorarCatalogo')}</Boton>
           </EstadoVacio>
         </Tarjeta>
       </section>

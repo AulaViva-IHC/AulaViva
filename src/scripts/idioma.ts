@@ -109,7 +109,11 @@ export function iniciarSelector(grupo: HTMLElement): void {
   const actual = grupo.querySelector<HTMLElement>('[data-idioma-actual]');
   iniciarMenu(grupo, async (elegido, boton) => {
     if (!esIdioma(elegido)) return;
-    if (actual) actual.textContent = t(elegido, 'idioma.boton');
+    if (actual) {
+      const [etiqueta, nombre] = actual.querySelectorAll('span');
+      if (etiqueta) etiqueta.textContent = `${t(elegido, 'idioma.etiqueta')}: `;
+      if (nombre) nombre.textContent = t(elegido, 'idioma.nombreCorto');
+    }
     boton.lang = elegido;
     cambiarIdioma(elegido);
     if (!cambiaEnVivo(elegido)) return; // la página se recarga ya traducida

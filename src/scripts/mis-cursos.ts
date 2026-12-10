@@ -46,6 +46,9 @@ const reconectar = $<HTMLElement>('[data-accion="reconectar"]', avisoError);
 function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
   contenido.hidden = region !== 'contenido';
   vacio.hidden = region !== 'vacio';
+  // "Continuar te lleva a la última clase…" solo tiene sentido si hay cursos.
+  const bajada = document.querySelector<HTMLElement>('[data-bajada-con-cursos]')?.closest('p');
+  if (bajada) bajada.hidden = region === 'vacio';
   error.hidden = region !== 'error';
 }
 

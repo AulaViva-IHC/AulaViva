@@ -9,6 +9,7 @@
 //   parcial  → la lista cargó pero el aviso del certificado no: "Reconectar"
 // Ley de Hick: solo el primer "Continuar" (el curso que viste último) es amarillo.
 // Lógica del navegador: src/scripts/mis-cursos.ts.
+import { destinoPorRol } from '../lib/auth';
 import App from '../layouts/App.astro';
 import Topbar from '../components/Topbar.astro';
 import Tarjeta from '../components/Tarjeta.astro';
@@ -25,7 +26,7 @@ import type { IconoCurso } from '../lib/repositorio';
 import { traductor } from '../i18n';
 
 const usuario = Astro.locals.usuario!;
-if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos/nuevo');
+if (usuario.rol === 'admin') return Astro.redirect(destinoPorRol(usuario));
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
@@ -37,8 +38,8 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 <App titulo={t('misCursos.titulo')} activo="mis-cursos" simular={simular}>
   <!-- Miniaturas de YouTube de las tarjetas: abre la conexión antes (rel=preconnect vale en el body) -->
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
-  <Topbar titulo={t('misCursos.titulo')} buscador notificaciones>
-    <Fragment slot="bajada">{t('misCursos.bajada')}</Fragment>
+  <Topbar titulo={t('misCursos.titulo')} mostrarBuscador notificaciones>
+    <Fragment slot="bajada"><span data-bajada-con-cursos>{t('misCursos.bajada')}</span></Fragment>
   </Topbar>
 
   <div class="mis-cursos flex flex-col gap-e4" data-mis-cursos aria-busy="true">
@@ -105,7 +106,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       >
         <Boton variante="principal" href="/catalogo" textoCargando={t('inicio.abriendoCatalogo')}>
           <Icono nombre="cuadricula" tamano={18} />
-          {t('misCursos.explorar')}
+          {t('nav.explorarCatalogo')}
         </Boton>
       </EstadoVacio>
     </Tarjeta>

@@ -40,7 +40,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 ---
 
 <Admin titulo={ta('certificados.titulo')} activo="certificados" simular={simular}>
-  <Topbar titulo={ta('certificados.titulo')}>
+  <Topbar titulo={ta('certificados.titulo')} notificaciones>
     <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('certificados.migas') }]} />
     <Fragment slot="bajada">{ta('certificados.bajada')}</Fragment>
   </Topbar>

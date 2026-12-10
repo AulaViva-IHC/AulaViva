@@ -1,8 +1,11 @@
 ---
-// Barra superior de las páginas con menú lateral: título (h1) y, a la derecha,
-// el buscador con sugerencias y búsquedas recientes (referencia 04b-inicio-buscador).
-// Ranuras: "migas" (ruta sobre el título), "bajada" (texto bajo el título) y "acciones" (a la derecha).
-// Menús de idioma, "Tema" (Claro / Oscuro / Alto contraste) y de la cuenta siempre a la derecha.
+// Barra superior de las páginas con menú lateral. Dos filas:
+//   1. Herramientas, siempre en el mismo sitio (arriba a la derecha, una sola fila desde 900 px): campana (con
+//      `notificaciones`), Idioma, Tema y la cuenta. Clase, Evaluación y Resultado ponen la misma fila con la prop
+//      barraTema de App.astro.
+//   2. Título (h1) y, a la derecha, el buscador con sugerencias (solo con `mostrarBuscador`: Inicio, Mis cursos y
+//      Catálogo; referencia 04b-inicio-buscador) y la ranura "acciones".
+// Ranuras: "migas" (ruta sobre el título), "bajada" (texto bajo el título) y "acciones".
 import Icono from './Icono.astro';
 import MenuIdioma from './MenuIdioma.astro';
 import MenuTema from './MenuTema.astro';
@@ -11,77 +14,84 @@ import { traductor } from '../i18n';
 
 interface Props {
   titulo: string;
-  buscador?: boolean;
+  /** Buscador "Buscar cursos": solo en Inicio, Mis cursos y Catálogo. */
+  mostrarBuscador?: boolean;
   notificaciones?: boolean;
 }
-const { titulo, buscador = false, notificaciones = false } = Astro.props;
+const { titulo, mostrarBuscador: buscador = false, notificaciones = false } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<header class="barra flex items-center justify-between flex-wrap gap-y-e3 gap-x-e4">
-  <div class="barra__titulos flex flex-col gap-e2 min-w-0 font-normal">
-    <slot name="migas" />
-    <h1 class="barra__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-lg:text-h1 max-lg:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>{titulo}</h1>
-    {Astro.slots.has('bajada') && <p class="barra__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2"><slot name="bajada" /></p>}
-  </div>
-
-  <div class="barra__acciones flex items-center gap-e3 flex-[0_1_auto] [&_.menu-op\_\_boton:not(:hover,_[aria-expanded=true],_[data-estado=exito])]:bg-white max-md:flex-[1_1_100%] max-md:flex-wrap">
-    {
-      buscador && (
-        <div class="buscador relative w-[min(440px,100%)] [&_input]:flex-1 [&_input]:min-w-0 [&_input]:h-12 [&_input]:border-0 [&_input]:bg-transparent [&_input]:[font:inherit] [&_input]:text-ink [&_input]:outline-none [&_input::placeholder]:text-ink3 [&_input::placeholder]:opacity-[1] max-md:flex-1 max-md:w-auto" data-buscador>
-          <form class="buscador__control flex items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white [transition:border-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&:has(input:focus)]:border-indigo3 [&:has(input:focus)]:shadow-anillo" role="search" action="/catalogo" method="get" data-buscador-form>
-            <label for="buscar" class="solo-lector">{t('buscador.etiqueta')}</label>
-            <Icono nombre="buscar" class="buscador__lupa [.buscador\_\_control_&.buscador\_\_lupa]:flex-none [.buscador\_\_control_&.buscador\_\_lupa]:text-ink2" />
-            <input
-              id="buscar"
-              name="q"
-              type="text"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded="false"
-              aria-controls="buscar-lista"
-              aria-describedby="buscar-ayuda"
-              aria-keyshortcuts="Alt+C"
-              title={t('atajos.conAtajo', { accion: t('buscador.etiqueta'), atajo: 'Alt+C' })}
-              autocomplete="off"
-              spellcheck="false"
-              enterkeyhint="search"
-              maxlength="80"
-              placeholder={t('buscador.placeholder')}
-              data-buscar
-            />
-          </form>
-          <p id="buscar-ayuda" class="solo-lector">
-            {t('buscador.ayuda')}
-          </p>
-
-          <div class="buscador__panel absolute z-30 top-[calc(100%_+_var(--e2))] left-0 right-0 p-e2 rounded-tarjeta bg-white shadow-2 [animation:aparecer_var(--t-medio)_ease-out] [&[hidden]]:hidden" data-panel hidden>
-            <ul id="buscar-lista" role="listbox" aria-label={t('buscador.lista')} class="buscador__lista m-0 p-0 list-none [&_.buscador\_\_grupo]:pt-3 [&_.buscador\_\_grupo]:pr-e3 [&_.buscador\_\_grupo]:pb-e1 [&_.buscador\_\_grupo]:pl-e3 [&_.buscador\_\_grupo]:text-pequeno [&_.buscador\_\_grupo]:text-ink3 [&_.buscador\_\_grupo+.buscador\_\_grupo]:mt-e2 [&_[role=option]+.buscador\_\_grupo]:mt-e2 [&_[role=option]]:flex [&_[role=option]]:items-center [&_[role=option]]:gap-3 [&_[role=option]]:min-h-12 [&_[role=option]]:py-0 [&_[role=option]]:px-e3 [&_[role=option]]:rounded-control [&_[role=option]]:text-ink [&_[role=option]]:cursor-pointer [&_[role=option]]:[transition:background-color_var(--t-rapido)_ease-out] [&_[role=option]_svg]:flex-none [&.buscador\_\_lista.buscador\_\_lista_[role=option]_svg]:text-ink2 [&_[role=option]:hover]:bg-paper [&_[role=option][aria-selected=true]]:bg-indigo-t [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_svg]:text-indigo3 [&_.opcion\_\_texto]:flex-1 [&_.opcion\_\_texto]:min-w-0 [&_.opcion\_\_texto]:overflow-hidden [&_.opcion\_\_texto]:[text-overflow:ellipsis] [&_.opcion\_\_texto]:whitespace-nowrap [&_.opcion\_\_texto_strong]:font-extrabold [&_.opcion\_\_tipo]:flex-none [&_.opcion\_\_tipo]:text-(length:--t-pequeno) [&.buscador\_\_lista_.opcion\_\_tipo]:text-ink3 [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_.opcion\_\_tipo]:text-ink2 [&.buscador\_\_lista_.buscador\_\_nota]:flex [&.buscador\_\_lista_.buscador\_\_nota]:items-center [&.buscador\_\_lista_.buscador\_\_nota]:gap-e2 [&.buscador\_\_lista_.buscador\_\_nota]:py-3 [&.buscador\_\_lista_.buscador\_\_nota]:px-e3 [&.buscador\_\_lista_.buscador\_\_nota]:text-pequeno [&.buscador\_\_lista.buscador\_\_lista_.buscador\_\_nota]:text-ink2" data-lista />
-            <div class="buscador__pie [&[hidden]]:hidden flex items-center justify-between gap-e3 pt-e2 pr-e3 pb-e1 pl-e3" data-pie hidden>
-              <span class="nota terciario" data-pie-texto>{t('buscador.ultimas', { n: 3 })}</span>
-              <button type="button" class="enlace [.buscador\_\_pie_&]:min-h-10" data-borrar-historial>{t('buscador.borrar')}</button>
-            </div>
-          </div>
-          <p class="solo-lector" aria-live="polite" data-anuncio-buscador />
-
-          <template data-plantilla="icono-curso"><Icono nombre="libro" /></template>
-          <template data-plantilla="icono-tema"><Icono nombre="buscar" /></template>
-          <template data-plantilla="icono-reciente"><Icono nombre="historial" /></template>
-        </div>
-      )
-    }
-    {
-      notificaciones && (
-        <a class="barra__campana grid place-items-center flex-none w-14 h-14 rounded-control bg-white text-ink [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms]" href="/notificaciones" aria-label={t('app.notificaciones')}>
-          <Icono nombre="campana" tamano={24} />
-        </a>
-      )
-    }
-    <slot name="acciones" />
-    <div class="menus-op flex flex-wrap items-center justify-end gap-e2">
+<header class="barra flex flex-col gap-e3">
+  <div class="barra__herramientas flex items-center justify-end gap-e2 min-h-11 [&_.menu-op__boton:not(:hover,_[aria-expanded=true],_[data-estado=exito])]:bg-white">
+      {
+        notificaciones && (
+          <a class="barra__campana grid place-items-center flex-none w-11 h-11 rounded-control bg-white text-ink [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms]" href="/notificaciones" aria-label={t('app.notificaciones')} title={t('app.notificaciones')}>
+            <Icono nombre="campana" tamano={22} />
+          </a>
+        )
+      }
+    <div class="menus-op flex flex-wrap items-center justify-end gap-e2 max-md:flex-nowrap">
       <MenuIdioma />
       <MenuTema />
       <MenuUsuario />
+    </div>
+  </div>
+
+  <div class="barra__fila flex items-end justify-between flex-wrap gap-y-e3 gap-x-e4">
+    <div class="barra__titulos flex flex-col gap-e2 min-w-0 font-normal">
+      <slot name="migas" />
+      <h1 class="barra__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-lg:text-h1 max-lg:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>{titulo}</h1>
+      {Astro.slots.has('bajada') && <p class="barra__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2"><slot name="bajada" /></p>}
+    </div>
+
+
+    <div class="barra__acciones flex items-center gap-e3 flex-[0_1_auto] max-md:flex-[1_1_100%] max-md:flex-wrap [&:empty]:hidden">
+      {
+        buscador && (
+          <div class="buscador relative w-[min(440px,100%)] [&_input]:flex-1 [&_input]:min-w-0 [&_input]:h-12 [&_input]:border-0 [&_input]:bg-transparent [&_input]:[font:inherit] [&_input]:text-ink [&_input]:outline-none [&_input::placeholder]:text-ink3 [&_input::placeholder]:opacity-[1] max-md:flex-1 max-md:w-auto" data-buscador>
+            <form class="buscador__control flex items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white [transition:border-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&:has(input:focus)]:border-indigo3 [&:has(input:focus)]:shadow-anillo" role="search" action="/catalogo" method="get" data-buscador-form>
+              <label for="buscar" class="solo-lector">{t('buscador.etiqueta')}</label>
+              <Icono nombre="buscar" class="buscador__lupa [.buscador\_\_control_&.buscador\_\_lupa]:flex-none [.buscador\_\_control_&.buscador\_\_lupa]:text-ink2" />
+              <input
+                id="buscar"
+                name="q"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="buscar-lista"
+                aria-describedby="buscar-ayuda"
+                aria-keyshortcuts="Alt+C"
+                title={t('atajos.conAtajo', { accion: t('buscador.etiqueta'), atajo: 'Alt+C' })}
+                autocomplete="off"
+                spellcheck="false"
+                enterkeyhint="search"
+                maxlength="80"
+                placeholder={t('buscador.placeholder')}
+                data-buscar
+              />
+            </form>
+            <p id="buscar-ayuda" class="solo-lector">
+              {t('buscador.ayuda')}
+            </p>
+
+            <div class="buscador__panel absolute z-30 top-[calc(100%_+_var(--e2))] left-0 right-0 p-e2 rounded-tarjeta bg-white shadow-2 [animation:aparecer_var(--t-medio)_ease-out] [&[hidden]]:hidden" data-panel hidden>
+              <ul id="buscar-lista" role="listbox" aria-label={t('buscador.lista')} class="buscador__lista m-0 p-0 list-none [&_.buscador\_\_grupo]:pt-3 [&_.buscador\_\_grupo]:pr-e3 [&_.buscador\_\_grupo]:pb-e1 [&_.buscador\_\_grupo]:pl-e3 [&_.buscador\_\_grupo]:text-pequeno [&_.buscador\_\_grupo]:text-ink3 [&_.buscador\_\_grupo+.buscador\_\_grupo]:mt-e2 [&_[role=option]+.buscador\_\_grupo]:mt-e2 [&_[role=option]]:flex [&_[role=option]]:items-center [&_[role=option]]:gap-3 [&_[role=option]]:min-h-12 [&_[role=option]]:py-0 [&_[role=option]]:px-e3 [&_[role=option]]:rounded-control [&_[role=option]]:text-ink [&_[role=option]]:cursor-pointer [&_[role=option]]:[transition:background-color_var(--t-rapido)_ease-out] [&_[role=option]_svg]:flex-none [&.buscador\_\_lista.buscador\_\_lista_[role=option]_svg]:text-ink2 [&_[role=option]:hover]:bg-paper [&_[role=option][aria-selected=true]]:bg-indigo-t [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_svg]:text-indigo3 [&_.opcion\_\_texto]:flex-1 [&_.opcion\_\_texto]:min-w-0 [&_.opcion\_\_texto]:overflow-hidden [&_.opcion\_\_texto]:[text-overflow:ellipsis] [&_.opcion\_\_texto]:whitespace-nowrap [&_.opcion\_\_texto_strong]:font-extrabold [&_.opcion\_\_tipo]:flex-none [&_.opcion\_\_tipo]:text-(length:--t-pequeno) [&.buscador\_\_lista_.opcion\_\_tipo]:text-ink3 [&.buscador\_\_lista.buscador\_\_lista_[role=option][aria-selected=true]_.opcion\_\_tipo]:text-ink2 [&.buscador\_\_lista_.buscador\_\_nota]:flex [&.buscador\_\_lista_.buscador\_\_nota]:items-center [&.buscador\_\_lista_.buscador\_\_nota]:gap-e2 [&.buscador\_\_lista_.buscador\_\_nota]:py-3 [&.buscador\_\_lista_.buscador\_\_nota]:px-e3 [&.buscador\_\_lista_.buscador\_\_nota]:text-pequeno [&.buscador\_\_lista.buscador\_\_lista_.buscador\_\_nota]:text-ink2" data-lista />
+              <div class="buscador__pie [&[hidden]]:hidden flex items-center justify-between gap-e3 pt-e2 pr-e3 pb-e1 pl-e3" data-pie hidden>
+                <span class="nota terciario" data-pie-texto>{t('buscador.ultimas', { n: 3 })}</span>
+                <button type="button" class="enlace [.buscador\_\_pie_&]:min-h-10" data-borrar-historial>{t('buscador.borrar')}</button>
+              </div>
+            </div>
+            <p class="solo-lector" aria-live="polite" data-anuncio-buscador />
+
+            <template data-plantilla="icono-curso"><Icono nombre="libro" /></template>
+            <template data-plantilla="icono-tema"><Icono nombre="buscar" /></template>
+            <template data-plantilla="icono-reciente"><Icono nombre="historial" /></template>
+          </div>
+        )
+      }
+      <slot name="acciones" />
     </div>
   </div>
 </header>

@@ -7,7 +7,9 @@
   },
   "idioma": {
     "boton": "Idioma: Español",
-    "nombre": "Español"
+    "nombre": "Español",
+    "etiqueta": "Idioma",
+    "nombreCorto": "Español"
   },
   "tema": {
     "etiqueta": "Tema",
@@ -23,14 +25,15 @@
     "nombre": "Tu nombre"
   },
   "nav": {
-    "cursos": "Cursos",
+    "cursos": "Catálogo",
     "comoFunciona": "Cómo funciona",
     "verificar": "Verificar certificado",
     "iniciarSesion": "Iniciar sesión",
     "crearCuenta": "Crear cuenta",
     "abriendo": "Abriendo…",
     "principal": "Principal",
-    "inicio": "Inicio"
+    "inicio": "Inicio",
+    "explorarCatalogo": "Explorar el catálogo"
   },
   "cuenta": {
     "menu": "Tu cuenta",
@@ -46,7 +49,7 @@
     "tituloRespaldo": "Aprende con cursos cortos y certifícate",
     "parcial": "El curso destacado aparecerá al reconectar; el catálogo de abajo funciona.",
     "verCurso": "Ver el curso",
-    "verTodos": "Ver todos los cursos",
+    "verTodos": "Explorar el catálogo",
     "abriendoCurso": "Abriendo curso…",
     "bajando": "Bajando…",
     "cargado": "Curso destacado cargado.",
@@ -677,7 +680,8 @@
       "panel": "Panel",
       "cursos": "Cursos",
       "usuarios": "Usuarios",
-      "certificadosAdmin": "Certificados"
+      "certificadosAdmin": "Certificados",
+      "sitioPublico": "Ir al inicio público"
     },
     "notificaciones": "Notificaciones"
   },
@@ -1108,7 +1112,7 @@
     "errorTitulo": "No pudimos cargar este curso",
     "errorTexto": "El servidor no respondió. Tu avance está guardado; vuelve a intentarlo en un momento.",
     "migas": "Ruta de navegación",
-    "cursos": "Cursos",
+    "cursos": "Catálogo",
     "horas": "{n} horas académicas",
     "modulosClases": "{modulos} módulos, {clases} clases",
     "moduloClases": "1 módulo, {clases} clases",
@@ -1162,7 +1166,8 @@
     "sinRed": "No hay conexión a internet. Revisa tu red y vuelve a pulsar “Inscribirme gratis”.",
     "servidor": "El servidor no respondió. Vuelve a intentarlo en un momento.",
     "noPudimos": "No pudimos inscribirte. Vuelve a intentarlo.",
-    "inscritoExito": "¡Inscrito!"
+    "inscritoExito": "¡Inscrito!",
+    "volverCatalogo": "Volver al catálogo"
   },
   "evaluacion": {
     "titulo": "Evaluación final",
@@ -1522,7 +1527,11 @@
     "sinNuevos": "Sin avisos nuevos.",
     "siguen": "Tus avisos siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.",
     "pendienteCargado": "Lo pendiente se cargó.",
-    "pendienteSigue": "Lo pendiente sigue sin cargar. Revisa tu conexión."
+    "pendienteSigue": "Lo pendiente sigue sin cargar. Revisa tu conexión.",
+    "adminBajada": "Los avisos para la administración de AulaViva.",
+    "adminVacioTitulo": "No hay avisos",
+    "adminVacioTexto": "Cuando haya algo que revisar en cursos, cuentas o certificados, aparecerá aquí.",
+    "irPanel": "Ir al panel"
   },
   "validacionCurso": {
     "tituloFalta": "Escribe el título del curso.",

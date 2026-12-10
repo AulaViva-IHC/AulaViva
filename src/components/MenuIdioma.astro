@@ -1,5 +1,6 @@
 ---
-// Menú de idioma (Act. 17): el botón va en el idioma actual ("Idioma: Español" / "Simi: Runasimi") y
+// Menú de idioma (Act. 17): el botón lleva un globo y va en el idioma actual ("Idioma: Español" / "Simi: Runasimi"); en
+// pantallas angostas la etiqueta queda solo para el lector y se ve el globo + el idioma en su lengua. El menú
 // cada opción en su propia lengua ("Español" / "Runasimi (quechua)", con su lang): no cambian con el selector.
 // Diseño y teclado compartidos con el menú de tema: mismas utilidades de Tailwind + src/scripts/menu-opciones.ts.
 // Al elegir: cookie "idioma" + traducción al instante (src/scripts/idioma.ts).
@@ -25,7 +26,8 @@ const { idioma } = Astro.locals;
     aria-controls={`${id}-menu`}
     data-menu-boton
   >
-    <span data-idioma-actual>{tBase(idioma, 'idioma.boton')}</span>
+    <Icono nombre="idioma" tamano={18} class="flex-none" />
+    <span data-idioma-actual class="max-md:[&_.menu-op\_\_etiqueta]:sr-only"><span class="menu-op__etiqueta">{tBase(idioma, 'idioma.etiqueta')}: </span><span>{tBase(idioma, 'idioma.nombreCorto')}</span></span>
     <span class="menu-op__flecha inline-grid [transition:transform_var(--t-rapido)_ease-out] [.menu-op\_\_boton[aria-expanded=true]_&]:[transform:rotate(180deg)] motion-reduce:[.menu-op\_\_boton[aria-expanded=true]_&]:[transform:none]" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
   </button>
   <ul class="menu-op__lista absolute right-0 top-[calc(100%_+_4px)] z-45 flex flex-col gap-0.5 min-w-full max-w-[calc(100vw_-_2_*_var(--e3))] m-0 p-1 list-none rounded-control bg-white [box-shadow:var(--sombra-2),inset_0_0_0_1px_var(--borde-suave)] [&[hidden]]:hidden" id={`${id}-menu`} role="menu" aria-labelledby={`${id}-boton`} hidden data-menu-lista>

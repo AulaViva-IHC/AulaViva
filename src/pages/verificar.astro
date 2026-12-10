@@ -44,7 +44,7 @@ const propsMarco = usuario
   <Principal class="verificar-pagina [&.verificar-pagina]:flex [&.verificar-pagina]:flex-col [&.verificar-pagina]:outline-none [&.verificar-pagina:has(.verificar--app)]:gap-e5" id={usuario ? undefined : 'contenido'} tabindex={usuario ? undefined : '-1'}>
   {
     usuario ? (
-      <Topbar titulo={t('verificar.titulo')} buscador notificaciones>
+      <Topbar titulo={t('verificar.titulo')} notificaciones>
         <Fragment slot="bajada">{t('verificar.bajadaApp')}</Fragment>
       </Topbar>
     ) : (

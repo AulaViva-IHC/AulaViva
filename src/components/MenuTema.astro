@@ -1,5 +1,6 @@
 ---
-// Menú "Tema: Claro ▾" → Claro / Oscuro / Alto contraste / Daltonismo (menuitemradio). Mismo diseño y teclado que el
+// Menú "◐ Tema ▾" → Claro / Oscuro / Alto contraste / Daltonismo (menuitemradio). El tema elegido no se escribe en el
+// botón (se ve aplicado y su nombre queda en el nombre accesible: "Tema: Claro"); así cabe en una fila. Mismo diseño y teclado que el
 // menú de idioma (mismas utilidades de Tailwind + src/scripts/menu-opciones.ts). Reemplaza al interruptor
 // "Alto contraste" de la Act. 18: el alto contraste es ahora una opción de este menú, con todo lo que hacía.
 // Al elegir se aplica al instante (src/scripts/tema.ts), guarda la cookie tema=claro|oscuro|contraste|daltonismo
@@ -43,8 +44,9 @@ const VISIBLE: Record<string, string> = {
     data-etiqueta={t('tema.etiqueta')}
     data-i18n-attr="data-etiqueta:tema.etiqueta"
   >
-    <span><span data-i18n={k('tema.etiqueta')}>{t('tema.etiqueta')}</span>:</span>
-    <span class="menu-op__valores inline-grid text-start [&>*]:[grid-area:1_/_1] [&>*]:invisible">
+    <Icono nombre="contraste" tamano={18} class="flex-none" />
+    <span class="menu-op__etiqueta max-sm:sr-only"><span data-i18n={k('tema.etiqueta')}>{t('tema.etiqueta')}</span><span class="sr-only">:</span></span>
+    <span class="menu-op__valores sr-only inline-grid text-start [&>*]:[grid-area:1_/_1] [&>*]:invisible">
       {TEMAS.map((v) => <span class={VISIBLE[v]} data-tema-valor={v} data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>)}
     </span>
     <span class="menu-op__flecha inline-grid [transition:transform_var(--t-rapido)_ease-out] [.menu-op\_\_boton[aria-expanded=true]_&]:[transform:rotate(180deg)] motion-reduce:[.menu-op\_\_boton[aria-expanded=true]_&]:[transform:none]" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>

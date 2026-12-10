@@ -123,3 +123,20 @@ export function rutaSegura(ruta: unknown): string | null {
   if (ruta.startsWith('/login') || ruta.startsWith('/registro') || ruta.startsWith('/api/')) return null;
   return ruta;
 }
+
+/** Pantallas que son solo del estudiante (un administrador no tiene nada que hacer allí). */
+const SOLO_ESTUDIANTE = ['/inicio', '/mis-cursos', '/certificados', '/evaluacion', '/resultado', '/notificaciones'];
+const empieza = (ruta: string, prefijo: string) => ruta === prefijo || ruta.startsWith(prefijo + '/') || ruta.startsWith(prefijo + '?');
+
+/**
+ * A dónde ir después de iniciar sesión: el ?volver= (o ?redirect=) si es una ruta interna válida para ese rol;
+ * si no, el panel del rol (/inicio o /admin). Nunca la portada pública: "/" cuenta como sin destino.
+ */
+export function destinoTrasLogin(usuario: Pick<Usuario, 'rol'>, volver: unknown): string {
+  const ruta = rutaSegura(volver);
+  if (!ruta || ruta === '/' || ruta.startsWith('/?') || ruta.startsWith('/#')) return destinoPorRol(usuario);
+  const sinHash = ruta.split('#')[0]!;
+  if (usuario.rol !== 'admin' && empieza(sinHash, '/admin')) return destinoPorRol(usuario);
+  if (usuario.rol === 'admin' && SOLO_ESTUDIANTE.some((p) => empieza(sinHash, p))) return destinoPorRol(usuario);
+  return ruta;
+}

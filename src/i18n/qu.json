@@ -7,7 +7,9 @@
   },
   "idioma": {
     "boton": "Simi: Runasimi",
-    "nombre": "Runasimi (quechua)"
+    "nombre": "Runasimi (quechua)",
+    "etiqueta": "Simi",
+    "nombreCorto": "Runasimi"
   },
   "tema": {
     "etiqueta": "Llimpi",
@@ -23,14 +25,15 @@
     "nombre": "Sutiyki"
   },
   "nav": {
-    "cursos": "Yachaykuna",
+    "cursos": "Yachaykuna lista",
     "comoFunciona": "Imaynam llamkan",
     "verificar": "Yachay qillqata chiqanchay",
     "iniciarSesion": "Yaykuy",
     "crearCuenta": "Cuentaykita kamay",
     "abriendo": "Kichachkan…",
     "principal": "Hatun ñan",
-    "inicio": "Qallariy"
+    "inicio": "Qallariy",
+    "explorarCatalogo": "Yachaykuna listata qaway"
   },
   "cuenta": {
     "menu": "Cuentayki",
@@ -46,7 +49,7 @@
     "tituloRespaldo": "Pisi yachaykunawan yachay, yachay qillqaykitapas chaskiy",
     "parcial": "Akllasqa yachayqa internet kutimuptinmi rikurinqa; uraypi yachaykunaqa llamkanmi.",
     "verCurso": "Yachayta qaway",
-    "verTodos": "Llapan yachaykunata qaway",
+    "verTodos": "Yachaykuna listata qaway",
     "abriendoCurso": "Yachayta kichachkan…",
     "bajando": "Uraykuchkan…",
     "cargado": "Akllasqa yachay apamusqañam.",
@@ -193,7 +196,7 @@
     "accesos": "Maymanchus rinaykita akllay",
     "inicio": "Qallariy",
     "misCursos": "Yachayniykuna",
-    "catalogo": "Yachaykuna",
+    "catalogo": "Yachaykuna lista",
     "panel": "Panel",
     "cursos": "Yachaykuna",
     "certificados": "Yachay qillqakuna",
@@ -671,13 +674,14 @@
     "items": {
       "inicio": "Qallariy",
       "misCursos": "Yachayniykuna",
-      "catalogo": "Yachaykuna",
+      "catalogo": "Yachaykuna lista",
       "certificados": "Yachay qillqaykuna",
       "verificar": "Yachay qillqata chiqanchay",
       "panel": "Panel",
       "cursos": "Yachaykuna",
       "usuarios": "Usuariokuna",
-      "certificadosAdmin": "Yachay qillqakuna"
+      "certificadosAdmin": "Yachay qillqakuna",
+      "sitioPublico": "Llapanpaq qallariyman riy"
     },
     "notificaciones": "Willakuykuna"
   },
@@ -1108,7 +1112,7 @@
     "errorTitulo": "Manam kay yachayta apamuyta atirqanchikchu",
     "errorTexto": "Servidorqa manam kutichirqachu. Purisqaykiqa waqaychasqam kachkan; huk ratullamanta yapamanta ruway.",
     "migas": "Puriy ñan",
-    "cursos": "Yachaykuna",
+    "cursos": "Yachaykuna lista",
     "horas": "{n} yachay hora",
     "modulosClases": "{modulos} raki, {clases} yachachikuy",
     "moduloClases": "1 raki, {clases} yachachikuy",
@@ -1162,7 +1166,8 @@
     "sinRed": "Internet manam kanchu. Internet-niykita qaway, hinaspa “Yanqalla qillqakuy” nisqata yapamanta ñitiy.",
     "servidor": "Servidorqa manam kutichirqachu. Huk ratullamanta yapamanta ruway.",
     "noPudimos": "Manam qillqayta atirqanchikchu. Yapamanta ruway.",
-    "inscritoExito": "¡Qillqasqañam!"
+    "inscritoExito": "¡Qillqasqañam!",
+    "volverCatalogo": "Yachaykuna listaman kutiy"
   },
   "evaluacion": {
     "titulo": "Tukupay tupuy",
@@ -1522,7 +1527,11 @@
     "sinNuevos": "Manam musuq willakuykuna kanchu.",
     "siguen": "Willakuyniykikunaqa manaraqmi apamusqachu. Internet-niykita qaway, hinaspa yapamanta ruway.",
     "pendienteCargado": "Suyachkaqkuna apamusqañam.",
-    "pendienteSigue": "Suyachkaqkunaqa manaraqmi apamusqachu. Internet-niykita qaway."
+    "pendienteSigue": "Suyachkaqkunaqa manaraqmi apamusqachu. Internet-niykita qaway.",
+    "adminBajada": "AulaViva-pa kamachiyninpaq willakuykuna.",
+    "adminVacioTitulo": "Manam willakuykuna kanchu",
+    "adminVacioTexto": "Yachaykunapi, cuentakunapi utaq yachay qillqakunapi qawanapaq kaptinqa, kaypim rikurinqa.",
+    "irPanel": "Panelman riy"
   },
   "validacionCurso": {
     "tituloFalta": "Yachaypa sutinta qillqay.",

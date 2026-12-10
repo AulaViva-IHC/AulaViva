@@ -7,7 +7,9 @@
   },
   "idioma": {
     "boton": "Language: English",
-    "nombre": "English"
+    "nombre": "English",
+    "etiqueta": "Language",
+    "nombreCorto": "English"
   },
   "tema": {
     "etiqueta": "Theme",
@@ -23,14 +25,15 @@
     "nombre": "Your name"
   },
   "nav": {
-    "cursos": "Courses",
+    "cursos": "Catalog",
     "comoFunciona": "How it works",
     "verificar": "Verify a certificate",
     "iniciarSesion": "Log in",
     "crearCuenta": "Sign up",
     "abriendo": "Opening…",
     "principal": "Main",
-    "inicio": "Home"
+    "inicio": "Home",
+    "explorarCatalogo": "Explore the catalog"
   },
   "cuenta": {
     "menu": "Your account",
@@ -46,7 +49,7 @@
     "tituloRespaldo": "Learn with short courses and get certified",
     "parcial": "The featured course will appear when you reconnect; the catalog below works.",
     "verCurso": "View course",
-    "verTodos": "See all courses",
+    "verTodos": "Explore the catalog",
     "abriendoCurso": "Opening course…",
     "bajando": "Scrolling…",
     "cargado": "Featured course loaded.",
@@ -677,7 +680,8 @@
       "panel": "Dashboard",
       "cursos": "Courses",
       "usuarios": "Users",
-      "certificadosAdmin": "Certificates"
+      "certificadosAdmin": "Certificates",
+      "sitioPublico": "Go to the public home page"
     },
     "notificaciones": "Notifications"
   },
@@ -1108,7 +1112,7 @@
     "errorTitulo": "We couldn't load this course",
     "errorTexto": "The server didn't respond. Your progress is saved; try again in a moment.",
     "migas": "Breadcrumb",
-    "cursos": "Courses",
+    "cursos": "Catalog",
     "horas": "{n} academic hours",
     "modulosClases": "{modulos} modules, {clases} lessons",
     "moduloClases": "1 module, {clases} lessons",
@@ -1162,7 +1166,8 @@
     "sinRed": "There is no internet connection. Check your network and press “Enroll for free” again.",
     "servidor": "The server didn't respond. Try again in a moment.",
     "noPudimos": "We couldn't enroll you. Try again.",
-    "inscritoExito": "Enrolled!"
+    "inscritoExito": "Enrolled!",
+    "volverCatalogo": "Back to the catalog"
   },
   "evaluacion": {
     "titulo": "Final test",
@@ -1522,7 +1527,11 @@
     "sinNuevos": "No new notices.",
     "siguen": "Your notices still didn't load. Check your connection and try again.",
     "pendienteCargado": "Pending items loaded.",
-    "pendienteSigue": "Your pending items still didn't load. Check your connection."
+    "pendienteSigue": "Your pending items still didn't load. Check your connection.",
+    "adminBajada": "Notices for AulaViva administration.",
+    "adminVacioTitulo": "No notices",
+    "adminVacioTexto": "When there's something to review in courses, accounts or certificates, it will appear here.",
+    "irPanel": "Go to the dashboard"
   },
   "validacionCurso": {
     "tituloFalta": "Write the course title.",

@@ -39,7 +39,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
 ---
 
 <Admin titulo={tc('titulo')} activo="cursos">
-  <Topbar titulo={tc('titulo')}>
+  <Topbar titulo={tc('titulo')} notificaciones>
     <div slot="migas" class="flex flex-wrap items-center gap-y-e2 gap-x-e3">
     <BotonMultimodal variante="secundario" href="/admin/cursos" modo="toque" class="volver-crear [&.volver-crear.volver-crear]:min-h-11 [&.volver-crear.volver-crear]:py-0 [&.volver-crear.volver-crear]:px-e3" aria-label={t('migas.volverA', { destino: tc('cursos') })} title={t('migas.volverA', { destino: tc('cursos') })}>
       <Icono nombre="flecha-izq" tamano={18} />

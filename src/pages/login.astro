@@ -25,7 +25,7 @@ const cursoAviso = cursoValido ? await cursoPorSlug(slug) : null;
 const localCurso = cursoAviso ? tituloDeCurso(cursoAviso) : null;
 const nombreCurso = localCurso?.titulo ?? '';
 const volver =
-  rutaSegura(Astro.url.searchParams.get('volver')) ?? (nombreCurso ? `/cursos/${slug}` : '');
+  rutaSegura(Astro.url.searchParams.get('volver') ?? Astro.url.searchParams.get('redirect')) ?? (nombreCurso ? `/cursos/${slug}` : '');
 const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 // Frases con una parte en negrita: se parte el texto traducido alrededor del marcador

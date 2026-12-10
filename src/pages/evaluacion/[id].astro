@@ -16,6 +16,7 @@
 // Ley de Hick: una sola acción amarilla ("Empezar", "Siguiente" o "Enviar evaluación").
 // Atajos (scripts/atajos.ts): Alt+1…4 eligen A–D y Ctrl+→ = Siguiente (solo con una opción elegida).
 // El asistente de ayuda se oculta en esta pantalla. Lógica: src/scripts/evaluacion.ts.
+import { destinoPorRol } from '../../lib/auth';
 import App from '../../layouts/App.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Boton from '../../components/Boton.astro';
@@ -31,7 +32,7 @@ import { traductor } from '../../i18n';
 import { cursoParaMigas } from '../../lib/repositorio';
 
 const usuario = Astro.locals.usuario!;
-if (usuario.rol === 'admin') return Astro.redirect('/admin/cursos');
+if (usuario.rol === 'admin') return Astro.redirect(destinoPorRol(usuario));
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
