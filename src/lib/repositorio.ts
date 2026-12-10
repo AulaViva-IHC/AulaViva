@@ -215,6 +215,8 @@ export interface ResumenInicio {
     tituloLang: Idioma;
     /** "Clase 4.4" (idioma de la interfaz) + el título de la clase (contenido, en español). */
     clase: { id: number; etiqueta: string; titulo: string };
+    /** A dónde lleva el botón (accionDeCurso: nunca a una clase bloqueada; si toca, a la evaluación del módulo). */
+    accion: AccionCurso;
     /** Portada mini de la tarjeta "Continúa": color de la categoría, icono y miniatura de YouTube.
      *  La categoría también se nombra en la tarjeta (nunca solo color). */
     portada: { color: string; icono: IconoCurso; miniatura: string | null; categoria: Categoria };
@@ -280,6 +282,8 @@ export interface Avance {
   /** El primer módulo con todas sus clases vistas y su evaluación sin aprobar (lo que toca rendir), o null. */
   moduloPendiente: { id: number; numero: number } | null;
   ultimaClase: Clase;
+  /** La primera clase del curso (en orden) que aún no completa: a donde lleva "Continuar". null = vio todas. */
+  siguienteClase: Clase | null;
   ultimoAcceso: Date;
 }
 
@@ -665,13 +669,19 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
             (SELECT COUNT(*) FROM intentos_evaluacion ie
               WHERE ie.usuario_id = i.usuario_id AND ie.evaluacion_id = e.id AND ie.enviado_en IS NOT NULL) AS enviados,
             ${COLUMNAS_EVALUACION},
-            uc.id, uc.codigo, uc.titulo AS clase_titulo, uc.duracion_min
+            uc.id, uc.codigo, uc.titulo AS clase_titulo, uc.duracion_min,
+            sc.id AS sig_id, sc.codigo AS sig_codigo, sc.titulo AS sig_titulo, sc.duracion_min AS sig_duracion
        FROM (
               -- Clase que muestra la tarjeta: la última vista o, si no hay, la primera del curso.
               -- Se calcula aquí (tabla derivada) porque TiDB no acepta subconsultas dentro del ON de un JOIN.
               SELECT ii.*, COALESCE(ii.ultima_clase_id,
                        (SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
                          WHERE m.curso_id = ii.curso_id ORDER BY cl.posicion LIMIT 1)) AS clase_mostrada,
+                     -- La siguiente sin completar (en orden): a donde lleva "Continuar".
+                     (SELECT cl.id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
+                       WHERE m.curso_id = ii.curso_id
+                         AND NOT EXISTS (SELECT 1 FROM progreso_clases p WHERE p.clase_id = cl.id AND p.usuario_id = ii.usuario_id)
+                       ORDER BY cl.posicion LIMIT 1) AS clase_siguiente,
                      -- Miniatura de la tarjeta: el video de la primera clase del curso.
                      (SELECT cl.video_youtube_id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
                        WHERE m.curso_id = ii.curso_id ORDER BY cl.posicion LIMIT 1) AS miniatura
@@ -682,6 +692,7 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
        JOIN categorias cat ON cat.id = c.categoria_id
        LEFT JOIN evaluaciones e ON e.curso_id = c.id AND e.modulo_id IS NULL
        LEFT JOIN clases uc ON uc.id = i.clase_mostrada
+       LEFT JOIN clases sc ON sc.id = i.clase_siguiente
       WHERE ${VISIBLE}
       ORDER BY ultimo_acceso DESC, i.id DESC`,
     cursoId === undefined ? [usuarioId] : [usuarioId, cursoId],
@@ -709,6 +720,7 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
           !aprobado && !sinIntentos && f.preguntas > 0 && f.completadas >= f.total && mods.every((m) => m.aprobado),
         moduloPendiente: !aprobado && pendiente ? { id: pendiente.id, numero: pendiente.numero } : null,
         ultimaClase: { id: f.id, codigo: f.codigo, titulo: f.clase_titulo, duracionMin: f.duracion_min },
+        siguienteClase: f.sig_id === null ? null : { id: f.sig_id, codigo: f.sig_codigo, titulo: f.sig_titulo, duracionMin: f.sig_duracion },
         ultimoAcceso: f.ultimo_acceso,
         ...tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
         categoria: f.categoria,
@@ -717,6 +729,42 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
         miniatura: f.miniatura ?? null,
       };
     });
+}
+
+/** A dónde lleva "Continuar": la siguiente clase sin completar o, si ya vio todas, la última que abrió. */
+export function claseContinuar(a: Avance): Clase {
+  return a.siguienteClase ?? a.ultimaClase;
+}
+
+/** "Repasar" (acción secundaria): la última clase que abrió, si no es la misma a la que lleva "Continuar". */
+export function claseRepasar(a: Avance): Clase | null {
+  return a.siguienteClase && a.ultimaClase.id !== a.siguienteClase.id ? a.ultimaClase : null;
+}
+
+// A dónde lleva la acción principal de un curso inscrito (Mis cursos y la tarjeta del Detalle del curso):
+// repasar (aprobado), ver el resultado (usó sus intentos sin aprobar), la evaluación del módulo que toca
+// (terminó sus clases), la final (habilitada: 100 % y módulos aprobados) o la siguiente clase sin completar.
+// Una sola regla para las dos pantallas, así "Continuar" nunca lleva a una clase bloqueada.
+export interface AccionCurso {
+  texto: string;
+  href: string;
+  /** 'repasar' | 'resultado' | 'modulo' | 'final' | 'clase': para elegir el icono o el texto de apoyo. */
+  tipo: 'repasar' | 'resultado' | 'modulo' | 'final' | 'clase';
+}
+
+export function accionDeCurso(c: Avance, idioma: Idioma = idiomaInterfaz()): AccionCurso {
+  if (c.aprobado) return { tipo: 'repasar', texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` };
+  if (c.sinIntentos) return { tipo: 'resultado', texto: t(idioma, 'misCursos.verResultado'), href: `/resultado/${c.cursoId}` };
+  if (c.moduloPendiente) {
+    return {
+      tipo: 'modulo',
+      texto: t(idioma, 'misCursos.rendirModulo', { n: c.moduloPendiente.numero }),
+      href: `/evaluacion/${c.cursoId}?modulo=${c.moduloPendiente.id}`,
+    };
+  }
+  if (c.evaluacionHabilitada) return { tipo: 'final', texto: t(idioma, 'misCursos.rendir'), href: `/evaluacion/${c.cursoId}` };
+  if (c.completadas >= c.total) return { tipo: 'repasar', texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` };
+  return { tipo: 'clase', texto: t(idioma, 'misCursos.continuar'), href: `/clase/${claseContinuar(c).id}` };
 }
 
 /** Avance del estudiante en cada curso inscrito, del último abierto al más antiguo. */
@@ -787,8 +835,9 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
 
   // Continúa: el curso que abrió por última vez. La ruta: un paso por módulo.
   const actual = avances[0];
+  const conEvaluacion = (await modulosConEvaluacion(usuarioId, [actual.cursoId])).get(actual.cursoId) ?? [];
   const modulos = await filas(
-    `SELECT m.numero, COUNT(cl.id) AS total, COUNT(p.clase_id) AS hechas
+    `SELECT m.id, m.numero, COUNT(cl.id) AS total, COUNT(p.clase_id) AS hechas
        FROM modulos m
        JOIN clases cl ON cl.modulo_id = m.id
        LEFT JOIN progreso_clases p ON p.clase_id = cl.id AND p.usuario_id = ?
@@ -800,7 +849,9 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
   let enCursoMarcado = false;
   let ruta: { nombre: string; estado: EstadoPaso }[] = modulos.map((m) => {
     let estado: EstadoPaso = 'pendiente';
-    if (m.hechas >= m.total) estado = 'completado';
+    // Completado = vio sus clases y, si el módulo tiene evaluación, la aprobó (si no, sigue "En curso").
+    const evaluacion = conEvaluacion.find((e) => e.id === m.id);
+    if (m.hechas >= m.total && (!evaluacion || evaluacion.aprobado)) estado = 'completado';
     else if (!enCursoMarcado) {
       estado = 'en-curso';
       enCursoMarcado = true;
@@ -827,7 +878,8 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
       cursoId: actual.cursoId,
       titulo: actual.titulo,
       tituloLang: actual.tituloLang,
-      clase: { id: actual.ultimaClase.id, etiqueta: t(idiomaInterfaz(), 'inicio.clase', { codigo: actual.ultimaClase.codigo }), titulo: actual.ultimaClase.titulo },
+      clase: { id: claseContinuar(actual).id, etiqueta: t(idiomaInterfaz(), 'inicio.clase', { codigo: claseContinuar(actual).codigo }), titulo: claseContinuar(actual).titulo },
+      accion: accionDeCurso(actual),
       portada: { color: actual.color, icono: actual.icono, miniatura: actual.miniatura, categoria: actual.categoria },
       ruta,
     },
@@ -1516,6 +1568,8 @@ export type ResultadoClase =
       clase: { codigo: string; titulo: string };
       bloqueo: Bloqueo;
       toca: { tipo: 'clase'; id: number; codigo: string } | { tipo: 'modulo'; id: number; numero: number };
+      /** Cuánto falta para llegar a ella: clases sin completar antes de esta y evaluaciones de módulo sin aprobar. */
+      faltan: { clases: number; evaluaciones: number; notaMinima: number };
     };
 
 /**
@@ -1555,7 +1609,15 @@ export async function claseParaEstudiante(usuarioId: number, claseId: number, ro
   const avance = await avanceInterno(usuarioId, curso);
   const bloqueo = avance.bloqueos.get(clase.id) ?? null;
   if (bloqueo) {
-    return { estado: 'bloqueada', curso: datosCurso, clase: { codigo: clase.codigo, titulo: clase.titulo }, bloqueo, toca: queToca(curso, avance, bloqueo) };
+    const previas = lista.slice(0, i);
+    const modulosPrevios = curso.modulos.filter((m) => m.numero < hallada.modulo.numero);
+    const evaluacionesPendientes = modulosPrevios.map((m) => avance.evaluaciones.get(m.id)).filter((e) => e && !e.aprobado);
+    const faltan = {
+      clases: previas.filter((c) => !avance.hechas.has(c.id)).length,
+      evaluaciones: evaluacionesPendientes.length,
+      notaMinima: evaluacionesPendientes[0]?.notaMinima ?? 13,
+    };
+    return { estado: 'bloqueada', curso: datosCurso, clase: { codigo: clase.codigo, titulo: clase.titulo }, bloqueo, toca: queToca(curso, avance, bloqueo), faltan };
   }
   await ejecutar('UPDATE inscripciones SET ultima_clase_id = ?, ultimo_acceso = NOW() WHERE usuario_id = ? AND curso_id = ?', [
     clase.id,

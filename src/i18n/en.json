@@ -64,7 +64,7 @@
     },
     "subtitulos": {
       "titulo": "Lessons with subtitles",
-      "texto": "Short YouTube videos with subtitles."
+      "texto": "Short YouTube videos with subtitles (may be auto-generated)."
     },
     "qr": {
       "titulo": "Certificate with QR",
@@ -985,7 +985,7 @@
     "migas": "Breadcrumb",
     "misCursos": "My courses",
     "modulo": "Module {n}",
-    "subtitulos": "Spanish subtitles on (provided by YouTube). You can turn them off with the player’s subtitles button.",
+    "subtitulos": "Spanish subtitles turn on when the video opens. YouTube provides them and they may be auto-generated; if the video has none in Spanish, you will see its original language. Change or turn them off with the player’s subtitles button.",
     "ceja": "Module {modulo}, lesson {codigo}",
     "abriendoClase": "Opening lesson…",
     "anterior": "Previous lesson",
@@ -1039,7 +1039,7 @@
     "vistaPrevia": "Admin preview: every class is open and no progress is saved.",
     "vistaPreviaIndice": "Preview: every class is open.",
     "videoMira": "Watch the video to complete it ({n}%)",
-    "videoListo": "You watched enough of the video: you can complete the class now.",
+    "videoListo": "Video loaded.",
     "videoListoAnuncio": "You watched 70% of the video. “Mark as completed” is available.",
     "videoMinimo": "Minimum: {n}% watched; skipping ahead doesn't count",
     "videoFalta": "Watch at least 70% of the video to complete the class. You're at {n}%.",
@@ -1056,7 +1056,22 @@
     "moduloPendiente": "Available: 3 questions, unlimited attempts.",
     "moduloBloqueado": "Unlocks when you complete the module's classes.",
     "estadoBloqueada": ", locked",
-    "irEvaluacionModulo": "Module {n} test"
+    "irEvaluacionModulo": "Module {n} test",
+    "videoCargando": "Loading the video…",
+    "videoErrorTitulo": "The video could not load",
+    "videoErrorTexto": "YouTube did not respond in time. Check your connection and try again.",
+    "videoNoDisponible": "This video is no longer available on YouTube or its owner does not allow it to be played outside YouTube. Try again or open it on YouTube.",
+    "reintentarVideo": "Try again",
+    "cargandoVideo": "Loading…",
+    "abrirEnYoutube": "Open on YouTube",
+    "abrirEnYoutubeAria": "Open on YouTube (new tab)",
+    "faltan": {
+      "clase": "You have 1 lesson left before this one.",
+      "clases": "You have {n} lessons left before this one.",
+      "evaluacion": "You also need to pass 1 module test (minimum grade {nota}/20).",
+      "evaluaciones": "You also need to pass {n} module tests (minimum grade {nota}/20).",
+      "soloEvaluacion": "You have finished the previous lessons: you only need to pass that test with {nota}/20 or more."
+    }
   },
   "curso": {
     "canalYoutube": "YouTube channel"
@@ -1103,7 +1118,7 @@
     "verResultado": "See my result",
     "continuar": "Continue",
     "titulo": "My courses",
-    "bajada": "Continue takes you to the last lesson you watched.",
+    "bajada": "“Continue” takes you to the next lesson you haven’t finished; “Review” opens the last one you watched.",
     "enCurso": "In progress",
     "completados": "Completed",
     "listaEnCurso": "Courses in progress",
@@ -1143,7 +1158,9 @@
     "saliste": "You left the course",
     "salirDeshecho": "You're back in the course with your progress",
     "salirSinRed": "No connection: you didn't leave the course. Check your network.",
-    "salirFallo": "We couldn't remove you from the course. Try again."
+    "salirFallo": "We couldn't remove you from the course. Try again.",
+    "siguienteClase": "Next lesson: {codigo} ",
+    "repasarClase": "Review lesson {codigo}"
   },
   "recuperar": {
     "titulo": "Reset password",
@@ -1178,10 +1195,9 @@
     "horas": "{n} academic hours",
     "modulosClases": "{modulos} modules, {clases} lessons",
     "moduloClases": "1 module, {clases} lessons",
-    "subtitulos": "Videos with subtitles",
+    "subtitulos": "YouTube subtitles (may be auto-generated)",
     "certificadoQr": "Certificate with QR",
-    "incluyeClases": "{n} video lessons with subtitles",
-    "incluyeDocumentos": "Downloadable documents",
+    "incluyeClases": "{n} YouTube video lessons with subtitles",
     "incluyeEvaluacion": "Final test with {n} attempts",
     "incluyeCertificado": "Certificate with a unique code and QR",
     "inscripcion": "Enrollment",
@@ -1229,7 +1245,16 @@
     "servidor": "The server didn't respond. Try again in a moment.",
     "noPudimos": "We couldn't enroll you. Try again.",
     "inscritoExito": "Enrolled!",
-    "volverCatalogo": "Back to the catalog"
+    "volverCatalogo": "Back to the catalog",
+    "siguienteClase": "Next lesson: {codigo} ",
+    "incluyeModulos": "A short test at the end of each module",
+    "bloqueada": "Locked",
+    "temarioBloqueado": "Lessons open when you enroll, in order: each one after you finish the previous one. You can watch lesson {codigo} now as a preview.",
+    "vistaPrevia": "Preview",
+    "vistaPreviaAria": "Preview of lesson {codigo}",
+    "vistaPreviaTitulo": "Preview · Lesson {codigo}",
+    "vistaPreviaTexto": "Your progress is not saved in the preview. To save it and continue with the other lessons, enroll for free.",
+    "cerrarVistaPrevia": "Close the preview"
   },
   "evaluacion": {
     "titulo": "Final test",
@@ -1741,7 +1766,7 @@
       "login": "Log in",
       "panelAdmin": "Go to the dashboard",
       "misCursos": "Go to My courses",
-      "continuar": "Continue my last class",
+      "continuar": "Go to my next lesson",
       "evaluacionModulo": "Take the module {n} test",
       "evaluacionFinal": "Take the final test",
       "certificados": "See my certificates",

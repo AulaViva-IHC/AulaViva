@@ -437,6 +437,8 @@ function iniciar(raiz: HTMLElement): void {
             const d = e.target.getDuration();
             if (d > 0) duracion = d;
           },
+          // 100: no existe o es privado; 101 y 150: su autor no deja verlo fuera de YouTube.
+          onError: (e) => mostrarErrorVideo([100, 101, 150].includes(e.data)),
           onStateChange: (e) => {
             const r = e.target;
             if (e.data === 1) {
@@ -682,12 +684,75 @@ function iniciar(raiz: HTMLElement): void {
     iframe.hidden = sin;
     videoSinRed.hidden = !sin;
     // Volvió la red: el reproductor que no pudo cargar se vuelve a pedir.
+    if (sin && errorVideo) errorVideo.hidden = true;
     if (!sin && videoFallo) {
       videoFallo = false;
+      esperarVideo();
       iframe.src = iframe.src;
       void enviarVisto();
     }
   }
+
+  // ─── Video: carga lenta o video no disponible ─────────────────────
+  // Mientras carga, un indicador queda debajo del iframe (se ve hasta que YouTube se pinta). Si YouTube no
+  // responde en 20 s, o la IFrame API avisa que el video no existe o no se puede embeber, se muestra qué pasó
+  // con "Reintentar" (y "Abrir en YouTube" si el video no está disponible aquí).
+  const errorVideo = raiz.querySelector<HTMLElement>('[data-video-error]');
+  const reintentarVideo = raiz.querySelector<HTMLButtonElement>('[data-video-reintentar]');
+  const enYoutube = raiz.querySelector<HTMLAnchorElement>('[data-video-youtube]');
+  const ESPERA_VIDEO_MS = 20000;
+  let videoCargado = false;
+  let esperaVideo = 0;
+  function esperarVideo(): void {
+    videoCargado = false;
+    window.clearTimeout(esperaVideo);
+    esperaVideo = window.setTimeout(() => {
+      if (!videoCargado) mostrarErrorVideo(false);
+    }, ESPERA_VIDEO_MS);
+  }
+  function videoListo(): void {
+    if (videoCargado) return;
+    videoCargado = true;
+    window.clearTimeout(esperaVideo);
+    if (!errorVideo || errorVideo.hidden) return;
+    if (reintentarVideo && estaOcupado(reintentarVideo)) {
+      retroalimentar(reintentarVideo, 'exito', tx('clase.videoListo'));
+      window.setTimeout(() => {
+        ponerEstado(reintentarVideo, 'normal');
+        errorVideo.hidden = true;
+      }, ESPERA_EXITO_MS);
+    } else errorVideo.hidden = true;
+  }
+  function mostrarErrorVideo(noDisponible: boolean): void {
+    if (!errorVideo || sinRed()) return;
+    window.clearTimeout(esperaVideo);
+    const texto = tx(noDisponible ? 'clase.videoNoDisponible' : 'clase.videoErrorTexto');
+    $<HTMLElement>('[data-video-error-texto]', errorVideo).textContent = texto;
+    if (enYoutube) enYoutube.hidden = !noDisponible;
+    errorVideo.hidden = false;
+    if (reintentarVideo && estaOcupado(reintentarVideo)) {
+      retroalimentar(reintentarVideo, 'error', texto);
+      window.setTimeout(() => ponerEstado(reintentarVideo, 'normal'), 1500);
+    }
+  }
+  iframe?.addEventListener('load', () => {
+    if (!sinRed()) videoListo();
+  });
+  reintentarVideo?.addEventListener('click', () => {
+    if (!iframe || estaOcupado(reintentarVideo)) return;
+    procesar(reintentarVideo);
+    esperarVideo();
+    iframe.src = iframe.src;
+  });
+  if (iframe && !sinRed()) {
+    // El iframe pudo terminar de cargar antes que este script (el navegador lo deja en Resource Timing).
+    const cargoAntes = performance
+      .getEntriesByType('resource')
+      .some((e) => (e as PerformanceResourceTiming).initiatorType === 'iframe' && e.name.includes('/embed/'));
+    if (cargoAntes) videoCargado = true;
+    else esperarVideo();
+  }
+
   window.addEventListener('offline', pintarVideo);
   window.addEventListener('online', pintarVideo);
   pintarVideo();

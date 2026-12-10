@@ -64,7 +64,7 @@
     },
     "subtitulos": {
       "titulo": "Subtitulokunayuq yachachikuykuna",
-      "texto": "YouTube-pi pisi videokuna, subtitulokunayuq."
+      "texto": "YouTube-pi pisi videokuna, subtitulokunayuq (automático kanmanmi)."
     },
     "qr": {
       "titulo": "QR-niyuq yachay qillqa",
@@ -985,7 +985,7 @@
     "migas": "Puriy ñan",
     "misCursos": "Yachayniykuna",
     "modulo": "{n} ñiqi raki",
-    "subtitulos": "Castellano simipi subtitulokuna kichasqam (YouTube-mi qun). Reproductorpa subtitulo botonninwan wañuchiyta atinki.",
+    "subtitulos": "Video kichakuptinmi castellano simipi subtitulokuna kichakun. YouTube-mi qun, automático kanmanmi; videopi castellano simipi mana kaptinqa, ñawpaq siminpi kaqtam rikunki. Reproductorpa subtitulo botonninwan tikray utaq wañuchiy.",
     "ceja": "{modulo} ñiqi raki, {codigo} yachachikuy",
     "abriendoClase": "Yachachikuyta kichachkan…",
     "anterior": "Ñawpaq yachachikuy",
@@ -1039,7 +1039,7 @@
     "vistaPrevia": "Kamachiqpa qawaynin: llapan yachachikuykuna kichasqam, purisqaykiqa manam waqaychakunchu.",
     "vistaPreviaIndice": "Qawariy: llapan yachachikuykuna kichasqam.",
     "videoMira": "Tukunaykipaq video-ta qaway ({n} %)",
-    "videoListo": "Video-ta achkata qawarqankiñam: yachachikuyta tukuyta atinkiñam.",
+    "videoListo": "Videoqa apamusqañam.",
     "videoListoAnuncio": "Video-pa 70 % nisqantam qawarqankiña. “Tukusqata markay” kanñam.",
     "videoMinimo": "Pisi: {n} % qawasqa; ñawpaqman pasachiyqa manam yupakunchu",
     "videoFalta": "Yachachikuyta tukunaykipaq video-pa 70 % nisqanta qaway. {n} % kachkanki.",
@@ -1056,7 +1056,22 @@
     "moduloPendiente": "Kichasqam: 3 tapukuy, mana tukukuq kutikuna.",
     "moduloBloqueado": "Módulo-pa yachachikuyninkunata tukuptiyki kichakunqa.",
     "estadoBloqueada": ", wichqasqa",
-    "irEvaluacionModulo": "{n} módulo-pa tupuynin"
+    "irEvaluacionModulo": "{n} módulo-pa tupuynin",
+    "videoCargando": "Videota apamuchkan…",
+    "videoErrorTitulo": "Manam videota apamuyta atikurqanchu",
+    "videoErrorTexto": "YouTube-qa manam pachanpi kutichirqanchu. Conexionniykita qaway hinaspa yapamanta ruway.",
+    "videoNoDisponible": "Kay videoqa manañam YouTube-pi kanchu, utaq dueñon mana saqinchu YouTube-manta hawapi qawanaykipaq. Yapamanta ruway utaq YouTube-pi kichay.",
+    "reintentarVideo": "Yapamanta ruway",
+    "cargandoVideo": "Apamuchkan…",
+    "abrirEnYoutube": "YouTube-pi kichay",
+    "abrirEnYoutubeAria": "YouTube-pi kichay (musuq pestañapi)",
+    "faltan": {
+      "clase": "Kaypa ñawpaqninpi huk yachachikuyraqmi kachkan.",
+      "clases": "Kaypa ñawpaqninpi {n} yachachikuykunaraqmi kachkan.",
+      "evaluacion": "Huk módulo tupuytapas atipanaykim (pisi kaq nota {nota}/20).",
+      "evaluaciones": "{n} módulo tupuykunatapas atipanaykim (pisi kaq nota {nota}/20).",
+      "soloEvaluacion": "Ñawpaq yachachikuykunataqa tukurqankiñam: chay tupuyta {nota}/20-wan utaq aswan hatunwan atipanaykillañam kachkan."
+    }
   },
   "curso": {
     "canalYoutube": "YouTube canal"
@@ -1103,7 +1118,7 @@
     "verResultado": "Notayta qaway",
     "continuar": "Qatiy",
     "titulo": "Yachayniykuna",
-    "bajada": "«Qatiy» nisqaqa qipa qawasqayki yachachikuymanmi pusasunki.",
+    "bajada": "«Qatiy» nisqaqa manaraq tukusqayki qatiq yachachikuymanmi pusasunki; «Yapamanta qaway» nisqaqa qipa qawasqaykitam kicharin.",
     "enCurso": "Ruwakuchkan",
     "completados": "Tukusqa",
     "listaEnCurso": "Ruwakuchkaq yachaykuna",
@@ -1143,7 +1158,9 @@
     "saliste": "Yachaymanta lluqsirqankiñam",
     "salirDeshecho": "Purisqaykiwan yachayman kutirqankiñam",
     "salirSinRed": "Manam Internet kanchu: manam yachaymanta lluqsirqankichu. Red-niykita qaway.",
-    "salirFallo": "Manam yachaymanta lluqsichiyta atirqanchikchu. Yapamanta ruway."
+    "salirFallo": "Manam yachaymanta lluqsichiyta atirqanchikchu. Yapamanta ruway.",
+    "siguienteClase": "Qatiq yachachikuy: {codigo} ",
+    "repasarClase": "{codigo} yachachikuyta yapamanta qaway"
   },
   "recuperar": {
     "titulo": "Contraseñata kutichimuy",
@@ -1178,10 +1195,9 @@
     "horas": "{n} yachay hora",
     "modulosClases": "{modulos} raki, {clases} yachachikuy",
     "moduloClases": "1 raki, {clases} yachachikuy",
-    "subtitulos": "Subtitulokunayuq videokuna",
+    "subtitulos": "YouTube-pa subtitulonkuna (automático kanmanmi)",
     "certificadoQr": "QR-niyuq yachay qillqa",
-    "incluyeClases": "{n} videopi yachachikuy, subtitulokunayuq",
-    "incluyeDocumentos": "Uraykachinapaq documentokuna",
+    "incluyeClases": "{n} YouTube videopi yachachikuy, subtitulokunayuq",
     "incluyeEvaluacion": "Tukupay tupuy, {n} kutipaq",
     "incluyeCertificado": "Sapallan codigoyuq QR-niyuq yachay qillqa",
     "inscripcion": "Qillqakuy",
@@ -1229,7 +1245,16 @@
     "servidor": "Servidorqa manam kutichirqachu. Huk ratullamanta yapamanta ruway.",
     "noPudimos": "Manam qillqayta atirqanchikchu. Yapamanta ruway.",
     "inscritoExito": "¡Qillqasqañam!",
-    "volverCatalogo": "Yachaykuna listaman kutiy"
+    "volverCatalogo": "Yachaykuna listaman kutiy",
+    "siguienteClase": "Qatiq yachachikuy: {codigo} ",
+    "incluyeModulos": "Sapa módulo-pa tukukuyninpi huk taksa tupuy",
+    "bloqueada": "Wichqasqa",
+    "temarioBloqueado": "Qillqakuptiykim yachachikuykuna kichakun, sapanka ñawpaqninta tukuptiyki. {codigo} yachachikuytaqa kunanmi ñawpaqta qawayta atinki.",
+    "vistaPrevia": "Ñawpaqta qaway",
+    "vistaPreviaAria": "{codigo} yachachikuyta ñawpaqta qaway",
+    "vistaPreviaTitulo": "Ñawpaqta qaway · {codigo} yachachikuy",
+    "vistaPreviaTexto": "Ñawpaqta qawaypiqa manam purisqayki waqaychakunchu. Waqaychanaykipaq, wakin yachachikuykunawan qatinaykipaqpas, yanqalla qillqakuy.",
+    "cerrarVistaPrevia": "Ñawpaqta qawayta wichqay"
   },
   "evaluacion": {
     "titulo": "Tukupay tupuy",
@@ -1741,7 +1766,7 @@
       "login": "Yaykuy",
       "panelAdmin": "Panel-man riy",
       "misCursos": "Yachaykunayman riy",
-      "continuar": "Qipa yachachikuyniyta qatiy",
+      "continuar": "Qatiq yachachikuyniyman riy",
       "evaluacionModulo": "{n} módulo-pa tupuyninta ruway",
       "evaluacionFinal": "Tukupay tupuyta ruway",
       "certificados": "Yachay qillqaykunata qaway",

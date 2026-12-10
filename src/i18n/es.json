@@ -64,7 +64,7 @@
     },
     "subtitulos": {
       "titulo": "Clases con subtítulos",
-      "texto": "Videos cortos de YouTube con subtítulos."
+      "texto": "Videos cortos de YouTube con subtítulos (pueden ser automáticos)."
     },
     "qr": {
       "titulo": "Certificado con QR",
@@ -985,7 +985,7 @@
     "migas": "Ruta de navegación",
     "misCursos": "Mis cursos",
     "modulo": "Módulo {n}",
-    "subtitulos": "Subtítulos en español activados (los da YouTube). Puedes apagarlos con el botón de subtítulos del reproductor.",
+    "subtitulos": "Los subtítulos en español se activan al abrir el video. Los da YouTube y pueden ser automáticos; si el video no los tiene en español, verás los de su idioma original. Cámbialos o apágalos con el botón de subtítulos del reproductor.",
     "ceja": "Módulo {modulo}, clase {codigo}",
     "abriendoClase": "Abriendo clase…",
     "anterior": "Clase anterior",
@@ -1039,7 +1039,7 @@
     "vistaPrevia": "Vista previa del administrador: ves todas las clases abiertas y tu avance no se guarda.",
     "vistaPreviaIndice": "Vista previa: todas las clases abiertas.",
     "videoMira": "Mira el video para completar ({n} %)",
-    "videoListo": "Viste lo suficiente del video: ya puedes completar la clase.",
+    "videoListo": "Video cargado.",
     "videoListoAnuncio": "Ya viste el 70 % del video. “Marcar como completada” está disponible.",
     "videoMinimo": "Mínimo: {n} % visto; adelantar no cuenta",
     "videoFalta": "Mira al menos el 70 % del video para completar la clase. Llevas {n} %.",
@@ -1056,7 +1056,22 @@
     "moduloPendiente": "Habilitada: 3 preguntas, intentos sin límite.",
     "moduloBloqueado": "Se habilita al completar las clases del módulo.",
     "estadoBloqueada": ", bloqueada",
-    "irEvaluacionModulo": "Evaluación del módulo {n}"
+    "irEvaluacionModulo": "Evaluación del módulo {n}",
+    "videoCargando": "Cargando el video…",
+    "videoErrorTitulo": "No se pudo cargar el video",
+    "videoErrorTexto": "YouTube no respondió a tiempo. Revisa tu conexión y vuelve a intentarlo.",
+    "videoNoDisponible": "Este video ya no está disponible en YouTube o su autor no permite verlo fuera de YouTube. Vuelve a intentarlo o ábrelo en YouTube.",
+    "reintentarVideo": "Reintentar",
+    "cargandoVideo": "Cargando…",
+    "abrirEnYoutube": "Abrir en YouTube",
+    "abrirEnYoutubeAria": "Abrir en YouTube (pestaña nueva)",
+    "faltan": {
+      "clase": "Antes de esta te falta 1 clase.",
+      "clases": "Antes de esta te faltan {n} clases.",
+      "evaluacion": "También tienes que aprobar 1 evaluación de módulo (nota mínima {nota}/20).",
+      "evaluaciones": "También tienes que aprobar {n} evaluaciones de módulo (nota mínima {nota}/20).",
+      "soloEvaluacion": "Ya completaste las clases anteriores: solo te falta aprobar esa evaluación con {nota}/20 o más."
+    }
   },
   "curso": {
     "canalYoutube": "Canal de YouTube"
@@ -1103,7 +1118,7 @@
     "verResultado": "Ver mi resultado",
     "continuar": "Continuar",
     "titulo": "Mis cursos",
-    "bajada": "Continuar te lleva a la última clase que viste.",
+    "bajada": "«Continuar» te lleva a la siguiente clase que te falta; «Repasar» abre la última que viste.",
     "enCurso": "En curso",
     "completados": "Completados",
     "listaEnCurso": "Cursos en curso",
@@ -1143,7 +1158,9 @@
     "saliste": "Saliste del curso",
     "salirDeshecho": "Volviste al curso con tu avance",
     "salirSinRed": "No hay conexión: no saliste del curso. Revisa tu red.",
-    "salirFallo": "No pudimos sacarte del curso. Vuelve a intentarlo."
+    "salirFallo": "No pudimos sacarte del curso. Vuelve a intentarlo.",
+    "siguienteClase": "Siguiente clase: {codigo} ",
+    "repasarClase": "Repasar la clase {codigo}"
   },
   "recuperar": {
     "titulo": "Recuperar contraseña",
@@ -1178,10 +1195,9 @@
     "horas": "{n} horas académicas",
     "modulosClases": "{modulos} módulos, {clases} clases",
     "moduloClases": "1 módulo, {clases} clases",
-    "subtitulos": "Videos con subtítulos",
+    "subtitulos": "Subtítulos de YouTube (pueden ser automáticos)",
     "certificadoQr": "Certificado con QR",
-    "incluyeClases": "{n} clases en video con subtítulos",
-    "incluyeDocumentos": "Documentos para descargar",
+    "incluyeClases": "{n} clases en video de YouTube con subtítulos",
     "incluyeEvaluacion": "Evaluación final con {n} intentos",
     "incluyeCertificado": "Certificado con código único y QR",
     "inscripcion": "Inscripción",
@@ -1229,7 +1245,16 @@
     "servidor": "El servidor no respondió. Vuelve a intentarlo en un momento.",
     "noPudimos": "No pudimos inscribirte. Vuelve a intentarlo.",
     "inscritoExito": "¡Inscrito!",
-    "volverCatalogo": "Volver al catálogo"
+    "volverCatalogo": "Volver al catálogo",
+    "siguienteClase": "Siguiente clase: {codigo} ",
+    "incluyeModulos": "Una evaluación corta al final de cada módulo",
+    "bloqueada": "Bloqueada",
+    "temarioBloqueado": "Las clases se abren al inscribirte y en orden: cada una al completar la anterior. La clase {codigo} puedes verla ahora como vista previa.",
+    "vistaPrevia": "Vista previa",
+    "vistaPreviaAria": "Vista previa de la clase {codigo}",
+    "vistaPreviaTitulo": "Vista previa · Clase {codigo}",
+    "vistaPreviaTexto": "Tu avance no se guarda en la vista previa. Para guardarlo y seguir con las demás clases, inscríbete gratis.",
+    "cerrarVistaPrevia": "Cerrar la vista previa"
   },
   "evaluacion": {
     "titulo": "Evaluación final",
@@ -1741,7 +1766,7 @@
       "login": "Iniciar sesión",
       "panelAdmin": "Ir al panel",
       "misCursos": "Ir a Mis cursos",
-      "continuar": "Continuar mi última clase",
+      "continuar": "Ir a mi siguiente clase",
       "evaluacionModulo": "Rendir la evaluación del módulo {n}",
       "evaluacionFinal": "Rendir la evaluación final",
       "certificados": "Ver mis certificados",

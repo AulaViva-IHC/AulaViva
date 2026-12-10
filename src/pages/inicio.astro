@@ -77,7 +77,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
             <!-- Enlace (navega): solo toque al presionar, sin earcon de éxito -->
             <BotonMultimodal variante="principal" href="/mis-cursos" textoCargando={t('inicio.abriendoClase')} modo="toque" data-continuar>
               <Icono nombre="play" tamano={18} />
-              {t('inicio.continuarClase')}
+              <span data-continuar-texto>{t('inicio.continuarClase')}</span>
             </BotonMultimodal>
           </div>
         </div>

@@ -4,7 +4,7 @@
 // `accion` = algo que el navegador puede hacer además de responder: 'atajos' abre el panel de atajos.
 // Público (sin sesión responde todo menos "mi progreso", que pide iniciar sesión).
 import type { APIRoute } from 'astro';
-import { buscarSugerencias, misCursos } from '../../lib/repositorio';
+import { buscarSugerencias, claseContinuar, misCursos } from '../../lib/repositorio';
 import { json, leerCuerpo } from '../../lib/respuestas';
 import { mailtoSoporte } from '../../lib/soporte';
 import { traductor } from '../../i18n';
@@ -152,7 +152,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       const lista = enCurso.find((c) => c.evaluacionHabilitada);
       if (lista) enlaces.push({ texto: t('asistente.l.evaluacionFinal'), href: `/evaluacion/${lista.cursoId}` });
       const sigue = enCurso[0];
-      if (sigue) enlaces.push({ texto: t('asistente.l.continuar'), href: `/clase/${sigue.ultimaClase.id}` });
+      if (sigue) enlaces.push({ texto: t('asistente.l.continuar'), href: `/clase/${claseContinuar(sigue).id}` });
       enlaces.push({ texto: t('asistente.l.misCursos'), href: '/mis-cursos' });
       const resumen = t(completados.length === 1 ? 'asistente.r.progresoAprobadosUno' : 'asistente.r.progresoAprobados', { n: completados.length });
       return responder([...lineas, resumen].join(' '), enlaces.slice(0, 3));

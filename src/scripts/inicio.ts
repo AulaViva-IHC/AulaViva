@@ -26,6 +26,8 @@ interface ResumenInicio {
     titulo: string;
     tituloLang: string;
     clase: { id: number; etiqueta: string; titulo: string };
+    /** A dónde lleva el botón: la siguiente clase o, si toca, la evaluación del módulo. */
+    accion: { texto: string; href: string; tipo: string };
     /** Color de la categoría (var(--cat-…)), icono y miniatura de YouTube de la portada mini. */
     portada: { color: string; icono: string; miniatura: string | null; categoria: string };
     ruta: { nombre: string; estado: 'completado' | 'en-curso' | 'pendiente' | 'bloqueada' }[];
@@ -112,7 +114,10 @@ function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
   $<HTMLElement>('[data-categoria-nombre]').textContent = `${tx('catalogo.categoria')}: ${tx(`catalogo.categorias.${datos.portada.categoria}`)}`;
   // "Clase 4.4: " (interfaz) + el título de la clase (contenido en español)
   $<HTMLElement>('[data-clase]').replaceChildren(`${datos.clase.etiqueta}: `, conLang(crear('span', '', datos.clase.titulo), 'es'));
-  $<HTMLAnchorElement>('[data-continuar]').href = `/clase/${datos.clase.id}`;
+  // A dónde lleva el botón: la siguiente clase o, si toca, la evaluación del módulo (nunca una clase bloqueada).
+  const continuar = $<HTMLAnchorElement>('[data-continuar]');
+  continuar.href = datos.accion.href;
+  if (datos.accion.tipo !== 'clase') $<HTMLElement>('[data-continuar-texto]', continuar).textContent = datos.accion.texto;
 
   const ruta = $<HTMLOListElement>('[data-ruta]');
   ruta.replaceChildren(

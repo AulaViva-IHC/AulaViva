@@ -75,6 +75,21 @@ const textoBloqueo = bloqueada
     ? t('clase.bloqueadaClase', { codigo: bloqueada.bloqueo.codigo })
     : t('clase.bloqueadaModulo', { n: bloqueada.bloqueo.numero })
   : '';
+// Cuánto falta (Nielsen: visibilidad del estado): clases antes de esta y evaluaciones de módulo sin aprobar.
+const textoFaltan = bloqueada
+  ? [
+      bloqueada.faltan.clases === 1 ? t('clase.faltan.clase') : bloqueada.faltan.clases > 1 ? t('clase.faltan.clases', { n: bloqueada.faltan.clases }) : '',
+      bloqueada.faltan.clases === 0 && bloqueada.faltan.evaluaciones === 1
+        ? t('clase.faltan.soloEvaluacion', { nota: bloqueada.faltan.notaMinima })
+        : bloqueada.faltan.evaluaciones === 1
+          ? t('clase.faltan.evaluacion', { nota: bloqueada.faltan.notaMinima })
+          : bloqueada.faltan.evaluaciones > 1
+            ? t('clase.faltan.evaluaciones', { n: bloqueada.faltan.evaluaciones, nota: bloqueada.faltan.notaMinima })
+            : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+  : '';
 const hrefToca = bloqueada
   ? bloqueada.toca.tipo === 'clase'
     ? `/clase/${bloqueada.toca.id}`
@@ -130,7 +145,7 @@ const src = vista ? urlEmbebidaApi(vista.video.youtubeId, Astro.url.origin) : ''
         <Migas items={migas} />
         <Tarjeta>
           <h1 class="solo-lector" lang={langEs}>{titulo}</h1>
-          <EstadoVacio titulo={t('clase.bloqueadaTitulo')} texto={textoBloqueo} icono="candado">
+          <EstadoVacio titulo={t('clase.bloqueadaTitulo')} texto={textoFaltan ? `${textoBloqueo} ${textoFaltan}` : textoBloqueo} icono="candado">
             <BotonMultimodal variante="principal" href={hrefToca} modo="toque" textoCargando={t('comun.abriendo')}>
               {textoToca}
               <Icono nombre="flecha-der" tamano={18} />
@@ -166,7 +181,12 @@ const src = vista ? urlEmbebidaApi(vista.video.youtubeId, Astro.url.origin) : ''
             </p>
           )}
 
-          <div class="video relative overflow-hidden rounded-tarjeta bg-indigo aspect-video [&_iframe]:block [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0 [&_iframe[hidden]]:hidden">
+          <div class="video relative overflow-hidden rounded-tarjeta bg-indigo aspect-video [&_iframe]:relative [&_iframe]:z-1 [&_iframe]:block [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:border-0 [&_iframe[hidden]]:hidden" data-video-marco>
+            <!-- Mientras carga el reproductor: queda debajo del iframe (transparente hasta que YouTube se pinta). -->
+            <div class="video__cargando oscuro absolute inset-0 z-0 flex flex-col items-center justify-center gap-e2 text-blanco text-pequeno font-semibold" aria-hidden="true">
+              <span class="girador size-8! border-[3px]!"></span>
+              <span>{t('clase.videoCargando')}</span>
+            </div>
             <!-- YouTube sin cookies de seguimiento; cc_load_policy=1 + cc_lang_pref=es: subtítulos en español activados.
                  enablejsapi=1 + origin: la Clase mide los segundos realmente vistos (IFrame Player API). -->
             <iframe
@@ -185,9 +205,25 @@ const src = vista ? urlEmbebidaApi(vista.video.youtubeId, Astro.url.origin) : ''
               <p class="font-bold">{t('pwa.videoSinRedTitulo')}</p>
               <p class="max-w-[52ch] text-ink2 text-pequeno max-sm:hidden">{t('pwa.videoSinRedTexto')}</p>
             </div>
+            <!-- El reproductor no cargó (YouTube no respondió) o el video ya no está disponible: qué pasó + Reintentar. -->
+            <div class="video__error absolute inset-0 z-2 flex flex-col items-center justify-center gap-e2 p-e4 bg-paper text-ink text-center [&[hidden]]:hidden max-sm:p-e3 max-sm:gap-e1" role="alert" data-video-error hidden>
+              <span class="grid place-items-center w-12 h-12 rounded-[50%] bg-red-t text-red max-sm:w-10 max-sm:h-10" aria-hidden="true"><Icono nombre="alerta" tamano={24} /></span>
+              <p class="font-bold">{t('clase.videoErrorTitulo')}</p>
+              <p class="max-w-[52ch] text-ink2 text-pequeno max-sm:text-nota" data-video-error-texto>{t('clase.videoErrorTexto')}</p>
+              <div class="flex flex-wrap items-center justify-center gap-e2 gap-x-e3">
+                <BotonMultimodal tipo="button" variante="secundario" modo="completo" textoCargando={t('clase.cargandoVideo')} anuncioExito={t('clase.videoListo')} data-video-reintentar>
+                  <Icono nombre="reintentar" tamano={18} />
+                  {t('clase.reintentarVideo')}
+                </BotonMultimodal>
+                <a class="enlace inline-flex items-center gap-e1 min-h-11 text-pequeno [&[hidden]]:hidden" href={vista ? `https://www.youtube.com/watch?v=${vista.video.youtubeId}` : '#'} target="_blank" rel="noopener" aria-label={t('clase.abrirEnYoutubeAria')} data-video-youtube hidden>
+                  <Icono nombre="enlace" tamano={16} />
+                  {t('clase.abrirEnYoutube')}
+                </a>
+              </div>
+            </div>
           </div>
-          <p class="video__nota flex items-center gap-e2 mt-[calc(-1_*_var(--e2))] text-ink2 text-pequeno">
-            <Icono nombre="subtitulos" tamano={18} />
+          <p class="video__nota flex items-start gap-e2 mt-[calc(-1_*_var(--e2))] text-ink2 text-pequeno">
+            <Icono nombre="subtitulos" tamano={18} class="flex-none mt-0.5" />
             {t('clase.subtitulos')}
           </p>
 
@@ -283,7 +319,7 @@ const src = vista ? urlEmbebidaApi(vista.video.youtubeId, Astro.url.origin) : ''
             </div>
           )}
 
-          <section class="indice overflow-hidden rounded-tarjeta bg-white [&_.modulo-i]:rounded-control [&_.modulo-i\_\_resumen]:grid [&_.modulo-i\_\_resumen]:grid-cols-[24px_minmax(0,1fr)_auto] [&_.modulo-i\_\_resumen]:items-center [&_.modulo-i\_\_resumen]:gap-3 [&_.modulo-i\_\_resumen]:min-h-13 [&_.modulo-i\_\_resumen]:py-e2 [&_.modulo-i\_\_resumen]:px-e3 [&_.modulo-i\_\_resumen]:rounded-control [&_.modulo-i\_\_resumen]:list-none [&_.modulo-i\_\_resumen]:cursor-pointer [&_.modulo-i\_\_resumen]:font-semibold [&.indice.indice.indice.indice_.modulo-i\_\_resumen::-webkit-details-marker]:hidden [&.indice_.modulo-i\_\_resumen:hover]:bg-paper [&_.modulo-i\_\_estado]:text-grn [&_.modulo-i\_\_estado]:text-(length:--t-pequeno) [&.indice_.modulo-i\_\_estado]:font-semibold [&.indice.indice_.modulo-i[open]>.modulo-i\_\_resumen]:text-indigo3 [&.indice_.modulo-i\_\_clases]:flex [&_.modulo-i\_\_clases]:flex-col [&.indice_.modulo-i\_\_clases]:gap-0.5 [&_.modulo-i\_\_clases]:m-0 [&_.modulo-i\_\_clases]:pt-0 [&_.modulo-i\_\_clases]:pr-0 [&_.modulo-i\_\_clases]:pb-e2 [&_.modulo-i\_\_clases]:pl-0 [&.indice_.modulo-i\_\_clases]:list-none [&.indice.indice_.marca]:grid [&_.marca]:place-items-center [&_.marca]:w-6 [&_.marca]:h-6 [&.indice_.marca]:rounded-[50%] [&_.marca]:[box-shadow:inset_0_0_0_2px_var(--ink3)] [&_.marca--hecha]:[box-shadow:inset_0_0_0_2px_var(--grn)] [&.indice_.marca--hecha]:text-grn [&_.marca--actual]:bg-yellow [&.indice_.marca--actual]:shadow-none [&_.marca--actual::after]:[content:''] [&_.marca--actual::after]:w-2 [&_.marca--actual::after]:h-2 [&.indice.indice_.marca--actual::after]:rounded-[50%] [&.indice_.marca--actual::after]:bg-tinta [&.indice.indice.indice_.clase-i]:grid [&.indice_.clase-i]:grid-cols-[24px_minmax(0,1fr)_auto] [&.indice_.clase-i]:items-center [&.indice.indice_.clase-i]:gap-3 [&.indice_.clase-i]:min-h-13 [&.indice_.clase-i]:py-e2 [&.indice_.clase-i]:px-e3 [&.indice.indice_.clase-i]:rounded-control [&.indice.indice_.clase-i]:text-ink [&.indice.indice_.clase-i]:font-medium [&_.clase-i]:[transition:background-color_var(--t-rapido)_ease-out] [&.indice.indice_.clase-i:hover]:bg-paper [&_.clase-i:hover]:no-underline [&.indice.indice_.clase-i[aria-current=page]]:bg-indigo [&.indice.indice_.clase-i[aria-current=page]]:text-blanco [&.indice.indice.indice_.clase-i[aria-current=page]]:font-bold [&_.clase-i\_\_titulo]:overflow-hidden [&_.clase-i\_\_titulo]:[text-overflow:ellipsis] [&_.clase-i\_\_titulo]:whitespace-nowrap [&.indice.indice_.clase-i\_\_min]:text-ink2 [&.indice_.clase-i\_\_min]:text-(length:--t-pequeno) [&.indice.indice.indice_.clase-i[aria-current=page]_.clase-i\_\_min]:[color:rgb(255_255_255_/_0.85)] [&.indice.indice.indice_.evaluacion-i]:grid [&.indice_.evaluacion-i]:grid-cols-[24px_minmax(0,1fr)] [&.indice_.evaluacion-i]:items-center [&.indice.indice_.evaluacion-i]:gap-3 [&_.evaluacion-i]:mt-e2 [&_.evaluacion-i]:p-e3 [&.indice.indice_.evaluacion-i]:rounded-control [&.indice_.evaluacion-i]:bg-paper [&.indice.indice_.evaluacion-i]:text-ink [&.indice_a.evaluacion-i]:bg-mint [&_a.evaluacion-i]:[transition:transform_var(--t-rapido)_ease-out] [&_a.evaluacion-i:hover]:no-underline [&_a.evaluacion-i:hover]:[transform:scale(1.02)] [&.indice.indice.indice_.evaluacion-i\_\_titulo]:block [&.indice.indice_.evaluacion-i\_\_titulo]:font-bold [&.indice.indice.indice.indice_.evaluacion-i\_\_texto]:block [&.indice.indice_.evaluacion-i\_\_texto]:text-ink2 [&.indice_.evaluacion-i\_\_texto]:text-(length:--t-pequeno) [&.indice.indice.indice_.evaluacion-i\_\_texto]:font-medium [&_.clase-i--bloqueada]:text-ink2 [&.indice.indice.indice_.clase-i--bloqueada:hover]:bg-transparent [&_.clase-i\_\_textos]:flex [&_.clase-i\_\_textos]:flex-col [&_.clase-i\_\_textos]:min-w-0 [&_.clase-i\_\_bloqueo]:text-(length:--t-nota) [&_.clase-i\_\_bloqueo]:font-normal [&_.clase-i\_\_bloqueo]:text-ink2 [&_.clase-i--bloqueada_svg]:text-ink2" aria-labelledby="indice-titulo" data-indice aria-busy="true">
+          <section class="indice overflow-hidden rounded-tarjeta bg-white [&_.modulo-i]:rounded-control [&_.modulo-i\_\_resumen]:grid [&_.modulo-i\_\_resumen]:grid-cols-[24px_minmax(0,1fr)_auto] [&_.modulo-i\_\_resumen]:items-center [&_.modulo-i\_\_resumen]:gap-3 [&_.modulo-i\_\_resumen]:min-h-13 [&_.modulo-i\_\_resumen]:py-e2 [&_.modulo-i\_\_resumen]:px-e3 [&_.modulo-i\_\_resumen]:rounded-control [&_.modulo-i\_\_resumen]:list-none [&_.modulo-i\_\_resumen]:cursor-pointer [&_.modulo-i\_\_resumen]:font-semibold [&.indice.indice.indice.indice_.modulo-i\_\_resumen::-webkit-details-marker]:hidden [&.indice_.modulo-i\_\_resumen:hover]:bg-paper [&_.modulo-i\_\_estado]:text-grn [&_.modulo-i\_\_estado]:text-(length:--t-pequeno) [&.indice_.modulo-i\_\_estado]:font-semibold [&.indice.indice_.modulo-i[open]>.modulo-i\_\_resumen]:text-indigo3 [&.indice_.modulo-i\_\_clases]:flex [&_.modulo-i\_\_clases]:flex-col [&.indice_.modulo-i\_\_clases]:gap-0.5 [&_.modulo-i\_\_clases]:m-0 [&_.modulo-i\_\_clases]:pt-0 [&_.modulo-i\_\_clases]:pr-0 [&_.modulo-i\_\_clases]:pb-e2 [&_.modulo-i\_\_clases]:pl-0 [&.indice_.modulo-i\_\_clases]:list-none [&.indice.indice_.marca]:grid [&_.marca]:place-items-center [&_.marca]:w-6 [&_.marca]:h-6 [&.indice_.marca]:rounded-[50%] [&_.marca]:[box-shadow:inset_0_0_0_2px_var(--ink3)] [&_.marca--hecha]:[box-shadow:inset_0_0_0_2px_var(--grn)] [&.indice_.marca--hecha]:text-grn [&_.marca--actual]:bg-yellow [&.indice_.marca--actual]:shadow-none [&_.marca--actual::after]:[content:''] [&_.marca--actual::after]:w-2 [&_.marca--actual::after]:h-2 [&.indice.indice_.marca--actual::after]:rounded-[50%] [&.indice_.marca--actual::after]:bg-tinta [&.indice.indice.indice_.clase-i]:grid [&.indice_.clase-i]:grid-cols-[24px_minmax(0,1fr)_auto] [&.indice_.clase-i]:items-center [&.indice.indice_.clase-i]:gap-3 [&.indice_.clase-i]:min-h-13 [&.indice_.clase-i]:py-e2 [&.indice_.clase-i]:px-e3 [&.indice.indice_.clase-i]:rounded-control [&.indice.indice_.clase-i]:text-ink [&.indice.indice_.clase-i]:font-medium [&_.clase-i]:[transition:background-color_var(--t-rapido)_ease-out] [&.indice.indice_.clase-i:hover]:bg-paper [&_.clase-i:hover]:no-underline [&.indice.indice_.clase-i[aria-current=page]]:bg-indigo [&.indice.indice_.clase-i[aria-current=page]]:text-blanco [&.indice.indice.indice_.clase-i[aria-current=page]]:font-bold [&_.clase-i\_\_titulo]:[overflow-wrap:anywhere] [&.indice.indice_.clase-i\_\_min]:text-ink2 [&.indice_.clase-i\_\_min]:text-(length:--t-pequeno) [&.indice.indice.indice_.clase-i[aria-current=page]_.clase-i\_\_min]:[color:rgb(255_255_255_/_0.85)] [&.indice.indice.indice_.evaluacion-i]:grid [&.indice_.evaluacion-i]:grid-cols-[24px_minmax(0,1fr)] [&.indice_.evaluacion-i]:items-center [&.indice.indice_.evaluacion-i]:gap-3 [&_.evaluacion-i]:mt-e2 [&_.evaluacion-i]:p-e3 [&.indice.indice_.evaluacion-i]:rounded-control [&.indice_.evaluacion-i]:bg-paper [&.indice.indice_.evaluacion-i]:text-ink [&.indice_a.evaluacion-i]:bg-mint [&_a.evaluacion-i]:[transition:transform_var(--t-rapido)_ease-out] [&_a.evaluacion-i:hover]:no-underline [&_a.evaluacion-i:hover]:[transform:scale(1.02)] [&.indice.indice.indice_.evaluacion-i\_\_titulo]:block [&.indice.indice_.evaluacion-i\_\_titulo]:font-bold [&.indice.indice.indice.indice_.evaluacion-i\_\_texto]:block [&.indice.indice_.evaluacion-i\_\_texto]:text-ink2 [&.indice_.evaluacion-i\_\_texto]:text-(length:--t-pequeno) [&.indice.indice.indice_.evaluacion-i\_\_texto]:font-medium [&_.clase-i--bloqueada]:text-ink2 [&.indice.indice.indice_.clase-i--bloqueada:hover]:bg-transparent [&_.clase-i\_\_textos]:flex [&_.clase-i\_\_textos]:flex-col [&_.clase-i\_\_textos]:min-w-0 [&_.clase-i\_\_bloqueo]:text-(length:--t-nota) [&_.clase-i\_\_bloqueo]:font-normal [&_.clase-i\_\_bloqueo]:text-ink2 [&_.clase-i--bloqueada_svg]:text-ink2" aria-labelledby="indice-titulo" data-indice aria-busy="true">
             <header class="indice__cabecera flex flex-col gap-e1 pt-e4 pr-e4 pb-e3 pl-e4">
               <h2 class="indice__titulo text-h2 leading-[var(--lh-h2)] font-extrabold outline-none" id="indice-titulo" tabindex="-1">{t('clase.contenido')}</h2>
               <p class="indice__resumen text-ink2" data-indice-resumen />

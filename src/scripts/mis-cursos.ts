@@ -22,7 +22,11 @@ interface MiCurso {
   icono: string;
   /** ID de YouTube del primer video (miniatura), o null. */
   miniatura: string | null;
-  ultimaClase: { id: number; codigo: string; titulo: string };
+  /** La siguiente clase sin completar (siguiente = true) o, si ya vio todas, la última que abrió. */
+  clase: { id: number; codigo: string; titulo: string };
+  siguiente: boolean;
+  /** "Repasar la clase X.Y": la última que abrió, si no es la siguiente. */
+  repasar: { id: number; codigo: string; titulo: string } | null;
   hace: string;
   accion: { texto: string; href: string };
 }
@@ -63,11 +67,12 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
   const titulo = $<HTMLElement>('[data-titulo]', t);
   titulo.textContent = c.titulo;
   if (c.tituloLang && c.tituloLang !== document.documentElement.lang) titulo.lang = c.tituloLang;
-  // "Última clase: 4.4 " (interfaz) + el título de la clase (contenido en español)
+  // "Siguiente clase: 4.4 " (o "Última clase:" si ya vio todas) + el título de la clase (contenido en español)
   const claseTitulo = document.createElement('span');
-  claseTitulo.textContent = c.ultimaClase.titulo;
+  claseTitulo.textContent = c.clase.titulo;
   if (document.documentElement.lang !== 'es') claseTitulo.lang = 'es';
-  $<HTMLElement>('[data-clase]', t).replaceChildren(tx('misCursos.ultimaClase', { codigo: c.ultimaClase.codigo }), claseTitulo);
+  const etiquetaClase = c.siguiente && !completado ? 'misCursos.siguienteClase' : 'misCursos.ultimaClase';
+  $<HTMLElement>('[data-clase]', t).replaceChildren(tx(etiquetaClase, { codigo: c.clase.codigo }), claseTitulo);
   const barra = $<HTMLElement>('[data-barra]', t);
   barra.style.background = c.color;
   barra.dataset.ancho = `${c.porcentaje}%`; // se aplica cuando la lista ya se ve (animarBarras)
@@ -78,11 +83,19 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
   boton.href = c.accion.href;
   $<HTMLElement>('[data-continuar-texto]', t).textContent = c.accion.texto;
   $<HTMLElement>('[data-continuar-curso]', t).textContent = `: ${c.titulo}`;
+  // "Repasar la clase X.Y" (secundaria): la última que abrió, cuando "Continuar" lleva a otra.
+  const repasar = $<HTMLAnchorElement>('[data-repasar]', t);
+  if (c.repasar && !completado) {
+    repasar.href = `/clase/${c.repasar.id}`;
+    $<HTMLElement>('[data-repasar-texto]', t).textContent = tx('misCursos.repasarClase', { codigo: c.repasar.codigo });
+    $<HTMLElement>('[data-repasar-curso]', t).textContent = `: ${c.titulo}`;
+    repasar.hidden = false;
+  } else repasar.remove();
   // "Salir del curso" (con Deshacer): solo en los cursos sin aprobar.
   const salir = $<HTMLButtonElement>('[data-salir]', t);
   salir.dataset.slug = c.slug;
   $<HTMLElement>('[data-salir-curso]', t).textContent = `: ${c.titulo}`;
-  if (completado) salir.remove();
+  if (completado) $<HTMLElement>('[data-salir-fila]', t).remove();
   if (completado) {
     const aprobado = plantilla('aprobado');
     $<HTMLElement>('[data-badge-texto]', aprobado).textContent = tx('misCursos.aprobadoNota', { nota: c.nota ?? '' });

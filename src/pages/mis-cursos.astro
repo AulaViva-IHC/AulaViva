@@ -143,8 +143,18 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
           <Icono nombre="play" tamano={16} />
           <span data-continuar-texto>{t('misCursos.continuar')}</span><span class="solo-lector" data-continuar-curso></span>
         </BotonMultimodal>
+        <a class="enlace inline-flex items-center gap-e1 min-h-11 text-pequeno [&[hidden]]:hidden max-[679px]:self-center" href="#" data-repasar hidden>
+          <Icono nombre="historial" tamano={16} />
+          <span data-repasar-texto></span><span class="solo-lector" data-repasar-curso></span>
+        </a>
         <span class="mi-curso__hace [.lista_&]:text-ink2 [.lista_&]:text-pequeno max-[679px]:[.lista_&]:text-center" data-hace></span>
-        <button type="button" class="enlace min-h-11 text-pequeno [&[hidden]]:hidden max-[679px]:self-center" data-salir>{t('misCursos.salir')}<span class="solo-lector" data-salir-curso></span></button>
+      </div>
+      {/* "Salir del curso", separado de "Continuar" (abajo a la izquierda de la tarjeta, lejos de la acción principal). */}
+      <div class="mi-curso__salir col-span-full flex justify-start max-[679px]:justify-center" data-salir-fila>
+        <button type="button" class="enlace inline-flex items-center gap-e1 min-h-11 text-pequeno text-ink2" data-salir>
+          <Icono nombre="salir" tamano={16} />
+          {t('misCursos.salir')}<span class="solo-lector" data-salir-curso></span>
+        </button>
       </div>
     </li>
   </template>

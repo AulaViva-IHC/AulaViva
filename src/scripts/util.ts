@@ -67,7 +67,7 @@ export function plantilla(nombre: string, raiz: ParentNode = document): Document
 
 /** Ancho mínimo de una miniatura real: con un ID que no existe YouTube responde 404 con una imagen gris de
     120×90 que el <img> sí carga (no dispara "error"); la real mide 320×180. */
-const ANCHO_MINIMO_MINIATURA = 200;
+export const ANCHO_MINIMO_MINIATURA = 200;
 
 /**
  * Pone en la portada de un curso (PortadaCurso con conMiniatura) la miniatura de su primer video de YouTube.
