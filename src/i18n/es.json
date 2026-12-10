@@ -1746,7 +1746,13 @@
       "evaluacionFinal": "Rendir la evaluación final",
       "certificados": "Ver mis certificados",
       "verificar": "Verificar un certificado",
-      "recuperar": "Recuperar mi contraseña"
+      "recuperar": "Recuperar mi contraseña",
+      "crearCurso": "Crear un curso",
+      "cursosAdmin": "Ir a Cursos",
+      "certificadosAdmin": "Ir a Certificados",
+      "usuariosAdmin": "Ir a Usuarios",
+      "soporte": "Escribir a soporte",
+      "verCategoria": "Ver los cursos de {categoria}"
     },
     "r": {
       "vacio": "Escribe o dicta tu pregunta.",
@@ -1771,9 +1777,27 @@
       "idioma": "Cambia el idioma en el menú «Idioma», arriba a la derecha: español, quechua o inglés.",
       "atajos": "Todos los atajos usan Ctrl o Alt. Ctrl+/ abre la lista completa; te la muestro.",
       "deshacer": "Después de marcar una clase o salir de un curso aparece «Deshacer» durante 8 segundos. También puedes pulsar Ctrl+Z fuera de los campos de texto.",
-      "contrasena": "Si olvidaste tu contraseña, usa «¿Olvidaste tu contraseña?» en Iniciar sesión.",
+      "contrasena": "Si olvidaste tu contraseña o quieres cambiarla, entra en «¿Olvidaste tu contraseña?» de Iniciar sesión: desde ahí escribes a soporte con el correo con el que te registraste.",
       "inscribir": "Abre un curso del catálogo y pulsa «Inscribirme gratis». Necesitas una cuenta.",
-      "noEntendi": "No entendí tu pregunta. Prueba con una de estas sugerencias o escribe el nombre de un curso."
-    }
+      "noEntendi": "No entendí tu pregunta. Prueba con una de estas sugerencias, escribe el nombre de un curso o escribe a soporte.",
+      "crearCurso": "Para crear un curso ve a Cursos y pulsa «Crear curso». Son 4 pasos: 1) Datos generales: título, descripción, categoría, nivel y horas. 2) Contenido: módulos y clases, cada una con su enlace de YouTube. 3) Evaluación: nota mínima, intentos y preguntas. 4) Revisar y publicar: instructor, requisitos y fecha. Puedes guardar el borrador en cualquier paso.",
+      "editarCurso": "En Cursos pulsa «Editar» en la fila del curso: se abre el mismo asistente de 4 pasos con sus datos. Al guardar, los cambios salen en el catálogo. No se pueden quitar clases ni preguntas que ya tienen avance de estudiantes.",
+      "anular": "En Certificados busca el código y pulsa «Anular». Elige el motivo, escribe el código y marca la casilla; el botón se habilita a los 3 segundos. Después tienes 8 segundos para «Deshacer».",
+      "cuentas": "En Usuarios puedes buscar por nombre o correo, filtrar por estado y ordenar por último acceso o cursos aprobados. «Desactivar» impide que la cuenta entre (con «Deshacer» de 8 segundos) y «Corregir nombre» cambia cómo sale en sus certificados.",
+      "correo": "Por ahora el correo de tu cuenta no se cambia desde AulaViva. Escribe a soporte desde el correo con el que te registraste y te ayudamos.",
+      "nombre": "Tu nombre se corrige antes de emitir el certificado: en Resultado pulsa «Obtener certificado» y luego «Corregir mi nombre». Si el certificado ya se emitió, escribe a soporte.",
+      "buscarCategoria": "Estos son los cursos de la categoría {categoria}. Ábrelos en el catálogo con el filtro ya puesto:"
+    },
+    "enviarCorto": "Enviar",
+    "bienvenidaAdmin": "Hola, soy el asistente de AulaViva. Pregúntame cómo crear o editar un curso, cómo anular un certificado o cómo gestionar las cuentas.",
+    "sugAdmin": {
+      "crear": "¿Cómo creo un curso?",
+      "editar": "¿Cómo edito un curso?",
+      "anular": "¿Cómo anulo un certificado?",
+      "cuentas": "¿Cómo desactivo una cuenta?"
+    },
+    "soporteAsunto": "Ayuda con AulaViva",
+    "soporteCuerpo": "Hola, necesito ayuda con esto:\n\n(Escribe aquí tu pregunta. Si es sobre tu cuenta, escríbenos desde el correo con el que te registraste.)",
+    "micFallo": "El micrófono no funcionó. Escribe tu pregunta."
   }
 }

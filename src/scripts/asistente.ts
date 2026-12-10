@@ -87,12 +87,15 @@ export function iniciarAsistente(): void {
 
   // Micrófono.
   let reconocedor: Reconocedor | null = null;
+  let avisoBase = '';
   if (Reconocimiento) {
     mic.hidden = false;
-    aviso.textContent = tx('asistente.avisoVoz');
+    avisoBase = tx('asistente.avisoVoz');
+    aviso.textContent = avisoBase;
     mic.addEventListener('click', () => (reconocedor ? reconocedor.stop() : escuchar()));
   } else if (idioma === 'qu') {
-    aviso.textContent = tx('asistente.soloTextoQuechua');
+    avisoBase = tx('asistente.soloTextoQuechua');
+    aviso.textContent = avisoBase;
   }
   function escuchar(): void {
     if (!Reconocimiento || !locale) return;
@@ -122,24 +125,36 @@ export function iniciarAsistente(): void {
               : e.error === 'audio-capture'
                 ? 'asistente.micNoHay'
                 : '';
-      if (clave) retroalimentar(mic, 'error', tx(clave));
+      // El mensaje queda escrito bajo el campo (no solo se anuncia) y el foco vuelve al campo para escribir.
+      const mensaje = tx(clave || 'asistente.micFallo');
+      aviso.textContent = mensaje;
+      retroalimentar(mic, 'error', mensaje);
+      campo.focus();
     };
     r.onend = () => {
       reconocedor = null;
       mic.setAttribute('aria-pressed', 'false');
       mic.setAttribute('aria-label', tx('asistente.hablar'));
+      mic.dataset.tooltip = tx('asistente.hablar');
       campo.focus();
       if (final.trim()) void preguntar(final.trim());
     };
     reconocedor = r;
     mic.setAttribute('aria-pressed', 'true');
     mic.setAttribute('aria-label', tx('asistente.dejarDeHablar'));
+    mic.dataset.tooltip = tx('asistente.dejarDeHablar');
+    aviso.textContent = avisoBase;
     try {
       r.start();
       retroalimentar(null, 'exito-suave', tx('asistente.escuchando'));
     } catch {
       reconocedor = null;
       mic.setAttribute('aria-pressed', 'false');
+      mic.setAttribute('aria-label', tx('asistente.hablar'));
+      mic.dataset.tooltip = tx('asistente.hablar');
+      aviso.textContent = tx('asistente.micFallo');
+      retroalimentar(mic, 'error', tx('asistente.micFallo'));
+      campo.focus();
     }
   }
 

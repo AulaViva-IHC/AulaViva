@@ -89,3 +89,19 @@ button {
 .progreso__avance {
   @apply block w-0 h-full rounded-[5px] bg-indigo3 [transition:width_600ms_cubic-bezier(0.2,0.8,0.2,1)];
 }
+
+/* Etiqueta visible de un botón de solo ícono (campana, micrófono…): aparece al pasar el puntero y con el foco
+   del teclado (el title nativo no sale con el teclado ni en táctil). El texto va en data-tooltip y también en el
+   aria-label. Colores invertidos (ink sobre superficie) para que contraste en los 4 temas. Abajo por defecto;
+   .tooltip--arriba lo pone encima; centrado por defecto, .tooltip--izquierda lo alinea al borde derecho del botón
+   y .tooltip--inicio al izquierdo (para botones pegados a un borde, que no se corte). */
+.tooltip { @apply relative; }
+.tooltip::after {
+  content: attr(data-tooltip);
+  @apply pointer-events-none absolute left-1/2 top-[calc(100%_+_6px)] z-70 -translate-x-1/2 whitespace-nowrap rounded-control bg-ink px-e2 py-1 text-nota font-semibold text-white opacity-0 [transition:opacity_var(--t-rapido)_ease-out];
+}
+.tooltip--arriba::after { @apply top-auto bottom-[calc(100%_+_6px)]; }
+.tooltip--izquierda::after { @apply left-auto right-0 translate-x-0; }
+.tooltip--inicio::after { @apply left-0 right-auto translate-x-0; }
+.tooltip:hover::after,
+.tooltip:focus-visible::after { @apply opacity-100; }

@@ -13,7 +13,11 @@ import BotonMultimodal from './BotonMultimodal.astro';
 import { traductor } from '../i18n';
 
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
-const sugerencias = [t('asistente.sug.buscar'), t('asistente.sug.progreso'), t('asistente.sug.evaluacion'), t('asistente.sug.certificado')];
+// El administrador recibe su propia bienvenida y sugerencias (crear y editar cursos, anular, cuentas).
+const esAdmin = Astro.locals.usuario?.rol === 'admin';
+const sugerencias = esAdmin
+  ? [t('asistente.sugAdmin.crear'), t('asistente.sugAdmin.editar'), t('asistente.sugAdmin.anular'), t('asistente.sugAdmin.cuentas')]
+  : [t('asistente.sug.buscar'), t('asistente.sug.progreso'), t('asistente.sug.evaluacion'), t('asistente.sug.certificado')];
 const chips = String.raw`[&_.chip-sug]:inline-flex [&_.chip-sug]:items-center [&_.chip-sug]:min-h-11 [&_.chip-sug]:py-0 [&_.chip-sug]:px-e3 [&_.chip-sug]:border-0 [&_.chip-sug]:rounded-control [&_.chip-sug]:bg-mint [&_.chip-sug]:text-ink [&_.chip-sug]:text-pequeno [&_.chip-sug]:font-semibold [&_.chip-sug]:cursor-pointer [&_.chip-sug]:text-left [&_.chip-sug:hover]:[transform:scale(1.02)] [&_.chip-sug:active]:[transform:scale(0.97)] motion-reduce:[&_.chip-sug]:[transform:none]!`;
 ---
 
@@ -72,7 +76,7 @@ const chips = String.raw`[&_.chip-sug]:inline-flex [&_.chip-sug]:items-center [&
     tabindex="0"
     data-asistente-mensajes
   >
-    <p class="msg msg--bot">{t('asistente.bienvenida')}</p>
+    <p class="msg msg--bot">{t(esAdmin ? 'asistente.bienvenidaAdmin' : 'asistente.bienvenida')}</p>
   </div>
 
   <div class={`asistente__sugerencias flex flex-wrap gap-e2 px-e3 pt-e2 bg-white [&:empty]:hidden ${chips}`} role="group" aria-label={t('asistente.sugerencias')} data-asistente-sugerencias>
@@ -81,31 +85,32 @@ const chips = String.raw`[&_.chip-sug]:inline-flex [&_.chip-sug]:items-center [&
 
   <form class="flex flex-col gap-e1 p-e3 bg-white rounded-b-tarjeta" data-asistente-form novalidate>
     <label for="asistente-texto" class="text-pequeno font-semibold">{t('asistente.etiqueta')}</label>
-    <div class="flex items-center gap-e2">
+    <div class="flex flex-wrap items-center gap-e2">
       <input
         id="asistente-texto"
         type="text"
         maxlength="300"
         autocomplete="off"
         enterkeyhint="send"
-        class="flex-1 min-w-0 h-control px-e3 border-2 border-borde-control rounded-control bg-paper text-ink [font:inherit] outline-none focus:border-indigo3 focus:shadow-anillo"
+        class="basis-full min-w-0 h-control px-e3 border-2 border-borde-control rounded-control bg-paper text-ink [font:inherit] outline-none focus:border-indigo3 focus:shadow-anillo"
         placeholder={t('asistente.placeholder')}
         aria-describedby="asistente-aviso-voz"
         data-asistente-texto
       />
       <button
         type="button"
-        class="asistente__mic grid place-items-center flex-none w-12 h-12 border-0 rounded-control bg-mint text-ink cursor-pointer [&[hidden]]:hidden [&[aria-pressed=true]]:bg-red-t [&[aria-pressed=true]]:text-red"
+        class="asistente__mic tooltip tooltip--arriba tooltip--inicio grid place-items-center flex-none w-12 h-12 border-0 rounded-control bg-mint text-ink cursor-pointer [&[hidden]]:hidden [&[aria-pressed=true]]:bg-red-t [&[aria-pressed=true]]:text-red"
         aria-pressed="false"
         aria-label={t('asistente.hablar')}
-        title={t('asistente.hablar')}
+        data-tooltip={t('asistente.hablar')}
         data-asistente-mic
         hidden
       >
         <Icono nombre="microfono" tamano={22} />
       </button>
-      <BotonMultimodal tipo="submit" variante="principal" modo="exito-suave" class="asistente__enviar [&.asistente\_\_enviar.asistente\_\_enviar]:px-e3" aria-label={t('asistente.enviar')} title={t('asistente.enviar')}>
+      <BotonMultimodal tipo="submit" variante="principal" modo="exito-suave" class="asistente__enviar flex-1 [&.asistente\_\_enviar.asistente\_\_enviar]:px-e3" aria-label={t('asistente.enviar')}>
         <Icono nombre="enviar" tamano={20} />
+        <span>{t('asistente.enviarCorto')}</span>
       </BotonMultimodal>
     </div>
     <p id="asistente-aviso-voz" class="text-nota text-ink2 [&:empty]:hidden" data-asistente-aviso></p>

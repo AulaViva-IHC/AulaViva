@@ -1746,7 +1746,13 @@
       "evaluacionFinal": "Tukupay tupuyta ruway",
       "certificados": "Yachay qillqaykunata qaway",
       "verificar": "Yachay qillqata chiqapchay",
-      "recuperar": "Yaykuna simiyta kutichiy"
+      "recuperar": "Yaykuna simiyta kutichiy",
+      "crearCurso": "Huk yachayta kamay",
+      "cursosAdmin": "Yachaykunaman riy",
+      "certificadosAdmin": "Yachay qillqakunaman riy",
+      "usuariosAdmin": "Usuariokunaman riy",
+      "soporte": "Soporteman qillqay",
+      "verCategoria": "{categoria} yachaykunata qaway"
     },
     "r": {
       "vacio": "Tapukuyniykita qillqay utaq rimay.",
@@ -1771,9 +1777,27 @@
       "idioma": "Simita «Simi» menú-pi tikray, hanaq paña ladupi: castellano, runasimi utaq inglés.",
       "atajos": "Llapan utqay ñankunam Ctrl utaq Alt-wan. Ctrl+/ llapanta kichan; qawachiykim.",
       "deshacer": "Huk yachachikuyta tukusqata markaptiyki utaq yachaymanta lluqsiptiyki «Kutichiy» 8 segundo-pi rikurin. Campo-kunamanta hawapi Ctrl+Z-tapas ñitiyta atinki.",
-      "contrasena": "Yaykuna simiykita qunqaspaqa, Yaykuy kaqpi «¿Yaykuna simiykita qunqarqankichu?» nisqata llamkachiy.",
+      "contrasena": "Yaykuna simiykita qunqarqanki utaq tikrayta munanki chayqa, Yaykuypi «¿Yaykuna simiykita qunqarqankichu?» nisqaman yaykuy: chaymantam qillqakusqayki correo-wan soporteman qillqanki.",
       "inscribir": "Huk yachayta kichay hinaspa «Yanqalla qillqakuy» nisqata ñitiy. Cuenta-tam munanki.",
-      "noEntendi": "Manam tapukuyniykita entienderqanichu. Kay yuyaykunawan pruebay utaq huk yachaypa sutinta qillqay."
-    }
+      "noEntendi": "Manam tapukuyniykita entienderqanichu. Kay yuyaychakuykunawan ruway, huk yachaypa sutinta qillqay utaq soporteman qillqay.",
+      "crearCurso": "Huk yachayta kamanapaqqa Yachaykunaman riy, «Yachayta kamay» nisqata ñitiy. 4 pasokunam: 1) Hatun willakuykuna: sutin, willakuynin, rikchaqnin, patan, horakunapas. 2) Ukunpi kaqkuna: módulokuna yachachikuykunapas, sapakama YouTube-pa enlace-ninwan. 3) Tupuy: pisi nota, intentokuna, tapukuykunapas. 4) Qawaspa rikuchiy: yachachiq, ñawpaqta yachanakuna, p’unchawpas. Mayqin pasopipas borradorta waqaychayta atinki.",
+      "editarCurso": "Yachaykunapi yachaypa sirkanpi «Allichay» nisqata ñitiy: kikin 4 pasoyuq yanapaqmi willakuyninkunawan kichakun. Waqaychaptiyki tikraykuna yachaykuna listapi rikurin. Yachaqkunapa puriyninniyuq yachachikuykunataqa tapukuykunataqa manam qichuyta atikunchu.",
+      "anular": "Yachay qillqakunapi códigota maskay, «Chinkachiy» nisqata ñitiy. Imarayku kasqanta akllay, códigota qillqay, casillatapas marcay; 3 segundopim botón kichakun. Chaymanta 8 segundoyuqmi kanki «Kutichiy» nisqapaq.",
+      "cuentas": "Usuariokunapi sutinwan utaq correo-wan maskayta, imayna kasqanman hina akllayta, qipa yaykusqanman utaq atipasqa yachaykunaman hina churaytapas atinki. «Wañuchiy» nisqaqa cuenta-ta mana yaykuchinchu (8 segundo «Kutichiy» nisqawan), «Sutinta allichay» nisqataq yachay qillqankunapi imayna rikurisqanta tikran.",
+      "correo": "Kunanqa cuenta-ykipa correo-ntaqa manam AulaViva-manta tikrayta atikunchu. Qillqakusqayki correo-manta soporteman qillqay, yanapasqaykikum.",
+      "nombre": "Sutiykiqa yachay qillqata manaraq lluqsichichkaspa allichakun: Resultadopi «Yachay qillqata chaskiy» nisqata ñitiy, chaymanta «Sutiyta allichay». Yachay qillqa ñam lluqsirqa chayqa, soporteman qillqay.",
+      "buscarCategoria": "Kaymi {categoria} nisqapi yachaykuna. Catálogo-pi filtrowan kicharay:"
+    },
+    "enviarCorto": "Kachay",
+    "bienvenidaAdmin": "Allillanchu, AulaViva-pa yanapaqninmi kani. Tapuway imaynata yachayta kamanapaq utaq allichanapaq, imaynata yachay qillqata chinkachinapaq utaq imaynata cuenta-kunata kamachinapaq.",
+    "sugAdmin": {
+      "crear": "¿Imaynatataq yachayta kamani?",
+      "editar": "¿Imaynatataq yachayta allichani?",
+      "anular": "¿Imaynatataq yachay qillqata chinkachini?",
+      "cuentas": "¿Imaynatataq huk cuenta-ta wañuchini?"
+    },
+    "soporteAsunto": "AulaViva-wan yanapay",
+    "soporteCuerpo": "Allillanchu, kaywan yanapayta munani:\n\n(Kaypi tapukuyniykita qillqay. Cuenta-ykimanta kaptinqa, qillqakusqayki correo-manta qillqamuwayku.)",
+    "micFallo": "Micrófonoqa manam llamk’arqanchu. Tapukuyniykita qillqay."
   }
 }
