@@ -1,6 +1,7 @@
 ---
 // Asistente de ayuda (heurística de Nielsen: ayuda y documentación). Uno por página (Publico.astro).
-// Botón flotante "Ayuda" abajo a la derecha (el de "Instalar app" queda encima, en bottom-20, para no chocar).
+// Botón "Ayuda" en la columna flotante de abajo a la derecha (Publico.astro; "Instalar app" va encima).
+// En pantallas angostas (< 600 px) queda solo el ícono, con nombre accesible y tooltip.
 // Abre un <dialog> con showModal(): atrapa el foco, Esc lo cierra y devuelve el foco al botón.
 // Respuestas: POST /api/asistente (reglas + datos de la base, sin servicios de pago ni claves).
 // Voz: micrófono con la Web Speech API (es-PE, en-US; en quechua solo texto) y lectura en voz alta con
@@ -18,7 +19,8 @@ const chips = String.raw`[&_.chip-sug]:inline-flex [&_.chip-sug]:items-center [&
 
 <button
   type="button"
-  class="asistente__abrir fixed right-e3 bottom-e3 z-60 inline-flex items-center gap-e2 min-h-14 py-0 pr-e4 pl-e3 border-2 border-borde-control rounded-[999px] bg-indigo text-blanco font-bold cursor-pointer shadow-2 [transition:transform_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] hover:[transform:scale(1.02)] active:[transform:scale(0.97)] [html:has([data-evaluacion])_&]:hidden motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none] max-[640px]:[html:has(.aviso-deshacer:not([hidden]))_&]:hidden"
+  class="asistente__abrir relative inline-flex items-center justify-center gap-e2 min-h-14 py-0 pr-e4 pl-e3 max-sm:w-12 max-sm:min-h-12 max-sm:p-0 border-2 border-borde-control rounded-[999px] bg-indigo text-blanco font-bold cursor-pointer shadow-2 [transition:transform_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] hover:[transform:scale(1.02)] active:[transform:scale(0.97)] [html:has([data-evaluacion])_&]:hidden motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]"
+  aria-label={t('asistente.boton')}
   aria-haspopup="dialog"
   aria-controls="asistente"
   aria-keyshortcuts="Alt+P"
@@ -26,7 +28,7 @@ const chips = String.raw`[&_.chip-sug]:inline-flex [&_.chip-sug]:items-center [&
   data-asistente-abrir
 >
   <Icono nombre="ayuda" tamano={22} />
-  <span>{t('asistente.boton')}</span>
+  <span class="max-sm:sr-only">{t('asistente.boton')}</span>
 </button>
 
 <dialog

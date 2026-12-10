@@ -1,7 +1,9 @@
 // PWA en la página (lo carga Publico.astro en todas las pantallas). El service worker está en src/pwa/sw.js.
 //   - Registra /sw.js (solo en producción: en `npm run dev` no hay service worker).
 //   - "Hay una nueva versión" (AvisoVersion.astro) cuando hay un service worker nuevo esperando.
-//   - "Instalar app" (BotonInstalar.astro) con beforeinstallprompt; en iPhone/iPad, la nota de Safari.
+//   - "Instalar app" (BotonInstalar.astro) con beforeinstallprompt; en iPhone/iPad, la nota de Safari. El aviso
+//     flotante sale una vez por dispositivo tras la primera interacción; la opción [data-instalar-opcion] de los
+//     menús (cuenta y menú móvil público) queda visible mientras se pueda instalar.
 //   - Cola de avance: encolarAvance() / clasesPendientes() hablan con el service worker, que guarda la cola en
 //     IndexedDB y la envía al volver la red (Background Sync o, si no existe, el evento online / abrir la app).
 //   - Cerrar sesión: antes de enviar el formulario borra cachés, IndexedDB y lo guardado de la cuenta en el
@@ -144,14 +146,26 @@ const instalada = () =>
 const esIos = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
 
-/** "Ahora no": no se vuelve a ofrecer en este dispositivo durante 30 días (preferencia, no dato de la cuenta). */
+// Preferencias del dispositivo (no datos de la cuenta: cerrar sesión no las borra).
+/** "Ahora no": el aviso flotante no vuelve a salir en este dispositivo (la opción de los menús sigue). */
 const CLAVE_AHORA_NO = 'aulaviva:instalarAhoraNo';
-const AHORA_NO_MS = 30 * 24 * 60 * 60 * 1000;
-function aplazadoPorLaPersona(): boolean {
+/** El aviso flotante ya se mostró una vez en este dispositivo: no se repite en otras páginas. */
+const CLAVE_OFRECIDO = 'aulaviva:instalarOfrecido';
+/** Espera tras la primera interacción antes de mostrar el aviso (si el clic navega, no llega a salir). */
+const ESPERA_AVISO_MS = 1200;
+
+function leer(clave: string): boolean {
   try {
-    return Date.now() - Number(localStorage.getItem(CLAVE_AHORA_NO) ?? 0) < AHORA_NO_MS;
+    return localStorage.getItem(clave) !== null;
   } catch {
     return false;
+  }
+}
+function anotar(clave: string): void {
+  try {
+    localStorage.setItem(clave, String(Date.now()));
+  } catch {
+    /* sin almacenamiento: vale solo para esta página */
   }
 }
 
@@ -162,37 +176,71 @@ function prepararInstalar(): void {
   const ocultarBoton = grupo.querySelector<HTMLButtonElement>('[data-instalar-ocultar]')!;
   const ios = grupo.querySelector<HTMLElement>('[data-instalar-ios]')!;
   let aplazado: EventoInstalar | null = null;
-  const mostrar = (si: boolean) => {
-    grupo.hidden = !si || aplazadoPorLaPersona();
+  let interactuo = false;
+  let pendiente = false;
+
+  // Opción "Instalar app" de los menús (cuenta y menú móvil público): visible solo si se puede instalar.
+  const opciones = () => document.querySelectorAll<HTMLElement>('[data-instalar-opcion]');
+  const instalable = () => !instalada() && (aplazado !== null || esIos());
+  const pintarOpciones = () => {
+    for (const o of opciones()) o.hidden = !instalable();
   };
+
+  // Aviso flotante: una sola vez por dispositivo, después de la primera interacción, nunca tras "Ahora no".
+  const mostrarAviso = () => {
+    if (!instalable() || leer(CLAVE_AHORA_NO) || leer(CLAVE_OFRECIDO)) return;
+    grupo.hidden = false;
+    anotar(CLAVE_OFRECIDO);
+  };
+  const intentarAviso = () => {
+    if (!interactuo || pendiente || !instalable()) return;
+    pendiente = true;
+    window.setTimeout(mostrarAviso, ESPERA_AVISO_MS);
+  };
+  const alInteractuar = () => {
+    interactuo = true;
+    window.removeEventListener('pointerdown', alInteractuar, true);
+    window.removeEventListener('keydown', alInteractuar, true);
+    intentarAviso();
+  };
+  window.addEventListener('pointerdown', alInteractuar, true);
+  window.addEventListener('keydown', alInteractuar, true);
+
   const cerrarIos = (enfocar: boolean) => {
     ios.hidden = true;
     boton.setAttribute('aria-expanded', 'false');
     if (enfocar) boton.focus();
   };
+  const abrirIos = () => {
+    grupo.hidden = false;
+    ios.hidden = false;
+    boton.setAttribute('aria-expanded', 'true');
+    ios.querySelector<HTMLElement>('[data-instalar-cerrar]')?.focus();
+  };
 
-  boton.addEventListener('click', async () => {
+  /** Lo que hacen el botón del aviso y la opción de los menús. */
+  const instalar = async (): Promise<void> => {
     if (aplazado) {
       const evento = aplazado;
       aplazado = null;
+      pintarOpciones();
       await evento.prompt();
       const { outcome } = await evento.userChoice;
-      if (outcome === 'accepted') mostrar(false);
+      if (outcome === 'accepted') grupo.hidden = true;
       return;
     }
     if (esIos()) {
-      const abrir = ios.hidden;
-      ios.hidden = !abrir;
-      boton.setAttribute('aria-expanded', String(abrir));
-      if (abrir) ios.querySelector<HTMLElement>('[data-instalar-cerrar]')?.focus();
+      if (ios.hidden) abrirIos();
+      else cerrarIos(true);
     }
+  };
+
+  boton.addEventListener('click', () => void instalar());
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element | null)?.closest?.('[data-instalar-accion]')) void instalar();
   });
   ocultarBoton.addEventListener('click', () => {
-    try {
-      localStorage.setItem(CLAVE_AHORA_NO, String(Date.now()));
-    } catch {
-      /* sin almacenamiento: solo se oculta en esta página */
-    }
+    anotar(CLAVE_AHORA_NO);
     grupo.hidden = true;
   });
   ios.querySelector('[data-instalar-cerrar]')?.addEventListener('click', () => cerrarIos(true));
@@ -206,18 +254,21 @@ function prepararInstalar(): void {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault(); // el navegador no muestra su propia barra: la persona usa "Instalar app"
     aplazado = e as EventoInstalar;
-    mostrar(true);
+    pintarOpciones();
+    intentarAviso();
   });
   window.addEventListener('appinstalled', () => {
     aplazado = null;
     grupo.hidden = true;
+    pintarOpciones();
     retroalimentar(null, 'exito', tx('pwa.instalada'));
   });
   // Safari de iOS no avisa: la nota se ofrece siempre que no esté instalada.
   if (esIos()) {
     boton.setAttribute('aria-expanded', 'false');
     boton.setAttribute('aria-controls', ios.id);
-    mostrar(true);
+    pintarOpciones();
+    intentarAviso();
   }
 }
 

@@ -103,13 +103,14 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
       })();
     </script>
   </head>
-  <body data-simular={simular || undefined}>
+  <!-- Espacio inferior = alto de la columna flotante (--alto-flotantes, scripts/flotantes.ts), para que "Instalar app"
+       y "Ayuda" nunca tapen lo último de la página. Con menú lateral, pie público o Acceso lo pone su <main> o el pie
+       (así no queda una franja bajo el índigo); en las demás páginas, el <body>. -->
+  <body data-simular={simular || undefined} class="[&:not(:has(.app,.acceso,.pie))]:pb-[var(--alto-flotantes,88px)]">
     <!-- Act. 24: aviso global de conexión (sin red / conexión recuperada), en todos los layouts. -->
     <AvisoConexion />
-    <!-- PWA: "Hay una nueva versión" (abajo a la izquierda) e "Instalar app" (abajo a la derecha); ocultos hasta
-         que hagan falta y fuera del flujo, así no mueven el contenido. -->
+    <!-- PWA: "Hay una nueva versión" (abajo a la izquierda); oculto hasta que haga falta y fuera del flujo. -->
     <AvisoVersion />
-    <BotonInstalar />
     {seccion && <CabeceraPublica activo={seccion} />}
     {
       cabecera && !seccion && (
@@ -129,10 +130,19 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <!-- Usabilidad (Nielsen): Deshacer 8 s, panel de atajos (Ctrl+/) y asistente de ayuda (Alt+P). -->
     <AvisoDeshacer />
     <PanelAtajos />
-    <Asistente />
+    <!-- Columna flotante única, abajo a la derecha (respeta el área segura del móvil): "Instalar app" arriba
+         (oculto hasta que haga falta) y "Ayuda" abajo. Solo sus hijos reciben el puntero. -->
+    <div
+      class="flotantes fixed right-e3 bottom-[calc(var(--e3)_+_env(safe-area-inset-bottom))] z-60 flex flex-col items-end gap-e2 pointer-events-none [&>*]:pointer-events-auto max-sm:right-[calc(var(--e2)_+_env(safe-area-inset-right))] max-sm:bottom-[calc(var(--e2)_+_env(safe-area-inset-bottom))]"
+      data-flotantes
+    >
+      <BotonInstalar />
+      <Asistente />
+    </div>
     <RegionesVivas />
     <script>
       import '../scripts/pwa';
+      import '../scripts/flotantes';
       import { iniciarValidacionCampos } from '../scripts/validacion-campos';
       iniciarValidacionCampos();
     </script>

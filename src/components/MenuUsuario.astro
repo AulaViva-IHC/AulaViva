@@ -1,6 +1,7 @@
 ---
 // Menú de la cuenta, a la derecha de las cabeceras cuando hay sesión: avatar con iniciales + nombre ▾ →
-// Mi panel, Mis cursos, Mis certificados (estudiante) o Administración (admin) y Cerrar sesión.
+// Mi panel, Mis cursos, Mis certificados (estudiante) o Administración (admin), "Instalar app" (solo si se puede
+// instalar, scripts/pwa.ts) y Cerrar sesión.
 // Mismo aspecto que los menús de idioma y tema (clases .menu-op* con utilidades de Tailwind, cubiertas por contraste.css) y teclado
 // de "menu button" (src/scripts/menu-usuario.ts). Va en el idioma elegido, como los otros menús.
 import Icono, { type NombreIcono } from './Icono.astro';
@@ -55,6 +56,13 @@ const OPCIONES: { clave: string; href: string; icono: NombreIcono }[] = esAdmin
             </li>
           ))
         }
+        <!-- PWA: visible solo si el navegador permite instalar y la app no está instalada (scripts/pwa.ts). -->
+        <li role="none" hidden data-instalar-opcion>
+          <button type="button" role="menuitem" tabindex="-1" class="menu-op__opcion w-full border-0 bg-transparent [font-family:inherit] text-start flex items-center gap-1.5 min-h-11 py-0 px-3 rounded-control text-ink2 text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out] hover:bg-paper hover:text-ink focus:bg-paper focus:text-ink focus-visible:[outline-offset:-3px] [&[aria-checked=true]]:bg-indigo-t [&[aria-checked=true]]:text-indigo3 [&[aria-checked=true]_.menu-op\_\_check]:visible" data-instalar-accion>
+            <Icono nombre="descargar" tamano={18} />
+            <span data-i18n="pwa.instalar">{t('pwa.instalar')}</span>
+          </button>
+        </li>
         <li role="none">
           <form method="post" action="/api/logout" class="m-0" data-salir-menu>
             <button

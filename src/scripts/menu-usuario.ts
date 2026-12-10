@@ -11,15 +11,19 @@ export function iniciarMenuUsuario(grupo: HTMLElement): void {
   const menu = grupo.querySelector<HTMLElement>('[data-menu-lista]');
   if (!boton || !menu) return;
   grupo.dataset.menuListo = '1';
-  const opciones = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  // Se leen cada vez: la opción «Instalar app» aparece o desaparece según el navegador (scripts/pwa.ts).
+  const visibles = () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')].filter((o) => !o.closest('[hidden]'));
 
   const abierto = () => boton.getAttribute('aria-expanded') === 'true';
-  const enfocar = (i: number) => opciones[(i + opciones.length) % opciones.length]?.focus();
+  const enfocar = (i: number) => {
+    const opciones = visibles();
+    opciones[(i + opciones.length) % opciones.length]?.focus();
+  };
 
   function abrir(primera = true): void {
     menu!.hidden = false;
     boton!.setAttribute('aria-expanded', 'true');
-    enfocar(primera ? 0 : opciones.length - 1);
+    enfocar(primera ? 0 : -1);
   }
   function cerrar(devolverFoco: boolean): void {
     if (!abierto()) return;
@@ -37,6 +41,7 @@ export function iniciarMenuUsuario(grupo: HTMLElement): void {
   });
 
   menu.addEventListener('keydown', (e) => {
+    const opciones = visibles();
     const i = opciones.indexOf(document.activeElement as HTMLElement);
     switch (e.key) {
       case 'ArrowDown':
@@ -68,6 +73,10 @@ export function iniciarMenuUsuario(grupo: HTMLElement): void {
         cerrar(false);
         break;
     }
+  });
+  // «Instalar app» abre el diálogo del navegador: el menú se cierra y el foco vuelve al botón.
+  menu.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-instalar-accion]')) cerrar(true);
   });
   document.addEventListener('pointerdown', (e) => {
     if (abierto() && !grupo.contains(e.target as Node)) cerrar(false);
