@@ -240,7 +240,7 @@
       "sesionTerminada": "Tu sesión terminó. Inicia sesión otra vez.",
       "sinConexion": "No hubo respuesta del servidor. Revisa tu conexión y vuelve a intentarlo.",
       "cifraEstudiantes": "Estudiantes",
-      "cifraInscripciones": "Inscripciones",
+      "cifraInscripciones": "Inscripciones totales de la plataforma",
       "cifraValidos": "Certificados válidos",
       "cifraAnulados": "Anulados",
       "nunca": "Nunca",
@@ -336,7 +336,13 @@
       "errorTitulo": "No pudimos cargar los cursos",
       "errorSigue": "Los cursos siguen sin cargar. Revisa tu conexión y vuelve a intentarlo.",
       "pendienteDeshabilitar": "Deshabilitar «{curso}»",
-      "pendienteEliminar": "Eliminar «{curso}»"
+      "pendienteEliminar": "Eliminar «{curso}»",
+      "editar": "Editar",
+      "editarAria": "Editar {titulo}",
+      "buscar": "Buscar por título o instructor",
+      "resultados": "{n} cursos coinciden con «{q}».",
+      "sinResultados": "Ningún curso coincide con «{q}».",
+      "deshabilitadoDeshecho": "Curso {curso} habilitado otra vez."
     },
     "usuarios": {
       "titulo": "Usuarios",
@@ -373,7 +379,29 @@
       "activadoAviso": "Cuenta de {nombre} activada",
       "desactivadoDeshecho": "La cuenta de {nombre} volvió a estar activa",
       "activadoDeshecho": "La cuenta de {nombre} volvió a estar desactivada",
-      "cambioFallo": "No pudimos cambiar el estado de la cuenta. Vuelve a intentarlo."
+      "cambioFallo": "No pudimos cambiar el estado de la cuenta. Vuelve a intentarlo.",
+      "filtroEstado": "Estado",
+      "todas": "Todas",
+      "activas": "Activas",
+      "desactivadas": "Desactivadas",
+      "ordenar": "Ordenar por",
+      "ordenRegistro": "Fecha de registro",
+      "ordenAcceso": "Último acceso",
+      "ordenAprobados": "Cursos aprobados",
+      "filtroVacio": "No hay cuentas en «{filtro}».",
+      "colAcciones": "Acciones",
+      "corregirNombre": "Corregir nombre",
+      "corregirNombreEtiqueta": "Corregir el nombre de {nombre}",
+      "modalNombreTitulo": "Corregir nombre",
+      "modalNombreTexto": "Así aparecerá en sus certificados. Escribe nombre y apellido.",
+      "nombreCampo": "Nombre completo",
+      "guardarNombre": "Guardar nombre",
+      "guardandoNombre": "Guardando…",
+      "nombreGuardado": "¡Guardado!",
+      "nombreAviso": "Nombre cambiado a {nombre}.",
+      "nombreDeshecho": "Volvió el nombre {nombre}.",
+      "nombreFallo": "No se pudo guardar el nombre. Revisa tu conexión y vuelve a intentarlo.",
+      "nombreCancelado": "Sin cambios en el nombre."
     },
     "certificados": {
       "titulo": "Certificados emitidos",
@@ -635,7 +663,32 @@
       "pasoCorto3": "Evaluación",
       "pasoCorto4": "Publicar",
       "resumenCurso": "Curso",
-      "horasNoCuadran": "Las clases suman {minutos} min (≈ {horasClases} h) y el curso dice {horas} h. Revisa las horas del paso 1 o la duración de las clases."
+      "horasNoCuadran": "Las clases suman {minutos} min (≈ {horasClases} h) y el curso dice {horas} h. Revisa las horas del paso 1 o la duración de las clases.",
+      "conAvance": {
+        "clase": "No se puede quitar la clase «{texto}»: hay estudiantes con avance en ella. Vuelve a agregarla o descarta ese cambio.",
+        "modulo": "No se puede quitar el módulo «{texto}»: su evaluación ya tiene intentos de estudiantes.",
+        "pregunta": "No se puede quitar la pregunta «{texto}»: ya tiene respuestas de estudiantes. Puedes corregir su texto."
+      },
+      "edicion": {
+        "titulo": "Editar curso",
+        "miga": "Editar curso · {paso}",
+        "publicar": "Guardar cambios",
+        "publicando": "Guardando cambios…",
+        "publicadoExito": "¡Guardado!",
+        "publicadoAnuncio": "Cambios guardados",
+        "publicandoAnuncio": "Guardando los cambios del curso…",
+        "pendientePublicar": "Guardar los cambios del curso",
+        "avisoPublicar": "Al guardar, los cambios se verán en el catálogo. Las clases y preguntas con avance de estudiantes no se pueden quitar.",
+        "publicadoTitulo": "Cambios guardados",
+        "publicadoHoy": "“{titulo}” ya muestra los cambios en el catálogo.",
+        "publicadoFecha": "“{titulo}” aparecerá en el catálogo el {fecha}.",
+        "publicadoBadge": "Guardado",
+        "recuperado": "Recuperamos tus cambios sin guardar del {cuando}.",
+        "empezarCero": "Descartar mis cambios",
+        "descartado": "Volviste a los datos guardados del curso.",
+        "verCurso": "Ver el curso",
+        "verLista": "Volver a la lista de cursos"
+      }
     }
   },
   "tiempo": {

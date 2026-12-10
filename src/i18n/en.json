@@ -240,7 +240,7 @@
       "sesionTerminada": "Your session ended. Log in again.",
       "sinConexion": "The server didn't respond. Check your connection and try again.",
       "cifraEstudiantes": "Students",
-      "cifraInscripciones": "Enrollments",
+      "cifraInscripciones": "Total platform enrollments",
       "cifraValidos": "Valid certificates",
       "cifraAnulados": "Revoked",
       "nunca": "Never",
@@ -336,7 +336,13 @@
       "errorTitulo": "We couldn't load the courses",
       "errorSigue": "The courses still didn't load. Check your connection and try again.",
       "pendienteDeshabilitar": "Disable “{curso}”",
-      "pendienteEliminar": "Delete “{curso}”"
+      "pendienteEliminar": "Delete “{curso}”",
+      "editar": "Edit",
+      "editarAria": "Edit {titulo}",
+      "buscar": "Search by title or instructor",
+      "resultados": "{n} courses match “{q}”.",
+      "sinResultados": "No course matches “{q}”.",
+      "deshabilitadoDeshecho": "Course {curso} enabled again."
     },
     "usuarios": {
       "titulo": "Users",
@@ -373,7 +379,29 @@
       "activadoAviso": "{nombre}'s account activated",
       "desactivadoDeshecho": "{nombre}'s account is active again",
       "activadoDeshecho": "{nombre}'s account is deactivated again",
-      "cambioFallo": "We couldn't change the account status. Try again."
+      "cambioFallo": "We couldn't change the account status. Try again.",
+      "filtroEstado": "Status",
+      "todas": "All",
+      "activas": "Active",
+      "desactivadas": "Deactivated",
+      "ordenar": "Sort by",
+      "ordenRegistro": "Sign-up date",
+      "ordenAcceso": "Last access",
+      "ordenAprobados": "Courses passed",
+      "filtroVacio": "There are no accounts in “{filtro}”.",
+      "colAcciones": "Actions",
+      "corregirNombre": "Fix name",
+      "corregirNombreEtiqueta": "Fix the name of {nombre}",
+      "modalNombreTitulo": "Fix name",
+      "modalNombreTexto": "This is how it will appear on their certificates. Enter first and last name.",
+      "nombreCampo": "Full name",
+      "guardarNombre": "Save name",
+      "guardandoNombre": "Saving…",
+      "nombreGuardado": "Saved!",
+      "nombreAviso": "Name changed to {nombre}.",
+      "nombreDeshecho": "The name {nombre} is back.",
+      "nombreFallo": "The name could not be saved. Check your connection and try again.",
+      "nombreCancelado": "No changes to the name."
     },
     "certificados": {
       "titulo": "Issued certificates",
@@ -635,7 +663,32 @@
       "pasoCorto3": "Assessment",
       "pasoCorto4": "Publish",
       "resumenCurso": "Course",
-      "horasNoCuadran": "The lessons add up to {minutos} min (≈ {horasClases} h) and the course says {horas} h. Check the hours in step 1 or the lesson lengths."
+      "horasNoCuadran": "The lessons add up to {minutos} min (≈ {horasClases} h) and the course says {horas} h. Check the hours in step 1 or the lesson lengths.",
+      "conAvance": {
+        "clase": "The lesson “{texto}” cannot be removed: students have progress in it. Add it back or discard that change.",
+        "modulo": "The module “{texto}” cannot be removed: its assessment already has student attempts.",
+        "pregunta": "The question “{texto}” cannot be removed: students have already answered it. You can correct its text."
+      },
+      "edicion": {
+        "titulo": "Edit course",
+        "miga": "Edit course · {paso}",
+        "publicar": "Save changes",
+        "publicando": "Saving changes…",
+        "publicadoExito": "Saved!",
+        "publicadoAnuncio": "Changes saved",
+        "publicandoAnuncio": "Saving the course changes…",
+        "pendientePublicar": "Save the course changes",
+        "avisoPublicar": "When you save, the changes will show in the catalog. Lessons and questions with student progress cannot be removed.",
+        "publicadoTitulo": "Changes saved",
+        "publicadoHoy": "“{titulo}” now shows the changes in the catalog.",
+        "publicadoFecha": "“{titulo}” will appear in the catalog on {fecha}.",
+        "publicadoBadge": "Saved",
+        "recuperado": "We recovered your unsaved changes from {cuando}.",
+        "empezarCero": "Discard my changes",
+        "descartado": "You went back to the saved course data.",
+        "verCurso": "View the course",
+        "verLista": "Back to the course list"
+      }
     }
   },
   "tiempo": {

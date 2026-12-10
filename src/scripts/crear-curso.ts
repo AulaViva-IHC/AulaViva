@@ -50,11 +50,26 @@ const form = $<HTMLFormElement>('[data-form-curso]');
 const HOY = raiz.dataset.hoy!;
 const INSTRUCTOR_SUGERIDO = raiz.dataset.instructorSugerido!;
 const INSTRUCTORES: string[] = JSON.parse(raiz.dataset.instructores ?? '[]');
-const CLAVE_BORRADOR = 'aulaviva:borradorCurso';
+// Editar curso (/admin/cursos/[slug]/editar): mismo asistente con los datos de la base y PUT al guardar.
+const EDITANDO = raiz.dataset.modo === 'editar';
+const CURSO_ID = Number(raiz.dataset.cursoId ?? 0);
+const INICIAL: CursoBorrador | null = EDITANDO ? JSON.parse(raiz.dataset.cursoInicial ?? 'null') : null;
+/** Al editar se puede conservar una fecha de publicación que ya pasó (solo esa). */
+const FECHA_MINIMA = raiz.dataset.fechaMinima ?? HOY;
+const hoyParaRevisar = (c: CursoBorrador) => (INICIAL && c.fechaPublicacion === INICIAL.fechaPublicacion ? FECHA_MINIMA : HOY);
+const CLAVE_BORRADOR = EDITANDO ? `aulaviva:borradorCurso:editar:${CURSO_ID}` : 'aulaviva:borradorCurso';
 
 // ─── Textos e idioma ───────────────────────────────────────────────
 const IDIOMA = idiomaUI();
 const tc = (clave: string, variables?: Record<string, string | number>) => tx(`crear.${clave}`, variables);
+/** Textos que cambian al editar (admin.crear.edicion.*). */
+const tm = (clave: string, variables?: Record<string, string | number>) => tc(EDITANDO ? `edicion.${clave}` : clave, variables);
+/** El curso tal como está en la base. Los de la carga inicial no tienen requisitos: se sugiere el del nivel. */
+function copiaInicial(): CursoBorrador {
+  const c: CursoBorrador = JSON.parse(JSON.stringify(INICIAL));
+  if (!c.requisitos.trim()) c.requisitos = REQUISITO_SUGERIDO[c.nivel];
+  return c;
+}
 const NOMBRES_PASO = [tc('paso1'), tc('paso2'), tc('paso3'), tc('paso4')];
 const AYUDA_PASO = [1, 2, 3, 4].map((n) => [tc(`ayuda${n}Titulo`), tc(`ayuda${n}Texto`)]);
 /** Valor sugerido de "Requisitos previos" según el nivel, en el idioma de la interfaz. */
@@ -1044,11 +1059,11 @@ for (const [input, campo] of [
 ] as const) {
   input.addEventListener('input', () => {
     curso[campo] = input.value;
-    if (input.getAttribute('aria-invalid') === 'true' && !erroresPublicacion(curso, HOY, INSTRUCTORES)[campo]) limpiarError(input);
+    if (input.getAttribute('aria-invalid') === 'true' && !erroresPublicacion(curso, hoyParaRevisar(curso), INSTRUCTORES)[campo]) limpiarError(input);
     pintarSugeridos();
     marcarSucio();
   });
-  input.addEventListener('blur', () => pintarError(input, erroresPublicacion(curso, HOY, INSTRUCTORES)[campo]));
+  input.addEventListener('blur', () => pintarError(input, erroresPublicacion(curso, hoyParaRevisar(curso), INSTRUCTORES)[campo]));
 }
 
 // ═══ Navegación entre pasos ═════════════════════════════════════════
@@ -1056,7 +1071,7 @@ function erroresDelPaso(n: number): Errores {
   if (n === 1) return erroresDatosGenerales(curso);
   if (n === 2) return erroresContenido(curso);
   if (n === 3) return erroresEvaluacion(curso);
-  return erroresPublicacion(curso, HOY, INSTRUCTORES);
+  return erroresPublicacion(curso, hoyParaRevisar(curso), INSTRUCTORES);
 }
 
 /** Muestra los errores del paso y devuelve el primer elemento a enfocar. */
@@ -1144,7 +1159,7 @@ function pintarPie(): void {
   btnSiguiente.hidden = paso === 4;
   btnPublicar.hidden = paso !== 4;
   if (paso < 4) $<HTMLElement>('[data-siguiente-texto]').textContent = tc('siguientePaso', { paso: NOMBRES_PASO[paso] });
-  miga.textContent = tc('miga', { paso: NOMBRES_PASO[paso - 1] });
+  miga.textContent = tm('miga', { paso: NOMBRES_PASO[paso - 1] });
   const [titulo, texto] = AYUDA_PASO[paso - 1];
   $<HTMLElement>('[data-ayuda-titulo]').textContent = titulo;
   $<HTMLElement>('[data-ayuda-texto]').textContent = texto;
@@ -1265,7 +1280,7 @@ function leerBorrador(): Guardado | null {
 function aplicarBorrador(datos: Guardado): void {
   curso = datos.curso;
   pasoMaximo = Math.min(4, Math.max(1, datos.pasoMaximo));
-  if (curso.fechaPublicacion < HOY) curso.fechaPublicacion = HOY; // una fecha pasada ya no sirve
+  if (curso.fechaPublicacion < hoyParaRevisar(curso)) curso.fechaPublicacion = HOY; // una fecha pasada ya no sirve
   moduloAbierto = curso.modulos[0]?.id ?? null;
   claseAbierta = null;
   preguntaAbierta = curso.evaluacion.preguntas[0]?.id ?? null;
@@ -1278,8 +1293,8 @@ function iniciarAvisoBorrador(datos: Guardado): void {
   const cuando = new Intl.DateTimeFormat(LOCALE[IDIOMA], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(fecha);
   const texto = $<HTMLElement>('[data-aviso-borrador-texto]');
   const accion = $<HTMLButtonElement>('[data-aviso-borrador-accion]');
-  texto.textContent = tc('recuperado', { cuando: cuando.replace(/\.$/, '') }); // "p. m." ya termina en punto
-  accion.textContent = tc('empezarCero');
+  texto.textContent = tm('recuperado', { cuando: cuando.replace(/\.$/, '') }); // "p. m." ya termina en punto
+  accion.textContent = tm('empezarCero');
   avisoBorrador.hidden = false;
   badgeBorrador.classList.replace('badge--neutro', 'badge--verde');
   badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('borradorGuardado', { hora: horaCorta(fecha) });
@@ -1287,11 +1302,11 @@ function iniciarAvisoBorrador(datos: Guardado): void {
   accion.onclick = () => {
     // Empezar de cero se puede deshacer: el borrador se borra recién al guardar otro.
     const anterior = datos;
-    curso = cursoNuevo();
-    pasoMaximo = 1;
-    moduloAbierto = curso.modulos[0].id;
-    claseAbierta = curso.modulos[0].clases[0].id;
-    preguntaAbierta = curso.evaluacion.preguntas[0].id;
+    curso = EDITANDO ? copiaInicial() : cursoNuevo();
+    pasoMaximo = EDITANDO ? 4 : 1;
+    moduloAbierto = curso.modulos[0]?.id ?? null;
+    claseAbierta = EDITANDO ? null : (curso.modulos[0]?.clases[0]?.id ?? null);
+    preguntaAbierta = curso.evaluacion.preguntas[0]?.id ?? null;
     intentado.clear();
     avisoBorrador.hidden = true;
     irA(1);
@@ -1302,7 +1317,7 @@ function iniciarAvisoBorrador(datos: Guardado): void {
     } catch {
       /* nada */
     }
-    ofrecerDeshacer(tc('descartado'), () => {
+    ofrecerDeshacer(tm('descartado'), () => {
       try {
         localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(anterior));
       } catch {
@@ -1388,13 +1403,13 @@ async function publicar(): Promise<void> {
   avisoRed.hidden = true;
   errorMedia.hidden = true;
   procesar(btnPublicar);
-  anunciar(tc('publicandoAnuncio'));
+  anunciar(tm('publicandoAnuncio'));
   const inicio = performance.now();
   try {
-    const { respuesta, datos } = await pedirJSON<{ titulo?: string; errores?: Errores }>('/api/admin/cursos', {
-      method: 'POST',
+    const { respuesta, datos } = await pedirJSON<{ titulo?: string; errores?: Errores; mensaje?: string; paso?: number }>('/api/admin/cursos', {
+      method: EDITANDO ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ curso }),
+      body: JSON.stringify(EDITANDO ? { id: CURSO_ID, curso } : { curso }),
     });
     await completarCarga(inicio);
     if (respuesta.status === 401 || respuesta.status === 403) {
@@ -1412,6 +1427,14 @@ async function publicar(): Promise<void> {
         irA(n);
         mostrarErroresDelPaso(n, erroresDelPaso(n))?.focus();
       }
+      return;
+    }
+    if (respuesta.status === 409 && datos.mensaje) {
+      // Editar: lo que se quitó tiene avance de estudiantes. Se dice qué y se lleva al paso donde está.
+      retroalimentar(btnPublicar, 'error', datos.mensaje);
+      const n = datos.paso === 3 ? 3 : 2;
+      irA(n);
+      pintarErrorGeneral(n === 3 ? 'evaluacion.preguntas' : 'modulos', datos.mensaje);
       return;
     }
     if (!respuesta.ok) throw new Error('servidor');
@@ -1432,9 +1455,9 @@ async function publicar(): Promise<void> {
       new Date(`${curso.fechaPublicacion}T00:00:00Z`),
     );
     $<HTMLElement>('[data-publicado-texto]').textContent =
-      curso.fechaPublicacion === HOY
-        ? tc('publicadoHoy', { titulo: datos.titulo ?? curso.titulo })
-        : tc('publicadoFecha', { titulo: datos.titulo ?? curso.titulo, fecha });
+      curso.fechaPublicacion <= HOY
+        ? tm('publicadoHoy', { titulo: datos.titulo ?? curso.titulo })
+        : tm('publicadoFecha', { titulo: datos.titulo ?? curso.titulo, fecha });
     secciones.forEach((s) => (s.hidden = true));
     avisoBorrador.hidden = true;
     avisoDeshacer.hidden = true;
@@ -1443,13 +1466,13 @@ async function publicar(): Promise<void> {
     exito.hidden = false;
     exito.classList.add('anima-aparecer');
     badgeBorrador.classList.replace('badge--neutro', 'badge--verde');
-    badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('publicadoBadge');
+    badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tm('publicadoBadge');
     pintarStepper();
     $<HTMLElement>('#publicado-titulo').focus();
   } catch (e) {
     await completarCarga(inicio);
     if ((e as Error).message === 'sin-conexion') {
-      accionSinRed(btnPublicar, { id: 'publicar-curso', texto: tc('pendientePublicar'), reintentar: () => void publicar() });
+      accionSinRed(btnPublicar, { id: 'publicar-curso', texto: tm('pendientePublicar'), reintentar: () => void publicar() });
     } else {
       retroalimentar(btnPublicar, 'error', ''); // mostrarAvisoRed anuncia qué pasó
       mostrarAvisoRed();
@@ -1472,6 +1495,9 @@ const guardado = leerBorrador();
 if (guardado) {
   aplicarBorrador(guardado);
   iniciarAvisoBorrador(guardado);
+} else if (INICIAL) {
+  // Editar: se abre en el paso 1 con todos los pasos alcanzables y nada "sin guardar".
+  aplicarBorrador({ version: 1, guardadoEn: new Date().toISOString(), paso: 1, pasoMaximo: 4, curso: copiaInicial() });
 } else {
   pintarPaso1();
   pintarStepper();

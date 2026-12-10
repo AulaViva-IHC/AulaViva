@@ -240,7 +240,7 @@
       "sesionTerminada": "Yaykusqayki tukurunñam. Yapamanta yaykuy.",
       "sinConexion": "Servidorqa manam kutichirqachu. Internet-niykita qaway, hinaspa yapamanta ruway.",
       "cifraEstudiantes": "Yachaqkuna",
-      "cifraInscripciones": "Qillqakuykuna",
+      "cifraInscripciones": "Llapan qillqakuykuna AulaViva-pi",
       "cifraValidos": "Chiqap yachay qillqakuna",
       "cifraAnulados": "Chusaqyachisqakuna",
       "nunca": "Manam haykapipas",
@@ -336,7 +336,13 @@
       "errorTitulo": "Manam yachaykunata apamuyta atirqanchikchu",
       "errorSigue": "Yachaykunaqa manaraqmi apamusqachu. Internet-niykita qaway, hinaspa yapamanta ruway.",
       "pendienteDeshabilitar": "«{curso}» yachayta harkay",
-      "pendienteEliminar": "«{curso}» yachayta chinkachiy"
+      "pendienteEliminar": "«{curso}» yachayta chinkachiy",
+      "editar": "Allichay",
+      "editarAria": "{titulo} allichay",
+      "buscar": "Sutinwan utaq yachachiqwan maskay",
+      "resultados": "{n} yachaykuna «{q}» nisqawan tupanku.",
+      "sinResultados": "Manam ima yachaypas «{q}» nisqawan tupanchu.",
+      "deshabilitadoDeshecho": "{curso} yachayqa yapamanta kichasqañam."
     },
     "usuarios": {
       "titulo": "Usuariokuna",
@@ -373,7 +379,29 @@
       "activadoAviso": "{nombre}-pa cuenta-n kawsachisqañam",
       "desactivadoDeshecho": "{nombre}-pa cuenta-n yapamanta kawsachkanñam",
       "activadoDeshecho": "{nombre}-pa cuenta-n yapamanta wañuchisqañam",
-      "cambioFallo": "Manam cuenta-pa kasqanta tikrayta atirqanchikchu. Yapamanta ruway."
+      "cambioFallo": "Manam cuenta-pa kasqanta tikrayta atirqanchikchu. Yapamanta ruway.",
+      "filtroEstado": "Imayna kasqan",
+      "todas": "Llapan",
+      "activas": "Kawsachkaq",
+      "desactivadas": "Wañuchisqa",
+      "ordenar": "Imaynata churay",
+      "ordenRegistro": "Qillqakusqan p’unchaw",
+      "ordenAcceso": "Qipa yaykusqan",
+      "ordenAprobados": "Atipasqa yachaykuna",
+      "filtroVacio": "«{filtro}» nisqapiqa manam cuenta-kuna kanchu.",
+      "colAcciones": "Ruwanakuna",
+      "corregirNombre": "Sutinta allichay",
+      "corregirNombreEtiqueta": "{nombre}-pa sutinta allichay",
+      "modalNombreTitulo": "Sutinta allichay",
+      "modalNombreTexto": "Chaynam yachay qillqankunapi rikurinqa. Sutinta apellidonta qillqay.",
+      "nombreCampo": "Hunta sutin",
+      "guardarNombre": "Sutita waqaychay",
+      "guardandoNombre": "Waqaychachkan…",
+      "nombreGuardado": "¡Waqaychasqañam!",
+      "nombreAviso": "Sutinqa {nombre} nisqaman tikrasqañam.",
+      "nombreDeshecho": "{nombre} sutiqa kutimunñam.",
+      "nombreFallo": "Manam sutita waqaychayta atikurqanchu. Internet-niykita qawaspa yapamanta ruway.",
+      "nombreCancelado": "Sutipiqa manam imapas tikrakunchu."
     },
     "certificados": {
       "titulo": "Qusqa yachay qillqakuna",
@@ -635,7 +663,32 @@
       "pasoCorto3": "Tupuy",
       "pasoCorto4": "Rikuchiy",
       "resumenCurso": "Yachay",
-      "horasNoCuadran": "Yachachikuykuna {minutos} min (≈ {horasClases} h) kanku, yachaytaq {horas} h nin. 1 kaq pasopi horasta utaq yachachikuykunapa unayninta qawapay."
+      "horasNoCuadran": "Yachachikuykuna {minutos} min (≈ {horasClases} h) kanku, yachaytaq {horas} h nin. 1 kaq pasopi horasta utaq yachachikuykunapa unayninta qawapay.",
+      "conAvance": {
+        "clase": "Manam «{texto}» yachachikuyta qichuyta atikunchu: yachaqkunam chaypi purichkanku. Yapamanta churay utaq chay tikrayta wischuy.",
+        "modulo": "Manam «{texto}» módulota qichuyta atikunchu: tupuyninpiqa yachaqkunam ñam rurarqanku.",
+        "pregunta": "Manam «{texto}» tapukuyta qichuyta atikunchu: yachaqkunam ñam kutichirqanku. Qillqayninta allichayta atinki."
+      },
+      "edicion": {
+        "titulo": "Yachayta allichay",
+        "miga": "Yachayta allichay · {paso}",
+        "publicar": "Tikraykunata waqaychay",
+        "publicando": "Tikraykunata waqaychachkan…",
+        "publicadoExito": "¡Waqaychasqañam!",
+        "publicadoAnuncio": "Tikraykuna waqaychasqañam",
+        "publicandoAnuncio": "Yachaypa tikraykunanta waqaychachkan…",
+        "pendientePublicar": "Yachaypa tikraykunanta waqaychay",
+        "avisoPublicar": "Waqaychaptiyki, tikraykuna yachaykuna listapi rikurinqa. Yachaqkunapa puriyninniyuq yachachikuykunataqa tapukuykunataqa manam qichuyta atikunchu.",
+        "publicadoTitulo": "Tikraykuna waqaychasqañam",
+        "publicadoHoy": "“{titulo}” yachaykuna listapi tikraykunata rikuchichkanñam.",
+        "publicadoFecha": "“{titulo}” yachaykuna listapi {fecha} p’unchawpi rikurinqa.",
+        "publicadoBadge": "Waqaychasqa",
+        "recuperado": "Mana waqaychasqa tikraykunaykita {cuando} p’unchawmanta kutichimuniku.",
+        "empezarCero": "Tikraykunayta wischuy",
+        "descartado": "Yachaypa waqaychasqa willakuyninkunaman kutirqanki.",
+        "verCurso": "Yachayta qaway",
+        "verLista": "Yachaykuna listaman kutiy"
+      }
     }
   },
   "tiempo": {

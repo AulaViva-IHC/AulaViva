@@ -1,0 +1,11 @@
+---
+// Editar curso: el mismo asistente de 4 pasos que Crear curso, con los datos de la base (solo rol admin; lo exige
+// el middleware en /admin/*). Guarda con PUT /api/admin/cursos. Si el curso no existe, vuelve a la lista.
+import FormularioCurso from '../_FormularioCurso.astro';
+import { cursoParaEditar } from '../../../../lib/repositorio';
+
+const curso = await cursoParaEditar(Astro.params.slug ?? '');
+if (!curso) return Astro.redirect('/admin/cursos');
+---
+
+<FormularioCurso editar={curso} />
