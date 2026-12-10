@@ -473,7 +473,7 @@
       "nivel": "Level",
       "horas": "Academic hours",
       "horasEj": "E.g.: 24",
-      "horasAyuda": "They appear on the certificate.",
+      "horasAyuda": "Enter a whole number of hours, for example 20. It appears on the certificate.",
       "imagen": "Cover image",
       "imagenSubir": "Upload image (JPG or PNG)",
       "cambiarArchivo": "Change file",
@@ -551,7 +551,7 @@
       "ayudaRegion": "Step help",
       "ayuda1Titulo": "One step, one task",
       "ayuda1Texto": "Each step asks only for what is needed. The category is chosen from 4 options, not a long list.",
-      "ayuda2Titulo": "Collapsible sections",
+      "ayuda2Titulo": "Lesson blocks that open and close",
       "ayuda2Texto": "Only one lesson is open at a time: 6 visible fields instead of the whole syllabus.",
       "ayuda3Titulo": "Passing rules",
       "ayuda3Texto": "Students pass with 100% of the content and the passing score. The best attempt counts.",
@@ -627,7 +627,15 @@
       "pendientePublicar": "Publish the course",
       "requisitoBasico": "None",
       "requisitoIntermedio": "Basic knowledge of the topic",
-      "requisitoAvanzado": "Prior experience in the topic"
+      "requisitoAvanzado": "Prior experience in the topic",
+      "obligatorios": "Fields marked with * are required.",
+      "horasEntero": "Enter a whole number of hours, for example 20.",
+      "pasoCorto1": "Details",
+      "pasoCorto2": "Content",
+      "pasoCorto3": "Assessment",
+      "pasoCorto4": "Publish",
+      "resumenCurso": "Course",
+      "horasNoCuadran": "The lessons add up to {minutos} min (≈ {horasClases} h) and the course says {horas} h. Check the hours in step 1 or the lesson lengths."
     }
   },
   "tiempo": {
@@ -661,7 +669,8 @@
     "sinRedPendiente": "No connection: «{accion}» is pending. Your data is still here. {cuando}",
     "sinRedAutomatico": "It will retry by itself when the connection is back.",
     "sinRedManual": "When the connection is back, press «Retry pending» or this button.",
-    "contenidoEspanol": "Content in Spanish"
+    "contenidoEspanol": "Content in Spanish",
+    "obligatorio": "required"
   },
   "app": {
     "menuPrincipal": "Main menu",
@@ -779,8 +788,8 @@
     "confirmacionVacia": "Type your password again.",
     "confirmacionDistinta": "The passwords don't match. Type it again exactly the same.",
     "terminos": "Check the box to accept the terms.",
-    "soloLetras": "Letters, spaces, apostrophe (') or hyphen (-) only. We removed the rest.",
-    "soloNumeros": "Numbers (0–9) only. We removed the rest."
+    "soloLetras": "Letters, spaces, apostrophe (') or hyphen (-) only.",
+    "soloNumeros": "Numbers (0–9) only, with no commas, periods or signs."
   },
   "login": {
     "titulo": "Log in",
@@ -1571,7 +1580,8 @@
     "instructorLista": "Choose an instructor from the list (type to search).",
     "requisitosFalta": "Write the prerequisites or leave “{ninguno}”.",
     "fechaFalta": "Choose the publication date.",
-    "fechaPasada": "The date can't be earlier than today."
+    "fechaPasada": "The date can't be earlier than today.",
+    "clasesMinimo": "A course needs at least {n} lessons (it has {total})."
   },
   "pwa": {
     "sinRedTitulo": "No connection",

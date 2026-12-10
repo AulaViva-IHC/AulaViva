@@ -54,6 +54,8 @@ export const LIMITES = {
   clases: 30,
   /** Por curso: el id de clase es curso × 100 + posición (db/00_schema.sql). */
   clasesCurso: 99,
+  /** Mínimo razonable para publicar: los cursos del catálogo tienen entre 7 y 25 clases. */
+  clasesMinimo: 3,
   enlace: 300,
   preguntas: 50,
   instructor: 100,
@@ -161,6 +163,7 @@ export function erroresContenido(c: CursoBorrador, idioma: Idioma = 'es'): Error
   if (c.modulos.length > LIMITES.modulos) e.modulos = v(idioma, 'modulosMax', { n: LIMITES.modulos });
   const totalClases = c.modulos.reduce((s, m) => s + m.clases.length, 0);
   if (totalClases > LIMITES.clasesCurso) e.modulos = v(idioma, 'clasesCursoMax', { n: LIMITES.clasesCurso, total: totalClases });
+  else if (c.modulos.length > 0 && totalClases < LIMITES.clasesMinimo) e.modulos = v(idioma, 'clasesMinimo', { n: LIMITES.clasesMinimo, total: totalClases });
   c.modulos.forEach((m, i) => {
     const titulo = m.titulo.trim();
     if (!titulo) e[`modulos.${i}.titulo`] = v(idioma, 'moduloTituloFalta');
@@ -170,6 +173,22 @@ export function erroresContenido(c: CursoBorrador, idioma: Idioma = 'es'): Error
     m.clases.forEach((clase, j) => Object.assign(e, erroresClase(clase, `modulos.${i}.clases.${j}`, idioma)));
   });
   return e;
+}
+
+/**
+ * Aviso (no bloquea): las horas del curso no cuadran con lo que duran sus clases. En el catálogo las horas
+ * son las del video (entre 0,6 y 1,5 veces la suma de las clases), así que avisamos fuera de la mitad al
+ * doble, y siempre que la diferencia pase de 1 hora. null = cuadran o aún faltan datos.
+ */
+export function horasSinCuadrar(c: CursoBorrador): { minutos: number; horasClases: number; horas: number } | null {
+  if (!/^\d+$/.test(c.horas)) return null;
+  const horas = Number(c.horas);
+  const clases = c.modulos.flatMap((m) => m.clases);
+  if (horas < 1 || clases.length === 0 || clases.some((x) => !/^\d+$/.test(x.duracionMin))) return null;
+  const minutos = clases.reduce((s, x) => s + Number(x.duracionMin), 0);
+  const razon = minutos / 60 / horas;
+  if ((razon >= 0.5 && razon <= 2) || Math.abs(minutos / 60 - horas) <= 1) return null;
+  return { minutos, horasClases: Math.max(1, Math.round(minutos / 60)), horas };
 }
 
 /** Clases sin un enlace de YouTube válido (se exige para publicar; los subtítulos los da YouTube). */

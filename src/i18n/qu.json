@@ -473,7 +473,7 @@
       "nivel": "Pata",
       "horas": "Yachay horakuna",
       "horasEj": "Kayhina: 24",
-      "horasAyuda": "Yachay qillqapim rikurin.",
+      "horasAyuda": "Hunta yupaywan horakunata qillqay, kayhina: 20. Yachay qillqapim rikurin.",
       "imagen": "Hawan imagen",
       "imagenSubir": "Imagenta wichachiy (JPG/PNG)",
       "cambiarArchivo": "Archivota tikray",
@@ -551,7 +551,7 @@
       "ayudaRegion": "Kay ñanpaq yanapay",
       "ayuda1Titulo": "Huk ñan, huk ruwana",
       "ayuda1Texto": "Sapa ñanmi necesitasqallata mañakun. Imayna yachaytaqa tawa akllanakunamantam akllanki, manam hatun listamantachu.",
-      "ayuda2Titulo": "Wichqakuq pestañakuna",
+      "ayuda2Titulo": "Kichakuq wichqakuq yachachikuy huñukuna",
       "ayuda2Texto": "Huk yachachikuyllam kichasqa kachkan: soqta camposllam rikurin, manam llapan yachaychu.",
       "ayuda3Titulo": "Atipanapaq kamachikuykuna",
       "ayuda3Texto": "Llapan yachachikuykunata (100 %) tukuspa, pisi notata hurqusparaqmi atipakun. Aswan allin kutinmi chaninchakun.",
@@ -627,7 +627,15 @@
       "pendientePublicar": "Yachayta rikuchiy",
       "requisitoBasico": "Mana imapas",
       "requisitoIntermedio": "Temamanta qallariy yachaykuna",
-      "requisitoAvanzado": "Temapi ñawpaqmanta llamkasqa"
+      "requisitoAvanzado": "Temapi ñawpaqmanta llamkasqa",
+      "obligatorios": "* nisqayuq camposkunaqa churanapunim.",
+      "horasEntero": "Hunta yupaywan horakunata qillqay, kayhina: 20.",
+      "pasoCorto1": "Willakuy",
+      "pasoCorto2": "Ukunpi kaqkuna",
+      "pasoCorto3": "Tupuy",
+      "pasoCorto4": "Rikuchiy",
+      "resumenCurso": "Yachay",
+      "horasNoCuadran": "Yachachikuykuna {minutos} min (≈ {horasClases} h) kanku, yachaytaq {horas} h nin. 1 kaq pasopi horasta utaq yachachikuykunapa unayninta qawapay."
     }
   },
   "tiempo": {
@@ -661,7 +669,8 @@
     "sinRedPendiente": "Internet manam kanchu: «{accion}» suyachkanmi. Willakuyniykiqa kaypim kachkan. {cuando}",
     "sinRedAutomatico": "Internet kutimuptinqa kikillanmantam yapamanta ruwakunqa.",
     "sinRedManual": "Internet kutimuptinqa «Suyachkaqta yapamanta ruway» utaq kay botonta ñitiy.",
-    "contenidoEspanol": "Castellano simipi"
+    "contenidoEspanol": "Castellano simipi",
+    "obligatorio": "churanapuni"
   },
   "app": {
     "menuPrincipal": "Hatun menu",
@@ -779,8 +788,8 @@
     "confirmacionVacia": "Contraseñaykita yapamanta qillqay.",
     "confirmacionDistinta": "Contraseñakunaqa manam tupanchu. Kaqllata yapamanta qillqay.",
     "terminos": "Kamachikuykunata chaskinaykipaq casillata akllay.",
-    "soloLetras": "Sananchakunallata, chusaq kaqkunata, apóstrofo (') utaq guion (-) nisqata. Wakintaqa qichurqanchikmi.",
-    "soloNumeros": "Yupaykunallata (0–9). Wakintaqa qichurqanchikmi."
+    "soloLetras": "Sananchakunallata, chusaq kaqkunata, apóstrofo (') utaq guion (-) nisqata.",
+    "soloNumeros": "Yupaykunallata (0–9), mana comayuq, puntoyuq nitaq signoyuq."
   },
   "login": {
     "titulo": "Yaykuy",
@@ -1571,7 +1580,8 @@
     "instructorLista": "Listamanta huk yachachiqta akllay (maskanaykipaq qillqay).",
     "requisitosFalta": "Ñawpaqta yachanakunata qillqay utaq “{ninguno}” nisqata saqiy.",
     "fechaFalta": "Rikuchina punchawta akllay.",
-    "fechaPasada": "Punchawqa manam kunanmanta ñawpaqchu kanman."
+    "fechaPasada": "Punchawqa manam kunanmanta ñawpaqchu kanman.",
+    "clasesMinimo": "Huk yachaypaqqa {n} yachachikuykunam pisiqmanta kanan ({total} kachkan)."
   },
   "pwa": {
     "sinRedTitulo": "Internet manam kanchu",

@@ -473,7 +473,7 @@
       "nivel": "Nivel",
       "horas": "Horas académicas",
       "horasEj": "Ej.: 24",
-      "horasAyuda": "Aparecen en el certificado.",
+      "horasAyuda": "Escribe un número entero de horas, por ejemplo 20. Aparece en el certificado.",
       "imagen": "Imagen de portada",
       "imagenSubir": "Subir imagen (JPG o PNG)",
       "cambiarArchivo": "Cambiar archivo",
@@ -551,7 +551,7 @@
       "ayudaRegion": "Ayuda del paso",
       "ayuda1Titulo": "Un paso, una tarea",
       "ayuda1Texto": "Cada paso pide solo lo necesario. La categoría se elige entre 4 opciones, no en una lista larga.",
-      "ayuda2Titulo": "Pestañas colapsables",
+      "ayuda2Titulo": "Bloques de clases que se abren y cierran",
       "ayuda2Texto": "Solo una clase está abierta a la vez: 6 campos visibles en lugar de todo el temario.",
       "ayuda3Titulo": "Reglas de aprobación",
       "ayuda3Texto": "Se aprueba con el 100 % del contenido y la nota mínima. Vale el mejor intento.",
@@ -627,7 +627,15 @@
       "pendientePublicar": "Publicar el curso",
       "requisitoBasico": "Ninguno",
       "requisitoIntermedio": "Conocimientos básicos del tema",
-      "requisitoAvanzado": "Experiencia previa en el tema"
+      "requisitoAvanzado": "Experiencia previa en el tema",
+      "obligatorios": "Los campos con * son obligatorios.",
+      "horasEntero": "Escribe un número entero de horas, por ejemplo 20.",
+      "pasoCorto1": "Datos",
+      "pasoCorto2": "Contenido",
+      "pasoCorto3": "Evaluación",
+      "pasoCorto4": "Publicar",
+      "resumenCurso": "Curso",
+      "horasNoCuadran": "Las clases suman {minutos} min (≈ {horasClases} h) y el curso dice {horas} h. Revisa las horas del paso 1 o la duración de las clases."
     }
   },
   "tiempo": {
@@ -661,7 +669,8 @@
     "sinRedPendiente": "Sin conexión: «{accion}» quedó pendiente. Tus datos siguen aquí. {cuando}",
     "sinRedAutomatico": "Se reintentará sola cuando vuelva la red.",
     "sinRedManual": "Cuando vuelva la red, pulsa «Reintentar lo pendiente» o este botón.",
-    "contenidoEspanol": "Contenido en español"
+    "contenidoEspanol": "Contenido en español",
+    "obligatorio": "obligatorio"
   },
   "app": {
     "menuPrincipal": "Menú principal",
@@ -779,8 +788,8 @@
     "confirmacionVacia": "Vuelve a escribir tu contraseña.",
     "confirmacionDistinta": "Las contraseñas no coinciden. Vuelve a escribirla igual.",
     "terminos": "Marca la casilla para aceptar los términos.",
-    "soloLetras": "Solo letras, espacios, apóstrofo (') o guion (-). Quitamos lo demás.",
-    "soloNumeros": "Solo números (0–9). Quitamos lo demás."
+    "soloLetras": "Solo letras, espacios, apóstrofo (') o guion (-).",
+    "soloNumeros": "Solo números (0–9), sin comas, puntos ni signos."
   },
   "login": {
     "titulo": "Iniciar sesión",
@@ -1571,7 +1580,8 @@
     "instructorLista": "Elige un instructor de la lista (escribe para buscar).",
     "requisitosFalta": "Escribe los requisitos previos o deja “{ninguno}”.",
     "fechaFalta": "Elige la fecha de publicación.",
-    "fechaPasada": "La fecha no puede ser anterior a hoy."
+    "fechaPasada": "La fecha no puede ser anterior a hoy.",
+    "clasesMinimo": "Un curso necesita al menos {n} clases (tiene {total})."
   },
   "pwa": {
     "sinRedTitulo": "Sin conexión",

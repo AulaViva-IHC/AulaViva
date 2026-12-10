@@ -23,6 +23,7 @@ import { accionSinRed, quitarPendiente } from './conexion';
 import {
   EVALUACION_SUGERIDA,
   clasesSinMedia,
+  horasSinCuadrar,
   erroresClase as erroresClaseEs,
   erroresContenido as erroresContenidoEs,
   erroresDatosGenerales as erroresDatosGeneralesEs,
@@ -154,6 +155,24 @@ function marcarSucio(): void {
   badgeBorrador.classList.remove('badge--verde');
   badgeBorrador.classList.add('badge--neutro');
   badgeBorrador.querySelector('[data-badge-texto]')!.textContent = tc('borradorSinGuardar');
+  setTimeout(pintarAvisoHoras); // después de que el cambio llegue a `curso`
+}
+
+/**
+ * Aviso naranja (no bloquea) si las horas del paso 1 no cuadran con lo que duran las clases. En el paso 2
+ * sale cuando la persona ya intentó avanzar o volvió desde un paso posterior (mientras arma el temario la
+ * suma aún crece); en el paso 4, siempre.
+ */
+function pintarAvisoHoras(): void {
+  const dif = horasSinCuadrar(curso);
+  const texto = dif ? tc('horasNoCuadran', dif) : '';
+  $$<HTMLElement>('[data-aviso-horas]').forEach((aviso) => {
+    const enPaso2 = aviso.dataset.avisoHoras === '2';
+    const mostrar = Boolean(dif) && (!enPaso2 || intentado.has(2) || pasoMaximo > 2);
+    aviso.hidden = !mostrar;
+    const p = aviso.querySelector<HTMLElement>('[data-aviso-horas-texto]')!;
+    if (p.textContent !== (mostrar ? texto : '')) p.textContent = mostrar ? texto : '';
+  });
 }
 
 // ═══ Paso 1 · Datos generales ═══════════════════════════════════════
@@ -976,6 +995,11 @@ function pintarPaso4(): void {
   pintarSugeridos();
 
   const filas = $$<HTMLElement>('[data-resumen]');
+  // Paso 1: el título y la descripción tal como los verá el estudiante.
+  const cajaCurso = $<HTMLElement>('[data-resumen-curso]');
+  cajaCurso.hidden = !curso.titulo.trim();
+  $<HTMLElement>('[data-resumen-titulo-curso]').textContent = curso.titulo.trim();
+  $<HTMLElement>('[data-resumen-descripcion]').textContent = curso.descripcion.trim();
   // Nombres ya traducidos por el servidor (etiqueta de la categoría y opción del nivel).
   const radio = radiosCategoria.find((r) => r.value === curso.categoria);
   const categoria = radio?.closest('label')?.querySelector('[data-categoria-nombre]')?.textContent?.trim() || tc('sinCategoria');
@@ -1038,6 +1062,7 @@ function erroresDelPaso(n: number): Errores {
 /** Muestra los errores del paso y devuelve el primer elemento a enfocar. */
 function mostrarErroresDelPaso(n: number, errores: Errores): HTMLElement | null {
   intentado.add(n);
+  pintarAvisoHoras();
   const rutas = Object.keys(errores);
   if (n === 1) {
     for (const ruta of ['titulo', 'descripcion', 'categoria', 'nivel', 'horas', 'imagen']) revisarPaso1(ruta);
@@ -1157,6 +1182,7 @@ function irA(n: number, enfocar = true): void {
   pintarPaso(n);
   pintarStepper();
   pintarPie();
+  pintarAvisoHoras();
   if (enfocar) {
     $<HTMLElement>(`#paso-${n}-titulo`).focus({ preventScroll: true });
     const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
