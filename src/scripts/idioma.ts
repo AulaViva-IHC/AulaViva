@@ -12,7 +12,7 @@
 //   3. actualiza <html lang>, document.title y la descripción (solo en páginas traducidas);
 //   4. avisa con el evento "idioma:cambio" (catalogo.ts vuelve a pintar las tarjetas);
 //   5. confirma con la firma de Éxito (visual + earcon + vibración + aria-live).
-import { COOKIE_IDIOMA, esIdioma, estresar, formatearFechaHora, t, type Idioma, type Variables } from '../i18n';
+import { cargarDiccionario, COOKIE_IDIOMA, esIdioma, estresar, formatearFechaHora, t, type Idioma, type Variables } from '../i18n';
 import { ponerEstado } from './boton';
 import { retroalimentar } from './multimodal';
 import { ESPERA_EXITO_MS, esperar } from './util';
@@ -115,6 +115,8 @@ export function iniciarSelector(grupo: HTMLElement): void {
   const actual = grupo.querySelector<HTMLElement>('[data-idioma-actual]');
   iniciarMenu(grupo, async (elegido, boton) => {
     if (!esIdioma(elegido)) return;
+    // El navegador solo trae el diccionario de la página: el del idioma elegido llega ahora (ver i18n/index.ts).
+    await cargarDiccionario(elegido);
     if (actual) {
       const [etiqueta, nombre] = actual.querySelectorAll('span');
       if (etiqueta) etiqueta.textContent = `${t(elegido, 'idioma.etiqueta')}: `;

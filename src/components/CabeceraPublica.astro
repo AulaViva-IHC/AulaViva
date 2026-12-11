@@ -99,34 +99,8 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
   </div>
   </div>
 </header>
-<!-- Decide antes de pintar si la cabecera cabe en una fila (si no, modo compacto con "Menú"). -->
-<script is:inline>
-  (function () {
-    var cab = document.querySelector('[data-cabecera-publica]');
-    if (!cab || cab.dataset.medida) return;
-    cab.dataset.medida = '1';
-    var boton = cab.querySelector('[data-menu-publico]');
-    var medir = function () {
-      var abierto = boton.getAttribute('aria-expanded') === 'true';
-      cab.classList.remove('compacta', 'apretada');
-      // En una fila mide 72 px (min-h-18); si los enlaces o los menús bajan de fila, no cabe.
-      // Paso intermedio: la etiqueta "Idioma:" queda solo para el lector (se ven el globo y el idioma) y los
-      // enlaces se acercan. Si aun así no cabe, modo compacto con "Menú".
-      var cabe = cab.offsetHeight <= 80;
-      if (!cabe) {
-        cab.classList.add('apretada');
-        cabe = cab.offsetHeight <= 80;
-        if (!cabe) cab.classList.remove('apretada');
-      }
-      cab.classList.toggle('compacta', !cabe);
-      if (cabe && abierto) boton.setAttribute('aria-expanded', 'false');
-    };
-    medir();
-    window.addEventListener('resize', medir);
-    document.addEventListener('idioma:cambio', medir);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
-  })();
-</script>
+<!-- La medida (¿cabe en una fila o pasa a compacta con "Menú"?) la hace un script en línea del <head> de Publico.astro,
+     en el requestAnimationFrame previo al primer cuadro (aquí, a mitad del <body>, retrasaba el pintado del resto). -->
 <script>
   import { iniciarMenuPublico } from '../scripts/menu-publico';
   iniciarMenuPublico();
