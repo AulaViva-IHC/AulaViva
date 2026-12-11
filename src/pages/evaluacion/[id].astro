@@ -23,6 +23,7 @@ import Boton from '../../components/Boton.astro';
 import BotonMultimodal from '../../components/BotonMultimodal.astro';
 import Badge from '../../components/Badge.astro';
 import Icono from '../../components/Icono.astro';
+import AvisoContenido from '../../components/AvisoContenido.astro';
 import Modal from '../../components/Modal.astro';
 import Migas, { type Miga } from '../../components/Migas.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
@@ -81,6 +82,7 @@ const atajoSig = t('atajos.conAtajo', { accion: t('evaluacion.siguiente'), atajo
         <p class="text-indigo3 font-bold">{titulo}</p>
         <h1 class="text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-sm:text-h1 max-sm:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-inicio>{t('evaluacion.antesTitulo')}</h1>
         <p class="text-ink2 text-[length:1.125rem]" data-inicio-curso></p>
+        <AvisoContenido class="mt-e2" />
       </header>
       <ul class="reglas grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-e3 m-0 p-0 list-none [&_li]:flex [&_li]:items-start [&_li]:gap-e3 [&_li]:p-e3 [&_li]:rounded-tarjeta [&_li]:bg-paper [&_svg]:flex-none [&_svg]:text-indigo3 [&_strong]:block [&_strong]:text-ink">
         <li><Icono nombre="portapapeles" /><span><strong data-regla-preguntas></strong><span class="text-ink2 text-pequeno">{t('evaluacion.reglaPreguntasTexto')}</span></span></li>

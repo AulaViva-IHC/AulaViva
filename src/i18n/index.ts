@@ -65,18 +65,42 @@ function buscar(dic: Diccionario, clave: string): string | undefined {
   return typeof nodo === 'string' ? nodo : undefined;
 }
 
-/** Reemplaza {n}, {nombre}… por sus valores. */
-function interpolar(texto: string, variables?: Variables): string {
+// ─── Plurales (Intl.PluralRules) ────────────────────────────────────
+// En los diccionarios: "{n, plural, one {# hora} other {# horas}}" (# = el número). También "=0 {…}" exacto.
+// Las ramas no llevan otras variables dentro: van fuera ("{n, plural, one {# clase} other {# clases}} de {curso}").
+// El quechua no marca el plural después de un número ("3 yachachikuy"): sus textos pueden usar solo "other".
+const REGLAS_PLURAL = new Map<Idioma, Intl.PluralRules>();
+function reglaPlural(idioma: Idioma): Intl.PluralRules {
+  let regla = REGLAS_PLURAL.get(idioma);
+  if (!regla) {
+    // Si el entorno no trae reglas para quechua, Intl usa las del idioma por defecto: el texto qu solo usa "other".
+    regla = new Intl.PluralRules(idioma);
+    REGLAS_PLURAL.set(idioma, regla);
+  }
+  return regla;
+}
+const PATRON_PLURAL = /\{(\w+),\s*plural,((?:\s*(?:=\d+|zero|one|two|few|many|other)\s*\{[^{}]*\})+)\s*\}/g;
+const PATRON_CASO = /(=\d+|zero|one|two|few|many|other)\s*\{([^{}]*)\}/g;
+
+/** Reemplaza {n}, {nombre}… por sus valores y elige la forma de {n, plural, …} según el idioma. */
+export function interpolar(texto: string, variables?: Variables, idioma: Idioma = 'es'): string {
   if (!variables) return texto;
-  return texto.replace(/\{(\w+)\}/g, (todo, nombre: string) =>
+  const conPlurales = texto.replace(PATRON_PLURAL, (todo, nombre: string, casos: string) => {
+    if (!(nombre in variables)) return todo;
+    const valor = Number(variables[nombre]);
+    const formas = new Map([...casos.matchAll(PATRON_CASO)].map((m) => [m[1]!, m[2]!]));
+    const forma = formas.get(`=${valor}`) ?? formas.get(reglaPlural(idioma).select(valor)) ?? formas.get('other') ?? '';
+    return forma.replace(/#/g, String(variables[nombre]));
+  });
+  return conPlurales.replace(/\{(\w+)\}/g, (todo, nombre: string) =>
     nombre in variables ? String(variables[nombre]) : todo,
   );
 }
 
-/** Texto traducido de `clave` ("catalogo.niveles.basico") con interpolación de {n}. */
+/** Texto traducido de `clave` ("catalogo.niveles.basico") con interpolación de {n} y plurales. */
 export function t(idioma: Idioma, clave: string, variables?: Variables): string {
   const texto = buscar(DICCIONARIOS[idioma], clave) ?? buscar(DICCIONARIOS.es, clave) ?? clave;
-  return interpolar(texto, variables);
+  return interpolar(texto, variables, idioma);
 }
 
 /** Todas las claves (hojas) de una rama del diccionario español, con su ruta completa. */

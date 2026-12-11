@@ -1,0 +1,25 @@
+---
+// "Contenido en español": los títulos de módulos y clases, los videos y las preguntas no tienen traducción
+// en la base (solo los cursos tienen titulo_en / titulo_qu). Si la interfaz está en inglés o quechua, la
+// pantalla lo dice una vez en vez de quedar mezclada sin aviso. En español no se pinta nada.
+import Icono from './Icono.astro';
+import { traductor } from '../i18n';
+
+interface Props {
+  class?: string;
+}
+const { class: clase } = Astro.props;
+const idioma = Astro.locals.idiomaUI;
+const t = traductor(idioma, Astro.locals.estres);
+---
+
+{
+  idioma !== 'es' && (
+    <p class:list={['aviso-contenido inline-flex items-start gap-e1 self-start py-e1 px-e2 rounded-control bg-paper text-pequeno text-ink2 [&_svg]:flex-none [&_svg]:mt-0.5', clase]} data-aviso-contenido>
+      <Icono nombre="idioma" tamano={16} />
+      <span>
+        <strong class="font-semibold text-ink">{t('comun.contenidoEspanol')}:</strong> {t('comun.contenidoEspanolNota')}
+      </span>
+    </p>
+  )
+}

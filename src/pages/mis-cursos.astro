@@ -17,6 +17,7 @@ import Boton from '../components/Boton.astro';
 import BotonMultimodal from '../components/BotonMultimodal.astro';
 import Badge from '../components/Badge.astro';
 import Icono from '../components/Icono.astro';
+import AvisoContenido from '../components/AvisoContenido.astro';
 import Pestanas from '../components/Pestanas.astro';
 import PortadaCurso from '../components/PortadaCurso.astro';
 import EstadoVacio from '../components/EstadoVacio.astro';
@@ -41,6 +42,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
   <Topbar titulo={t('misCursos.titulo')} mostrarBuscador notificaciones>
     <Fragment slot="bajada"><span data-bajada-con-cursos>{t('misCursos.bajada')}</span></Fragment>
   </Topbar>
+  <AvisoContenido />
 
   <div class="mis-cursos flex flex-col gap-e4" data-mis-cursos aria-busy="true">
     <!-- Ideal (con skeleton mientras carga) -->

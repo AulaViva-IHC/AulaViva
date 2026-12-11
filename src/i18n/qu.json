@@ -7,7 +7,7 @@
   },
   "idioma": {
     "boton": "Simi: Runasimi",
-    "nombre": "Runasimi (quechua)",
+    "nombre": "Runasimi",
     "etiqueta": "Simi",
     "nombreCorto": "Runasimi"
   },
@@ -16,7 +16,7 @@
     "claro": "Achiq",
     "oscuro": "Tutayaq",
     "contraste": "Chuya rikuy",
-    "daltonismo": "Daltonismo"
+    "daltonismo": "Daltonismo-paq llimpikuna"
   },
   "ilustracion": {
     "modulo": "Raki",
@@ -116,7 +116,7 @@
     "aprobado": "Atipasqa",
     "inscritoAvance": "Qillqasqa · {n} %",
     "clases": "{n} yachachikuy",
-    "horas": "{n} hora",
+    "horas": "{n} yachay hora",
     "cursos": "{n} yachay",
     "cursoUno": "{n} yachay",
     "precio": "Chanin",
@@ -632,7 +632,7 @@
       "opcionMultiple": "Achka akllanayuq · {estado}",
       "preguntaAgregada": "{n} ñiqi tapukuy yapasqañam.",
       "sinCategoria": "Mana imayna yachayniyuq",
-      "resumen1": "{categoria} · {nivel} · {horas} hora",
+      "resumen1": "{categoria} · {nivel} · {horas} yachay hora",
       "moduloUno": "{n} raki",
       "modulosVarios": "{n} raki",
       "resumen2": "{modulos}, {clases}",
@@ -724,7 +724,8 @@
     "sinRedManual": "Internet kutimuptinqa «Suyachkaqta yapamanta ruway» utaq kay botonta ñitiy.",
     "contenidoEspanol": "Castellano simipi",
     "obligatorio": "churanapuni",
-    "abriendoEvaluacion": "Tupuyta kichachkan…"
+    "abriendoEvaluacion": "Tupuyta kichachkan…",
+    "contenidoEspanolNota": "modulokunapa yachachikuykunapa sutinkuna, videokuna, tapukuykunapas castellano simipim kachkan."
   },
   "app": {
     "menuPrincipal": "Hatun menu",
@@ -968,7 +969,6 @@
     "anilloEtiqueta": "{porcentaje} % tukusqa: {curso} yachaypa {total} yachachikuyninmanta {completadas}",
     "cargando": "Qallariyniykita apamuchkan",
     "cargado": "Qallariy apamusqañam.",
-    "vacioAnuncio": "Manaraqmi yachayniyki kanchu. Qallarinaykipaq yachaykuna listata qaway.",
     "listo": "Qallariyniyki listoñam.",
     "errorSigue": "Manam Qallariyniykita apamuyta atirqanchikchu. Internet-niykita qaway, hinaspa yapamanta ruway.",
     "errorAnuncio": "Manam Qallariyniykita apamuyta atirqanchikchu. «Yapamanta ruway» nisqata ñitiy.",
@@ -1810,7 +1810,7 @@
       "modulo": "Huk módulo-pa yachachikuyninkunata tukuptiyki tupuynin kichakun: 3 tapukuy, sapakama 60 segundo, 13 pisi nota, mana tukukuq kutikuna. Atipaptiyki qatiq módulo kichakun.",
       "evaluacion": "Tukupay tupuyqa llapan yachachikuykunata tukuptiyki, llapan módulo-kunata atipaptiyki kichakun. 5 tapukuymi, sapakama 60 segundo, manam ñawpaqmanqa kutinkichu, 20-manta 14-tam munanki, 3 kutiyuqmi kanki.",
       "bloqueo": "Yachachikuykunaqa sinrinpim kichakun: ñawpaq yachachikuyta tukuptiyki qatiq kichakun. Tukunaykipaq video-pa 70 % nisqantam qawanayki; ñawpaqman pasachiyqa manam yupakunchu.",
-      "tema": "Llimpikunata «Llimpi» menú-pi tikray, hanaq paña ladupi: Achiq, Tutayaq, Chuya rikuy utaq Daltonismo.",
+      "tema": "Llimpikunata «Llimpi» menú-pi tikray, hanaq paña ladupi: Achiq, Tutayaq, Chuya rikuy utaq Daltonismo-paq llimpikuna.",
       "idioma": "Simita «Simi» menú-pi tikray, hanaq paña ladupi: castellano, runasimi utaq inglés.",
       "atajos": "Llapan utqay ñankunam Ctrl utaq Alt-wan. Ctrl+/ llapanta kichan; qawachiykim.",
       "deshacer": "Huk yachachikuyta tukusqata markaptiyki utaq yachaymanta lluqsiptiyki «Kutichiy» 8 segundo-pi rikurin. Campo-kunamanta hawapi Ctrl+Z-tapas ñitiyta atinki.",

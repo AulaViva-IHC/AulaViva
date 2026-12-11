@@ -13,6 +13,7 @@ import Boton from '../components/Boton.astro';
 import BotonMultimodal from '../components/BotonMultimodal.astro';
 import Badge from '../components/Badge.astro';
 import Icono from '../components/Icono.astro';
+import AvisoContenido from '../components/AvisoContenido.astro';
 import EstadoVacio from '../components/EstadoVacio.astro';
 import EstadoError from '../components/EstadoError.astro';
 import EstadoParcial from '../components/EstadoParcial.astro';
@@ -44,6 +45,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
   <!-- Miniaturas de YouTube de las tarjetas: abre la conexión antes (rel=preconnect vale en el body) -->
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <Topbar titulo={saludo} mostrarBuscador notificaciones />
+  <AvisoContenido />
 
   <div class="inicio" data-inicio aria-busy="true">
     <!-- Ideal (con skeleton mientras carga) -->

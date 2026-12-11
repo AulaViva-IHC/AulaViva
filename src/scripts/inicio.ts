@@ -226,7 +226,8 @@ async function cargarInicio(reintento = false): Promise<'ok' | 'vacio' | 'error'
 
     if (!datos.continuar && datos.otros.length === 0) {
       mostrarRegion('vacio');
-      anunciar(anuncio, tx('inicio.vacioAnuncio'));
+      // El estado vacío ya dice «Aún no tienes cursos…» en pantalla: el anuncio no lo repite (se oía dos veces).
+      anunciar(anuncio, tx('inicio.listo'));
       return 'vacio';
     }
     esqueletos(false);

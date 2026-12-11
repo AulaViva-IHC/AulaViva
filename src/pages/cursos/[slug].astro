@@ -16,6 +16,7 @@ import Boton from '../../components/Boton.astro';
 import BotonMultimodal from '../../components/BotonMultimodal.astro';
 import Badge from '../../components/Badge.astro';
 import Icono, { type NombreIcono } from '../../components/Icono.astro';
+import AvisoContenido from '../../components/AvisoContenido.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Pestanas from '../../components/Pestanas.astro';
 import PortadaCurso from '../../components/PortadaCurso.astro';
@@ -355,6 +356,7 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
               ) : (
                 <p class="secundario">{t('detalle.desbloquean')}</p>
               )}
+              <AvisoContenido />
               <div class="temario flex flex-col gap-e3">
                 {curso.modulos.map((m, i) => (
                   <details class="modulo overflow-hidden rounded-tarjeta bg-white" open={i === 0}>

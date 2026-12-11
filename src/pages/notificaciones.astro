@@ -17,6 +17,7 @@ import Boton from '../components/Boton.astro';
 import BotonMultimodal from '../components/BotonMultimodal.astro';
 import Badge from '../components/Badge.astro';
 import Icono from '../components/Icono.astro';
+import AvisoContenido from '../components/AvisoContenido.astro';
 import EstadoVacio from '../components/EstadoVacio.astro';
 import EstadoError from '../components/EstadoError.astro';
 import EstadoParcial from '../components/EstadoParcial.astro';
@@ -36,6 +37,7 @@ const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : 
   <Topbar titulo={t('notificaciones.titulo')} notificaciones>
     <Fragment slot="bajada">{esAdmin ? t('notificaciones.adminBajada') : t('notificaciones.bajada')}</Fragment>
   </Topbar>
+{!esAdmin && <AvisoContenido />}
 {esAdmin ? (
   <Tarjeta>
     <EstadoVacio titulo={t('notificaciones.adminVacioTitulo')} texto={t('notificaciones.adminVacioTexto')} icono="campana">
