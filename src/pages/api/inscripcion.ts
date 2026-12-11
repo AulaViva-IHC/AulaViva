@@ -8,7 +8,7 @@
 // Inscribirse dos veces no duplica nada: devuelve la misma inscripción.
 // En desarrollo: GET ?simular=parcial responde con fallo (la tarjeta muestra "Reconectar").
 import type { APIRoute } from 'astro';
-import { aceptaInscripciones, avanceEnCurso, cursoPorSlug, inscribir, salirDelCurso } from '../../lib/repositorio';
+import { accionDeCurso, aceptaInscripciones, avanceEnCurso, claseContinuar, claseRepasar, cursoPorSlug, inscribir, salirDelCurso } from '../../lib/repositorio';
 import { json, leerCuerpo, simulacionDe, texto } from '../../lib/respuestas';
 import { t } from '../../i18n';
 
@@ -25,7 +25,10 @@ export const GET: APIRoute = async ({ url, locals }) => {
     inscrito: true,
     porcentaje: avance.porcentaje,
     aprobado: avance.aprobado,
-    continuar: avance.ultimaClase,
+    continuar: claseContinuar(avance),
+    accion: accionDeCurso(avance, locals.idiomaUI),
+    siguiente: avance.siguienteClase !== null,
+    repasar: avance.aprobado ? null : claseRepasar(avance),
   });
 };
 
@@ -46,7 +49,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
   const avance = await inscribir(usuario.id, curso.id);
   if (!avance) return json({ error: 'sin-clases', mensaje: t(locals.idiomaUI, 'api.sinClases') }, 409);
-  return json({ ok: true, destino: `/clase/${avance.ultimaClase.id}` }, 201);
+  return json({ ok: true, destino: `/clase/${claseContinuar(avance).id}` }, 201);
 };
 
 export const DELETE: APIRoute = async ({ request, locals }) => {

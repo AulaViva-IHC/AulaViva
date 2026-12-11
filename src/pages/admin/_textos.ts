@@ -13,9 +13,15 @@ export function textosAdmin(idioma: Idioma, estres = false) {
   const ta = (clave: string, variables?: Variables) => t(`admin.${clave}`, variables);
   const textosCliente = (...ramas: Rama[]): Record<string, string> => {
     const salida: Record<string, string> = {};
-    for (const rama of ['comun', ...ramas] as Rama[]) {
-      for (const clave of Object.keys(es.admin[rama])) salida[`${rama}.${clave}`] = ta(`${rama}.${clave}`);
-    }
+    // Ramas anidadas (p. ej. crear.editar.titulo) se aplanan con puntos.
+    const recorrer = (prefijo: string, nodo: Record<string, unknown>) => {
+      for (const [clave, valor] of Object.entries(nodo)) {
+        const ruta = `${prefijo}.${clave}`;
+        if (valor && typeof valor === 'object') recorrer(ruta, valor as Record<string, unknown>);
+        else salida[ruta] = ta(ruta);
+      }
+    };
+    for (const rama of ['comun', ...ramas] as Rama[]) recorrer(rama, es.admin[rama] as Record<string, unknown>);
     return salida;
   };
   return { ta, textosCliente };

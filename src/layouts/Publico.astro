@@ -75,6 +75,50 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="AulaViva" />
     <title>{tituloFinal} · AulaViva</title>
+    <!-- Cabecera pública: ¿cabe en una fila o pasa a compacta con "Menú"? Se decide en el requestAnimationFrame
+         previo al primer cuadro (sin salto de diseño). Va aquí y no junto a la cabecera: un script en línea a mitad
+         del <body> hace que el navegador pinte primero solo lo de arriba y retrase el resto (LCP). Si la cabecera
+         aún no terminó de llegar, lo intenta en el cuadro siguiente. Sin cabecera pública no hace nada. -->
+    <script is:inline>
+      (function () {
+        var medir = function (cab, boton) {
+          var abierto = boton.getAttribute('aria-expanded') === 'true';
+          cab.classList.remove('compacta', 'apretada');
+          // En una fila mide 72 px (min-h-18); si los enlaces o los menús bajan de fila, no cabe.
+          // Paso intermedio: la etiqueta "Idioma:" queda solo para el lector (se ven el globo y el idioma) y los
+          // enlaces se acercan. Si aun así no cabe, modo compacto con "Menú".
+          var cabe = cab.offsetHeight <= 80;
+          if (!cabe) {
+            cab.classList.add('apretada');
+            cabe = cab.offsetHeight <= 80;
+            if (!cabe) cab.classList.remove('apretada');
+          }
+          cab.classList.toggle('compacta', !cabe);
+          if (cabe && abierto) boton.setAttribute('aria-expanded', 'false');
+        };
+        var iniciar = function () {
+          var cab = document.querySelector('[data-cabecera-publica]');
+          // Completa = ya llegó lo que va después de ella (o terminó de cargar la página).
+          var completa = cab && (cab.nextElementSibling || document.readyState !== 'loading');
+          if (!completa) {
+            if (document.readyState === 'loading') requestAnimationFrame(iniciar);
+            return;
+          }
+          if (cab.dataset.medida) return;
+          cab.dataset.medida = '1';
+          var boton = cab.querySelector('[data-menu-publico]');
+          var otraVez = function () {
+            medir(cab, boton);
+          };
+          otraVez();
+          window.addEventListener('resize', otraVez);
+          document.addEventListener('idioma:cambio', otraVez);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(otraVez);
+        };
+        requestAnimationFrame(iniciar);
+        document.addEventListener('DOMContentLoaded', iniciar);
+      })();
+    </script>
     <!-- Tema: sin cookie "tema", decide el sistema antes de pintar (sin parpadeo):
          prefers-contrast: more → Alto contraste; prefers-color-scheme: dark → Oscuro; si no, Claro.
          Si la preferencia cambia con la página abierta, se sigue hasta que la persona elija en el menú. -->
@@ -103,13 +147,14 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
       })();
     </script>
   </head>
-  <body data-simular={simular || undefined}>
+  <!-- Espacio inferior = alto de la columna flotante (--alto-flotantes, scripts/flotantes.ts), para que "Instalar app"
+       y "Ayuda" nunca tapen lo último de la página. Con menú lateral, pie público o Acceso lo pone su <main> o el pie
+       (así no queda una franja bajo el índigo); en las demás páginas, el <body>. -->
+  <body data-simular={simular || undefined} class="[&:not(:has(.app,.acceso,.pie))]:pb-[var(--alto-flotantes,88px)]">
     <!-- Act. 24: aviso global de conexión (sin red / conexión recuperada), en todos los layouts. -->
     <AvisoConexion />
-    <!-- PWA: "Hay una nueva versión" (abajo a la izquierda) e "Instalar app" (abajo a la derecha); ocultos hasta
-         que hagan falta y fuera del flujo, así no mueven el contenido. -->
+    <!-- PWA: "Hay una nueva versión" (abajo a la izquierda); oculto hasta que haga falta y fuera del flujo. -->
     <AvisoVersion />
-    <BotonInstalar />
     {seccion && <CabeceraPublica activo={seccion} />}
     {
       cabecera && !seccion && (
@@ -129,10 +174,19 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <!-- Usabilidad (Nielsen): Deshacer 8 s, panel de atajos (Ctrl+/) y asistente de ayuda (Alt+P). -->
     <AvisoDeshacer />
     <PanelAtajos />
-    <Asistente />
+    <!-- Columna flotante única, abajo a la derecha (respeta el área segura del móvil): "Instalar app" arriba
+         (oculto hasta que haga falta) y "Ayuda" abajo. Solo sus hijos reciben el puntero. -->
+    <div
+      class="flotantes fixed right-e3 bottom-[calc(var(--e3)_+_env(safe-area-inset-bottom))] z-60 flex flex-col items-end gap-e2 pointer-events-none [&>*]:pointer-events-auto max-sm:right-[calc(var(--e2)_+_env(safe-area-inset-right))] max-sm:bottom-[calc(var(--e2)_+_env(safe-area-inset-bottom))]"
+      data-flotantes
+    >
+      <BotonInstalar />
+      <Asistente />
+    </div>
     <RegionesVivas />
     <script>
       import '../scripts/pwa';
+      import '../scripts/flotantes';
       import { iniciarValidacionCampos } from '../scripts/validacion-campos';
       iniciarValidacionCampos();
     </script>

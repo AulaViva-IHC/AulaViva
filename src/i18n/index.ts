@@ -20,6 +20,9 @@
 //
 // Prueba de estrés (l10n, solo desarrollo, ?i18n=estres): cada texto traducido crece un 35 %
 // con relleno visible entre corchetes, para encontrar desbordes.
+//
+// Peso en el navegador: el servidor tiene los tres diccionarios; el navegador trae siempre el español (es la
+// reserva de cualquier clave) y descarga el quechua o el inglés solo si la página está en ese idioma (ver abajo).
 import es from './es.json';
 import qu from './qu.json';
 import en from './en.json';
@@ -37,7 +40,25 @@ export const LOCALE: Record<Idioma, string> = { es: 'es-PE', qu: 'es-PE', en: 'e
 export const RUTAS_SOLO_ESPANOL = ['/estados'];
 
 type Diccionario = { [clave: string]: string | Diccionario };
-const DICCIONARIOS: Record<Idioma, Diccionario> = { es, qu, en };
+// En el servidor, los tres. En el navegador, import.meta.env.SSR es false al construir: el quechua y el inglés
+// quedan fuera del paquete y se cargan aparte, solo el que use la página (<html data-idioma> y data-idioma-ui).
+// El await de nivel superior hace que ningún script use t() antes de tener su diccionario.
+const DICCIONARIOS: Partial<Record<Idioma, Diccionario>> = import.meta.env.SSR ? { es, qu, en } : { es };
+if (!import.meta.env.SSR && typeof document !== 'undefined') {
+  const raiz = document.documentElement.dataset;
+  const pedidos = new Set([raiz.idioma, raiz.idiomaUi].filter((i): i is 'qu' | 'en' => i === 'qu' || i === 'en'));
+  await Promise.all([...pedidos].map((i) => cargarDiccionario(i)));
+}
+
+/** Navegador: trae el diccionario de un idioma si aún no está (p. ej. para confirmar «Idioma: English» al elegirlo). */
+export async function cargarDiccionario(idioma: Idioma): Promise<void> {
+  if (DICCIONARIOS[idioma]) return;
+  try {
+    DICCIONARIOS[idioma] = (idioma === 'qu' ? await import('./qu.json') : await import('./en.json')).default as Diccionario;
+  } catch {
+    // Sin red y sin caché: t() cae al español, como con cualquier clave que falte.
+  }
+}
 
 export type Variables = Record<string, string | number>;
 
@@ -65,25 +86,50 @@ function buscar(dic: Diccionario, clave: string): string | undefined {
   return typeof nodo === 'string' ? nodo : undefined;
 }
 
-/** Reemplaza {n}, {nombre}… por sus valores. */
-function interpolar(texto: string, variables?: Variables): string {
+// ─── Plurales (Intl.PluralRules) ────────────────────────────────────
+// En los diccionarios: "{n, plural, one {# hora} other {# horas}}" (# = el número). También "=0 {…}" exacto.
+// Las ramas no llevan otras variables dentro: van fuera ("{n, plural, one {# clase} other {# clases}} de {curso}").
+// El quechua no marca el plural después de un número ("3 yachachikuy"): sus textos pueden usar solo "other".
+const REGLAS_PLURAL = new Map<Idioma, Intl.PluralRules>();
+function reglaPlural(idioma: Idioma): Intl.PluralRules {
+  let regla = REGLAS_PLURAL.get(idioma);
+  if (!regla) {
+    // Si el entorno no trae reglas para quechua, Intl usa las del idioma por defecto: el texto qu solo usa "other".
+    regla = new Intl.PluralRules(idioma);
+    REGLAS_PLURAL.set(idioma, regla);
+  }
+  return regla;
+}
+const PATRON_PLURAL = /\{(\w+),\s*plural,((?:\s*(?:=\d+|zero|one|two|few|many|other)\s*\{[^{}]*\})+)\s*\}/g;
+const PATRON_CASO = /(=\d+|zero|one|two|few|many|other)\s*\{([^{}]*)\}/g;
+
+/** Reemplaza {n}, {nombre}… por sus valores y elige la forma de {n, plural, …} según el idioma. */
+export function interpolar(texto: string, variables?: Variables, idioma: Idioma = 'es'): string {
   if (!variables) return texto;
-  return texto.replace(/\{(\w+)\}/g, (todo, nombre: string) =>
+  const conPlurales = texto.replace(PATRON_PLURAL, (todo, nombre: string, casos: string) => {
+    if (!(nombre in variables)) return todo;
+    const valor = Number(variables[nombre]);
+    const formas = new Map([...casos.matchAll(PATRON_CASO)].map((m) => [m[1]!, m[2]!]));
+    const forma = formas.get(`=${valor}`) ?? formas.get(reglaPlural(idioma).select(valor)) ?? formas.get('other') ?? '';
+    return forma.replace(/#/g, String(variables[nombre]));
+  });
+  return conPlurales.replace(/\{(\w+)\}/g, (todo, nombre: string) =>
     nombre in variables ? String(variables[nombre]) : todo,
   );
 }
 
-/** Texto traducido de `clave` ("catalogo.niveles.basico") con interpolación de {n}. */
+/** Texto traducido de `clave` ("catalogo.niveles.basico") con interpolación de {n} y plurales. */
 export function t(idioma: Idioma, clave: string, variables?: Variables): string {
-  const texto = buscar(DICCIONARIOS[idioma], clave) ?? buscar(DICCIONARIOS.es, clave) ?? clave;
-  return interpolar(texto, variables);
+  const dic = DICCIONARIOS[idioma];
+  const texto = (dic && buscar(dic, clave)) ?? buscar(es, clave) ?? clave;
+  return interpolar(texto, variables, idioma);
 }
 
 /** Todas las claves (hojas) de una rama del diccionario español, con su ruta completa. */
 export function clavesDe(rama: string): string[] {
   const nodo = rama.split('.').reduce<Diccionario | string | undefined>(
     (n, parte) => (typeof n === 'object' && n !== null ? n[parte] : undefined),
-    DICCIONARIOS.es,
+    es,
   );
   const salida: string[] = [];
   const recorrer = (n: Diccionario | string | undefined, ruta: string) => {

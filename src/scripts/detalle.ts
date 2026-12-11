@@ -5,18 +5,54 @@
 //   cerrado → el curso se deshabilitó (Act. 23): "Este curso ya no acepta inscripciones" + catálogo
 //   parcial → la inscripción no cargó: "No se pudo cargar esta parte" + "Reconectar"
 // Ningún envío doble: el botón queda ocupado desde que se pulsa hasta cambiar de página.
-import { ponerEstado, estaOcupado } from './boton';
+import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { procesar, retroalimentar } from './multimodal';
-import { $, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
+import { $, ANCHO_MINIMO_MINIATURA, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
+import { abrirModal } from './modal';
 import { tx } from './textos';
 import { salirDelCurso } from './salir-curso';
 
+type ClaseBreve = { id: number; codigo: string; titulo: string };
 type Estado =
   | { inscrito: false; cerrado?: boolean }
-  | { inscrito: true; porcentaje: number; aprobado: boolean; continuar: { id: number; codigo: string; titulo: string } };
+  | {
+      inscrito: true;
+      porcentaje: number;
+      aprobado: boolean;
+      continuar: ClaseBreve;
+      siguiente: boolean;
+      repasar: ClaseBreve | null;
+      /** A dónde lleva el botón (la misma regla que Mis cursos: nunca a una clase bloqueada). */
+      accion: { texto: string; href: string; tipo: 'repasar' | 'resultado' | 'modulo' | 'final' | 'clase' };
+    };
 
 const raiz = document.querySelector<HTMLElement>('[data-inscripcion]');
 if (raiz) iniciar(raiz);
+
+// Miniatura del primer video (la pone el servidor): si no carga o YouTube da su imagen gris de "no existe",
+// se quita y queda el color de la categoría con su icono.
+const miniatura = document.querySelector<HTMLImageElement>('.inscripcion [data-portada-miniatura]');
+if (miniatura) {
+  const revisar = () => {
+    if (miniatura.naturalWidth < ANCHO_MINIMO_MINIATURA) miniatura.remove();
+  };
+  if (miniatura.complete) revisar();
+  else {
+    miniatura.addEventListener('load', revisar, { once: true });
+    miniatura.addEventListener('error', () => miniatura.remove(), { once: true });
+  }
+}
+
+// "Vista previa" de la primera clase (sin inscripción): el video se carga al abrir y se corta al cerrar.
+const botonPrevia = document.querySelector<HTMLButtonElement>('[data-vista-previa]');
+const videoPrevia = document.querySelector<HTMLIFrameElement>('[data-vista-previa-video]');
+if (botonPrevia && videoPrevia) {
+  botonPrevia.addEventListener('click', () => {
+    videoPrevia.src = videoPrevia.dataset.src ?? '';
+    abrirModal('modal-vista-previa');
+  });
+  videoPrevia.closest('dialog')?.addEventListener('close', () => videoPrevia.removeAttribute('src'));
+}
 
 function iniciar(raiz: HTMLElement): void {
   const slug = raiz.dataset.curso ?? '';
@@ -44,13 +80,23 @@ function iniciar(raiz: HTMLElement): void {
     $<HTMLElement>('[data-inscripcion-estado]', inscrito).textContent = e.aprobado ? tx('detalle.aprobaste') : tx('detalle.yaInscrito');
     $<HTMLElement>('[data-inscripcion-porcentaje]', inscrito).textContent = tx('detalle.completado', { n: e.porcentaje });
     const continuar = $<HTMLAnchorElement>('[data-continuar]', inscrito);
-    continuar.href = `/clase/${e.continuar.id}`;
-    $<HTMLElement>('[data-continuar-texto]', inscrito).textContent = e.aprobado ? tx('detalle.repasar') : tx('detalle.continuar');
+    continuar.href = e.accion.href;
+    textoAbriendoSegunDestino(continuar, tx('detalle.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
+    $<HTMLElement>('[data-continuar-texto]', inscrito).textContent =
+      e.accion.tipo === 'clase' ? tx('detalle.continuar') : e.aprobado ? tx('detalle.repasar') : e.accion.texto;
     // "Última clase: 4.4 " (interfaz) + el título de la clase (contenido en español)
     const claseTitulo = document.createElement('span');
     claseTitulo.textContent = e.continuar.titulo;
     if (document.documentElement.lang !== 'es') claseTitulo.lang = 'es';
-    $<HTMLElement>('[data-continuar-clase]', inscrito).replaceChildren(tx('detalle.ultimaClase', { codigo: e.continuar.codigo }), claseTitulo);
+    const etiqueta = e.siguiente && !e.aprobado ? 'detalle.siguienteClase' : 'detalle.ultimaClase';
+    $<HTMLElement>('[data-continuar-clase]', inscrito).replaceChildren(tx(etiqueta, { codigo: e.continuar.codigo }), claseTitulo);
+    // "Repasar la clase X.Y" (secundaria): la última que abrió, cuando "Continuar" lleva a otra.
+    const repasar = $<HTMLAnchorElement>('[data-repasar]', inscrito);
+    repasar.hidden = !e.repasar;
+    if (e.repasar) {
+      repasar.href = `/clase/${e.repasar.id}`;
+      $<HTMLElement>('[data-repasar-texto]', inscrito).textContent = tx('misCursos.repasarClase', { codigo: e.repasar.codigo });
+    }
     // "Salir del curso" (con Deshacer): no en un curso aprobado.
     $<HTMLElement>('[data-salir-curso]', inscrito).hidden = e.aprobado;
     mostrar('inscrito');

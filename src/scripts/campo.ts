@@ -26,6 +26,7 @@ export function mostrarError(
   campo.classList.add('is-error');
   input.setAttribute('aria-invalid', 'true');
   nodo.replaceChildren(mensaje);
+  delete input.dataset.errorDe; // el filtro de caracteres lo vuelve a marcar si el aviso es suyo
   if (opciones.sacudir) sacudir(campo.querySelector('.campo__control'));
 }
 

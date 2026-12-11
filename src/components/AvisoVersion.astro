@@ -11,7 +11,7 @@ const t = traductor(idioma ?? 'es', estres ?? false);
 ---
 
 <div
-  class="aviso-version fixed bottom-e3 left-e3 z-70 max-w-[min(420px,calc(100vw_-_2_*_var(--e3)))] [&[hidden]]:hidden"
+  class="aviso-version fixed bottom-e3 left-e3 z-70 max-sm:bottom-[max(var(--e3),var(--alto-flotantes,80px))] max-w-[min(420px,calc(100vw_-_2_*_var(--e3)))] [&[hidden]]:hidden"
   lang={idioma}
   data-i18n-lang
   data-aviso-version

@@ -36,7 +36,7 @@ const CIFRAS = [
 ---
 
 <Admin titulo={ta('panel.titulo')} activo="panel" simular={simular}>
-  <Topbar titulo={ta('panel.titulo')}>
+  <Topbar titulo={ta('panel.titulo')} notificaciones>
     <Fragment slot="bajada">{usuario.nombre} · {ta('panel.bajada')}</Fragment>
     <span slot="acciones" data-accion-crear>
       <Boton variante="principal" href="/admin/cursos/nuevo" textoCargando={ta('comun.abriendo')}>

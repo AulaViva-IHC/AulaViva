@@ -10,7 +10,7 @@ const t = traductor(idioma, estres);
 const ahora = new Date();
 ---
 
-<footer class="pie oscuro flex flex-wrap items-end justify-between gap-e4 py-e6 px-e7 bg-indigo text-blanco max-lg:py-e6 max-lg:px-e4 max-sm:py-e5 max-sm:px-e3" lang={idioma} data-i18n-lang>
+<footer class="pie oscuro flex flex-wrap items-end justify-between gap-e4 pt-e6 pb-[calc(var(--e6)_+_var(--alto-flotantes,88px))] px-e7 bg-indigo text-blanco max-lg:px-e4 max-sm:pt-e5 max-sm:px-e3" lang={idioma} data-i18n-lang>
   <div class="pie__marca flex flex-col gap-e2 min-w-0">
     <Logo tono="claro" i18n />
     <p class="pie__texto text-pequeno [color:rgb(255_255_255_/_0.85)]" data-i18n="pie.escuela">{t('pie.escuela')}</p>

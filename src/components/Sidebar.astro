@@ -1,7 +1,8 @@
 ---
 // Menú lateral índigo (referencias 04-inicio y admin-01). Máximo 5 destinos (Hick):
 // el estudiante y el administrador tienen cada uno su menú.
-// En pantallas < 900 px se convierte en una franja con el logo y un botón "Menú".
+// En pantallas < 900 px se convierte en una franja con el logo y un botón "Menú"; abierto, cabe en la pantalla
+// (máx. 100 dvh) y se desplaza por dentro. El admin tiene además "Ir al inicio público" (la portada).
 import Logo from './Logo.astro';
 import Icono, { type NombreIcono } from './Icono.astro';
 import { iniciales } from '../lib/validacion';
@@ -37,7 +38,7 @@ const items = MENUS[menu];
 const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
 ---
 
-<aside class="lateral oscuro sticky top-0 flex flex-col h-screen h-dvh pt-e5 pr-e3 pb-e3 pl-e3 bg-indigo text-blanco max-md:z-20 max-md:h-auto max-md:py-3 max-md:px-e3 max-md:grid max-md:grid-rows-[auto_0fr] max-md:[transition:grid-template-rows_180ms_var(--curva-salida)] max-md:[&:has([aria-expanded=true])]:grid-rows-[auto_1fr] max-md:[&:has([aria-expanded=true])]:[transition:grid-template-rows_250ms_var(--curva-entrada)] max-md:[:root[data-tema=contraste]_&]:[transition:grid-template-rows_0s_linear_180ms] max-md:[:root[data-tema=contraste]_&:has([aria-expanded=true])]:[transition:none] [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[transition:grid-template-rows_0s_linear_180ms]! [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[&:has([aria-expanded=true])]:[transition:none]!" aria-label={t('app.menuPrincipal')} data-lateral data-texto-cerrando={t('app.cerrandoSesion')}>
+<aside class="lateral oscuro sticky top-0 flex flex-col h-screen h-dvh pt-e5 pr-e3 pb-e3 pl-e3 bg-indigo text-blanco max-md:z-20 max-md:h-auto max-md:max-h-dvh max-md:py-3 max-md:px-e3 max-md:grid max-md:grid-rows-[auto_0fr] max-md:[transition:grid-template-rows_180ms_var(--curva-salida)] max-md:[&:has([aria-expanded=true])]:grid-rows-[auto_1fr] max-md:[&:has([aria-expanded=true])]:[transition:grid-template-rows_250ms_var(--curva-entrada)] max-md:[:root[data-tema=contraste]_&]:[transition:grid-template-rows_0s_linear_180ms] max-md:[:root[data-tema=contraste]_&:has([aria-expanded=true])]:[transition:none] [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[transition:grid-template-rows_0s_linear_180ms]! [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[&:has([aria-expanded=true])]:[transition:none]!" aria-label={t('app.menuPrincipal')} data-lateral data-texto-cerrando={t('app.cerrandoSesion')}>
   <div class="lateral__franja flex items-center justify-between py-0 px-e2 max-md:p-0">
     <Logo tono="claro" href="/" />
     <button type="button" class="lateral__abrir hidden max-md:inline-flex max-md:items-center max-md:gap-e2 max-md:min-h-control max-md:py-0 max-md:px-e3 max-md:border-0 max-md:rounded-control max-md:bg-indigo2 max-md:text-blanco max-md:font-semibold max-md:cursor-pointer" aria-expanded="false" aria-controls="menu-lateral" data-abrir-menu>
@@ -47,7 +48,7 @@ const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
     </button>
   </div>
 
-  <div class="lateral__cuerpo flex flex-1 flex-col justify-between gap-e4 mt-e5 min-h-0 max-md:overflow-hidden max-md:mt-0 max-md:pt-e3 max-md:invisible max-md:opacity-[0] max-md:[transition:opacity_180ms_var(--curva-salida),visibility_0s_linear_180ms] max-md:[.lateral:has([aria-expanded=true])_&]:visible max-md:[.lateral:has([aria-expanded=true])_&]:opacity-[1] max-md:[.lateral:has([aria-expanded=true])_&]:[transition:opacity_250ms_var(--curva-entrada),visibility_0s] [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[transition:opacity_180ms_linear,visibility_0s_linear_180ms]! [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[.lateral:has([aria-expanded=true])_&]:[transition:opacity_250ms_linear,visibility_0s]!" id="menu-lateral">
+  <div class="lateral__cuerpo flex flex-1 flex-col justify-between gap-e4 mt-e5 min-h-0 max-md:overflow-hidden max-md:[.lateral:has([aria-expanded=true])_&]:overflow-y-auto max-md:[.lateral:has([aria-expanded=true])_&]:[overscroll-behavior:contain] max-md:mt-0 max-md:pt-e3 max-md:invisible max-md:opacity-[0] max-md:[transition:opacity_180ms_var(--curva-salida),visibility_0s_linear_180ms] max-md:[.lateral:has([aria-expanded=true])_&]:visible max-md:[.lateral:has([aria-expanded=true])_&]:opacity-[1] max-md:[.lateral:has([aria-expanded=true])_&]:[transition:opacity_250ms_var(--curva-entrada),visibility_0s] [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[transition:opacity_180ms_linear,visibility_0s_linear_180ms]! [@media(max-width:_899px)_and_(prefers-reduced-motion:_reduce)]:[.lateral:has([aria-expanded=true])_&]:[transition:opacity_250ms_linear,visibility_0s]!" id="menu-lateral">
     <nav aria-label={t('app.secciones')}>
       <ul class="lateral__lista flex flex-col gap-e1 m-0 p-0 list-none">
         {
@@ -64,6 +65,14 @@ const subtitulo = menu === 'admin' ? t('app.rolAdmin') : t('app.rolEstudiante');
     </nav>
 
     <div class="lateral__pie flex flex-col gap-e3">
+      {
+        menu === 'admin' && (
+          <a href="/" class="lateral__item flex items-center gap-e3 w-full min-h-14 py-0 px-e3 border-0 rounded-tarjeta bg-transparent [color:rgb(255_255_255_/_0.82)] text-[length:1.0625rem] font-medium text-left no-underline cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:[background:rgb(255_255_255_/_0.08)] hover:text-blanco hover:no-underline active:[transform:scale(0.97)] active:[transition-duration:var(--t-instante)] [&[aria-current=page]]:bg-indigo2 [&[aria-current=page]]:text-blanco [&[aria-current=page]]:font-bold [&[aria-current=page]_svg]:text-yellow lateral__publico">
+            <Icono nombre="pantalla" tamano={22} />
+            {t('app.items.sitioPublico')}
+          </a>
+        )
+      }
       <form method="post" action="/api/logout" data-salir>
         <button type="submit" class="lateral__item lateral__salir flex items-center gap-e3 w-full min-h-14 py-0 px-e3 border-0 rounded-tarjeta bg-transparent [color:rgb(255_255_255_/_0.82)] text-[length:1.0625rem] font-medium text-left no-underline cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:[background:rgb(255_255_255_/_0.08)] hover:text-blanco hover:no-underline active:[transform:scale(0.97)] active:[transition-duration:var(--t-instante)] [&[aria-current=page]]:bg-indigo2 [&[aria-current=page]]:text-blanco [&[aria-current=page]]:font-bold [&[aria-current=page]_svg]:text-yellow [&[data-estado=cargando]]:cursor-progress" data-estado="normal">
           <Icono nombre="salir" tamano={22} />

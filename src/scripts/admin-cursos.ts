@@ -6,6 +6,7 @@ import { accionSinRed, quitarPendiente, sinRed } from './conexion';
 import { limpiarError, mostrarError } from './campo';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla } from './util';
 import { confirmacionActiva, guardarEnUrl, iniciarResumen, sufijos, tx } from './admin-util';
+import { ofrecerDeshacer } from './deshacer';
 
 type Estado = 'publicado' | 'programado' | 'deshabilitado';
 type Accion = 'deshabilitar' | 'habilitar' | 'eliminar';
@@ -44,6 +45,10 @@ const sinResultados = $<HTMLElement>('[data-sin-resultados]', raiz);
 const limpiar = $<HTMLElement>('[data-limpiar]', raiz);
 const crearArriba = $<HTMLElement>('[data-accion-crear]');
 const anuncio = $<HTMLElement>('[data-anuncio]');
+const buscar = $<HTMLInputElement>('#buscar-curso', raiz);
+buscar.value = new URLSearchParams(window.location.search).get('q') ?? '';
+/** Sin tildes ni mayúsculas, para buscar "diseno" o "DISEÑO" y encontrar "Diseño". */
+const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 let cursos: Curso[] = [];
 let actual: Curso | null = null;
@@ -64,7 +69,9 @@ function nombreFiltro(estado: Estado | ''): string {
 }
 
 function pintar(): void {
-  const visibles = cursos.filter((c) => !filtro || c.estado === filtro);
+  const q = normalizar(buscar.value.trim());
+  const coincide = (c: Curso) => !q || normalizar(`${c.titulo} ${c.instructor}`).includes(q);
+  const visibles = cursos.filter((c) => (!filtro || c.estado === filtro) && coincide(c));
   filas.replaceChildren(
     ...visibles.map((c) => {
       const f = plantilla('fila');
@@ -94,13 +101,18 @@ function pintar(): void {
         enlace.setAttribute('aria-label', tx('cursos.verNombre', { curso: c.titulo }));
         acciones.append(ver);
       }
+      const editar = plantilla('editar');
+      const enlaceEditar = $<HTMLAnchorElement>('[data-editar]', editar);
+      enlaceEditar.href = `/admin/cursos/${c.slug}/editar`;
+      enlaceEditar.setAttribute('aria-label', tx('cursos.editarAria', { titulo: c.titulo }));
+      acciones.append(editar);
       // §5.3: con inscritos solo se deshabilita; sin inscritos se puede eliminar.
       const accion: Accion = c.estado === 'deshabilitado' ? 'habilitar' : c.inscritos > 0 ? 'deshabilitar' : 'eliminar';
       const boton = plantilla(accion);
       const b = $<HTMLButtonElement>('[data-accion-curso]', boton);
       b.dataset.id = String(c.id);
       b.setAttribute('aria-label', tx('cursos.accionNombre', { accion: tx(`cursos.${accion}`), curso: c.titulo }));
-      acciones.append(boton);
+      (accion === 'habilitar' ? acciones : $<HTMLElement>('[data-accion-riesgo]', f)).append(boton);
       return f;
     }),
   );
@@ -109,11 +121,12 @@ function pintar(): void {
     nodo.textContent = String(cursos.filter((c) => !estado || c.estado === estado).length);
   }
   for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filtro === filtro));
-  caption.textContent = filtro
-    ? `${nombreFiltro(filtro)}: ${tx('cursos.cargados', { n: visibles.length })}`
-    : tx('cursos.cargados', { n: cursos.length });
+  const cuenta = q ? tx('cursos.resultados', { n: visibles.length, q: buscar.value.trim() }) : tx('cursos.cargados', { n: visibles.length });
+  caption.textContent = filtro ? `${nombreFiltro(filtro)}: ${cuenta}` : cuenta;
   sinResultados.hidden = visibles.length > 0;
-  $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = tx('cursos.filtroVacio', { filtro: nombreFiltro(filtro) });
+  $<HTMLElement>('[data-sin-resultados-texto]', sinResultados).textContent = q
+    ? tx('cursos.sinResultados', { q: buscar.value.trim() })
+    : tx('cursos.filtroVacio', { filtro: nombreFiltro(filtro) });
   $<HTMLElement>('.tabla-adm__envoltura', raiz).hidden = visibles.length === 0;
 }
 
@@ -164,9 +177,28 @@ for (const chip of chips) {
     anunciar(anuncio, caption.textContent ?? '');
   });
 }
+let esperaBusqueda = 0;
+buscar.addEventListener('input', () => {
+  window.clearTimeout(esperaBusqueda);
+  esperaBusqueda = window.setTimeout(() => {
+    guardarEnUrl({ q: buscar.value.trim() });
+    pintar();
+    anunciar(anuncio, caption.textContent ?? '');
+  }, 250);
+});
+buscar.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && buscar.value) {
+    e.preventDefault();
+    buscar.value = '';
+    guardarEnUrl({ q: '' });
+    pintar();
+    retroalimentar(null, 'cancelacion', tx('comun.busquedaQuitada'));
+  }
+});
 limpiar.addEventListener('click', () => {
   filtro = '';
-  guardarEnUrl({ estado: '' });
+  buscar.value = '';
+  guardarEnUrl({ estado: '', q: '' });
   pintar();
   retroalimentar(limpiar, 'cancelacion', tx('cursos.filtroQuitado'));
   enfocar(chips[0]);
@@ -174,14 +206,14 @@ limpiar.addEventListener('click', () => {
 
 // ─── Cambiar el estado de un curso ──────────────────────────────────
 
-async function enviar(id: number, accion: Accion, confirmacion = ''): Promise<{ ok: boolean; status: number; curso?: Curso | null }> {
+async function enviar(id: number, accion: Accion, confirmacion = ''): Promise<{ ok: boolean; status: number; curso?: Curso | null; deshacer?: string | null }> {
   try {
-    const { respuesta, datos } = await pedirJSON<{ curso?: Curso | null }>(`/api/admin/cursos/estado${sufijoEscritura}`, {
+    const { respuesta, datos } = await pedirJSON<{ curso?: Curso | null; deshacer?: string | null }>(`/api/admin/cursos/estado${sufijoEscritura}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, accion, confirmacion }),
     });
-    return { ok: respuesta.ok, status: respuesta.status, curso: datos.curso };
+    return { ok: respuesta.ok, status: respuesta.status, curso: datos.curso, deshacer: datos.deshacer };
   } catch {
     return { ok: false, status: 0 };
   }
@@ -287,6 +319,17 @@ deshabilitar.addEventListener('click', async () => {
   aplicar(curso.id, r.curso);
   pintar();
   enfocarFila(curso.id);
+  if (r.deshacer) {
+    ofrecerDeshacer({
+      texto: tx('cursos.deshabilitadoAnuncio', { curso: curso.titulo }),
+      token: r.deshacer,
+      textoDeshecho: tx('cursos.deshabilitadoDeshecho', { curso: curso.titulo }),
+      alDeshacer: () => {
+        aplicar(curso.id, curso); // vuelve el estado de antes (publicado o programado)
+        pintar();
+      },
+    });
+  }
 });
 
 const eliminar = $<HTMLButtonElement>('[data-confirmar-eliminar]');

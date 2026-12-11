@@ -47,7 +47,7 @@ const FILTROS = [
 ---
 
 <Admin titulo={ta('cursos.titulo')} activo="cursos" simular={simular}>
-  <Topbar titulo={ta('cursos.titulo')}>
+  <Topbar titulo={ta('cursos.titulo')} notificaciones>
     <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('cursos.titulo') }]} />
     <Fragment slot="bajada">{ta('cursos.bajada')}</Fragment>
     <span slot="acciones" data-accion-crear>
@@ -69,6 +69,9 @@ const FILTROS = [
 
     <div class="adm flex flex-col gap-e4 [&_[hidden]]:hidden! [&_[data-accion-crear][hidden]]:hidden! [&_.codigo]:tabular-nums [&_.codigo]:font-extrabold [&_.codigo]:tracking-[0.08em]" data-region="contenido">
       <div class="adm__herramientas flex flex-wrap items-end justify-between gap-y-e3 gap-x-e4">
+        <Campo id="buscar-curso" etiqueta={ta('cursos.buscar')} type="search" autocomplete="off" spellcheck="false" maxlength="80" class="adm__buscar [&.adm\_\_buscar.adm\_\_buscar]:flex-[1_1_320px] [&.adm\_\_buscar]:max-w-120 [&.adm\_\_buscar.adm\_\_buscar.campo_.campo\_\_control]:border-borde-campo" sobreGris>
+          <Icono slot="antes" nombre="buscar" />
+        </Campo>
         <fieldset class="adm__filtros flex flex-wrap items-center gap-e2 m-0 p-0 border-0 [&_legend]:[float:left] [&_legend]:mr-e1 [&_legend]:text-ink2 [&_legend]:font-semibold">
           <legend>{ta('cursos.filtro')}</legend>
           {
@@ -82,8 +85,8 @@ const FILTROS = [
         </fieldset>
       </div>
 
-      <div class="tabla-adm__envoltura overflow-x-auto pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-cursos-titulo">
-        <table class="tabla-adm w-full min-w-215 [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-3 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-3 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_tbody_tr.fila--apagada>*]:text-ink2 [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)]">
+      <div class="tabla-adm__envoltura overflow-x-auto [scrollbar-width:auto] [scrollbar-color:var(--ink3)_transparent] max-lg:bg-transparent max-lg:p-0! pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-cursos-titulo">
+        <table class="tabla-adm w-full min-w-215 max-lg:min-w-0 max-lg:block max-lg:[&_caption]:block max-lg:[&_thead]:sr-only max-lg:[&_tbody]:flex max-lg:[&_tbody]:flex-col max-lg:[&_tbody]:gap-e2 max-lg:[&_tbody_tr]:grid max-lg:[&_tbody_tr]:grid-cols-[repeat(auto-fill,minmax(min(100%,140px),1fr))] max-lg:[&_tbody_tr]:gap-x-e3 max-lg:[&_tbody_tr]:gap-y-e2 max-lg:[&_tbody_tr]:p-e3 max-lg:[&_tbody_tr]:rounded-control max-lg:[&_tbody_tr]:bg-paper max-lg:[&_tbody_:is(th,td)]:p-0! max-lg:[&_tbody_:is(th,td)]:bg-transparent! max-lg:[&_tbody_:is(th,td)]:rounded-none! max-lg:[&_tbody_th]:col-[1/-1] max-lg:[&_tbody_td.celda-acciones]:col-[1/-1] max-lg:[&_td[data-etiqueta]]:before:block max-lg:[&_td[data-etiqueta]]:before:content-[attr(data-etiqueta)] max-lg:[&_td[data-etiqueta]]:before:text-nota max-lg:[&_td[data-etiqueta]]:before:text-ink2 max-lg:[&_td[data-etiqueta]]:before:font-semibold max-lg:[:root[data-tema=contraste]_&_tbody_:is(th,_td)]:border-0! max-lg:[:root[data-tema=contraste]_&_tbody_tr]:[border:2px_solid_var(--ac-borde)] [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-e2 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-e2 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_tbody_tr.fila--apagada>*]:text-ink2 [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)]">
           <caption id="tabla-cursos-titulo" data-caption>{ta('cursos.titulo')}</caption>
           <thead>
             <tr>
@@ -183,32 +186,44 @@ const FILTROS = [
         <span tabindex="-1" data-titulo></span>
         <span class="tabla-adm__sub block text-ink2 text-(length:--t-pequeno) font-medium" data-detalle></span>
       </th>
-      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-clases></td>
-      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-inscritos></td>
-      <td data-estado></td>
-      <td><div class="fila__acciones flex flex-wrap justify-end gap-e2" data-acciones></div></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-etiqueta={ta('cursos.colClases')} data-clases></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-etiqueta={ta('cursos.colInscritos')} data-inscritos></td>
+      <td data-etiqueta={ta('cursos.colEstado')} data-estado></td>
+      <td class="celda-acciones">
+        <!-- Ver y Editar juntos; la acción de riesgo (Deshabilitar / Eliminar) aparte y en rojo -->
+        <div class="fila__acciones flex flex-wrap items-center justify-end gap-y-e2 gap-x-e4 max-lg:justify-start">
+          <span class="flex flex-wrap items-center gap-e1" data-acciones></span>
+          <span class="flex" data-accion-riesgo></span>
+        </div>
+      </td>
     </tr>
   </template>
   <template data-plantilla="publicado"><Badge tono="verde">{ta('cursos.estadoPublicado')}</Badge></template>
   <template data-plantilla="programado"><Badge tono="naranja">{ta('cursos.estadoProgramado')}</Badge></template>
   <template data-plantilla="deshabilitado"><Badge tono="neutro" icono="candado">{ta('cursos.estadoDeshabilitado')}</Badge></template>
   <template data-plantilla="ver">
-    <a class="enlace fila__ver inline-flex items-center min-h-control py-0 px-e2 font-semibold" href="#" data-ver>{ta('cursos.ver')}</a>
+    <a class="enlace fila__ver inline-flex items-center min-h-11 py-0 px-e2 font-semibold" href="#" data-ver>{ta('cursos.ver')}</a>
+  </template>
+  <template data-plantilla="editar">
+    <a class="enlace fila__editar inline-flex items-center gap-e1 min-h-11 py-0 px-e2 font-semibold" href="#" data-editar>
+      <Icono nombre="pluma" tamano={16} />
+      {ta('cursos.editar')}
+    </a>
   </template>
   <template data-plantilla="deshabilitar">
-    <Boton variante="secundario" data-accion-curso="deshabilitar">
+    <Boton variante="secundario" class="[&.boton.boton]:bg-red-t [&.boton.boton]:text-red [:root[data-tema=contraste]_&.boton]:text-red! [&.boton.boton]:min-h-11" data-accion-curso="deshabilitar">
       <Icono nombre="candado" tamano={18} />
       {ta('cursos.deshabilitar')}
     </Boton>
   </template>
   <template data-plantilla="habilitar">
-    <BotonMultimodal variante="secundario" textoCargando={ta('cursos.habilitando')} textoExito={ta('cursos.habilitado')} data-accion-curso="habilitar">
+    <BotonMultimodal variante="secundario" class="[&.boton.boton]:min-h-11" textoCargando={ta('cursos.habilitando')} textoExito={ta('cursos.habilitado')} data-accion-curso="habilitar">
       <Icono nombre="reintentar" tamano={18} />
       {ta('cursos.habilitar')}
     </BotonMultimodal>
   </template>
   <template data-plantilla="eliminar">
-    <Boton variante="secundario" data-accion-curso="eliminar">
+    <Boton variante="secundario" class="[&.boton.boton]:bg-red-t [&.boton.boton]:text-red [:root[data-tema=contraste]_&.boton]:text-red! [&.boton.boton]:min-h-11" data-accion-curso="eliminar">
       <Icono nombre="cerrar" tamano={18} />
       {ta('cursos.eliminar')}
     </Boton>

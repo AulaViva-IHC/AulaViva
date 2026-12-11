@@ -39,3 +39,11 @@ export function textosBoton(boton: HTMLElement, textos: { cargando?: string; exi
   if (textos.cargando && cargando) cargando.textContent = textos.cargando;
   if (textos.exito && exito) exito.textContent = textos.exito;
 }
+
+// "Abriendo clase…" o "Abriendo evaluación…" según a dónde lleva el botón (p. ej. "Continuar" de Mis cursos,
+// Inicio o el Detalle cuando toca la evaluación de un módulo o la final). Llamar después de poner el href.
+export function textoAbriendoSegunDestino(boton: HTMLAnchorElement, textoClase: string, textoEvaluacion: string, textoOtro: string): void {
+  const ruta = new URL(boton.href, location.href).pathname;
+  const texto = ruta.startsWith('/evaluacion/') ? textoEvaluacion : ruta.startsWith('/clase/') ? textoClase : textoOtro;
+  textosBoton(boton, { cargando: texto });
+}

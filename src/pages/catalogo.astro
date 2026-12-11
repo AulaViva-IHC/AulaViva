@@ -21,7 +21,7 @@ const TITULO = t('catalogoPagina.titulo');
 {
   usuario ? (
     <App titulo={TITULO} activo="catalogo" simular={simular}>
-      <Topbar titulo={TITULO} buscador notificaciones>
+      <Topbar titulo={TITULO} mostrarBuscador notificaciones>
         <Fragment slot="bajada">{BAJADA}</Fragment>
       </Topbar>
       <CatalogoCursos conSesion={usuario.rol === 'estudiante'} destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} />

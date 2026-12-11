@@ -50,7 +50,17 @@ export function validarNombre(nombre: string, idioma: Idioma = 'es'): string | n
   if (limpio.length > 100) return t(idioma, 'validacion.nombreLargo');
   // Misma regla en el navegador (al teclear, pegar y salir del campo) y aquí (servidor).
   if (!SOLO_LETRAS.test(limpio)) return t(idioma, 'validacion.nombreCaracteres');
-  if (limpio.split(' ').length < 2) return t(idioma, 'validacion.nombreApellido');
+  const palabras = limpio.split(' ');
+  if (palabras.length < 2) return t(idioma, 'validacion.nombreApellido');
+  // Signos sueltos o pegados al borde ("- Ana", "Ana--Paz", "'Ana") o la misma letra 3 veces seguidas ("Aaa").
+  if (palabras.some((p) => !/^[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*$/u.test(p)) || /(\p{L})\1\1/iu.test(limpio)) {
+    return t(idioma, 'validacion.nombreRaro');
+  }
+  // Largo mínimo razonable: nombre y apellido con 2 letras o más cada uno ("de", "y" pueden ir en medio).
+  const letras = (p: string) => p.replace(/['’-]/g, '').length;
+  if (letras(palabras[0]!) < 2 || letras(palabras.at(-1)!) < 2 || letras(limpio.replace(/ /g, '')) < 5) {
+    return t(idioma, 'validacion.nombreCorto');
+  }
   return null;
 }
 
@@ -74,14 +84,6 @@ export function validarPasswordNueva(password: string, idioma: Idioma = 'es'): s
   const faltan = REQUISITOS_PASSWORD.filter((r) => !r.cumple(password)).map((r) => t(idioma, `validacion.faltaRequisito.${r.id}`));
   if (faltan.length) return t(idioma, 'validacion.passwordFalta', { faltan: enumerar(faltan, idioma) });
   return null;
-}
-
-/** 0 = vacía, 1 débil, 2 media, 3 fuerte (cumple todo), 4 muy fuerte (y 12+ caracteres). */
-export function fuerzaPassword(password: string): 0 | 1 | 2 | 3 | 4 {
-  if (!password) return 0;
-  const cumplidos = REQUISITOS_PASSWORD.filter((r) => r.cumple(password)).length;
-  if (cumplidos === 3) return password.length >= 12 ? 4 : 3;
-  return cumplidos >= 2 ? 2 : 1;
 }
 
 export function validarConfirmacion(password: string, confirmacion: string, idioma: Idioma = 'es'): string | null {

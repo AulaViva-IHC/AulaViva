@@ -18,10 +18,17 @@
 
 ```bash
 npm install
+npm run db:setup   # crea la base local en MySQL 8 (copia .env.example a .env antes)
 npm run dev
 ```
 
-Sección "Demo en línea" con https://aulaviva-7jtv.onrender.com y la nota: "Está en Render gratuito; si estuvo inactiva, la primera carga tarda unos segundos".
+## Demo en línea
+
+**https://aulaviva-7jtv.onrender.com**
+
+> Está en el plan gratuito de Render: si nadie la abrió en un rato, el servidor se duerme y la primera carga puede tardar unos 30 a 60 segundos. Después responde normal.
+
+Cuentas de prueba:
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |

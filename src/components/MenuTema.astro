@@ -1,5 +1,6 @@
 ---
-// Menú "Tema: Claro ▾" → Claro / Oscuro / Alto contraste / Daltonismo (menuitemradio). Mismo diseño y teclado que el
+// Menú "◐ Tema ▾" → Claro / Oscuro / Alto contraste / Colores para daltonismo (menuitemradio, cada uno con su ícono). El tema elegido no se escribe en el
+// botón (se ve aplicado y su nombre queda en el nombre accesible: "Tema: Claro"); así cabe en una fila. Mismo diseño y teclado que el
 // menú de idioma (mismas utilidades de Tailwind + src/scripts/menu-opciones.ts). Reemplaza al interruptor
 // "Alto contraste" de la Act. 18: el alto contraste es ahora una opción de este menú, con todo lo que hacía.
 // Al elegir se aplica al instante (src/scripts/tema.ts), guarda la cookie tema=claro|oscuro|contraste|daltonismo
@@ -22,6 +23,8 @@ const k = (clave: string) => clave;
 // Sin cookie el servidor no sabe qué eligió el sistema: marca "Claro" y tema.ts lo corrige al cargar
 // (el valor del botón sale de <html data-tema> con las clases de VISIBLE, sin parpadeo).
 const elegido = tema ?? 'claro';
+// Un ícono por tema: se reconocen aunque la interfaz esté en un idioma que no se lee (p. ej. quechua).
+const ICONO_TEMA = { claro: 'sol', oscuro: 'luna', contraste: 'contraste', daltonismo: 'ojo' } as const;
 // Valor visible del botón según <html data-tema> (CSS, sin esperar al script: sin parpadeo).
 const VISIBLE: Record<string, string> = {
   claro: '[:root:not([data-tema])_&]:visible [:root[data-tema=claro]_&]:visible',
@@ -43,8 +46,9 @@ const VISIBLE: Record<string, string> = {
     data-etiqueta={t('tema.etiqueta')}
     data-i18n-attr="data-etiqueta:tema.etiqueta"
   >
-    <span><span data-i18n={k('tema.etiqueta')}>{t('tema.etiqueta')}</span>:</span>
-    <span class="menu-op__valores inline-grid text-start [&>*]:[grid-area:1_/_1] [&>*]:invisible">
+    <Icono nombre="contraste" tamano={18} class="flex-none" />
+    <span class="menu-op__etiqueta max-sm:sr-only"><span data-i18n={k('tema.etiqueta')}>{t('tema.etiqueta')}</span><span class="sr-only">:</span></span>
+    <span class="menu-op__valores sr-only inline-grid text-start [&>*]:[grid-area:1_/_1] [&>*]:invisible">
       {TEMAS.map((v) => <span class={VISIBLE[v]} data-tema-valor={v} data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>)}
     </span>
     <span class="menu-op__flecha inline-grid [transition:transform_var(--t-rapido)_ease-out] [.menu-op\_\_boton[aria-expanded=true]_&]:[transform:rotate(180deg)] motion-reduce:[.menu-op\_\_boton[aria-expanded=true]_&]:[transform:none]" aria-hidden="true"><Icono nombre="chevron" tamano={16} /></span>
@@ -54,6 +58,7 @@ const VISIBLE: Record<string, string> = {
       TEMAS.map((v) => (
         <li class="menu-op__opcion flex items-center gap-1.5 min-h-11 py-0 px-3 rounded-control text-ink2 text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out] hover:bg-paper hover:text-ink focus:bg-paper focus:text-ink focus-visible:[outline-offset:-3px] [&[aria-checked=true]]:bg-indigo-t [&[aria-checked=true]]:text-indigo3" role="menuitemradio" tabindex="-1" aria-checked={v === elegido ? 'true' : 'false'} data-menu-opcion={v}>
           <span class="menu-op__check inline-grid invisible [.menu-op\_\_opcion[aria-checked=true]_&]:visible" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
+          <span class="inline-grid" aria-hidden="true"><Icono nombre={ICONO_TEMA[v]} tamano={18} /></span>
           <span data-i18n={k(`tema.${v}`)}>{t(`tema.${v}`)}</span>
         </li>
       ))

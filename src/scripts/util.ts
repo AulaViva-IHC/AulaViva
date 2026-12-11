@@ -14,8 +14,12 @@ export const CARGA_MINIMA_MS = 350;
 /** Tiempo para ver el estado de éxito antes de cambiar de página. */
 export const ESPERA_EXITO_MS = 700;
 
-/** Último correo usado en este dispositivo (lo escriben login y registro, lo lee el login). */
-export const CLAVE_ULTIMO_CORREO = 'aulaviva:ultimoCorreo';
+/** Correo recordado en este dispositivo: solo si la persona marcó «Recordar mi correo» al entrar (nunca de un admin). */
+export const CLAVE_CORREO_RECORDADO = 'aulaviva:correoRecordado';
+/** Antes se guardaba el último correo sin preguntar: el login borra esta clave al abrir. */
+export const CLAVE_ULTIMO_CORREO_ANTIGUA = 'aulaviva:ultimoCorreo';
+/** Correo que pasa de Crear cuenta al login en esta pestaña ("Ese correo ya tiene una cuenta" → Inicia sesión). Solo rellena, no se recuerda. */
+export const CLAVE_CORREO_PASADO = 'aulaviva:correoPasado';
 
 /** Espera lo que falte para completar CARGA_MINIMA_MS desde `inicio`. */
 export function completarCarga(inicio: number): Promise<void> {
@@ -67,7 +71,7 @@ export function plantilla(nombre: string, raiz: ParentNode = document): Document
 
 /** Ancho mínimo de una miniatura real: con un ID que no existe YouTube responde 404 con una imagen gris de
     120×90 que el <img> sí carga (no dispara "error"); la real mide 320×180. */
-const ANCHO_MINIMO_MINIATURA = 200;
+export const ANCHO_MINIMO_MINIATURA = 200;
 
 /**
  * Pone en la portada de un curso (PortadaCurso con conMiniatura) la miniatura de su primer video de YouTube.

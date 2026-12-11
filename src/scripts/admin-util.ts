@@ -9,13 +9,15 @@
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, completarCarga, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
+import { interpolar } from '../i18n';
+import { idiomaUI } from './textos';
 
 let textos: Record<string, string> | null = null;
 
 export function tx(clave: string, variables: Record<string, string | number> = {}): string {
   textos ??= JSON.parse(document.getElementById('textos-admin')?.textContent ?? '{}') as Record<string, string>;
-  const texto = textos[clave] ?? clave;
-  return texto.replace(/\{(\w+)\}/g, (todo, nombre: string) => (nombre in variables ? String(variables[nombre]) : todo));
+  // Misma interpolación que t(): variables y plurales ({n, plural, one {…} other {…}}) con Intl.PluralRules.
+  return interpolar(textos[clave] ?? clave, variables, idiomaUI());
 }
 
 /** "a, b y c" para la lista de lo que falta. */

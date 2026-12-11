@@ -1,9 +1,11 @@
 ---
-// PWA · "Instalar app". Nace oculto: src/scripts/pwa.ts lo muestra solo cuando el navegador permite instalar
-// (evento beforeinstallprompt) y lo vuelve a ocultar al instalarse (appinstalled) o si ya corre instalada.
+// PWA · "Instalar app". Nace oculto: src/scripts/pwa.ts lo muestra cuando el navegador permite instalar
+// (beforeinstallprompt), solo después de la primera interacción (pulsar o teclear) y una sola vez por dispositivo
+// (localStorage aulaviva:instalarOfrecido). Se oculta al instalarse (appinstalled) o si ya corre instalada.
 // En iPhone/iPad (Safari no tiene beforeinstallprompt) abre una nota: "Compartir > Agregar a inicio".
-// Va fijo abajo a la derecha (uno por página, en Publico.astro): aparece después de cargar y, al no estar en el
-// flujo, no mueve nada (sin cambio de diseño acumulado, CLS). "Ahora no" lo oculta 30 días en este dispositivo.
+// Va en la columna flotante de abajo a la derecha (Publico.astro), encima de "Ayuda"; la página deja debajo el
+// espacio de esa columna (--alto-flotantes, scripts/flotantes.ts). "Ahora no" lo descarta para siempre: después
+// se instala con la opción "Instalar app" del menú de la cuenta o del menú móvil público.
 // En ≤ 640 px no sale en la evaluación (allí abajo está la barra de envío).
 // Usa las clases de los menús de la cabecera (.menu-op__boton, .menu-op__lista): mismo aspecto en los tres temas
 // y las mismas reglas de contraste.css. Textos en el idioma elegido (es, qu, en) con data-i18n.
@@ -15,7 +17,7 @@ const t = traductor(idioma ?? 'es', estres ?? false);
 ---
 
 <div
-  class="menu-op instalar fixed right-e3 bottom-20 z-60 flex items-center gap-1 p-1 rounded-control bg-white shadow-2 [&[hidden]]:hidden max-[640px]:[html:has([data-evaluacion])_&]:hidden"
+  class="menu-op instalar relative flex items-center gap-1 p-1 rounded-control bg-white shadow-2 [&[hidden]]:hidden max-[640px]:[html:has([data-evaluacion])_&]:hidden"
   lang={idioma}
   data-i18n-lang
   role="region"

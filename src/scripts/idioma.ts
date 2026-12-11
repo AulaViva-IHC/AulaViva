@@ -12,7 +12,7 @@
 //   3. actualiza <html lang>, document.title y la descripción (solo en páginas traducidas);
 //   4. avisa con el evento "idioma:cambio" (catalogo.ts vuelve a pintar las tarjetas);
 //   5. confirma con la firma de Éxito (visual + earcon + vibración + aria-live).
-import { COOKIE_IDIOMA, esIdioma, estresar, formatearFechaHora, t, type Idioma, type Variables } from '../i18n';
+import { cargarDiccionario, COOKIE_IDIOMA, esIdioma, estresar, formatearFechaHora, t, type Idioma, type Variables } from '../i18n';
 import { ponerEstado } from './boton';
 import { retroalimentar } from './multimodal';
 import { ESPERA_EXITO_MS, esperar } from './util';
@@ -76,11 +76,17 @@ function cambiaEnVivo(idioma: Idioma): boolean {
   return Boolean(html.dataset.i18nTitulo) && (idioma !== 'qu' || html.dataset.quechua !== undefined);
 }
 
+/** Se emite justo antes de recargar la página por un cambio de idioma. */
+export const EVENTO_ANTES_DE_RECARGAR = 'aulaviva:antes-de-recargar';
+
 export function cambiarIdioma(idioma: Idioma): void {
   const html = document.documentElement;
   html.dataset.idioma = idioma;
   document.cookie = `${COOKIE_IDIOMA}=${idioma}; Max-Age=${UN_ANO_S}; Path=/; SameSite=Lax`;
   if (!cambiaEnVivo(idioma)) {
+    // Antes de recargar: los formularios a medio llenar (data-conservar) se copian para no perder lo escrito
+    // (p. ej. nombre y correo en Crear cuenta). Lo hace conexion.ts; las contraseñas nunca se copian.
+    document.dispatchEvent(new Event(EVENTO_ANTES_DE_RECARGAR));
     window.location.reload();
     return;
   }
@@ -109,7 +115,13 @@ export function iniciarSelector(grupo: HTMLElement): void {
   const actual = grupo.querySelector<HTMLElement>('[data-idioma-actual]');
   iniciarMenu(grupo, async (elegido, boton) => {
     if (!esIdioma(elegido)) return;
-    if (actual) actual.textContent = t(elegido, 'idioma.boton');
+    // El navegador solo trae el diccionario de la página: el del idioma elegido llega ahora (ver i18n/index.ts).
+    await cargarDiccionario(elegido);
+    if (actual) {
+      const [etiqueta, nombre] = actual.querySelectorAll('span');
+      if (etiqueta) etiqueta.textContent = `${t(elegido, 'idioma.etiqueta')}: `;
+      if (nombre) nombre.textContent = t(elegido, 'idioma.nombreCorto');
+    }
     boton.lang = elegido;
     cambiarIdioma(elegido);
     if (!cambiaEnVivo(elegido)) return; // la página se recarga ya traducida

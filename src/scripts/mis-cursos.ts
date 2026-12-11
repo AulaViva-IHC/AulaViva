@@ -1,7 +1,7 @@
 // Mis cursos con los 5 estados reales (ver el comentario de src/pages/mis-cursos.astro).
 // La lista (/api/mis-cursos) y el aviso del certificado (/api/certificado-listo) se piden a la vez;
 // si solo falla el aviso, el resto funciona (estado parcial).
-import { ponerEstado, estaOcupado } from './boton';
+import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { irAPestana } from './pestanas';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, ponerMiniatura, simulacion } from './util';
@@ -22,7 +22,11 @@ interface MiCurso {
   icono: string;
   /** ID de YouTube del primer video (miniatura), o null. */
   miniatura: string | null;
-  ultimaClase: { id: number; codigo: string; titulo: string };
+  /** La siguiente clase sin completar (siguiente = true) o, si ya vio todas, la última que abrió. */
+  clase: { id: number; codigo: string; titulo: string };
+  siguiente: boolean;
+  /** "Repasar la clase X.Y": la última que abrió, si no es la siguiente. */
+  repasar: { id: number; codigo: string; titulo: string } | null;
   hace: string;
   accion: { texto: string; href: string };
 }
@@ -46,6 +50,9 @@ const reconectar = $<HTMLElement>('[data-accion="reconectar"]', avisoError);
 function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
   contenido.hidden = region !== 'contenido';
   vacio.hidden = region !== 'vacio';
+  // "Continuar te lleva a la última clase…" solo tiene sentido si hay cursos.
+  const bajada = document.querySelector<HTMLElement>('[data-bajada-con-cursos]')?.closest('p');
+  if (bajada) bajada.hidden = region === 'vacio';
   error.hidden = region !== 'error';
 }
 
@@ -60,11 +67,12 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
   const titulo = $<HTMLElement>('[data-titulo]', t);
   titulo.textContent = c.titulo;
   if (c.tituloLang && c.tituloLang !== document.documentElement.lang) titulo.lang = c.tituloLang;
-  // "Última clase: 4.4 " (interfaz) + el título de la clase (contenido en español)
+  // "Siguiente clase: 4.4 " (o "Última clase:" si ya vio todas) + el título de la clase (contenido en español)
   const claseTitulo = document.createElement('span');
-  claseTitulo.textContent = c.ultimaClase.titulo;
+  claseTitulo.textContent = c.clase.titulo;
   if (document.documentElement.lang !== 'es') claseTitulo.lang = 'es';
-  $<HTMLElement>('[data-clase]', t).replaceChildren(tx('misCursos.ultimaClase', { codigo: c.ultimaClase.codigo }), claseTitulo);
+  const etiquetaClase = c.siguiente && !completado ? 'misCursos.siguienteClase' : 'misCursos.ultimaClase';
+  $<HTMLElement>('[data-clase]', t).replaceChildren(tx(etiquetaClase, { codigo: c.clase.codigo }), claseTitulo);
   const barra = $<HTMLElement>('[data-barra]', t);
   barra.style.background = c.color;
   barra.dataset.ancho = `${c.porcentaje}%`; // se aplica cuando la lista ya se ve (animarBarras)
@@ -73,13 +81,22 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
 
   const boton = $<HTMLAnchorElement>('[data-continuar]', t);
   boton.href = c.accion.href;
+  textoAbriendoSegunDestino(boton, tx('misCursos.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
   $<HTMLElement>('[data-continuar-texto]', t).textContent = c.accion.texto;
   $<HTMLElement>('[data-continuar-curso]', t).textContent = `: ${c.titulo}`;
+  // "Repasar la clase X.Y" (secundaria): la última que abrió, cuando "Continuar" lleva a otra.
+  const repasar = $<HTMLAnchorElement>('[data-repasar]', t);
+  if (c.repasar && !completado) {
+    repasar.href = `/clase/${c.repasar.id}`;
+    $<HTMLElement>('[data-repasar-texto]', t).textContent = tx('misCursos.repasarClase', { codigo: c.repasar.codigo });
+    $<HTMLElement>('[data-repasar-curso]', t).textContent = `: ${c.titulo}`;
+    repasar.hidden = false;
+  } else repasar.remove();
   // "Salir del curso" (con Deshacer): solo en los cursos sin aprobar.
   const salir = $<HTMLButtonElement>('[data-salir]', t);
   salir.dataset.slug = c.slug;
   $<HTMLElement>('[data-salir-curso]', t).textContent = `: ${c.titulo}`;
-  if (completado) salir.remove();
+  if (completado) $<HTMLElement>('[data-salir-fila]', t).remove();
   if (completado) {
     const aprobado = plantilla('aprobado');
     $<HTMLElement>('[data-badge-texto]', aprobado).textContent = tx('misCursos.aprobadoNota', { nota: c.nota ?? '' });

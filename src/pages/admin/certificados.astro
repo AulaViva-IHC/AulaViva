@@ -40,7 +40,7 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
 ---
 
 <Admin titulo={ta('certificados.titulo')} activo="certificados" simular={simular}>
-  <Topbar titulo={ta('certificados.titulo')}>
+  <Topbar titulo={ta('certificados.titulo')} notificaciones>
     <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('certificados.migas') }]} />
     <Fragment slot="bajada">{ta('certificados.bajada')}</Fragment>
   </Topbar>
@@ -83,8 +83,8 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
         </fieldset>
       </div>
 
-      <div class="tabla-adm__envoltura overflow-x-auto pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-cert-titulo">
-        <table class="tabla-adm w-full min-w-215 [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-3 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-3 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_tbody_tr.fila--anulada>*]:bg-red-t [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr.fila--anulada>*]:border-red">
+      <div class="tabla-adm__envoltura overflow-x-auto [scrollbar-width:auto] [scrollbar-color:var(--ink3)_transparent] max-lg:bg-transparent max-lg:p-0! pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-cert-titulo">
+        <table class="tabla-adm w-full min-w-215 max-lg:min-w-0 max-lg:block max-lg:[&_caption]:block max-lg:[&_thead]:sr-only max-lg:[&_tbody]:flex max-lg:[&_tbody]:flex-col max-lg:[&_tbody]:gap-e2 max-lg:[&_tbody_tr]:grid max-lg:[&_tbody_tr]:grid-cols-[repeat(auto-fill,minmax(min(100%,140px),1fr))] max-lg:[&_tbody_tr]:gap-x-e3 max-lg:[&_tbody_tr]:gap-y-e2 max-lg:[&_tbody_tr]:p-e3 max-lg:[&_tbody_tr]:rounded-control max-lg:[&_tbody_tr]:bg-paper max-lg:[&_tbody_:is(th,td)]:p-0! max-lg:[&_tbody_:is(th,td)]:bg-transparent! max-lg:[&_tbody_:is(th,td)]:rounded-none! max-lg:[&_tbody_th]:col-[1/-1] max-lg:[&_tbody_td.celda-acciones]:col-[1/-1] max-lg:[&_td[data-etiqueta]]:before:block max-lg:[&_td[data-etiqueta]]:before:content-[attr(data-etiqueta)] max-lg:[&_td[data-etiqueta]]:before:text-nota max-lg:[&_td[data-etiqueta]]:before:text-ink2 max-lg:[&_td[data-etiqueta]]:before:font-semibold max-lg:[:root[data-tema=contraste]_&_tbody_:is(th,_td)]:border-0! max-lg:[:root[data-tema=contraste]_&_tbody_tr]:[border:2px_solid_var(--ac-borde)] [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-3 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-3 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_tbody_tr.fila--anulada>*]:bg-red-t [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr.fila--anulada>*]:border-red">
           <caption id="tabla-cert-titulo" data-caption>{ta('certificados.titulo')}</caption>
           <thead>
             <tr>
@@ -182,17 +182,17 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
   <template data-plantilla="fila">
     <tr>
       <th scope="row"><span class="codigo tabular-nums font-extrabold tracking-[0.08em]" tabindex="-1" data-codigo></span></th>
-      <td data-estudiante></td>
-      <td data-curso></td>
-      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-emitido></td>
-      <td data-estado></td>
-      <td class="derecha [.tabla-adm_&]:text-right" data-accion></td>
+      <td data-etiqueta={ta('certificados.colEstudiante')} data-estudiante></td>
+      <td data-etiqueta={ta('certificados.colCurso')} data-curso></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-etiqueta={ta('certificados.colEmitido')} data-emitido></td>
+      <td data-etiqueta={ta('certificados.colEstado')} data-estado></td>
+      <td class="celda-acciones derecha [.tabla-adm_&]:text-right max-lg:[.tabla-adm_&]:text-left" data-accion></td>
     </tr>
   </template>
   <template data-plantilla="valido"><Badge tono="verde">{ta('certificados.valido')}</Badge></template>
   <template data-plantilla="anulado"><Badge tono="rojo">{ta('certificados.anulado')}</Badge></template>
   <template data-plantilla="anular">
-    <Boton variante="secundario" data-abrir-anular>
+    <Boton variante="secundario" class="[&.boton.boton]:bg-red-t [&.boton.boton]:text-red [:root[data-tema=contraste]_&.boton]:text-red!" data-abrir-anular>
       <Icono nombre="alerta" tamano={18} />
       {ta('certificados.anularBoton')}
     </Boton>

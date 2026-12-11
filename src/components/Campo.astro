@@ -4,8 +4,10 @@
 // `como`: "input" (por defecto), "textarea" o "select" (las <option> van en el slot por defecto).
 // Ranuras: "extra" (a la derecha de la etiqueta), "antes" y "despues" (dentro del campo).
 // `sobreGris`: dentro de una región gris el relleno del campo es blanco (sigue sin borde).
+// `obligatorio`: asterisco rojo visible (aria-hidden) + "obligatorio" para lector de pantalla en la etiqueta.
 import type { HTMLAttributes } from 'astro/types';
 import Icono from './Icono.astro';
+import { traductor } from '../i18n';
 
 type Props = {
   id: string;
@@ -14,9 +16,11 @@ type Props = {
   como?: 'input' | 'textarea' | 'select';
   rows?: number;
   sobreGris?: boolean;
+  obligatorio?: boolean;
 } & Omit<HTMLAttributes<'input'>, 'id'>;
 
-const { id, etiqueta, ayuda, como = 'input', rows = 3, sobreGris = false, type = 'text', class: clase, ...resto } = Astro.props;
+const { id, etiqueta, ayuda, como = 'input', rows = 3, sobreGris = false, obligatorio = false, type = 'text', class: clase, ...resto } = Astro.props;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 const idAyuda = `${id}-ayuda`;
 const idError = `${id}-error`;
 const describe = [ayuda && idAyuda, idError].filter(Boolean).join(' ');
@@ -25,7 +29,11 @@ const atributos = resto as Record<string, unknown>;
 
 <div class:list={['campo flex flex-col gap-e2 min-w-0', `campo--${como}`, sobreGris && 'campo--sobre-gris', clase]} data-campo>
   <div class="campo__cabecera flex items-center justify-between flex-wrap gap-y-e1 gap-x-e3 min-h-[var(--lh-cuerpo)]">
-    <label for={id} class="font-semibold">{etiqueta}</label>
+    <label for={id} class="font-semibold">
+      {etiqueta}
+      {obligatorio && <span class="obligatorio ml-1 text-red" aria-hidden="true">*</span>}
+      {obligatorio && <span class="sr-only">{` (${t('comun.obligatorio')})`}</span>}
+    </label>
     <slot name="extra" />
   </div>
   <div class="campo__control relative flex items-center gap-3 min-h-control pt-0 pr-e1 pb-0 pl-e3 bg-paper border-2 border-borde-control rounded-control [transition:border-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out,background-color_var(--t-rapido)_ease-out] [.campo--sobre-gris_&]:bg-white [&:has(:is(input,_textarea,_select):focus)]:border-indigo3 [&:has(:is(input,_textarea,_select):focus)]:shadow-anillo [.campo--textarea_&]:items-stretch [.campo--textarea_&]:pr-e3 [.campo--select_&.campo\_\_control]:pr-0 [.campo.is-error_&]:border-red [.campo.is-error_&:has(:is(input,_textarea,_select):focus)]:[box-shadow:0_0_0_4px_var(--red-t)] [.campo:has(:is(input,_textarea,_select):disabled)_&]:text-ink3 [.campo:has(:is(input,_textarea,_select):disabled)_&]:cursor-not-allowed">

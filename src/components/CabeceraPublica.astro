@@ -7,8 +7,13 @@
 // Menú de idioma (MenuIdioma) y, junto a él, el menú "Tema" (MenuTema: Claro / Oscuro / Alto contraste).
 // Al cambiar de tema nada se mueve: los bordes se dibujan con box-shadow inset (contraste.css) y
 // el font-weight de la cabecera no cambia entre modos.
+// Compacta: si el contenido no cabe en UNA fila (móvil, tableta, o un idioma más largo como el quechua a 1280 px)
+// pasa a logo + botón "Menú" (~64 px de alto) y los enlaces, Idioma, Tema, la cuenta e "Instalar app" van dentro
+// del panel que abre ese botón. Lo decide un script en línea ANTES de pintar (sin salto de diseño) y se vuelve a
+// medir al cambiar el ancho, el idioma o al cargar la fuente.
 import Logo from './Logo.astro';
 import Boton from './Boton.astro';
+import Icono from './Icono.astro';
 import MenuIdioma from './MenuIdioma.astro';
 import MenuTema from './MenuTema.astro';
 import MenuUsuario from './MenuUsuario.astro';
@@ -35,9 +40,25 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
 ---
 
 <a class="saltar absolute left-e3 -top-25 z-50 py-3 px-e3 rounded-control bg-yellow text-tinta focus:top-e3" href="#contenido" lang={idioma} data-i18n-lang data-i18n="meta.saltar">{t('meta.saltar')}</a>
-<header class="cabecera-publica sticky top-0 z-40 flex items-center gap-y-e3 gap-x-e4 flex-wrap min-h-18 py-e2 px-e7 bg-white max-lg:py-e2 max-lg:px-e4 max-md:static max-md:py-e2 max-md:px-e3" lang={idioma} data-i18n-lang>
+<header class="cabecera-publica sticky top-0 z-40 flex items-center gap-y-e3 gap-x-e4 flex-wrap min-h-18 py-e2 px-e7 bg-white max-lg:py-e2 max-lg:px-e4 max-md:relative max-md:py-e2 max-md:px-e3 [&.compacta]:flex-nowrap [&.compacta]:min-h-16 [&.apretada]:gap-x-e3 [&.apretada_.cabecera-publica\_\_panel]:gap-x-e3 [&.apretada_[data-idioma-actual]_.menu-op\_\_etiqueta]:sr-only [&.apretada_.cabecera-publica\_\_enlace]:px-3" lang={idioma} data-i18n-lang data-cabecera-publica>
   <Logo i18n />
-  <nav class="cabecera-publica__nav ml-auto [&_ul]:flex [&_ul]:flex-wrap [&_ul]:gap-e1 [&_ul]:m-0 [&_ul]:p-0 [&_ul]:list-none max-md:order-3 max-md:w-full max-md:ml-0" aria-label={t('nav.principal')} data-i18n-attr="aria-label:nav.principal">
+  <button
+    type="button"
+    class="cabecera-publica__menu hidden [.compacta_&]:inline-flex ml-auto items-center gap-e2 min-h-12 py-0 px-e3 border-0 rounded-control bg-paper text-ink font-bold cursor-pointer whitespace-nowrap [transition:background-color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t [&[aria-expanded=true]]:bg-indigo-t active:[transform:scale(0.97)] motion-reduce:active:[transform:none]"
+    aria-expanded="false"
+    aria-controls="menu-publico"
+    data-menu-publico
+  >
+    <span class="inline-grid [[aria-expanded=true]>&]:hidden"><Icono nombre="menu" tamano={20} /></span>
+    <span class="hidden [[aria-expanded=true]>&]:inline-grid"><Icono nombre="cerrar" tamano={20} /></span>
+    <span data-i18n="app.menu">{t('app.menu')}</span>
+  </button>
+  <div
+    id="menu-publico"
+    class="cabecera-publica__panel flex flex-1 flex-wrap items-center gap-y-e3 gap-x-e4 [.compacta_&]:hidden [.compacta:has([data-menu-publico][aria-expanded=true])_&]:flex [.compacta_&]:absolute [.compacta_&]:top-full [.compacta_&]:left-0 [.compacta_&]:right-0 [.compacta_&]:z-40 [.compacta_&]:flex-col [.compacta_&]:items-stretch [.compacta_&]:gap-e3 [.compacta_&]:py-e3 [.compacta_&]:px-e3 [.compacta_&]:bg-white [.compacta_&]:shadow-2 [.compacta_&]:[animation:aparecer_var(--t-medio)_ease-out] motion-reduce:[.compacta_&]:[animation:none] [.compacta_&_.menu-op\_\_etiqueta]:not-sr-only!"
+    data-panel-publico
+  >
+  <nav class="cabecera-publica__nav ml-auto [&_ul]:flex [&_ul]:flex-wrap [&_ul]:gap-e1 [&_ul]:m-0 [&_ul]:p-0 [&_ul]:list-none [.compacta_&]:ml-0 [.compacta_&_ul]:flex-col [.compacta_&_a]:w-full" aria-label={t('nav.principal')} data-i18n-attr="aria-label:nav.principal">
     <ul>
       {
         ENLACES.map((e) => (
@@ -50,7 +71,7 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
       }
     </ul>
   </nav>
-  <div class="cabecera-publica__cuenta flex flex-wrap items-center justify-end gap-e2 max-md:ml-auto max-[480px]:ml-0 max-[480px]:justify-start">
+  <div class="cabecera-publica__cuenta flex flex-wrap items-center justify-end gap-e2 [.compacta_&]:justify-start">
     <MenuIdioma />
     <MenuTema />
     {
@@ -68,5 +89,19 @@ const ENLACES: { id: SeccionPublica; clave: string; href: string }[] = [
         </>
       )
     }
+    <!-- PWA: "Instalar app" dentro del menú compacto, solo si el navegador permite instalar (scripts/pwa.ts). -->
+    <span class="[.cabecera-publica:not(.compacta)_&]:hidden! [&[hidden]]:hidden" data-instalar-opcion hidden>
+      <button type="button" class="cabecera-publica__enlace inline-flex items-center gap-e2 min-h-control py-0 px-e3 border-0 rounded-control bg-transparent text-ink [font:inherit] font-bold cursor-pointer hover:bg-paper" data-instalar-accion>
+        <Icono nombre="descargar" tamano={18} />
+        <span data-i18n="pwa.instalar">{t('pwa.instalar')}</span>
+      </button>
+    </span>
+  </div>
   </div>
 </header>
+<!-- La medida (¿cabe en una fila o pasa a compacta con "Menú"?) la hace un script en línea del <head> de Publico.astro,
+     en el requestAnimationFrame previo al primer cuadro (aquí, a mitad del <body>, retrasaba el pintado del resto). -->
+<script>
+  import { iniciarMenuPublico } from '../scripts/menu-publico';
+  iniciarMenuPublico();
+</script>

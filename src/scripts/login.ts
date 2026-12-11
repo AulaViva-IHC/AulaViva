@@ -1,4 +1,5 @@
-// Login en el navegador: correo recordado, validación al salir del campo,
+// Login en el navegador: correo recordado (solo si la persona marca «Recordar mi correo»; nunca el de un admin;
+// al cerrar sesión se ofrece olvidarlo), validación al salir del campo,
 // mostrar contraseña, Bloq Mayús, envío con bucle perceptual y bloqueo con
 // cuenta regresiva. "AulaViva hoy" (cifras del panel) vive en src/scripts/cifras-acceso.ts.
 import { ponerEstado, estaOcupado } from './boton';
@@ -11,7 +12,9 @@ import {
   $,
   anunciar as anunciarEn,
   CARGA_MINIMA_MS,
-  CLAVE_ULTIMO_CORREO,
+  CLAVE_CORREO_PASADO,
+  CLAVE_CORREO_RECORDADO,
+  CLAVE_ULTIMO_CORREO_ANTIGUA,
   ESPERA_EXITO_MS,
   enfocar,
   esperar,
@@ -20,7 +23,7 @@ import {
   simulacion,
 } from './util';
 
-const CLAVE_CORREO = CLAVE_ULTIMO_CORREO;
+const CLAVE_CORREO = CLAVE_CORREO_RECORDADO;
 // Mensajes de validación en el idioma de la pantalla
 const validarCorreo = (v: string) => validarCorreoEn(v, idiomaUI());
 const validarPassword = (v: string) => validarPasswordEn(v, idiomaUI());
@@ -42,6 +45,9 @@ const avisoRed = $<HTMLElement>('[data-aviso-red]');
 const reintentar = $<HTMLButtonElement>('[data-reintentar]');
 const avisoBloqueo = $<HTMLElement>('[data-aviso-bloqueo]');
 const cuenta = $<HTMLElement>('[data-cuenta]');
+const recordar = $<HTMLInputElement>('[data-recordar]');
+const avisoOlvidar = $<HTMLElement>('[data-aviso-olvidar]');
+const olvidar = $<HTMLButtonElement>('[data-olvidar]');
 
 const simular = simulacion();
 const volver = form.dataset.volver ?? '';
@@ -75,8 +81,25 @@ otroCorreo.addEventListener('click', () => {
   retroalimentar(otroCorreo, 'cancelacion', tx('login.descartado'));
   modoNuevo();
   correo.value = '';
+  recordar.checked = false; // otra cuenta: se recuerda solo si lo vuelve a marcar
   limpiarError(correo);
   correo.focus();
+});
+
+// Después de cerrar sesión (?sesion=cerrada): "Olvidar mi correo" lo borra de este dispositivo.
+olvidar.addEventListener('click', () => {
+  if (estaOcupado(olvidar)) return;
+  guardar(CLAVE_CORREO, null);
+  modoNuevo();
+  correo.value = '';
+  recordar.checked = false;
+  limpiarError(correo);
+  retroalimentar(olvidar, 'exito');
+  window.setTimeout(() => {
+    avisoOlvidar.hidden = true;
+    titulo.textContent = titulo.dataset.bienvenida ?? '';
+    enfocar(correo);
+  }, ESPERA_EXITO_MS);
 });
 
 // ─── Validación al salir del campo ─────────────────────────────────
@@ -119,7 +142,7 @@ password.addEventListener('blur', () => (mayus.textContent = ''));
 
 // ─── Estados del formulario ────────────────────────────────────────
 function bloquearCampos(bloqueado: boolean): void {
-  for (const el of [correo, password, verPassword, otroCorreo]) el.disabled = bloqueado;
+  for (const el of [correo, password, verPassword, otroCorreo, recordar]) el.disabled = bloqueado;
 }
 
 // Act. 24: sin red ya no se usa este aviso; la acción queda pendiente en el aviso global (conexion.ts).
@@ -244,7 +267,8 @@ async function iniciarSesion(): Promise<void> {
     // Visual + earcon + vibración + "Sesión iniciada" en el mismo instante.
     retroalimentar(enviar, 'exito');
     envioExitoso(form);
-    guardar(CLAVE_CORREO, correo.value.trim().toLowerCase());
+    // Solo con la casilla marcada y nunca para un administrador; si no, se olvida el que hubiera.
+    guardar(CLAVE_CORREO, recordar.checked && datos.rol !== 'admin' ? correo.value.trim().toLowerCase() : null);
     guardar(CLAVE_BLOQUEO, null);
     window.setTimeout(() => window.location.assign(datos.destino ?? '/inicio'), ESPERA_EXITO_MS);
     return;
@@ -293,16 +317,39 @@ reintentar.addEventListener('click', async () => {
 });
 
 // ─── Arranque ──────────────────────────────────────────────────────
+// Antes se recordaba el último correo sin preguntar: ese dato se borra (no se sugiere nada que no se pidió).
+guardar(CLAVE_ULTIMO_CORREO_ANTIGUA, null);
 const recordado = simular ? (simular === 'vacio' ? null : 'gbarreto@correo.com') : leer(CLAVE_CORREO);
+// Correo que viene de Crear cuenta en esta pestaña ("ya tiene una cuenta" → Inicia sesión): solo rellena el campo.
+let pasado: string | null = null;
+try {
+  pasado = sessionStorage.getItem(CLAVE_CORREO_PASADO);
+  sessionStorage.removeItem(CLAVE_CORREO_PASADO);
+} catch {
+  /* sin almacenamiento */
+}
 
 if (recordado && !validarCorreo(recordado)) {
   modoRecordado(recordado);
-  enfocar(password); // si ya sabemos el correo, el foco va a la contraseña
+  recordar.checked = true; // ya lo había pedido; si la desmarca, se olvida al entrar
+  if (new URLSearchParams(location.search).get('sesion') === 'cerrada' && !simular) {
+    avisoOlvidar.hidden = false;
+    enfocar(olvidar);
+  } else enfocar(password); // si ya sabemos el correo, el foco va a la contraseña
 } else {
   modoNuevo();
   // Estado vacío (primera vez en este dispositivo)
   titulo.textContent = titulo.dataset.bienvenida ?? '';
-  enfocar(correo);
+  if (pasado && !validarCorreo(pasado) && !correo.value) {
+    correo.value = pasado;
+    enfocar(password);
+  } else enfocar(correo);
+}
+// Sin "?sesion=cerrada" en la URL: al recargar no vuelve a salir el aviso.
+if (location.search.includes('sesion=')) {
+  const u = new URL(location.href);
+  u.searchParams.delete('sesion');
+  history.replaceState(null, '', u);
 }
 
 const bloqueoGuardado = Number(leer(CLAVE_BLOQUEO));

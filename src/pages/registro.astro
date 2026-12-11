@@ -1,7 +1,7 @@
 ---
 // Crear cuenta · mismo diseño de dos columnas que el login (layout Acceso).
 // 4 campos + la casilla de términos (Ley de Miller). Prevención de errores:
-// validación al salir de cada campo, requisitos de contraseña en vivo, medidor de seguridad,
+// validación al salir de cada campo, requisitos de contraseña en una sola lista que se marca en vivo,
 // Bloq Mayús, mostrar/ocultar y el botón explica qué falta mientras no se puede enviar.
 // La lógica del navegador está en src/scripts/registro.ts.
 import Acceso from '../layouts/Acceso.astro';
@@ -115,7 +115,7 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
           maxlength="200"
           placeholder={t('registro.placeholderPassword')}
           required
-          aria-describedby="password-error medidor-texto requisitos"
+          aria-describedby="password-error requisitos"
         >
           <button slot="despues" type="button" class="ver-password" aria-label={t('acceso.mostrarPassword')} aria-pressed="false" aria-controls="password" data-ver="password">
             <Icono nombre="ojo" class="icono-ver" />
@@ -123,15 +123,11 @@ const [limAntes, limDespues] = partir(t('registro.limiteTexto', { cuenta: '§' }
           </button>
         </Campo>
 
-        <div class="medidor flex items-center gap-3" data-medidor data-nivel="0">
-          <span class="medidor__barras grid grid-cols-[repeat(3,1fr)] gap-e1 w-30 flex-none [&_span]:h-1.5 [&_span]:rounded-[3px] [&_span]:bg-paper [&_span]:[transition:background-color_var(--t-medio)_ease-out] [.medidor[data-nivel='1']_&_span:nth-child(-n+1)]:bg-red [.medidor[data-nivel='2']_&_span:nth-child(-n+2)]:bg-org [.medidor[data-nivel='3']_&_span]:bg-grn [.medidor[data-nivel='4']_&_span]:bg-grn" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="medidor__texto text-pequeno font-semibold text-ink3 [.medidor[data-nivel='1']_&]:text-red [.medidor[data-nivel='2']_&]:text-org [.medidor[data-nivel='3']_&]:text-grn [.medidor[data-nivel='4']_&]:text-grn" id="medidor-texto" data-medidor-texto>{t('registro.niveles.0')}</span>
-        </div>
-        <ul class="requisitos flex flex-wrap gap-y-e2 gap-x-e3 m-0 p-0 list-none" id="requisitos" aria-label={t('registro.necesita')}>
+        <ul class="requisitos group/req flex flex-wrap gap-y-e2 gap-x-e3 m-0 p-0 list-none" id="requisitos" aria-label={t('registro.necesita')}>
           {
             REQUISITOS_PASSWORD.map((r) => (
-              <li class="requisito inline-flex items-center gap-1.5 text-pequeno text-ink3 [transition:color_var(--t-medio)_ease-out] [&[data-cumple=true]]:text-grn [&[data-cumple=true]]:font-semibold" data-requisito={r.id} data-cumple="false">
-                <span class="requisito__icono grid place-items-center w-5 h-5 rounded-[50%] bg-paper text-transparent [transition:background-color_var(--t-medio)_ease-out,color_var(--t-medio)_ease-out] [.requisito[data-cumple=true]_&]:bg-grn-t [.requisito[data-cumple=true]_&]:text-grn" aria-hidden="true"><Icono nombre="check" tamano={14} /></span>
+              <li class="requisito inline-flex items-center gap-1.5 text-pequeno text-ink3 [transition:color_var(--t-medio)_ease-out] [&[data-cumple=true]]:text-grn [&[data-cumple=true]]:font-semibold group-data-revisar/req:[&[data-cumple=false]]:text-red group-data-revisar/req:[&[data-cumple=false]]:font-semibold" data-requisito={r.id} data-cumple="false">
+                <span class="requisito__icono grid place-items-center w-5 h-5 rounded-[50%] bg-paper text-transparent [transition:background-color_var(--t-medio)_ease-out,color_var(--t-medio)_ease-out] [.requisito[data-cumple=true]_&]:bg-grn-t [.requisito[data-cumple=true]_&]:text-grn [&_.req-falta]:hidden group-data-revisar/req:[.requisito[data-cumple=false]_&]:bg-red-t group-data-revisar/req:[.requisito[data-cumple=false]_&]:text-red group-data-revisar/req:[.requisito[data-cumple=false]_&_.req-falta]:block group-data-revisar/req:[.requisito[data-cumple=false]_&_.req-check]:hidden" aria-hidden="true"><Icono nombre="check" tamano={14} class="req-check" /><Icono nombre="cerrar" tamano={14} class="req-falta" /></span>
                 {t(`validacion.requisitos.${r.id}`)}
                 <span class="solo-lector" data-requisito-estado>{t('registro.pendiente')}</span>
               </li>

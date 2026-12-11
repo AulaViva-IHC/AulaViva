@@ -19,6 +19,8 @@ import Tarjeta from '../../components/Tarjeta.astro';
 import Campo from '../../components/Campo.astro';
 import Boton from '../../components/Boton.astro';
 import Icono from '../../components/Icono.astro';
+import Modal from '../../components/Modal.astro';
+import BotonMultimodal from '../../components/BotonMultimodal.astro';
 import EstadoVacio from '../../components/EstadoVacio.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import Resumen from './_Resumen.astro';
@@ -29,10 +31,20 @@ const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.estres);
+const ESTADOS = [
+  { id: '', texto: ta('usuarios.todas'), contar: 'todas' },
+  { id: 'activas', texto: ta('usuarios.activas'), contar: 'activas' },
+  { id: 'desactivadas', texto: ta('usuarios.desactivadas'), contar: 'desactivadas' },
+];
+const ORDENES = [
+  { id: 'registro', texto: ta('usuarios.ordenRegistro') },
+  { id: 'acceso', texto: ta('usuarios.ordenAcceso') },
+  { id: 'aprobados', texto: ta('usuarios.ordenAprobados') },
+];
 ---
 
 <Admin titulo={ta('usuarios.titulo')} activo="usuarios" simular={simular}>
-  <Topbar titulo={ta('usuarios.titulo')}>
+  <Topbar titulo={ta('usuarios.titulo')} notificaciones>
     <Migas slot="migas" items={[{ texto: ta('comun.panel'), href: '/admin' }, { texto: ta('usuarios.titulo') }]} />
     <Fragment slot="bajada">{ta('usuarios.bajada')}</Fragment>
   </Topbar>
@@ -51,10 +63,24 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
         <Campo id="buscar-usuario" etiqueta={ta('usuarios.buscar')} type="search" autocomplete="off" spellcheck="false" maxlength="80" class="adm__buscar [&.adm\_\_buscar.adm\_\_buscar]:flex-[1_1_320px] [&.adm\_\_buscar]:max-w-120 [&.adm\_\_buscar.adm\_\_buscar.campo_.campo\_\_control]:border-borde-campo" sobreGris>
           <Icono slot="antes" nombre="buscar" />
         </Campo>
+        <Campo id="orden-usuarios" como="select" etiqueta={ta('usuarios.ordenar')} class="[&.campo]:flex-[0_1_240px]" sobreGris>
+          {ORDENES.map((o) => <option value={o.id}>{o.texto}</option>)}
+        </Campo>
+        <fieldset class="adm__filtros flex flex-wrap items-center gap-e2 m-0 p-0 border-0 basis-full [&_legend]:[float:left] [&_legend]:mr-e1 [&_legend]:text-ink2 [&_legend]:font-semibold">
+          <legend>{ta('usuarios.filtroEstado')}</legend>
+          {
+            ESTADOS.map((e) => (
+              <button type="button" class="filtro-nivel min-w-fit max-w-full min-h-11 py-e1 px-e3 leading-[1.25] text-center border-0 rounded-full bg-white text-ink2 text-pequeno font-bold cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out,transform_var(--t-rapido)_ease-out] hover:bg-indigo-t hover:text-ink [&[aria-pressed=true]]:bg-indigo-t [&[aria-pressed=true]]:text-indigo3 [&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:active:[transform:none]" aria-pressed={e.id === '' ? 'true' : 'false'} data-filtro-estado={e.id}>
+                {e.texto}
+                <span class="filtro-nivel__n ml-e1 tabular-nums" data-contar-estado={e.contar} />
+              </button>
+            ))
+          }
+        </fieldset>
       </div>
 
-      <div class="tabla-adm__envoltura overflow-x-auto pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-usuarios-titulo">
-        <table class="tabla-adm w-full min-w-215 [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-3 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-3 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_.derecha]:text-right [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)]">
+      <div class="tabla-adm__envoltura overflow-x-auto [scrollbar-width:auto] [scrollbar-color:var(--ink3)_transparent] max-lg:bg-transparent max-lg:p-0! pt-e2 pr-e3 pb-e3 pl-e3 rounded-tarjeta bg-white focus-visible:[outline:4px_solid_var(--indigo3)] focus-visible:[outline-offset:2px] [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]" tabindex="0" role="region" aria-labelledby="tabla-usuarios-titulo">
+        <table class="tabla-adm w-full min-w-215 max-lg:min-w-0 max-lg:block max-lg:[&_caption]:block max-lg:[&_thead]:sr-only max-lg:[&_tbody]:flex max-lg:[&_tbody]:flex-col max-lg:[&_tbody]:gap-e2 max-lg:[&_tbody_tr]:grid max-lg:[&_tbody_tr]:grid-cols-[repeat(auto-fill,minmax(min(100%,140px),1fr))] max-lg:[&_tbody_tr]:gap-x-e3 max-lg:[&_tbody_tr]:gap-y-e2 max-lg:[&_tbody_tr]:p-e3 max-lg:[&_tbody_tr]:rounded-control max-lg:[&_tbody_tr]:bg-paper max-lg:[&_tbody_:is(th,td)]:p-0! max-lg:[&_tbody_:is(th,td)]:bg-transparent! max-lg:[&_tbody_:is(th,td)]:rounded-none! max-lg:[&_tbody_th]:col-[1/-1] max-lg:[&_tbody_td.celda-acciones]:col-[1/-1] max-lg:[&_td[data-etiqueta]]:before:block max-lg:[&_td[data-etiqueta]]:before:content-[attr(data-etiqueta)] max-lg:[&_td[data-etiqueta]]:before:text-nota max-lg:[&_td[data-etiqueta]]:before:text-ink2 max-lg:[&_td[data-etiqueta]]:before:font-semibold max-lg:[:root[data-tema=contraste]_&_tbody_:is(th,_td)]:border-0! max-lg:[:root[data-tema=contraste]_&_tbody_tr]:[border:2px_solid_var(--ac-borde)] [border-collapse:separate] [border-spacing:0_var(--e2)] [&_caption]:py-e1 [&_caption]:px-0 [&_caption]:text-ink2 [&_caption]:text-(length:--t-pequeno) [&_caption]:text-left [&_th]:py-3 [&_th]:px-e3 [&_th]:text-left [&_th]:align-middle [&_td]:py-3 [&_td]:px-e3 [&_td]:text-left [&_td]:align-middle [&_thead_th]:py-e1 [&_thead_th]:text-ink2 [&_thead_th]:text-(length:--t-pequeno) [&_thead_th]:font-bold [&_tbody_:is(th,_td)]:bg-paper [&_tbody_tr>:first-child]:rounded-[var(--radio-control)_0_0_var(--radio-control)] [&_tbody_tr>:last-child]:rounded-[0_var(--radio-control)_var(--radio-control)_0] [&.tabla-adm_tbody_th]:font-bold [&_.derecha]:text-right [:root[data-tema=contraste]_&_tbody_:is(th,_td)]:[border-block:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:first-child]:[border-left:2px_solid_var(--ac-borde)] [:root[data-tema=contraste]_&_tbody_tr>:last-child]:[border-right:2px_solid_var(--ac-borde)]">
           <caption id="tabla-usuarios-titulo" data-caption>{ta('usuarios.titulo')}</caption>
           <thead>
             <tr>
@@ -65,13 +91,14 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
               <th scope="col">{ta('usuarios.colCertificados')}</th>
               <th scope="col">{ta('usuarios.colAcceso')}</th>
               <th scope="col">{ta('usuarios.colEstado')}</th>
+              <th scope="col" class="[.tabla-adm_&]:text-right">{ta('usuarios.colAcciones')}</th>
             </tr>
           </thead>
           <tbody data-filas>
             {
               [0, 1, 2, 3, 4].map(() => (
                 <tr class="sk-fila [.tabla-adm_&_td]:h-16" aria-hidden="true">
-                  {[0, 1, 2, 3, 4, 5, 6].map(() => (
+                  {[0, 1, 2, 3, 4, 5, 6, 7].map(() => (
                     <td><span class="skeleton [.tabla-adm_.sk-fila_&]:block [.tabla-adm_.sk-fila_&]:h-5 [.tabla-adm_.sk-fila_&]:rounded-control" /></td>
                   ))}
                 </tr>
@@ -110,20 +137,65 @@ const { ta, textosCliente } = textosAdmin(Astro.locals.idiomaUI, Astro.locals.es
         <span data-nombre></span>
         <span class="tabla-adm__sub block text-ink2 text-(length:--t-pequeno) font-medium" data-correo></span>
       </th>
-      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-registro></td>
-      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-cursos></td>
-      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-aprobados></td>
-      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-certificados></td>
-      <td data-acceso></td>
-      <td>
-        <span class="flex flex-wrap items-center gap-e2">
-          <span data-estado-activo><Badge tono="verde">{ta('usuarios.activo')}</Badge></span>
-          <span data-estado-inactivo hidden><Badge tono="neutro" icono="candado">{ta('usuarios.desactivado')}</Badge></span>
-          <button type="button" class="enlace min-h-11 text-pequeno whitespace-nowrap" data-cambiar-estado></button>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-etiqueta={ta('usuarios.colRegistro')} data-registro></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-etiqueta={ta('usuarios.colCursos')} data-cursos></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-etiqueta={ta('usuarios.colAprobados')} data-aprobados></td>
+      <td class="celda-num [.tabla-adm_&]:tabular-nums" data-etiqueta={ta('usuarios.colCertificados')} data-certificados></td>
+      <td data-etiqueta={ta('usuarios.colAcceso')} data-acceso></td>
+      <td data-etiqueta={ta('usuarios.colEstado')}>
+        <span data-estado-activo><Badge tono="verde">{ta('usuarios.activo')}</Badge></span>
+        <span data-estado-inactivo hidden><Badge tono="neutro" icono="candado">{ta('usuarios.desactivado')}</Badge></span>
+      </td>
+      <td class="celda-acciones">
+        <!-- Corregir (frecuente) a la izquierda; Desactivar / Activar (de riesgo) aparte y en rojo, con "Deshacer" de 8 s -->
+        <span class="flex flex-wrap items-center justify-end gap-y-e2 gap-x-e4 max-lg:justify-start">
+          <button type="button" class="enlace min-h-11 text-pequeno whitespace-nowrap" data-corregir-nombre>{ta('usuarios.corregirNombre')}</button>
+          <button type="button" class="enlace min-h-11 text-pequeno whitespace-nowrap [&[data-accion=desactivar]]:text-red" data-cambiar-estado></button>
         </span>
       </td>
     </tr>
   </template>
+
+  <!-- Corregir el nombre de un estudiante (así sale en sus certificados); con "Deshacer" de 8 s -->
+  <Modal id="modal-nombre" titulo={ta('usuarios.modalNombreTitulo')} icono="usuarios" tono="info">
+    <p>{ta('usuarios.modalNombreTexto')}</p>
+    <form class="flex flex-col gap-e3 text-left" novalidate data-form-nombre>
+      <Campo id="nombre-estudiante" etiqueta={ta('usuarios.nombreCampo')} autocomplete="off" maxlength="100" data-solo="letras" />
+    </form>
+    <Fragment slot="acciones">
+      <Boton variante="secundario" data-cancelar-nombre>{ta('comun.cancelar')}</Boton>
+      <BotonMultimodal variante="principal" textoCargando={ta('usuarios.guardandoNombre')} textoExito={ta('usuarios.nombreGuardado')} data-guardar-nombre>
+        <Icono nombre="check" tamano={18} />
+        {ta('usuarios.guardarNombre')}
+      </BotonMultimodal>
+    </Fragment>
+  </Modal>
+
+  <!-- Desactivar una cuenta: confirmación activa (casilla + espera de 3 s) y, después, "Deshacer" de 8 s (§5.3) -->
+  <Modal id="modal-desactivar" titulo={ta('usuarios.modalDesactivarTitulo')} icono="alerta">
+    <p data-desactivar-descripcion></p>
+    <form class="flex flex-col gap-e3 mt-e2 text-left" novalidate data-form-desactivar>
+      <label class="casilla flex items-start gap-3 py-3 px-e3 rounded-control bg-paper cursor-pointer [&_input]:flex-none [&_input]:w-5.5 [&_input]:h-5.5 [&_input]:mt-[1px] [&_input]:mr-0 [&_input]:mb-0 [&_input]:ml-0 [&_input]:accent-indigo3 [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]">
+        <input type="checkbox" data-casilla-desactivar />
+        <span data-casilla-desactivar-texto></span>
+      </label>
+      <p class="faltan m-0 text-ink2 text-pequeno [&:empty]:hidden [&[data-listo]]:text-grn [&[data-listo]]:font-semibold" id="faltan-desactivar" data-faltan-desactivar></p>
+    </form>
+    <Fragment slot="acciones">
+      <Boton variante="secundario" data-cancelar-desactivar>{ta('comun.cancelar')}</Boton>
+      <BotonMultimodal
+        variante="principal"
+        textoCargando={ta('usuarios.desactivando')}
+        textoExito={ta('usuarios.desactivadoListo')}
+        aria-disabled="true"
+        aria-describedby="faltan-desactivar"
+        data-confirmar-desactivar
+      >
+        <Icono nombre="reloj" tamano={18} />
+        <span data-confirmar-desactivar-texto>{ta('usuarios.desactivar')}</span>
+      </BotonMultimodal>
+    </Fragment>
+  </Modal>
 
   <script type="application/json" id="textos-admin" set:html={JSON.stringify(textosCliente('usuarios'))} />
 </Admin>

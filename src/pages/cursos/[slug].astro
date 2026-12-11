@@ -16,12 +16,15 @@ import Boton from '../../components/Boton.astro';
 import BotonMultimodal from '../../components/BotonMultimodal.astro';
 import Badge from '../../components/Badge.astro';
 import Icono, { type NombreIcono } from '../../components/Icono.astro';
+import AvisoContenido from '../../components/AvisoContenido.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Pestanas from '../../components/Pestanas.astro';
 import PortadaCurso from '../../components/PortadaCurso.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
-import { aceptaInscripciones, cursoPorSlug, type Curso } from '../../lib/repositorio';
+import Modal from '../../components/Modal.astro';
+import { aceptaInscripciones, avanceEnCurso, cursoPorSlug, type Curso } from '../../lib/repositorio';
+import { urlEmbebida } from '../../lib/youtube';
 import { traductor } from '../../i18n';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
@@ -74,7 +77,7 @@ const hechos: { icono: NombreIcono; texto: string }[] = curso
 const incluye = curso
   ? [
       t('detalle.incluyeClases', { n: curso.totalClases }),
-      t('detalle.incluyeDocumentos'),
+      t('detalle.incluyeModulos'),
       t('detalle.incluyeEvaluacion', { n: curso.evaluacion.intentos }),
       t('detalle.incluyeCertificado'),
     ]
@@ -88,6 +91,19 @@ const Principal = usuario ? 'div' : 'main';
 const esEstudiante = usuario?.rol === 'estudiante';
 // Act. 23: curso deshabilitado → "Este curso ya no acepta inscripciones" (qué pasó, por qué y qué hacer).
 const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
+// Temario: sin inscripción las clases se ven con candado (se abren al inscribirse, en orden) y la primera
+// tiene "Vista previa" (su video en un modal, sin guardar avance). El administrador lo ve todo abierto.
+let inscrito = false;
+if (curso && esEstudiante) {
+  try {
+    inscrito = (await avanceEnCurso(usuario!.id, curso.id)) !== null;
+  } catch {
+    inscrito = false;
+  }
+}
+const bloquearTemario = Boolean(curso) && !(usuario && !esEstudiante) && !inscrito;
+const primera = curso?.modulos[0]?.clases[0] ?? null;
+const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
 ---
 
 <Marco {...(propsMarco as any)}>
@@ -117,7 +133,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
           {/* ─── Encabezado ─── */}
           <section class="detalle__heroe oscuro relative z-1 col-[1] row-[1] flex flex-col items-start gap-e3 pt-e5 pr-0 pb-e6 pl-0 text-blanco [.detalle--app_&]:col-span-full [.detalle--app_&]:p-e5 max-[999px]:col-[1] max-sm:[.detalle--app_&]:p-e4" aria-labelledby="curso-titulo">
             <div class="flex flex-wrap items-center gap-y-e2 gap-x-e3">
-            <BotonMultimodal variante="secundario" href="/catalogo" modo="toque" class="volver-detalle [&.volver-detalle.volver-detalle]:min-h-11 [&.volver-detalle.volver-detalle]:py-0 [&.volver-detalle.volver-detalle]:px-e3" aria-label={t('migas.volverA', { destino: t('detalle.cursos') })} title={t('migas.volverA', { destino: t('detalle.cursos') })}>
+            <BotonMultimodal variante="secundario" href="/catalogo" modo="toque" class="volver-detalle [&.volver-detalle.volver-detalle]:min-h-11 [&.volver-detalle.volver-detalle]:py-0 [&.volver-detalle.volver-detalle]:px-e3" aria-label={t('detalle.volverCatalogo')} title={t('detalle.volverCatalogo')}>
               <Icono nombre="flecha-izq" tamano={18} />
               {t('migas.volver')}
             </BotonMultimodal>
@@ -149,7 +165,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
           {/* ─── Columna lateral: inscripción y cómo apruebas ─── */}
           <aside class="detalle__lateral relative z-1 col-[2] row-[1_/_span_2] flex flex-col gap-e6 pt-24 [.detalle--app_&]:row-[2] [.detalle--app_&]:pt-e5 max-[999px]:col-[1] max-[999px]:row-[2] max-[999px]:pt-e4 max-[999px]:[.detalle--app_&]:col-[1] max-[999px]:[.detalle--app_&]:row-[2] max-[999px]:[.detalle--app_&]:pt-e4" aria-label={t('detalle.inscripcion')}>
             <section class="inscripcion overflow-hidden rounded-tarjeta bg-white" aria-labelledby="inscripcion-titulo">
-              <PortadaCurso color={curso.color} icono={curso.icono} tamano="grande" />
+              <PortadaCurso color={curso.color} icono={curso.icono} miniatura={curso.miniatura} titulo={tituloCurso.texto} tituloLang={tituloCurso.lang !== Astro.locals.idiomaUI ? tituloCurso.lang : undefined} tamano="grande" class="max-[999px]:hidden" />
               <div class="inscripcion__cuerpo flex flex-col gap-e4 p-e4">
                 <h2 class="solo-lector" id="inscripcion-titulo">{t('detalle.inscripcionEn', { curso: tituloCurso.texto })}</h2>
 
@@ -177,7 +193,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                       modo="toque"
                       textoCargando={t('comun.abriendo')}
                     >
-                      Inscribirme gratis
+                      {t('detalle.inscribirme')}
                     </BotonMultimodal>
                     <p class="inscripcion__nota text-ink2 text-pequeno text-center">{t('detalle.pediremos')}</p>
                   </div>
@@ -207,7 +223,7 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                         anuncioExito={t('detalle.inscrito')}
                         data-inscribirme
                       >
-                        Inscribirme gratis
+                        {t('detalle.inscribirme')}
                       </BotonMultimodal>
                       <p class="inscripcion__nota text-ink2 text-pequeno text-center" data-inscripcion-nota>{t('detalle.esGratis')}</p>
                       <p class="aviso aviso--error" role="alert" data-inscripcion-mensaje hidden>
@@ -240,7 +256,15 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                         <span data-continuar-texto>{t('detalle.continuar')}</span>
                       </BotonMultimodal>
                       <p class="inscripcion__nota text-ink2 text-pequeno text-center" data-continuar-clase />
-                      <button type="button" class="enlace self-center min-h-11 text-pequeno [&[hidden]]:hidden" data-salir-curso>{t('misCursos.salir')}</button>
+                      <a class="enlace inline-flex items-center gap-e1 self-center min-h-11 text-pequeno [&[hidden]]:hidden" href="#" data-repasar hidden>
+                        <Icono nombre="historial" tamano={16} />
+                        <span data-repasar-texto />
+                      </a>
+                      {/* "Salir del curso", separado de "Continuar" (con Deshacer). */}
+                      <button type="button" class="enlace inline-flex items-center gap-e1 self-center mt-e4 min-h-11 text-pequeno text-ink2 [&[hidden]]:hidden" data-salir-curso>
+                        <Icono nombre="salir" tamano={16} />
+                        {t('misCursos.salir')}
+                      </button>
                     </div>
 
                     <EstadoParcial
@@ -324,7 +348,15 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
             </div>
 
             <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-temario" role="tabpanel" aria-labelledby="pestana-temario" tabindex="0">
-              <p class="secundario">{t('detalle.desbloquean')}</p>
+              {bloquearTemario && primera ? (
+                <p class="aviso aviso--info" data-temario-aviso>
+                  <Icono nombre="candado" />
+                  <span>{t('detalle.temarioBloqueado', { codigo: primera.codigo })}</span>
+                </p>
+              ) : (
+                <p class="secundario">{t('detalle.desbloquean')}</p>
+              )}
+              <AvisoContenido />
               <div class="temario flex flex-col gap-e3">
                 {curso.modulos.map((m, i) => (
                   <details class="modulo overflow-hidden rounded-tarjeta bg-white" open={i === 0}>
@@ -340,14 +372,29 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
                       <Icono nombre="chevron" tamano={22} class="modulo__flecha [.modulo_&.modulo\_\_flecha]:flex-none [.modulo_&.modulo\_\_flecha]:[transition:transform_var(--t-medio)_ease-out] [.modulo[open]_&.modulo\_\_flecha]:[transform:rotate(180deg)] motion-reduce:[.modulo_&.modulo\_\_flecha]:[transition:none]" />
                     </summary>
                     <ol class="clases flex flex-col gap-e1 m-0 pt-e2 pr-e4 pb-e4 pl-22 list-none bg-white max-sm:pt-e2 max-sm:pr-e3 max-sm:pb-e3 max-sm:pl-e3">
-                      {m.clases.map((c) => (
-                        <li class="clase-fila grid grid-cols-[20px_40px_minmax(0,1fr)_auto] items-center gap-e2 min-h-12 py-0 px-e3 rounded-control bg-paper max-sm:grid-cols-[20px_36px_minmax(0,1fr)]">
-                          <Icono nombre="play" tamano={14} class="clase-fila__icono [.clase-fila_&.clase-fila\_\_icono]:text-indigo3" />
-                          <span class="clase-fila__codigo text-ink2 text-(length:--t-pequeno)">{c.codigo}</span>
-                          <span class="clase-fila__titulo" lang={langEs}>{c.titulo}</span>
-                          <span class="clase-fila__duracion text-ink2 text-(length:--t-pequeno) max-sm:hidden">{t('detalle.min', { n: c.duracionMin })}</span>
-                        </li>
-                      ))}
+                      {m.clases.map((c) => {
+                        const previa = conVistaPrevia && c.id === primera?.id;
+                        const bloqueada = bloquearTemario && !previa;
+                        return (
+                          <li class:list={['clase-fila grid grid-cols-[20px_40px_minmax(0,1fr)_auto] items-center gap-e2 min-h-12 py-0 px-e3 rounded-control bg-paper max-sm:grid-cols-[20px_36px_minmax(0,1fr)_auto]', bloqueada && 'clase-fila--bloqueada text-ink2']}>
+                            <Icono nombre={bloqueada ? 'candado' : 'play'} tamano={14} class:list={['clase-fila__icono', !bloqueada && '[.clase-fila_&.clase-fila\_\_icono]:text-indigo3']} />
+                            <span class="clase-fila__codigo text-ink2 text-(length:--t-pequeno)">{c.codigo}</span>
+                            <span class="clase-fila__titulo">
+                              <span lang={langEs}>{c.titulo}</span>
+                              {bloqueada && <span class="solo-lector"> ({t('detalle.bloqueada')})</span>}
+                            </span>
+                            <span class="flex items-center justify-end gap-e3">
+                              <span class="clase-fila__duracion text-ink2 text-(length:--t-pequeno) max-sm:hidden">{t('detalle.min', { n: c.duracionMin })}</span>
+                              {previa && (
+                                <button type="button" class="enlace inline-flex items-center gap-e1 min-h-11 text-pequeno font-semibold" aria-label={t('detalle.vistaPreviaAria', { codigo: c.codigo })} aria-haspopup="dialog" data-vista-previa>
+                                  <Icono nombre="play" tamano={14} />
+                                  {t('detalle.vistaPrevia')}
+                                </button>
+                              )}
+                            </span>
+                          </li>
+                        );
+                      })}
                     </ol>
                   </details>
                 ))}
@@ -378,6 +425,27 @@ const cerrado = curso ? !(await aceptaInscripciones(curso.id)) : false;
         </div>
       )
     }
+
+    {curso && conVistaPrevia && primera && (
+      <Modal id="modal-vista-previa" titulo={t('detalle.vistaPreviaTitulo', { codigo: primera.codigo })}>
+        <div class="aspect-video w-full overflow-hidden rounded-control bg-paper">
+          <iframe
+            class="block w-full h-full border-0"
+            title={`Video: ${primera.titulo}`}
+            lang={langEs}
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+            data-src={urlEmbebida(curso.miniatura!)}
+            data-vista-previa-video
+          />
+        </div>
+        <p>{t('detalle.vistaPreviaTexto')}</p>
+        <Fragment slot="acciones">
+          <BotonMultimodal tipo="button" variante="secundario" modo="toque" class="col-span-full" data-cerrar-modal>{t('detalle.cerrarVistaPrevia')}</BotonMultimodal>
+        </Fragment>
+      </Modal>
+    )}
   </Principal>
 </Marco>
 

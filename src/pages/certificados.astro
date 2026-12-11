@@ -32,7 +32,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <App titulo={t('certificados.titulo')} activo="certificados" simular={simular}>
-  <Topbar titulo={t('certificados.titulo')} buscador notificaciones>
+  <Topbar titulo={t('certificados.titulo')} notificaciones>
     <Fragment slot="bajada">{t('certificados.bajada')}</Fragment>
   </Topbar>
 
@@ -141,7 +141,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
             texto={t('certificados.vacioTexto')}
             icono="medalla"
           >
-            <Boton variante="principal" href="/mis-cursos">{t('certificados.irMisCursos')}</Boton>
+            <Boton variante="principal" href="/catalogo">{t('nav.explorarCatalogo')}</Boton>
           </EstadoVacio>
         </Tarjeta>
       </section>
@@ -163,7 +163,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       <button type="button" class="obtenido [.lista_&]:grid [.lista_&]:grid-cols-[56px_minmax(0,1fr)_auto] [.lista_&]:items-center [.lista_&]:gap-e3 [.lista_&]:w-full [.lista_&]:min-h-22 [.lista_&]:p-e3 [.lista_&]:border-0 [.lista_&]:rounded-tarjeta [.lista_&]:bg-white [.lista_&]:text-ink [.lista_&]:text-left [.lista_&]:cursor-pointer [.lista_&]:[transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] [.lista_&:hover]:[transform:scale(1.02)] [.lista_&:hover]:shadow-2 [.lista_&.obtenido:active]:[transform:scale(0.97)] [.lista_&:active]:[transition-duration:40ms] [.lista_&[aria-pressed=true]]:bg-indigo-t [.lista_&[aria-pressed=true]]:[box-shadow:inset_0_0_0_2px_var(--indigo3)] motion-reduce:[.lista_&.obtenido:hover]:[transform:none] motion-reduce:[.lista_&.obtenido:active]:[transform:none]" aria-pressed="false" data-elegir>
         <span class="obtenido__icono [.lista_&]:grid [.lista_&]:place-items-center [.lista_&]:w-14 [.lista_&]:h-14 [.lista_&]:rounded-control [.lista_&]:text-blanco" aria-hidden="true" data-icono></span>
         <span class="obtenido__textos [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:min-w-0">
-          <span class="obtenido__titulo [.lista_&]:overflow-hidden [.lista_&]:font-bold [.lista_&]:[text-overflow:ellipsis] [.lista_&]:whitespace-nowrap" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
+          <span class="obtenido__titulo [.lista_&]:font-bold [.lista_&]:[overflow-wrap:anywhere]" data-titulo lang={Astro.locals.idiomaUI === 'es' ? undefined : 'es'}></span>
           <span class="obtenido__fecha [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno) [.lista_.obtenido[aria-pressed=true]_&]:text-ink2" data-fecha></span>
           <span class="obtenido__categoria [.lista_&]:text-ink2 [.lista_&]:text-(length:--t-pequeno)" data-categoria-nombre></span>
         </span>

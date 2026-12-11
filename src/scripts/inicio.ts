@@ -4,7 +4,7 @@
 //   cargando → skeleton en cada tarjeta
 //   error    → no cargó lo principal: qué pasó + "Reintentar"
 //   parcial  → lo principal cargó pero "Esta semana" (lo pendiente, de la base) no: "No se pudo cargar esta parte" + "Reconectar"
-import { ponerEstado, estaOcupado } from './boton';
+import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import {
   $,
@@ -26,6 +26,8 @@ interface ResumenInicio {
     titulo: string;
     tituloLang: string;
     clase: { id: number; etiqueta: string; titulo: string };
+    /** A dónde lleva el botón: la siguiente clase o, si toca, la evaluación del módulo. */
+    accion: { texto: string; href: string; tipo: string };
     /** Color de la categoría (var(--cat-…)), icono y miniatura de YouTube de la portada mini. */
     portada: { color: string; icono: string; miniatura: string | null; categoria: string };
     ruta: { nombre: string; estado: 'completado' | 'en-curso' | 'pendiente' | 'bloqueada' }[];
@@ -112,7 +114,11 @@ function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
   $<HTMLElement>('[data-categoria-nombre]').textContent = `${tx('catalogo.categoria')}: ${tx(`catalogo.categorias.${datos.portada.categoria}`)}`;
   // "Clase 4.4: " (interfaz) + el título de la clase (contenido en español)
   $<HTMLElement>('[data-clase]').replaceChildren(`${datos.clase.etiqueta}: `, conLang(crear('span', '', datos.clase.titulo), 'es'));
-  $<HTMLAnchorElement>('[data-continuar]').href = `/clase/${datos.clase.id}`;
+  // A dónde lleva el botón: la siguiente clase o, si toca, la evaluación del módulo (nunca una clase bloqueada).
+  const continuar = $<HTMLAnchorElement>('[data-continuar]');
+  continuar.href = datos.accion.href;
+  textoAbriendoSegunDestino(continuar, tx('inicio.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
+  if (datos.accion.tipo !== 'clase') $<HTMLElement>('[data-continuar-texto]', continuar).textContent = datos.accion.texto;
 
   const ruta = $<HTMLOListElement>('[data-ruta]');
   ruta.replaceChildren(
@@ -220,7 +226,8 @@ async function cargarInicio(reintento = false): Promise<'ok' | 'vacio' | 'error'
 
     if (!datos.continuar && datos.otros.length === 0) {
       mostrarRegion('vacio');
-      anunciar(anuncio, tx('inicio.vacioAnuncio'));
+      // El estado vacío ya dice «Aún no tienes cursos…» en pantalla: el anuncio no lo repite (se oía dos veces).
+      anunciar(anuncio, tx('inicio.listo'));
       return 'vacio';
     }
     esqueletos(false);

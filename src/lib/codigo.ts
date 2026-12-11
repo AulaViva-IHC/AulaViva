@@ -34,7 +34,8 @@ export function validarCodigo(codigo: string, final = true, idioma: Idioma = 'es
     if (ambiguos.length) {
       // "Q o D" / "Q or D": la conjunción va en el idioma pedido
       const o = idioma === 'en' ? 'or' : 'o';
-      const opciones = ambiguos.map((c) => ('O0'.includes(c) ? `Q ${o} D` : `J ${o} L`)).join(' / ');
+      // Sin repetir: O y 0 sugieren lo mismo (Q o D), I y 1 también (J o L).
+      const opciones = [...new Set(ambiguos.map((c) => ('O0'.includes(c) ? `Q ${o} D` : `J ${o} L`)))].join(' / ');
       return t(idioma, 'codigo.ambiguos', { letras: ambiguos.join(', '), opciones });
     }
     return t(idioma, 'codigo.soloLetras');

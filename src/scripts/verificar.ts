@@ -24,8 +24,11 @@ const input = $<HTMLInputElement>('[data-codigo]', raiz);
 const cuenta = $<HTMLElement>('[data-cuenta]', raiz);
 const boton = $<HTMLButtonElement>('[data-verificar-boton]', raiz);
 const resultado = $<HTMLElement>('[data-resultado]', raiz);
+// Estado inicial (pista "¿Dónde está el código?"), separado del resultado: la sección del resultado
+// solo aparece al verificar.
+const pista = $<HTMLElement>('[data-pista]', raiz);
 const vistas = {
-  vacio: $<HTMLElement>('[data-r="vacio"]', resultado),
+  vacio: pista,
   cargando: $<HTMLElement>('[data-r="cargando"]', resultado),
   veredicto: $<HTMLElement>('[data-r="veredicto"]', resultado),
   error: $<HTMLElement>('[data-r="error"]', resultado),
@@ -34,6 +37,7 @@ const reintentar = $<HTMLElement>('[data-accion="reintentar"]', vistas.error);
 
 function mostrar(cual: keyof typeof vistas): void {
   for (const [nombre, el] of Object.entries(vistas)) el.hidden = nombre !== cual;
+  resultado.hidden = cual === 'vacio';
 }
 
 // ─── Validación en vivo ─────────────────────────────────────────────

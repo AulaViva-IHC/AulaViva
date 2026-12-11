@@ -4,7 +4,7 @@
 //   422 { error: 'validacion', campo, mensaje }
 //   429 { error: 'bloqueo', segundos }
 import type { APIRoute } from 'astro';
-import { autenticar, destinoPorRol, rutaSegura } from '../../lib/auth';
+import { autenticar, destinoTrasLogin } from '../../lib/auth';
 import { iniciarSesion } from '../../lib/sesiones';
 import { normalizarCorreo, validarCorreo, validarPassword } from '../../lib/validacion';
 import { t } from '../../i18n';
@@ -60,10 +60,8 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress, locals }
   }
 
   await iniciarSesion(cookies, resultado.usuario);
-  const volver = rutaSegura(cuerpo.volver);
-  const destino =
-    volver && !(volver.startsWith('/admin') && resultado.usuario.rol !== 'admin')
-      ? volver
-      : destinoPorRol(resultado.usuario);
-  return json({ ok: true, nombre: resultado.usuario.nombre, destino });
+  // Estudiante → /inicio, admin → /admin, o el ?volver= / ?redirect= si es válido para su rol (lib/auth.ts).
+  const destino = destinoTrasLogin(resultado.usuario, cuerpo.volver);
+  // rol: el login nunca recuerda en el dispositivo el correo de un administrador.
+  return json({ ok: true, nombre: resultado.usuario.nombre, rol: resultado.usuario.rol, destino });
 };

@@ -3,7 +3,8 @@
 // Después de una acción reversible (marcar o desmarcar una clase, salir de un curso; en admin: desactivar un
 // usuario, anular un certificado) src/scripts/deshacer.ts lo muestra 8 s con una barra que se vacía y el botón
 // "Deshacer" (también Ctrl+Z fuera de los campos de texto). Deshacer revierte la acción en MySQL.
-// Va fijo abajo al centro, fuera del flujo (no mueve nada). Pasar el puntero o el foco por encima detiene la
+// Va fijo abajo al centro, fuera del flujo (no mueve nada), siempre encima de la columna flotante ("Instalar app" +
+// "Ayuda"): su altura sale de --alto-flotantes (scripts/flotantes.ts). Pasar el puntero o el foco por encima detiene la
 // cuenta (WCAG 2.2.1: tiempo ajustable) y la reanuda al salir.
 import Icono from './Icono.astro';
 import { traductor } from '../i18n';
@@ -12,7 +13,7 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
 <div
-  class="aviso-deshacer fixed left-1/2 bottom-24 z-65 w-[min(520px,calc(100vw_-_2_*_var(--e3)))] [transform:translateX(-50%)] [&[hidden]]:hidden max-[640px]:bottom-38"
+  class="aviso-deshacer fixed left-1/2 bottom-[max(var(--e3),var(--alto-flotantes,88px))] z-65 w-[min(520px,calc(100vw_-_2_*_var(--e3)))] [transform:translateX(-50%)] [&[hidden]]:hidden"
   role="region"
   aria-label={t('deshacer.region')}
   data-aviso-deshacer

@@ -1,5 +1,5 @@
 // POST /api/admin/cursos/estado  { id, accion: 'deshabilitar' | 'habilitar' | 'eliminar', confirmacion? }   (solo rol admin)
-//   200 { ok, curso }        (curso: null si se eliminó)
+//   200 { ok, curso, deshacer }   (curso: null si se eliminó; deshacer: token de 8 s al deshabilitar)
 //   404 no existe
 //   409 { error: 'tiene-inscritos' }  → CLAUDE.md §5.3: con inscritos no se elimina, solo se deshabilita
 //   422 eliminar sin escribir "ELIMINAR"
@@ -25,10 +25,10 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
   if (accion === 'eliminar' && ![palabra, t('es', 'admin.cursos.eliminarPalabra')].includes(texto(cuerpo?.confirmacion).trim())) {
     return json({ error: 'validacion', mensaje: t(locals.idiomaUI, 'api.escribeEliminar', { palabra }) }, 422);
   }
-  const resultado = await cambiarEstadoCurso(id, accion, !simulacionDe(url));
+  const resultado = await cambiarEstadoCurso(id, accion, !simulacionDe(url), locals.usuario!.id);
   if (resultado.estado === 'no-encontrado') return json({ error: 'no-encontrado', mensaje: t(locals.idiomaUI, 'api.cursoNoExiste') }, 404);
   if (resultado.estado === 'tiene-inscritos') {
     return json({ error: 'tiene-inscritos', mensaje: t(locals.idiomaUI, 'admin.cursos.tieneInscritos'), inscritos: resultado.inscritos }, 409);
   }
-  return json({ ok: true, curso: resultado.curso });
+  return json({ ok: true, curso: resultado.curso, deshacer: resultado.deshacer ?? null });
 };

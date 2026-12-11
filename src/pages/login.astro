@@ -25,7 +25,7 @@ const cursoAviso = cursoValido ? await cursoPorSlug(slug) : null;
 const localCurso = cursoAviso ? tituloDeCurso(cursoAviso) : null;
 const nombreCurso = localCurso?.titulo ?? '';
 const volver =
-  rutaSegura(Astro.url.searchParams.get('volver')) ?? (nombreCurso ? `/cursos/${slug}` : '');
+  rutaSegura(Astro.url.searchParams.get('volver') ?? Astro.url.searchParams.get('redirect')) ?? (nombreCurso ? `/cursos/${slug}` : '');
 const sufijo = Astro.url.search && !simular ? Astro.url.search : '';
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 // Frases con una parte en negrita: se parte el texto traducido alrededor del marcador
@@ -71,6 +71,25 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
         <Icono nombre="reintentar" tamano={18} />
         {t('acceso.reintentar')}
       </Boton>
+    </div>
+
+    <div class="aviso aviso--info flex-wrap [&[hidden]]:hidden" data-aviso-olvidar hidden>
+      <Icono nombre="info" />
+      <div class="flex-1 min-w-50">
+        <p class="aviso__titulo">{t('login.sesionCerrada')}</p>
+        <p>{t('login.olvidarPregunta')}</p>
+      </div>
+      <BotonMultimodal
+        tipo="button"
+        variante="secundario"
+        modo="exito-suave"
+        textoCargando={t('login.olvidando')}
+        textoExito={t('login.olvidadoCorto')}
+        anuncioExito={t('login.olvidado')}
+        data-olvidar
+      >
+        {t('login.olvidar')}
+      </BotonMultimodal>
     </div>
 
     <div class="aviso aviso--advertencia" data-aviso-bloqueo hidden>
@@ -128,6 +147,14 @@ const [bloqAntes, bloqDespues] = partir(t('login.bloqueoTexto', { cuenta: '§' }
         </Campo>
         <p class="mayus" aria-live="polite" data-mayus></p>
       </div>
+
+      <label class="casilla flex items-start gap-3 cursor-pointer [&_input]:flex-none [&_input]:w-6 [&_input]:h-6 [&_input]:m-0 [&_input]:accent-indigo3 [&_input]:cursor-pointer">
+        <input type="checkbox" id="recordar" name="recordar" aria-describedby="recordar-ayuda" data-recordar data-no-conservar />
+        <span class="flex flex-col gap-e1">
+          <span>{t('login.recordar')}</span>
+          <span class="text-pequeno text-ink2" id="recordar-ayuda">{t('login.recordarAyuda')}</span>
+        </span>
+      </label>
 
       <BotonMultimodal
         variante="principal"
