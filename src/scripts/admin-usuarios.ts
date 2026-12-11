@@ -8,7 +8,7 @@ import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, ped
 import { ofrecerDeshacer } from './deshacer';
 import { abrirModal, cerrarModal } from './modal';
 import { limpiarError, mostrarError } from './campo';
-import { escribirUrl, filasSkeleton, iniciarPaginacion, iniciarResumen, paginaDeUrl, pintarPaginacion, sufijos, tx } from './admin-util';
+import { confirmacionActiva, escribirUrl, filasSkeleton, iniciarPaginacion, iniciarResumen, paginaDeUrl, pintarPaginacion, sufijos, tx } from './admin-util';
 
 interface Usuario {
   id: number;
@@ -185,13 +185,17 @@ $<HTMLButtonElement>('[data-cancelar-nombre]').addEventListener('click', (e) => 
   retroalimentar(e.currentTarget as HTMLButtonElement, 'cancelacion', tx('usuarios.nombreCancelado'));
 });
 
-/** Desactivar / Activar una cuenta (reversible: "Deshacer" 8 s). Desactivar cierra sus sesiones. */
-async function cambiarEstado(b: HTMLButtonElement): Promise<void> {
-  if (estaOcupado(b)) return;
+/**
+ * Desactivar / Activar una cuenta. Desactivar cierra sus sesiones: pide antes confirmación activa (casilla + 3 s,
+ * en el modal) y después ofrece "Deshacer" 8 s, como Anular certificado. Activar no pide nada (solo "Deshacer").
+ * «retro» es el botón que muestra el resultado: el de la fila (Activar) o el del modal (Desactivar).
+ */
+async function cambiarEstado(b: HTMLButtonElement, retro: HTMLButtonElement = b): Promise<void> {
+  if (estaOcupado(retro)) return;
   const id = Number(b.dataset.usuario);
   const nombre = b.dataset.nombre ?? '';
   const accion = b.dataset.accion as 'desactivar' | 'activar';
-  procesar(b);
+  procesar(retro);
   let ok = false;
   let datos: { activo?: boolean; deshacer?: string | null; mensaje?: string } = {};
   try {
@@ -206,16 +210,27 @@ async function cambiarEstado(b: HTMLButtonElement): Promise<void> {
     datos.mensaje = tx('usuarios.cambioFallo');
   }
   if (!ok) {
-    retroalimentar(b, 'error', datos.mensaje ?? tx('usuarios.cambioFallo'));
-    window.setTimeout(() => ponerEstado(b, 'normal'), 1500);
+    retroalimentar(retro, 'error', datos.mensaje ?? tx('usuarios.cambioFallo'));
+    if (retro === b) window.setTimeout(() => ponerEstado(b, 'normal'), 1500);
+    else {
+      window.setTimeout(() => confirmacion.reiniciar(), 360); // vuelve a pedir la espera de 3 s
+      window.setTimeout(() => confirmacion.actualizar(), 380);
+    }
     return;
   }
-  ponerEstado(b, 'normal');
   const fila = b.closest('tr')!;
   const activo = datos.activo ?? accion === 'activar';
-  pintarEstado(fila, { id, nombre, activo });
   const aviso = tx(activo ? 'usuarios.activadoAviso' : 'usuarios.desactivadoAviso', { nombre });
-  retroalimentar(null, 'exito-suave', aviso);
+  if (retro === b) {
+    ponerEstado(b, 'normal');
+    retroalimentar(null, 'exito-suave', aviso);
+  } else {
+    // Éxito en el botón del modal (verde + check + campanita + vibración + anuncio) y luego se cierra
+    retroalimentar(retro, 'exito', aviso);
+    await esperar(ESPERA_EXITO_MS);
+    await cerrarModal('modal-desactivar');
+  }
+  pintarEstado(fila, { id, nombre, activo });
   b.focus();
   if (datos.deshacer) {
     ofrecerDeshacer({
@@ -228,9 +243,63 @@ async function cambiarEstado(b: HTMLButtonElement): Promise<void> {
     });
   }
 }
+// ═══ Confirmar Desactivar (casilla + 3 s) ═════════════════════════
+const casillaDesactivar = $<HTMLInputElement>('[data-casilla-desactivar]');
+const confirmarDesactivar = $<HTMLButtonElement>('[data-confirmar-desactivar]');
+const cancelarDesactivar = $<HTMLButtonElement>('[data-cancelar-desactivar]');
+const faltanDesactivar = $<HTMLElement>('[data-faltan-desactivar]');
+let desactivando: HTMLButtonElement | null = null;
+
+const confirmacion = confirmacionActiva({
+  boton: confirmarDesactivar,
+  etiqueta: $<HTMLElement>('[data-confirmar-desactivar-texto]', confirmarDesactivar),
+  faltan: faltanDesactivar,
+  accion: tx('usuarios.desactivar'),
+  textoListo: tx('usuarios.desactivarCuenta'),
+  pendientes: () => (casillaDesactivar.checked ? [] : [tx('usuarios.faltaCasilla')]),
+});
+
+function abrirDesactivar(b: HTMLButtonElement): void {
+  desactivando = b;
+  const nombre = b.dataset.nombre ?? '';
+  // Limpio cada vez: nada queda marcado de la cuenta anterior
+  $<HTMLElement>('[data-desactivar-descripcion]').textContent = tx('usuarios.modalDesactivarTexto', { nombre });
+  $<HTMLElement>('[data-casilla-desactivar-texto]').textContent = tx('usuarios.casillaDesactivar', { nombre });
+  casillaDesactivar.checked = false;
+  ponerEstado(confirmarDesactivar, 'normal');
+  confirmacion.reiniciar();
+  confirmacion.actualizar();
+  abrirModal('modal-desactivar', casillaDesactivar);
+}
+
+casillaDesactivar.addEventListener('change', () => confirmacion.actualizar());
+$<HTMLFormElement>('[data-form-desactivar]').addEventListener('submit', (e) => e.preventDefault());
+cancelarDesactivar.addEventListener('click', () => {
+  if (estaOcupado(confirmarDesactivar)) return;
+  void cerrarModal('modal-desactivar');
+  retroalimentar(cancelarDesactivar, 'cancelacion', tx('usuarios.desactivarCancelado'));
+  desactivando?.focus();
+});
+$<HTMLDialogElement>('#modal-desactivar').addEventListener('close', () => confirmacion.reiniciar());
+confirmarDesactivar.addEventListener('click', () => {
+  if (!desactivando || estaOcupado(confirmarDesactivar)) return;
+  if (confirmarDesactivar.getAttribute('aria-disabled') === 'true' || !confirmacion.habilitado()) {
+    // Aún no se puede: dice qué falta y lleva a la casilla
+    confirmacion.actualizar();
+    retroalimentar(confirmarDesactivar, 'error', faltanDesactivar.textContent || tx('usuarios.cambioFallo'));
+    confirmacion.actualizar();
+    if (!casillaDesactivar.checked) casillaDesactivar.focus();
+    return;
+  }
+  void cambiarEstado(desactivando, confirmarDesactivar);
+});
+
 filas.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-cambiar-estado]');
-  if (b) void cambiarEstado(b);
+  if (b) {
+    if (b.dataset.accion === 'desactivar') abrirDesactivar(b);
+    else void cambiarEstado(b);
+  }
   const c = (e.target as Element).closest<HTMLButtonElement>('[data-corregir-nombre]');
   if (c) abrirCorregir(c);
 });

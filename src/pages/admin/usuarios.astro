@@ -171,6 +171,32 @@ const ORDENES = [
     </Fragment>
   </Modal>
 
+  <!-- Desactivar una cuenta: confirmación activa (casilla + espera de 3 s) y, después, "Deshacer" de 8 s (§5.3) -->
+  <Modal id="modal-desactivar" titulo={ta('usuarios.modalDesactivarTitulo')} icono="alerta">
+    <p data-desactivar-descripcion></p>
+    <form class="flex flex-col gap-e3 mt-e2 text-left" novalidate data-form-desactivar>
+      <label class="casilla flex items-start gap-3 py-3 px-e3 rounded-control bg-paper cursor-pointer [&_input]:flex-none [&_input]:w-5.5 [&_input]:h-5.5 [&_input]:mt-[1px] [&_input]:mr-0 [&_input]:mb-0 [&_input]:ml-0 [&_input]:accent-indigo3 [:root[data-tema=contraste]_&]:[border:2px_solid_var(--ac-borde)]">
+        <input type="checkbox" data-casilla-desactivar />
+        <span data-casilla-desactivar-texto></span>
+      </label>
+      <p class="faltan m-0 text-ink2 text-pequeno [&:empty]:hidden [&[data-listo]]:text-grn [&[data-listo]]:font-semibold" id="faltan-desactivar" data-faltan-desactivar></p>
+    </form>
+    <Fragment slot="acciones">
+      <Boton variante="secundario" data-cancelar-desactivar>{ta('comun.cancelar')}</Boton>
+      <BotonMultimodal
+        variante="principal"
+        textoCargando={ta('usuarios.desactivando')}
+        textoExito={ta('usuarios.desactivadoListo')}
+        aria-disabled="true"
+        aria-describedby="faltan-desactivar"
+        data-confirmar-desactivar
+      >
+        <Icono nombre="reloj" tamano={18} />
+        <span data-confirmar-desactivar-texto>{ta('usuarios.desactivar')}</span>
+      </BotonMultimodal>
+    </Fragment>
+  </Modal>
+
   <script type="application/json" id="textos-admin" set:html={JSON.stringify(textosCliente('usuarios'))} />
 </Admin>
 

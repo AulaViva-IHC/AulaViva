@@ -11,20 +11,22 @@
 //   08_usabilidad.sql           (usuarios.activo, vistas_video, orden y reloj de cada intento, respuestas confirmadas
 //                                y acciones_deshacer: heurísticas de Nielsen y evaluaciones por módulo)
 //   09_niveles.sql              (nivel real de cada curso: 3 avanzados y 4 intermedios; el curso 18 pasa a "Power BI y DAX")
+//   10_catalogo.sql             (limpieza del catálogo: tildes, mayúsculas internas, horas coherentes y cursos de prueba deshabilitados)
 // Lee la conexión de .env (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME y DB_SSL). Node 22.18+ ejecuta este .ts directamente.
 // Otra configuración (p. ej. TiDB Cloud):  npm run db:setup -- --env .env.produccion
 // Solo un script nuevo, SIN borrar la base (p. ej. aplicar 09 en una base que ya tiene datos):
 //   npm run db:setup -- --env .env.produccion --solo 09_niveles.sql
 //   (no acepta 00, que borra la base; el script debe poder ejecutarse sobre los datos que ya hay)
 // Al final comprueba los conteos esperados (1002 usuarios, 30 cursos, 475 clases, 133 evaluaciones, 459 preguntas,
-// 4 cursos intermedios y 3 avanzados; con --solo, todo menos los usuarios).
+// 4 cursos intermedios y 3 avanzados; con --solo, todo menos los usuarios y como mínimo, porque en una base en uso
+// el administrador puede haber creado cursos).
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mysql, { type RowDataPacket } from 'mysql2/promise';
 import { desfaseNode, opcionesConexion } from '../src/lib/opciones-db.ts';
 
-const SCRIPTS = ['00_schema.sql', '01_cursos_clases.sql', '02_usuarios_inscripciones.sql', '03_cursos_quechua.sql', '04_titulos_quechua.sql', '05_cursos_ingles.sql', '06_evaluaciones.sql', '07_evaluaciones_modulo.sql', '08_usabilidad.sql', '09_niveles.sql'];
+const SCRIPTS = ['00_schema.sql', '01_cursos_clases.sql', '02_usuarios_inscripciones.sql', '03_cursos_quechua.sql', '04_titulos_quechua.sql', '05_cursos_ingles.sql', '06_evaluaciones.sql', '07_evaluaciones_modulo.sql', '08_usabilidad.sql', '09_niveles.sql', '10_catalogo.sql'];
 const carpeta = dirname(fileURLToPath(import.meta.url));
 
 // --env <archivo> (o --env=<archivo>) elige otro archivo de variables; sin él, .env.
@@ -59,7 +61,8 @@ const conexion = await mysql.createConnection({
 await conexion.query('SET time_zone = ?', [desfaseNode()]);
 
 // Lo que deben dejar los scripts de db/ (si no, algo no se ejecutó bien).
-// Con --solo no se cuentan los usuarios: una base en uso (producción) puede tener cuentas nuevas.
+// Con --solo no se cuentan los usuarios y el resto se pide como mínimo: una base en uso (producción) puede tener
+// cuentas y cursos nuevos creados desde el panel.
 const ESPERADO_TODO = { usuarios: 1002, cursos: 30, clases: 475, evaluaciones: 133, preguntas: 459, intermedios: 4, avanzados: 3 };
 const ESPERADO: Partial<typeof ESPERADO_TODO> = { ...ESPERADO_TODO };
 if (solo) delete ESPERADO.usuarios;
@@ -86,12 +89,12 @@ try {
     `Base "aulaviva" lista: ${n.cursos} cursos, ${n.modulos} módulos, ${n.clases} clases, ${n.usuarios} usuarios, ` +
       `${n.inscripciones} inscripciones, ${n.completadas} clases completadas y ${n.evaluaciones} evaluaciones con ${n.preguntas} preguntas; ${n.intermedios} cursos intermedios y ${n.avanzados} avanzados.`,
   );
-  const distintos = Object.entries(ESPERADO).filter(([tabla, cantidad]) => Number(n[tabla]) !== cantidad);
+  const distintos = Object.entries(ESPERADO).filter(([tabla, cantidad]) => (solo ? Number(n[tabla]) < cantidad : Number(n[tabla]) !== cantidad));
   if (distintos.length) {
-    console.error(`Conteos distintos de lo esperado: ${distintos.map(([t, c]) => `${t} ${n[t]} (se esperaba ${c})`).join(', ')}.`);
+    console.error(`Conteos distintos de lo esperado: ${distintos.map(([t, c]) => `${t} ${n[t]} (se esperaba${solo ? " al menos" : ""} ${c})`).join(', ')}.`);
     process.exitCode = 1;
   } else {
-    console.log(`Conteos verificados: ${solo ? '' : '1002 usuarios, '}30 cursos, 475 clases, 133 evaluaciones, 459 preguntas, 4 cursos intermedios y 3 avanzados.`);
+    console.log(`Conteos verificados: ${solo ? 'al menos ' : '1002 usuarios, '}30 cursos, 475 clases, 133 evaluaciones, 459 preguntas, 4 cursos intermedios y 3 avanzados.`);
   }
 } catch (e) {
   console.error(`\n${solo ? `No se pudo aplicar db/${solo}` : 'No se pudo crear la base'}: ${(e as Error).message}`);

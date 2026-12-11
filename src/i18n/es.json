@@ -391,7 +391,7 @@
       "filtroVacio": "No hay cuentas en «{filtro}».",
       "colAcciones": "Acciones",
       "corregirNombre": "Corregir nombre",
-      "corregirNombreEtiqueta": "Corregir el nombre de {nombre}",
+      "corregirNombreEtiqueta": "Corregir nombre de {nombre}",
       "modalNombreTitulo": "Corregir nombre",
       "modalNombreTexto": "Así aparecerá en sus certificados. Escribe nombre y apellido.",
       "nombreCampo": "Nombre completo",
@@ -401,7 +401,15 @@
       "nombreAviso": "Nombre cambiado a {nombre}.",
       "nombreDeshecho": "Volvió el nombre {nombre}.",
       "nombreFallo": "No se pudo guardar el nombre. Revisa tu conexión y vuelve a intentarlo.",
-      "nombreCancelado": "Sin cambios en el nombre."
+      "nombreCancelado": "Sin cambios en el nombre.",
+      "modalDesactivarTitulo": "Desactivar cuenta",
+      "modalDesactivarTexto": "{nombre} no podrá entrar a AulaViva y se cerrarán sus sesiones abiertas. Su avance y sus certificados se conservan, y puedes volver a activar la cuenta cuando quieras.",
+      "casillaDesactivar": "Entiendo que {nombre} no podrá entrar hasta que active su cuenta.",
+      "desactivarCuenta": "Desactivar cuenta",
+      "desactivando": "Desactivando…",
+      "desactivadoListo": "¡Desactivada!",
+      "faltaCasilla": "marca la casilla",
+      "desactivarCancelado": "Sin cambios. La cuenta sigue activa."
     },
     "certificados": {
       "titulo": "Certificados emitidos",

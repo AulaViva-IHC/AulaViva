@@ -401,7 +401,15 @@
       "nombreAviso": "Sutinqa {nombre} nisqaman tikrasqañam.",
       "nombreDeshecho": "{nombre} sutiqa kutimunñam.",
       "nombreFallo": "Manam sutita waqaychayta atikurqanchu. Internet-niykita qawaspa yapamanta ruway.",
-      "nombreCancelado": "Sutipiqa manam imapas tikrakunchu."
+      "nombreCancelado": "Sutipiqa manam imapas tikrakunchu.",
+      "modalDesactivarTitulo": "Cuenta-ta wañuchiy",
+      "modalDesactivarTexto": "{nombre} manañam AulaViva-man yaykuyta atinqachu, kichasqa sesionninkunapas wichqakunqam. Yachasqanpas yachay qillqankunapas kachkanqam; munasqaykipi cuenta-nta yapamanta kawsachiyta atinki.",
+      "casillaDesactivar": "Yachanim: {nombre} manam yaykuyta atinqachu cuenta-n yapamanta kawsanankama.",
+      "desactivarCuenta": "Cuenta-ta wañuchiy",
+      "desactivando": "Wañuchichkan…",
+      "desactivadoListo": "¡Wañuchisqañam!",
+      "faltaCasilla": "casillata marcay",
+      "desactivarCancelado": "Mana imapas tikrakunchu. Cuenta-qa kawsachkanmi."
     },
     "certificados": {
       "titulo": "Qusqa yachay qillqakuna",

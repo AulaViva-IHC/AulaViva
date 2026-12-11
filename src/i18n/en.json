@@ -391,7 +391,7 @@
       "filtroVacio": "There are no accounts in “{filtro}”.",
       "colAcciones": "Actions",
       "corregirNombre": "Fix name",
-      "corregirNombreEtiqueta": "Fix the name of {nombre}",
+      "corregirNombreEtiqueta": "Fix name of {nombre}",
       "modalNombreTitulo": "Fix name",
       "modalNombreTexto": "This is how it will appear on their certificates. Enter first and last name.",
       "nombreCampo": "Full name",
@@ -401,7 +401,15 @@
       "nombreAviso": "Name changed to {nombre}.",
       "nombreDeshecho": "The name {nombre} is back.",
       "nombreFallo": "The name could not be saved. Check your connection and try again.",
-      "nombreCancelado": "No changes to the name."
+      "nombreCancelado": "No changes to the name.",
+      "modalDesactivarTitulo": "Deactivate account",
+      "modalDesactivarTexto": "{nombre} won't be able to sign in to AulaViva and their open sessions will be closed. Their progress and certificates are kept, and you can reactivate the account at any time.",
+      "casillaDesactivar": "I understand {nombre} won't be able to sign in until the account is reactivated.",
+      "desactivarCuenta": "Deactivate account",
+      "desactivando": "Deactivating…",
+      "desactivadoListo": "Deactivated!",
+      "faltaCasilla": "check the box",
+      "desactivarCancelado": "No changes. The account is still active."
     },
     "certificados": {
       "titulo": "Issued certificates",
