@@ -12,6 +12,13 @@
 
 USE aulaviva;
 
+-- Modo de actualización segura: varios UPDATE filtran por columnas que no son clave (p. ej. REGEXP_LIKE sobre el título)
+-- y MySQL los rechaza con SQL_SAFE_UPDATES = 1 (Error 1175). Ese modo puede venir activado de Workbench o de un script
+-- anterior de la misma conexión: 07 y 08 terminan con SET SQL_SAFE_UPDATES = 1 y db:setup ejecuta todos los scripts en
+-- una sola conexión. Por eso aquí se apaga y al final se deja como estaba, sin depender de la configuración del servidor.
+SET @aulaviva_safe_updates = @@SESSION.SQL_SAFE_UPDATES;
+SET SQL_SAFE_UPDATES = 0;
+
 START TRANSACTION;
 
 -- ─── 1. «¿Como mejorar mi comunicacion?»: título con tildes y descripción bien redactada ───────────────
@@ -1011,3 +1018,6 @@ UPDATE cursos
    AND estado <> 'borrador';
 
 COMMIT;
+
+-- Se deja el modo de actualización segura como estaba antes de este script.
+SET SQL_SAFE_UPDATES = @aulaviva_safe_updates;
