@@ -72,7 +72,6 @@ const propsMarco = usuario
               autocapitalize="characters"
               spellcheck="false"
               maxlength="14"
-              placeholder="K7Q2M9XPD4"
               data-codigo
             >
               <span slot="extra" class="formulario__cuenta text-ink2 text-(length:--t-pequeno) tabular-nums" data-cuenta>{t('verificar.cuenta', { n: 0, total: 10 })}</span>
@@ -89,11 +88,8 @@ const propsMarco = usuario
               {t('verificar.verificar')}
             </BotonMultimodal>
           </div>
-          <p class="formulario__otros flex flex-wrap items-center gap-e2 text-ink2">
-            <span>{t('verificar.otros')}</span>
-            <Badge tono="neutro" icono="buscar">{t('verificar.noEncontrado')}</Badge>
-            <Badge tono="rojo">{t('verificar.anulado')}</Badge>
-          </p>
+          <!-- Los 3 resultados posibles, como texto (antes eran chips y parecían botones) -->
+          <p class="formulario__otros text-pequeno text-ink2">{t('verificar.posibles')}</p>
         </form>
       </Tarjeta>
 
@@ -133,18 +129,18 @@ const propsMarco = usuario
       </Tarjeta>
     </div>
 
-    <!-- Resultado -->
-    <section class="resultado-v [&_[hidden]]:hidden!" aria-labelledby="resultado-seccion" data-resultado>
-      <h2 class="solo-lector" id="resultado-seccion">{t('verificar.resultado')}</h2>
-
-      <!-- Vacío -->
-      <div class="pista flex flex-wrap items-center gap-e3 p-e4 rounded-tarjeta bg-white" data-r="vacio">
-        <span class="pista__icono grid place-items-center w-14 h-14 rounded-[50%] bg-indigo-t text-indigo3" aria-hidden="true"><Icono nombre="escudo" tamano={26} /></span>
-        <div class="pista__textos flex-1 min-w-55">
-          <p class="pista__titulo font-bold">{t('verificar.vacioTitulo')}</p>
-          <p class="pista__texto text-ink2">{t('verificar.vacioTexto')}</p>
-        </div>
+    <!-- Estado inicial: aún sin verificar. Es una pista, no un resultado. -->
+    <div class="pista flex flex-wrap items-center gap-e3 p-e4 rounded-tarjeta bg-white [&[hidden]]:hidden" data-pista>
+      <span class="pista__icono grid place-items-center w-14 h-14 rounded-[50%] bg-indigo-t text-indigo3" aria-hidden="true"><Icono nombre="info" tamano={26} /></span>
+      <div class="pista__textos flex-1 min-w-55">
+        <p class="pista__titulo font-bold">{t('verificar.vacioTitulo')}</p>
+        <p class="pista__texto text-ink2">{t('verificar.vacioTexto')}</p>
       </div>
+    </div>
+
+    <!-- Resultado: oculto hasta la primera verificación -->
+    <section class="resultado-v flex flex-col gap-e3 [&[hidden]]:hidden [&_[hidden]]:hidden!" aria-labelledby="resultado-seccion" data-resultado hidden>
+      <h2 class="text-h2 font-bold" id="resultado-seccion">{t('verificar.resultado')}</h2>
 
       <!-- Cargando -->
       <div class="skeleton resultado-v__esqueleto h-65 rounded-tarjeta" data-r="cargando" aria-hidden="true" hidden></div>

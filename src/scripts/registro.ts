@@ -1,6 +1,7 @@
 // Crear cuenta en el navegador: validación al salir de cada campo, requisitos de la
-// contraseña en vivo, medidor de seguridad, Bloq Mayús, mostrar/ocultar, botón que
-// explica qué falta y envío con el bucle perceptual completo.
+// contraseña en una sola lista que se marca en vivo (el error del campo solo remite a ella, sin repetirla),
+// Bloq Mayús, mostrar/ocultar, botón que explica qué falta y envío con el bucle perceptual completo.
+// Al cambiar de idioma la página se recarga: nombre y correo se conservan (conexion.ts, data-conservar).
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { mostrarError, limpiarError, sacudir, tieneError } from './campo';
@@ -8,7 +9,6 @@ import { accionSinRed, avisarSinRed, envioExitoso, quitarPendiente, registrarPen
 import {
   REQUISITOS_PASSWORD,
   enumerar,
-  fuerzaPassword,
   validarConfirmacion,
   validarCorreo,
   validarNombre,
@@ -20,12 +20,11 @@ import {
   $$,
   anunciar as anunciarEn,
   CARGA_MINIMA_MS,
-  CLAVE_ULTIMO_CORREO,
+  CLAVE_CORREO_PASADO,
   completarCarga,
   ESPERA_EXITO_MS,
   enfocar,
   esperar,
-  guardarLocal,
   pedirJSON,
   simulacion,
 } from './util';
@@ -39,8 +38,7 @@ const terminos = $<HTMLInputElement>('#terminos');
 const grupoTerminos = terminos.closest<HTMLElement>('[data-campo]')!;
 const enviar = $<HTMLButtonElement>('[data-enviar]');
 const faltan = $<HTMLElement>('[data-faltan]');
-const medidor = $<HTMLElement>('[data-medidor]');
-const medidorTexto = $<HTMLElement>('[data-medidor-texto]');
+const listaRequisitos = $<HTMLElement>('#requisitos');
 const anuncio = $<HTMLElement>('[data-anuncio]');
 const avisoRed = $<HTMLElement>('[data-aviso-red]');
 const reintentar = $<HTMLButtonElement>('[data-reintentar]');
@@ -71,6 +69,13 @@ function errorDe(campo: Campo): string | null {
 
 function revisar(campo: Campo): void {
   const error = errorDe(campo);
+  if (campo === password) {
+    // Requisitos sin cumplir: se marcan en la lista (✕ + "falta") y el campo solo remite a ella.
+    const faltanRequisitos = !!password.value && REQUISITOS_PASSWORD.some((r) => !r.cumple(password.value));
+    listaRequisitos.toggleAttribute('data-revisar', faltanRequisitos);
+    pintarRequisitos();
+    if (faltanRequisitos) return mostrarError(campo, tx('validacion.passwordLista'));
+  }
   if (error) mostrarError(campo, error);
   else limpiarError(campo);
 }
@@ -154,19 +159,17 @@ terminos.addEventListener('change', () => {
   actualizarBoton();
 });
 
-// ─── Requisitos y medidor de seguridad ─────────────────────────────
-const NIVELES = [0, 1, 2, 3, 4].map((n) => tx(`registro.niveles.${n}`));
-
+// ─── Requisitos: una sola lista que se va marcando ─────────────────
 function pintarRequisitos(): void {
+  const revisando = listaRequisitos.hasAttribute('data-revisar');
   for (const r of REQUISITOS_PASSWORD) {
     const li = $<HTMLElement>(`[data-requisito="${r.id}"]`);
     const cumple = r.cumple(password.value);
     li.dataset.cumple = String(cumple);
-    li.querySelector('[data-requisito-estado]')!.textContent = cumple ? tx('registro.cumplido') : tx('registro.pendiente');
+    li.querySelector('[data-requisito-estado]')!.textContent = cumple ? tx('registro.cumplido') : revisando ? tx('registro.falta2') : tx('registro.pendiente');
   }
-  const nivel = fuerzaPassword(password.value);
-  medidor.dataset.nivel = String(nivel);
-  medidorTexto.textContent = NIVELES[nivel];
+  // Ya cumple todo: la lista deja de marcar faltas.
+  if (revisando && REQUISITOS_PASSWORD.every((r) => r.cumple(password.value))) listaRequisitos.removeAttribute('data-revisar');
 }
 
 // ─── Mostrar u ocultar contraseña ──────────────────────────────────
@@ -239,8 +242,14 @@ function errorCorreoExiste(): void {
   const login = document.createElement('a');
   login.href = '/login';
   login.textContent = tx('acceso.iniciaSesion');
-  // Al ir al login, ese correo queda sugerido.
-  login.addEventListener('click', () => guardarLocal(CLAVE_ULTIMO_CORREO, correo.value.trim().toLowerCase()));
+  // Al ir al login, ese correo ya va escrito (solo en esta pestaña; no se "recuerda" sin permiso).
+  login.addEventListener('click', () => {
+    try {
+      sessionStorage.setItem(CLAVE_CORREO_PASADO, correo.value.trim().toLowerCase());
+    } catch {
+      /* sin almacenamiento */
+    }
+  });
   const recuperar = document.createElement('a');
   recuperar.href = '/recuperar';
   recuperar.textContent = tx('acceso.recuperaPassword');
@@ -311,7 +320,6 @@ async function crearCuenta(): Promise<void> {
     // Visual + earcon + vibración + "Cuenta creada" en el mismo instante.
     retroalimentar(enviar, 'exito');
     envioExitoso(form);
-    guardarLocal(CLAVE_ULTIMO_CORREO, correo.value.trim().toLowerCase()); // el login lo recordará
     window.setTimeout(() => window.location.assign(datos.destino ?? '/inicio'), ESPERA_EXITO_MS);
     return;
   }

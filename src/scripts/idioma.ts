@@ -76,11 +76,17 @@ function cambiaEnVivo(idioma: Idioma): boolean {
   return Boolean(html.dataset.i18nTitulo) && (idioma !== 'qu' || html.dataset.quechua !== undefined);
 }
 
+/** Se emite justo antes de recargar la página por un cambio de idioma. */
+export const EVENTO_ANTES_DE_RECARGAR = 'aulaviva:antes-de-recargar';
+
 export function cambiarIdioma(idioma: Idioma): void {
   const html = document.documentElement;
   html.dataset.idioma = idioma;
   document.cookie = `${COOKIE_IDIOMA}=${idioma}; Max-Age=${UN_ANO_S}; Path=/; SameSite=Lax`;
   if (!cambiaEnVivo(idioma)) {
+    // Antes de recargar: los formularios a medio llenar (data-conservar) se copian para no perder lo escrito
+    // (p. ej. nombre y correo en Crear cuenta). Lo hace conexion.ts; las contraseñas nunca se copian.
+    document.dispatchEvent(new Event(EVENTO_ANTES_DE_RECARGAR));
     window.location.reload();
     return;
   }

@@ -843,7 +843,10 @@
     "confirmacionDistinta": "The passwords don't match. Type it again exactly the same.",
     "terminos": "Check the box to accept the terms.",
     "soloLetras": "Letters, spaces, apostrophe (') or hyphen (-) only.",
-    "soloNumeros": "Numbers (0–9) only, with no commas, periods or signs."
+    "soloNumeros": "Numbers (0–9) only, with no commas, periods or signs.",
+    "nombreCorto": "Type your first and last name, each with at least 2 letters.",
+    "nombreRaro": "Check your name: no letter 3 times in a row and no stray hyphens or apostrophes.",
+    "passwordLista": "Your password is missing what's marked in the list below."
   },
   "login": {
     "titulo": "Log in",
@@ -855,7 +858,7 @@
     "bajada": "Log in with your email and password.",
     "bloqueoTitulo": "Too many failed attempts",
     "bloqueoTexto": "For security we paused logins. Try again in {cuenta}.",
-    "ayudaCorreo": "We remember the last email used on this device.",
+    "ayudaCorreo": "We remember this email because you asked us to on this device.",
     "sugerido": "Suggested",
     "otroCorreo": "Use another email",
     "olvidaste": "Forgot your password?",
@@ -874,7 +877,15 @@
     "revisaCorreo": "Check the email: {error}",
     "revisaPassword": "Check the password: {error}",
     "credencialesServidor": "Wrong email or password. Check your details or reset your password.",
-    "desactivada": "Your account is deactivated. Contact the AulaViva administration to reactivate it."
+    "desactivada": "Your account is deactivated. Contact the AulaViva administration to reactivate it.",
+    "recordar": "Remember my email on this device",
+    "recordarAyuda": "Don't check it on a shared computer. Your password is never saved.",
+    "sesionCerrada": "You logged out.",
+    "olvidarPregunta": "Your email is still remembered on this device. If it isn't your device, forget it.",
+    "olvidar": "Forget my email",
+    "olvidando": "Forgetting…",
+    "olvidadoCorto": "Forgotten!",
+    "olvidado": "Done: this device no longer remembers your email."
   },
   "registro": {
     "titulo": "Sign up",
@@ -912,13 +923,6 @@
     "faltaTerminos": "accept the terms",
     "yaTienes": "Already have an account?",
     "iniciaSesion": "Log in",
-    "niveles": {
-      "0": "Strength: type your password",
-      "1": "Strength: weak",
-      "2": "Strength: medium",
-      "3": "Strength: strong",
-      "4": "Strength: very strong"
-    },
     "redDetalle": "The service didn't respond. Your data is still here; try again in a few seconds.",
     "redAnuncio": "We couldn't connect. Press Try again.",
     "pendiente2": "Create your account",
@@ -927,7 +931,8 @@
     "revisaMarcados": "Check the highlighted fields.",
     "revisaDato": "Check this field.",
     "limiteAnuncio": "Too many attempts. Wait a few minutes.",
-    "existeServidor": "That email already has an account. Log in or reset your password."
+    "existeServidor": "That email already has an account. Log in or reset your password.",
+    "falta2": ": missing"
   },
   "inicio": {
     "modulo": "Module {n}",
@@ -1166,10 +1171,17 @@
   "recuperar": {
     "titulo": "Reset password",
     "h1": "Reset your password",
-    "texto": "Very soon you'll be able to request a link here to create a new password. In the meantime, write to AulaViva support from the email you signed up with.",
+    "texto": "For now, support helps you get your access back. Follow these steps and we'll reply to your email.",
     "aviso": "For security, we'll never ask for your current password by email.",
     "volver": "Back to log in",
-    "iniciarSesion": "Log in"
+    "iniciarSesion": "Log in",
+    "pasosTitulo": "How to get your access back",
+    "paso1": "Open the email account you used to sign up for AulaViva.",
+    "paso2": "Press «Email support»: the message already has the subject «{asunto}».",
+    "paso3": "Add your full name and send it. Support will reply with the steps to create a new password.",
+    "escribir": "Email support",
+    "sinCliente": "Email app didn't open? Write to {correo} with that subject.",
+    "cuerpo": "Hi, I can't get into my AulaViva account.\nFull name: \nAccount email: "
   },
   "terminos": {
     "titulo": "Terms and privacy",
@@ -1525,7 +1537,6 @@
   },
   "codigo": {
     "ambiguos": "Codes don't use {letras} (they're easy to confuse). Check the certificate: maybe it's {opciones}.",
-    "o": "/",
     "soloLetras": "The code only has letters and numbers.",
     "escribe": "Type the 10-character code shown on the certificate.",
     "faltaUno": "1 character missing: the code has {largo}.",
@@ -1541,12 +1552,11 @@
     "h1": "Verify a certificate",
     "texto": "Type the 10-character code shown on the certificate or scan its QR.",
     "etiqueta": "Certificate code",
-    "ayuda": "We only show the name, the course and the issue date.",
+    "ayuda": "10 letters and numbers, for example K7Q2M9XPD4. We only show the name, the course and the issue date.",
     "cuenta": "{n} of {total}",
     "verificando": "Verifying…",
     "verificado": "Verified!",
     "verificar": "Verify",
-    "otros": "Other possible results:",
     "noEncontrado": "Not found",
     "anulado": "Revoked",
     "escanerTitulo": "Scan the certificate's QR",
@@ -1555,7 +1565,7 @@
     "escanear": "Scan with the camera",
     "cancelarEscaneo": "Cancel scan",
     "resultado": "Verification result",
-    "vacioTitulo": "You haven't verified a code yet",
+    "vacioTitulo": "Where is the code?",
     "vacioTexto": "The code is at the bottom right of the certificate, next to the QR.",
     "errorTitulo": "We couldn't verify the code right now",
     "errorTexto": "Check your internet connection and try again. The code you typed is kept.",
@@ -1587,7 +1597,8 @@
     "canceladoAnuncio": "Scan canceled. You can type the code.",
     "lectorListo": "QR reader ready.",
     "lectorSigue": "The QR reader still didn't load. Type the code in the meantime.",
-    "qrLeido": "QR read: {codigo}"
+    "qrLeido": "QR read: {codigo}",
+    "posibles": "When you verify, you'll see whether the certificate is valid, was revoked, or the code doesn't exist."
   },
   "notificaciones": {
     "titulo": "Notifications",

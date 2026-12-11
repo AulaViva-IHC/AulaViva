@@ -843,7 +843,10 @@
     "confirmacionDistinta": "Contraseñakunaqa manam tupanchu. Kaqllata yapamanta qillqay.",
     "terminos": "Kamachikuykunata chaskinaykipaq casillata akllay.",
     "soloLetras": "Sananchakunallata, chusaq kaqkunata, apóstrofo (') utaq guion (-) nisqata.",
-    "soloNumeros": "Yupaykunallata (0–9), mana comayuq, puntoyuq nitaq signoyuq."
+    "soloNumeros": "Yupaykunallata (0–9), mana comayuq, puntoyuq nitaq signoyuq.",
+    "nombreCorto": "Sutiykita apellidoykitawan qillqay, sapankam 2 letrayuq utaq aswan.",
+    "nombreRaro": "Sutiykita qaway: ama kikin letrata 3 kutita qatinakuspa churaychu, amataq guionkunata apóstrofokunatapas sapallanta.",
+    "passwordLista": "Contraseñaykiqa uraypi listapi markasqatam pisichin."
   },
   "login": {
     "titulo": "Yaykuy",
@@ -855,7 +858,7 @@
     "bajada": "Correoykiwan contraseñaykiwan yaykuy.",
     "bloqueoTitulo": "Achka kutim pantarqanki",
     "bloqueoTexto": "Allin kananpaqmi yaykuyta sayachirqanchik. {cuenta} qipanta yapamanta ruway.",
-    "ayudaCorreo": "Kay equipopi qipa churasqa correotam yuyarinchik.",
+    "ayudaCorreo": "Kay correotam yuyarinchik, kay equipopi mañakusqaykirayku.",
     "sugerido": "Yuyaychasqa",
     "otroCorreo": "Huk correota churay",
     "olvidaste": "¿Contraseñaykita qunqarqankichu?",
@@ -874,7 +877,15 @@
     "revisaCorreo": "Correota qaway: {error}",
     "revisaPassword": "Contraseñata qaway: {error}",
     "credencialesServidor": "Correo utaq contraseña mana allinchu. Willakuykunata qaway, utaq contraseñaykita kutichimuy.",
-    "desactivada": "Cuenta-ykiqa wañuchisqam. AulaViva kamachiqkunaman qillqay yapamanta kawsachinankupaq."
+    "desactivada": "Cuenta-ykiqa wañuchisqam. AulaViva kamachiqkunaman qillqay yapamanta kawsachinankupaq.",
+    "recordar": "Kay equipopi correoyta yuyariy",
+    "recordarAyuda": "Ama markaychu achkha runakunapa computadorampiqa. Contraseñaykiqa manam haykapipas waqaychakunchu.",
+    "sesionCerrada": "Lluqsirqankiñam.",
+    "olvidarPregunta": "Kay equipopi correoyki yuyarisqallam kachkan. Mana equipoyki kaptinqa, qunqachiy.",
+    "olvidar": "Correoyta qunqachiy",
+    "olvidando": "Qunqachichkan…",
+    "olvidadoCorto": "¡Qunqasqañam!",
+    "olvidado": "Chaymi: kay equipoqa manañam correoykita yuyarinchu."
   },
   "registro": {
     "titulo": "Cuentata kamay",
@@ -912,13 +923,6 @@
     "faltaTerminos": "kamachikuykunata chaskiy",
     "yaTienes": "¿Ñachu cuentayki kan?",
     "iniciaSesion": "Yaykuy",
-    "niveles": {
-      "0": "Sinchi kaynin: contraseñaykita qillqay",
-      "1": "Sinchi kaynin: pisi",
-      "2": "Sinchi kaynin: chawpi",
-      "3": "Sinchi kaynin: sinchi",
-      "4": "Sinchi kaynin: anchata sinchi"
-    },
     "redDetalle": "Servicioqa manam kutichirqachu. Willakuyniykiqa kaypim kachkan; huk iskay segundo qipantaña yapamanta ruway.",
     "redAnuncio": "Manam tinkiyta atirqanchikchu. «Yapamanta ruway» nisqata ñitiy.",
     "pendiente2": "Cuentaykita kamay",
@@ -927,7 +931,8 @@
     "revisaMarcados": "Markasqa willakuykunata qaway.",
     "revisaDato": "Kay willakuyta qaway.",
     "limiteAnuncio": "Achka kutim ruwarqanki. Huk iskay minutota suyay.",
-    "existeServidor": "Chay correoqa ñam cuentayuqña. Yaykuy utaq contraseñaykita kutichimuy."
+    "existeServidor": "Chay correoqa ñam cuentayuqña. Yaykuy utaq contraseñaykita kutichimuy.",
+    "falta2": ": pisichkan"
   },
   "inicio": {
     "modulo": "{n} ñiqi raki",
@@ -1166,10 +1171,17 @@
   "recuperar": {
     "titulo": "Contraseñata kutichimuy",
     "h1": "Contraseñaykita kutichimuy",
-    "texto": "Qayllallañam kaypi huk enlaceta mañakuyta atinki musuq contraseñata kamanaykipaq. Chaykamaqa qillqakusqayki correomanta AulaViva-pa yanapaqninkunaman qillqay.",
+    "texto": "Kunanqa yanapaqkunawanmi yaykuyta kutichimunki. Kay ruranakunata ruray, correoykipim kutichisqayki.",
     "aviso": "Allin kananpaqmi, manam haykapipas kunan contraseñaykita correopi mañakusqaykuchu.",
     "volver": "Yaykuyman kutiy",
-    "iniciarSesion": "Yaykuy"
+    "iniciarSesion": "Yaykuy",
+    "pasosTitulo": "Imaynatam yaykuyniykita kutichimunki",
+    "paso1": "AulaViva-pi cuentaykita kamasqayki correota kichay.",
+    "paso2": "«Yanapaqkunaman qillqay» nisqata ñitiy: willakuyqa «{asunto}» asuntoyuqñam.",
+    "paso3": "Hunt'asqa sutiykita qillqaspa apachiy. Yanapaqkunam musuq contraseñata kamanaykipaq ruranakunawan kutichisunki.",
+    "escribir": "Yanapaqkunaman qillqay",
+    "sinCliente": "¿Manachu correoyki kicharikurqan? {correo}-man chay asuntowan qillqay.",
+    "cuerpo": "Allillanchu, manam AulaViva cuentayman yaykuyta atinichu.\nHunt'asqa sutiy: \nCuentapa correon: "
   },
   "terminos": {
     "titulo": "Kamachikuykuna, pakasqa willakuykunapas",
@@ -1525,7 +1537,6 @@
   },
   "codigo": {
     "ambiguos": "Codigokunaqa manam {letras} letrakunata churanchu (pantachikunmi). Yachay qillqata qaway: icha {opciones}.",
-    "o": "/",
     "soloLetras": "Codigoqa letrakunallayuq yupaykunallayuqmi.",
     "escribe": "Yachay qillqapi rikuriq chunka letrayuq codigota qillqay.",
     "faltaUno": "1 letram pisichkan: codigoqa {largo} letrayuqmi.",
@@ -1541,12 +1552,11 @@
     "h1": "Huk yachay qillqata chiqanchay",
     "texto": "Yachay qillqapi rikuriq chunka letrayuq codigota qillqay utaq QR-ninta escaneay.",
     "etiqueta": "Yachay qillqapa codigon",
-    "ayuda": "Sutita, yachayta, qusqa punchawnintallam rikuchiyku.",
+    "ayuda": "10 letrakuna yupaykunapas, ahinataq K7Q2M9XPD4. Sutita, yachayta, qusqa punchawnintallam rikuchiyku.",
     "cuenta": "{total}-manta {n}",
     "verificando": "Chiqanchachkan…",
     "verificado": "¡Chiqanchasqañam!",
     "verificar": "Chiqanchay",
-    "otros": "Huk tarikuyta atiqkuna:",
     "noEncontrado": "Mana tarisqa",
     "anulado": "Chusaqyachisqa",
     "escanerTitulo": "Yachay qillqapa QR-ninta escaneay",
@@ -1555,7 +1565,7 @@
     "escanear": "Camarawan escaneay",
     "cancelarEscaneo": "Escaneayta saqiy",
     "resultado": "Chiqanchaypa tarisqan",
-    "vacioTitulo": "Manaraqmi ni huk codigotapas chiqanchankichu",
+    "vacioTitulo": "¿Maypim codigoqa kachkan?",
     "vacioTexto": "Codigoqa yachay qillqapa uraynin paña ladonpim kachkan, QR-pa waqtanpi.",
     "errorTitulo": "Kunanqa manam codigota chiqanchayta atirqanchikchu",
     "errorTexto": "Internet-niykita qaway, hinaspa yapamanta ruway. Qillqasqayki codigoqa kachkanraqmi.",
@@ -1587,7 +1597,8 @@
     "canceladoAnuncio": "Escaneay saqisqañam. Codigota qillqayta atinki.",
     "lectorListo": "QR ñawinchaq listoñam.",
     "lectorSigue": "QR ñawinchaqqa manaraqmi apamusqachu. Chaykamaqa codigota qillqay.",
-    "qrLeido": "QR ñawinchasqa: {codigo}"
+    "qrLeido": "QR ñawinchasqa: {codigo}",
+    "posibles": "Chiqanchaspaqa rikunkim yachay qillqa chiqap kasqanta, chusaqyachisqa kasqanta utaq codigo mana kasqanta."
   },
   "notificaciones": {
     "titulo": "Willakuykuna",

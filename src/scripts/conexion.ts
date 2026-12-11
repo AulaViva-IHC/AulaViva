@@ -17,7 +17,7 @@
 // PWA: cuando el service worker envía la cola de avance (scripts/pwa.ts → evento pwa:sincronizado), el aviso dice
 // "Conexión restablecida" + "N avances sincronizados" (polite).
 //
-// Formularios con data-conservar: mientras no hay red, sus campos se copian a sessionStorage y se restauran
+// Formularios con data-conservar: mientras no hay red (o justo antes de recargar por un cambio de idioma), sus campos se copian a sessionStorage y se restauran
 // al volver a la página (p. ej. si la persona tocó un enlace sin red). Nunca se guardan contraseñas, códigos
 // de confirmación (data-no-conservar / autocomplete="one-time-code") ni archivos. Se borran al enviar con éxito.
 import { EVENTO_IDIOMA } from './idioma';
@@ -307,6 +307,10 @@ if (aviso && !aviso.dataset.listo) {
     for (const p of [...pendientes.values()]) ejecutar(p);
     ocultar();
   });
+
+  // Cambio de idioma (idioma.ts recarga la página): se conserva lo escrito aunque haya red.
+  // Mismo nombre que EVENTO_ANTES_DE_RECARGAR de idioma.ts (no se importa para no crear un ciclo).
+  document.addEventListener('aulaviva:antes-de-recargar', conservarFormularios);
 
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-conservar]')) {
     restaurar(form);

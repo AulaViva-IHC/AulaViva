@@ -843,7 +843,10 @@
     "confirmacionDistinta": "Las contraseñas no coinciden. Vuelve a escribirla igual.",
     "terminos": "Marca la casilla para aceptar los términos.",
     "soloLetras": "Solo letras, espacios, apóstrofo (') o guion (-).",
-    "soloNumeros": "Solo números (0–9), sin comas, puntos ni signos."
+    "soloNumeros": "Solo números (0–9), sin comas, puntos ni signos.",
+    "nombreCorto": "Escribe tu nombre y tu apellido, cada uno con 2 letras o más.",
+    "nombreRaro": "Revisa tu nombre: sin la misma letra 3 veces seguidas ni guiones o apóstrofos sueltos.",
+    "passwordLista": "A tu contraseña le falta lo marcado en la lista de abajo."
   },
   "login": {
     "titulo": "Iniciar sesión",
@@ -855,7 +858,7 @@
     "bajada": "Ingresa con tu correo y tu contraseña.",
     "bloqueoTitulo": "Demasiados intentos fallidos",
     "bloqueoTexto": "Por seguridad pausamos el ingreso. Vuelve a intentarlo en {cuenta}.",
-    "ayudaCorreo": "Recordamos el último correo usado en este dispositivo.",
+    "ayudaCorreo": "Recordamos este correo porque lo pediste en este dispositivo.",
     "sugerido": "Sugerido",
     "otroCorreo": "Usar otro correo",
     "olvidaste": "¿Olvidaste tu contraseña?",
@@ -874,7 +877,15 @@
     "revisaCorreo": "Revisa el correo: {error}",
     "revisaPassword": "Revisa la contraseña: {error}",
     "credencialesServidor": "Correo o contraseña incorrectos. Revisa los datos o recupera tu contraseña.",
-    "desactivada": "Tu cuenta está desactivada. Escribe a la administración de AulaViva para reactivarla."
+    "desactivada": "Tu cuenta está desactivada. Escribe a la administración de AulaViva para reactivarla.",
+    "recordar": "Recordar mi correo en este dispositivo",
+    "recordarAyuda": "No lo marques en una computadora compartida. Tu contraseña nunca se guarda.",
+    "sesionCerrada": "Cerraste sesión.",
+    "olvidarPregunta": "Tu correo sigue recordado en este dispositivo. Si no es tu equipo, olvídalo.",
+    "olvidar": "Olvidar mi correo",
+    "olvidando": "Olvidando…",
+    "olvidadoCorto": "¡Olvidado!",
+    "olvidado": "Listo: este dispositivo ya no recuerda tu correo."
   },
   "registro": {
     "titulo": "Crear cuenta",
@@ -912,13 +923,6 @@
     "faltaTerminos": "aceptar los términos",
     "yaTienes": "¿Ya tienes cuenta?",
     "iniciaSesion": "Inicia sesión",
-    "niveles": {
-      "0": "Seguridad: escribe tu contraseña",
-      "1": "Seguridad: débil",
-      "2": "Seguridad: media",
-      "3": "Seguridad: fuerte",
-      "4": "Seguridad: muy fuerte"
-    },
     "redDetalle": "El servicio no respondió. Tus datos siguen aquí; inténtalo en unos segundos.",
     "redAnuncio": "No pudimos conectar. Pulsa Reintentar.",
     "pendiente2": "Crear tu cuenta",
@@ -927,7 +931,8 @@
     "revisaMarcados": "Revisa los datos marcados.",
     "revisaDato": "Revisa este dato.",
     "limiteAnuncio": "Demasiados intentos. Espera unos minutos.",
-    "existeServidor": "Ese correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña."
+    "existeServidor": "Ese correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.",
+    "falta2": ": falta"
   },
   "inicio": {
     "modulo": "Módulo {n}",
@@ -1166,10 +1171,17 @@
   "recuperar": {
     "titulo": "Recuperar contraseña",
     "h1": "Recupera tu contraseña",
-    "texto": "Muy pronto podrás pedir aquí un enlace para crear una contraseña nueva. Mientras tanto, escribe a soporte de AulaViva desde el correo con el que te registraste.",
+    "texto": "Por ahora el acceso se recupera con ayuda de soporte. Sigue estos pasos y te responderemos en tu correo.",
     "aviso": "Por seguridad, nunca te pediremos tu contraseña actual por correo.",
     "volver": "Volver a iniciar sesión",
-    "iniciarSesion": "Iniciar sesión"
+    "iniciarSesion": "Iniciar sesión",
+    "pasosTitulo": "Cómo recuperar tu acceso",
+    "paso1": "Abre el correo con el que creaste tu cuenta de AulaViva.",
+    "paso2": "Pulsa «Escribir a soporte»: el mensaje ya lleva el asunto «{asunto}».",
+    "paso3": "Escribe tu nombre completo y envíalo. Soporte te responderá con los pasos para crear una contraseña nueva.",
+    "escribir": "Escribir a soporte",
+    "sinCliente": "¿No se abrió tu correo? Escribe a {correo} con ese asunto.",
+    "cuerpo": "Hola, no puedo entrar a mi cuenta de AulaViva.\nNombre completo: \nCorreo de la cuenta: "
   },
   "terminos": {
     "titulo": "Términos y privacidad",
@@ -1525,7 +1537,6 @@
   },
   "codigo": {
     "ambiguos": "Los códigos no usan {letras} (se confunden). Revisa el certificado: quizá es {opciones}.",
-    "o": "/",
     "soloLetras": "El código solo tiene letras y números.",
     "escribe": "Escribe el código de 10 caracteres que aparece en el certificado.",
     "faltaUno": "Falta 1 carácter: el código tiene {largo}.",
@@ -1541,12 +1552,11 @@
     "h1": "Verifica un certificado",
     "texto": "Escribe el código de 10 caracteres que aparece en el certificado o escanea su QR.",
     "etiqueta": "Código del certificado",
-    "ayuda": "Solo mostramos el nombre, el curso y la fecha de emisión.",
+    "ayuda": "Son 10 letras y números, por ejemplo K7Q2M9XPD4. Solo mostramos el nombre, el curso y la fecha de emisión.",
     "cuenta": "{n} de {total}",
     "verificando": "Verificando…",
     "verificado": "¡Verificado!",
     "verificar": "Verificar",
-    "otros": "Otros resultados posibles:",
     "noEncontrado": "No encontrado",
     "anulado": "Anulado",
     "escanerTitulo": "Escanear el QR del certificado",
@@ -1555,7 +1565,7 @@
     "escanear": "Escanear con la cámara",
     "cancelarEscaneo": "Cancelar escaneo",
     "resultado": "Resultado de la verificación",
-    "vacioTitulo": "Aún no verificas ningún código",
+    "vacioTitulo": "¿Dónde está el código?",
     "vacioTexto": "El código está abajo a la derecha del certificado, junto al QR.",
     "errorTitulo": "No pudimos verificar el código ahora",
     "errorTexto": "Revisa tu conexión a internet y vuelve a intentarlo. El código que escribiste se mantiene.",
@@ -1587,7 +1597,8 @@
     "canceladoAnuncio": "Escaneo cancelado. Puedes escribir el código.",
     "lectorListo": "Lector de QR listo.",
     "lectorSigue": "El lector de QR sigue sin cargar. Escribe el código mientras tanto.",
-    "qrLeido": "QR leído: {codigo}"
+    "qrLeido": "QR leído: {codigo}",
+    "posibles": "Al verificar verás si el certificado es válido, si fue anulado o si el código no existe."
   },
   "notificaciones": {
     "titulo": "Notificaciones",

@@ -62,5 +62,6 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress, locals }
   await iniciarSesion(cookies, resultado.usuario);
   // Estudiante → /inicio, admin → /admin, o el ?volver= / ?redirect= si es válido para su rol (lib/auth.ts).
   const destino = destinoTrasLogin(resultado.usuario, cuerpo.volver);
-  return json({ ok: true, nombre: resultado.usuario.nombre, destino });
+  // rol: el login nunca recuerda en el dispositivo el correo de un administrador.
+  return json({ ok: true, nombre: resultado.usuario.nombre, rol: resultado.usuario.rol, destino });
 };

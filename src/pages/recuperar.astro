@@ -1,23 +1,59 @@
 ---
-// Recuperar contraseña: página simple, todavía sin envío real de correo.
+// Recuperar contraseña: hoy no hay envío de correo desde el servidor, así que el acceso se recupera
+// escribiendo a soporte (correo en lib/soporte.ts). Pasos numerados + mailto con el asunto ya escrito.
 import Publico from '../layouts/Publico.astro';
 import Icono from '../components/Icono.astro';
+import Boton from '../components/Boton.astro';
 import { traductor } from '../i18n';
+import { CORREO_SOPORTE, mailtoSoporte } from '../lib/soporte';
 
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+// Asunto fijo en español en los 3 idiomas: así soporte reconoce y filtra estos pedidos.
+const ASUNTO = 'Recuperar acceso a AulaViva';
+const enlace = mailtoSoporte(ASUNTO, t('recuperar.cuerpo'));
+const pasos = [t('recuperar.paso1'), t('recuperar.paso2', { asunto: ASUNTO }), t('recuperar.paso3')];
 ---
 
 <Publico titulo={t('recuperar.titulo')}>
   <a slot="cabecera" href="/login">{t('recuperar.iniciarSesion')}</a>
   <main class="contenido max-w-140 my-0 mx-auto py-e6 px-e3">
-    <section class="tarjeta flex flex-col gap-e4 p-e5 bg-white rounded-tarjeta [&_h1+p]:mt-[calc(var(--e2)_-_var(--e4))]">
-      <h1 class="h1">{t('recuperar.h1')}</h1>
-      <p class="secundario">{t('recuperar.texto')}</p>
+    <section class="tarjeta flex flex-col gap-e4 p-e5 bg-white rounded-tarjeta max-sm:p-e4" aria-labelledby="recuperar-titulo">
+      <div class="flex flex-col gap-e2">
+        <h1 class="h1" id="recuperar-titulo">{t('recuperar.h1')}</h1>
+        <p class="secundario">{t('recuperar.texto')}</p>
+      </div>
+
+      <section class="flex flex-col gap-e3 p-e4 rounded-tarjeta bg-paper" aria-labelledby="recuperar-pasos">
+        <h2 class="text-cuerpo font-bold" id="recuperar-pasos">{t('recuperar.pasosTitulo')}</h2>
+        <ol class="flex flex-col gap-e3 m-0 p-0 list-none">
+          {
+            pasos.map((paso, i) => (
+              <li class="flex items-start gap-e2">
+                <span class="grid place-items-center flex-none w-7 h-7 rounded-[50%] bg-indigo-t text-indigo-texto text-pequeno font-bold" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span class="pt-0.5">{paso}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <div class="flex flex-col gap-e2">
+        <Boton variante="principal" href={enlace} class="self-start max-sm:self-stretch">
+          <Icono nombre="enviar" tamano={20} />
+          {t('recuperar.escribir')}
+        </Boton>
+        <p class="text-pequeno text-ink2">
+          {t('recuperar.sinCliente', { correo: '§' }).split('§')[0]}<a href={`mailto:${CORREO_SOPORTE}`} class="font-semibold wrap-anywhere">{CORREO_SOPORTE}</a>{t('recuperar.sinCliente', { correo: '§' }).split('§')[1]}
+        </p>
+      </div>
+
       <p class="aviso aviso--info">
         <Icono nombre="info" />
         <span>{t('recuperar.aviso')}</span>
       </p>
-      <a class="volver inline-flex items-center gap-e2 self-start" href="/login">
+      <a class="volver inline-flex items-center gap-e2 self-start min-h-11" href="/login">
         <Icono nombre="flecha-izq" tamano={18} />
         {t('recuperar.volver')}
       </a>
