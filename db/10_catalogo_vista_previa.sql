@@ -40,11 +40,12 @@ SELECT c.id, c.titulo, c.horas AS horas_antes, d.clases, d.minutos, GREATEST(1, 
           FROM modulos m JOIN clases cl ON cl.modulo_id = m.id GROUP BY m.curso_id) d ON d.curso_id = c.id
  WHERE c.horas <> GREATEST(1, ROUND(d.minutos / 60));
 
--- 5. Cursos que se deshabilitarían (con sus inscritos)
+-- 5. Cursos que se deshabilitarían (con sus inscritos): los de prueba y el 90002 (curso del evaluador)
 SELECT c.id, c.titulo, c.estado, (SELECT COUNT(*) FROM inscripciones i WHERE i.curso_id = c.id) AS inscritos
   FROM cursos c
  WHERE c.id > 30 AND c.estado = 'publicado'
-   AND (REGEXP_LIKE(LOWER(c.titulo), '(^|[^a-z])(prueba|pruebas|test|tests|testing|demo|ejemplo|asdf|qwerty|xxx|borrar)([^a-z]|$)', 'c')
+   AND (c.id = 90002
+        OR REGEXP_LIKE(LOWER(c.titulo), '(^|[^a-z])(prueba|pruebas|test|tests|testing|demo|ejemplo|asdf|qwerty|xxx|borrar)([^a-z]|$)', 'c')
         OR NOT REGEXP_LIKE(c.titulo, '[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]', 'c')
         OR CHAR_LENGTH(TRIM(c.titulo)) < 4
         OR NOT EXISTS (SELECT 1 FROM modulos m JOIN clases cl ON cl.modulo_id = m.id WHERE m.curso_id = c.id));

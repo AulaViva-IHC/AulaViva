@@ -1001,4 +1001,13 @@ UPDATE cursos
         OR CHAR_LENGTH(TRIM(titulo)) < 4
         OR NOT EXISTS (SELECT 1 FROM modulos m JOIN clases cl ON cl.modulo_id = m.id WHERE m.curso_id = cursos.id));
 
+-- ─── 6. Curso 90002 «¿Cómo mejorar mi comunicación?»: deshabilitado ───────────────────────────────────
+-- Lo creó un evaluador durante la evaluación heurística (2 clases, publicado el 07-12-2026). Arriba se corrigen su
+-- título, resumen, descripción y horas; aquí además sale del catálogo. No se borra ni se tocan sus inscripciones
+-- ni su avance. Si el id no existe (otra base), no hace nada.
+UPDATE cursos
+   SET estado = 'borrador'
+ WHERE id = 90002
+   AND estado <> 'borrador';
+
 COMMIT;
