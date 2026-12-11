@@ -18,12 +18,13 @@ type Estado =
   | {
       inscrito: true;
       porcentaje: number;
+      faltaEvaluacion: boolean;
       aprobado: boolean;
       continuar: ClaseBreve;
       siguiente: boolean;
       repasar: ClaseBreve | null;
       /** A dónde lleva el botón (la misma regla que Mis cursos: nunca a una clase bloqueada). */
-      accion: { texto: string; href: string; tipo: 'repasar' | 'resultado' | 'modulo' | 'final' | 'clase' };
+      accion: { texto: string; href: string; tipo: 'repasar' | 'resultado' | 'modulo' | 'final' | 'clase'; paso?: string };
     };
 
 const raiz = document.querySelector<HTMLElement>('[data-inscripcion]');
@@ -78,7 +79,7 @@ function iniciar(raiz: HTMLElement): void {
 
   function pintarInscrito(e: Extract<Estado, { inscrito: true }>): void {
     $<HTMLElement>('[data-inscripcion-estado]', inscrito).textContent = e.aprobado ? tx('detalle.aprobaste') : tx('detalle.yaInscrito');
-    $<HTMLElement>('[data-inscripcion-porcentaje]', inscrito).textContent = tx('detalle.completado', { n: e.porcentaje });
+    $<HTMLElement>('[data-inscripcion-porcentaje]', inscrito).textContent = tx(e.faltaEvaluacion ? 'misCursos.completadoFalta' : 'detalle.completado', { n: e.porcentaje });
     const continuar = $<HTMLAnchorElement>('[data-continuar]', inscrito);
     continuar.href = e.accion.href;
     textoAbriendoSegunDestino(continuar, tx('detalle.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
@@ -89,7 +90,9 @@ function iniciar(raiz: HTMLElement): void {
     claseTitulo.textContent = e.continuar.titulo;
     if (document.documentElement.lang !== 'es') claseTitulo.lang = 'es';
     const etiqueta = e.siguiente && !e.aprobado ? 'detalle.siguienteClase' : 'detalle.ultimaClase';
-    $<HTMLElement>('[data-continuar-clase]', inscrito).replaceChildren(tx(etiqueta, { codigo: e.continuar.codigo }), claseTitulo);
+    // Si lo que sigue es una evaluación, lo mismo que el botón: "Siguiente: Evaluación del módulo 1".
+    if (e.accion.paso && !e.aprobado) $<HTMLElement>('[data-continuar-clase]', inscrito).replaceChildren(tx('misCursos.siguienteEvaluacion', { evaluacion: e.accion.paso }));
+    else $<HTMLElement>('[data-continuar-clase]', inscrito).replaceChildren(tx(etiqueta, { codigo: e.continuar.codigo }), claseTitulo);
     // "Repasar la clase X.Y" (secundaria): la última que abrió, cuando "Continuar" lleva a otra.
     const repasar = $<HTMLAnchorElement>('[data-repasar]', inscrito);
     repasar.hidden = !e.repasar;

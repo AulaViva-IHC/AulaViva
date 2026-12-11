@@ -7,7 +7,7 @@ import { traductor } from '../i18n';
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
-<Publico titulo={t('terminos.titulo')} seccion="ninguna">
+<Publico titulo={t('terminos.h1')} seccion="ninguna">
   <main class="contenido flex flex-col gap-e4 max-w-180 my-0 mx-auto py-e6 px-e3 outline-none" id="contenido" tabindex="-1">
     <h1 class="h1">{t('terminos.h1')}</h1>
     <Tarjeta class="texto [.contenido_&.texto]:flex [.contenido_&.texto]:flex-col [.contenido_&.texto]:gap-e2 [.contenido_&.texto_h2:not(:first-child)]:mt-e3">

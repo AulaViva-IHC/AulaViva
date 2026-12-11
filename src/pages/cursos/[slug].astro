@@ -19,6 +19,7 @@ import Icono, { type NombreIcono } from '../../components/Icono.astro';
 import AvisoContenido from '../../components/AvisoContenido.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Pestanas from '../../components/Pestanas.astro';
+import Topbar from '../../components/Topbar.astro';
 import PortadaCurso from '../../components/PortadaCurso.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
@@ -107,6 +108,9 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
 ---
 
 <Marco {...(propsMarco as any)}>
+  {/* Con sesión, la misma barra superior que Inicio y Catálogo (campana, idioma, tema, cuenta y buscador); el h1 es
+      el título del curso, en el encabezado índigo. */}
+  {usuario && <Topbar titulo={titulo} sinTitulo mostrarBuscador notificaciones={esEstudiante} />}
   <Principal
     class:list={['detalle [&.detalle]:outline-none', usuario ? 'detalle--app' : 'detalle--publico [&.detalle--publico]:max-w-360 [&.detalle--publico]:my-0 [&.detalle--publico]:mx-auto [&.detalle--publico]:pt-0 [&.detalle--publico]:pr-e7 [&.detalle--publico]:pb-26 [&.detalle--publico]:pl-e7 max-lg:[&.detalle--publico]:pt-0 max-lg:[&.detalle--publico]:pr-e4 max-lg:[&.detalle--publico]:pb-e6 max-lg:[&.detalle--publico]:pl-e4 max-sm:[&.detalle--publico]:pt-0 max-sm:[&.detalle--publico]:pr-e3 max-sm:[&.detalle--publico]:pb-e6 max-sm:[&.detalle--publico]:pl-e3']}
     id={usuario ? undefined : 'contenido'}
@@ -307,7 +311,10 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
                 </li>
                 <li class="regla grid grid-cols-[112px_1fr] items-center gap-e3 p-e4 rounded-tarjeta max-sm:grid-cols-[96px_1fr] max-sm:p-e3 regla--lila bg-lila">
                   <span class="regla__cifra text-[length:2.25rem] leading-[2.5rem] font-extrabold tracking-h1 whitespace-nowrap max-sm:text-[length:1.75rem] max-sm:leading-[2rem]">{curso.evaluacion.notaMinima}/20</span>
-                  <span>{t('detalle.reglaNota')}</span>
+                  <span>
+                    {t('detalle.reglaNota')}
+                    {curso.evaluacion.notaMinimaModulo !== null && <> {t('detalle.reglaNotaModulos', { n: curso.evaluacion.notaMinimaModulo })}</>}
+                  </span>
                 </li>
                 <li class="regla grid grid-cols-[112px_1fr] items-center gap-e3 p-e4 rounded-tarjeta max-sm:grid-cols-[96px_1fr] max-sm:p-e3 regla--amarilla bg-yellow-t">
                   <span class="regla__cifra text-[length:2.25rem] leading-[2.5rem] font-extrabold tracking-h1 whitespace-nowrap max-sm:text-[length:1.75rem] max-sm:leading-[2rem]">{curso.evaluacion.intentos}</span>
@@ -415,6 +422,7 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
             <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-como-apruebas" role="tabpanel" aria-labelledby="pestana-como-apruebas" tabindex="0" hidden>
               <ol class="pasos-aprobar flex flex-col gap-e2 m-0 pt-e4 pr-e4 pb-e4 pl-e6 rounded-tarjeta bg-white [&_li::marker]:font-bold">
                 <li>{t('detalle.paso1')}</li>
+                {curso.evaluacion.notaMinimaModulo !== null && <li>{t('detalle.pasoModulos', { n: curso.evaluacion.notaMinimaModulo })}</li>}
                 <li>{t('detalle.paso2', { nota: curso.evaluacion.notaMinima })}</li>
                 <li>{t('detalle.paso3', { n: curso.evaluacion.intentos })}</li>
                 <li>{t('detalle.paso4')}</li>

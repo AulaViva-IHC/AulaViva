@@ -6,6 +6,9 @@
 // Siempre en el DOM y vacías al cargar: así el lector detecta cada cambio.
 // La señal flotante es el canal visual (icono + texto, WCAG 1.4.1) de la Cancelación y del
 // Progreso que no tienen un botón propio (Act. 14). Es aria-hidden: el lector ya oye el mismo texto.
+// Escritorio: abajo a la derecha, justo encima de la columna flotante ("Instalar app" + "Ayuda", --alto-flotantes).
+// Móvil (< 900 px): en la misma franja que "Ayuda", a su izquierda (la franja que la página ya deja libre abajo).
+// Antes iba abajo al centro y tapaba contenido (p. ej. una fila del temario del Detalle al cerrar la vista previa).
 // También inicia la escucha global de "presionar" (clic + vibración en todo control pulsable).
 import Icono from './Icono.astro';
 ---
@@ -13,7 +16,7 @@ import Icono from './Icono.astro';
 <div class="solo-lector" aria-live="polite" aria-atomic="true" data-vivo="polite"></div>
 <div class="solo-lector" aria-live="assertive" aria-atomic="true" data-vivo="assertive"></div>
 
-<div class="senal fixed left-1/2 bottom-e4 z-60 flex items-center gap-e1 max-w-[calc(100vw_-_32px)] py-3 px-e3 rounded-control bg-indigo text-blanco text-pequeno font-semibold [transform:translateX(-50%)] [box-shadow:0_8px_24px_rgb(23_21_59_/_0.24)] [animation:senal-entra_160ms_ease-out] pointer-events-none [&[hidden]]:hidden motion-reduce:[animation:none]" data-senal aria-hidden="true" hidden>
+<div class="senal fixed right-[calc(var(--e3)_+_env(safe-area-inset-right))] bottom-[max(var(--alto-flotantes,88px),var(--e3))] max-md:bottom-[calc(var(--e2)_+_env(safe-area-inset-bottom))] max-md:right-[calc(var(--e2)_+_48px_+_var(--e2)_+_env(safe-area-inset-right))] max-md:max-w-[calc(100vw_-_48px_-_var(--e2)_*_3)] max-md:min-h-12 z-60 flex items-center gap-e1 max-w-[min(360px,calc(100vw_-_32px))] py-3 px-e3 rounded-control bg-indigo text-blanco text-pequeno font-semibold [box-shadow:0_8px_24px_rgb(23_21_59_/_0.24)] [animation:senal-entra_160ms_ease-out] pointer-events-none [&[hidden]]:hidden motion-reduce:[animation:none]" data-senal aria-hidden="true" hidden>
   <span class="senal__icono senal__icono--cancelacion hidden text-yellow [.senal[data-tipo=cancelacion]_&]:inline-flex"><Icono nombre="deshacer" tamano={20} /></span>
   <span class="senal__icono senal__icono--progreso hidden text-yellow [.senal[data-tipo=progreso]_&]:inline-flex"><Icono nombre="reloj" tamano={20} /></span>
   <span data-senal-texto></span>

@@ -148,7 +148,8 @@ export interface Curso {
   temas: string[];
   modulos: Modulo[];
   totalClases: number;
-  evaluacion: { notaMinima: number; intentos: number };
+  /** notaMinima e intentos: de la evaluación final. notaMinimaModulo: la de sus evaluaciones de módulo (null = no tiene). */
+  evaluacion: { notaMinima: number; intentos: number; notaMinimaModulo: number | null };
   /** ¿El curso ya tiene evaluación final con preguntas? */
   tieneEvaluacion: boolean;
 }
@@ -231,8 +232,10 @@ export interface ResumenInicio {
     completadas: number;
     total: number;
     evaluacion: boolean;
+    /** Vio todas las clases pero le falta aprobar una evaluación (de módulo o la final): no está terminado. */
+    faltaEvaluacion: boolean;
   } | null;
-  otros: { titulo: string; tituloLang: Idioma; slug: string; porcentaje: number }[];
+  otros: { titulo: string; tituloLang: Idioma; slug: string; porcentaje: number; faltaEvaluacion: boolean }[];
 }
 
 /** "Esta semana" / "Pendiente": lo que el estudiante tiene por hacer, sacado de la base (sin fechas límite). */
@@ -284,6 +287,9 @@ export interface Avance {
   ultimaClase: Clase;
   /** La primera clase del curso (en orden) que aún no completa: a donde lleva "Continuar". null = vio todas. */
   siguienteClase: Clase | null;
+  /** La última clase que de verdad vio: la completada o con video visto más reciente (abrirla sin verla no cuenta).
+   *  null = aún no vio ninguna. Es a donde lleva "Repasar". */
+  ultimaVista: Clase | null;
   ultimoAcceso: Date;
 }
 
@@ -482,7 +488,8 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
     `SELECT c.id, c.slug, c.titulo, c.titulo_qu, c.titulo_en, c.resumen, c.descripcion, c.resumen_qu, c.descripcion_qu,
             c.resumen_en, c.descripcion_en,
             cat.slug AS categoria, c.nivel, c.horas, c.precio,
-            c.etiqueta, c.color, c.icono, c.instructor, ${COLUMNAS_EVALUACION}
+            c.etiqueta, c.color, c.icono, c.instructor, ${COLUMNAS_EVALUACION},
+            (SELECT MIN(em.nota_minima) FROM evaluaciones em WHERE em.curso_id = c.id AND em.modulo_id IS NOT NULL) AS nota_modulo
        FROM cursos c
        JOIN categorias cat ON cat.id = c.categoria_id
        LEFT JOIN evaluaciones e ON e.curso_id = c.id AND e.modulo_id IS NULL
@@ -491,6 +498,9 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
     params,
   );
   if (cursos.length === 0) return [];
+  // «Destacado» solo en UN curso: el de la portada (cursoDestacado). La semilla marca 6 como destacados y la
+  // insignia en los 6 primeros del catálogo dejaba de destacar nada; en la base no se cambia nada.
+  const destacadoId = await idDestacado();
   const ids = cursos.map((c) => c.id as number);
   const modulos = await filas('SELECT id, curso_id, numero, titulo FROM modulos WHERE curso_id IN (?) ORDER BY curso_id, numero', [ids]);
   const clases = await filas(
@@ -533,7 +543,7 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
       horas: c.horas,
       precio: Number(c.precio),
       inicio: null,
-      etiqueta: c.etiqueta ?? null,
+      etiqueta: c.etiqueta === 'destacado' && c.id !== destacadoId ? null : (c.etiqueta ?? null),
       color: colorDeCategoria(c.categoria),
       icono: c.icono,
       miniatura: miniaturas.get(c.id) ?? null,
@@ -541,7 +551,7 @@ async function cargarCursos(condicion: string, params: Valor[] = []): Promise<Cu
       temas: titulosModulos,
       modulos: mods,
       totalClases: mods.reduce((s, m) => s + m.clases.length, 0),
-      evaluacion: { notaMinima: c.nota_minima, intentos: c.intentos_max },
+      evaluacion: { notaMinima: c.nota_minima, intentos: c.intentos_max, notaMinimaModulo: c.nota_modulo === null ? null : Number(c.nota_modulo) },
       tieneEvaluacion: c.preguntas > 0,
     };
   });
@@ -593,10 +603,16 @@ export async function cursoPorSlug(slug: string): Promise<Curso | null> {
   return (await cargarCursos(`c.slug = ? AND ${VISIBLE}`, [slug]))[0] ?? null;
 }
 
-/** El curso de la portada pública: el primer destacado (o el primero del catálogo). */
-export async function cursoDestacado(): Promise<Curso | null> {
+/** Id del curso de la portada pública: el primer destacado (o el primero del catálogo); null si no hay cursos. */
+async function idDestacado(): Promise<number | null> {
   const f = await fila(`SELECT c.id FROM cursos c WHERE ${EN_CATALOGO} ORDER BY c.etiqueta = 'destacado' DESC, c.id LIMIT 1`);
-  return f ? cursoPorId(f.id) : null;
+  return f ? (f.id as number) : null;
+}
+
+/** El curso de la portada pública: el primer destacado (o el primero del catálogo). Es el único con «Destacado». */
+export async function cursoDestacado(): Promise<Curso | null> {
+  const id = await idDestacado();
+  return id === null ? null : cursoPorId(id);
 }
 
 /** Act. 24: ¿existe un curso con este id? (si no, /evaluacion/[id] y /resultado/[id] muestran la 404). */
@@ -670,7 +686,9 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
               WHERE ie.usuario_id = i.usuario_id AND ie.evaluacion_id = e.id AND ie.enviado_en IS NOT NULL) AS enviados,
             ${COLUMNAS_EVALUACION},
             uc.id, uc.codigo, uc.titulo AS clase_titulo, uc.duracion_min,
-            sc.id AS sig_id, sc.codigo AS sig_codigo, sc.titulo AS sig_titulo, sc.duracion_min AS sig_duracion
+            sc.id AS sig_id, sc.codigo AS sig_codigo, sc.titulo AS sig_titulo, sc.duracion_min AS sig_duracion,
+            cc.id AS comp_id, cc.codigo AS comp_codigo, cc.titulo AS comp_titulo, cc.duracion_min AS comp_duracion, i.comp_en,
+            vc.id AS vis_id, vc.codigo AS vis_codigo, vc.titulo AS vis_titulo, vc.duracion_min AS vis_duracion, i.vis_en
        FROM (
               -- Clase que muestra la tarjeta: la última vista o, si no hay, la primera del curso.
               -- Se calcula aquí (tabla derivada) porque TiDB no acepta subconsultas dentro del ON de un JOIN.
@@ -682,6 +700,18 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
                        WHERE m.curso_id = ii.curso_id
                          AND NOT EXISTS (SELECT 1 FROM progreso_clases p WHERE p.clase_id = cl.id AND p.usuario_id = ii.usuario_id)
                        ORDER BY cl.posicion LIMIT 1) AS clase_siguiente,
+                     -- "Repasar": la última clase que de verdad vio = la completada o la del video visto más reciente
+                     -- (se elige en Node entre las dos). Abrir una clase sin verla no cuenta.
+                     (SELECT p.clase_id FROM progreso_clases p JOIN clases cl ON cl.id = p.clase_id JOIN modulos m ON m.id = cl.modulo_id
+                       WHERE p.usuario_id = ii.usuario_id AND m.curso_id = ii.curso_id
+                       ORDER BY p.completada_en DESC, cl.posicion DESC LIMIT 1) AS clase_completada,
+                     (SELECT MAX(p.completada_en) FROM progreso_clases p JOIN clases cl ON cl.id = p.clase_id JOIN modulos m ON m.id = cl.modulo_id
+                       WHERE p.usuario_id = ii.usuario_id AND m.curso_id = ii.curso_id) AS comp_en,
+                     (SELECT v.clase_id FROM vistas_video v JOIN clases cl ON cl.id = v.clase_id JOIN modulos m ON m.id = cl.modulo_id
+                       WHERE v.usuario_id = ii.usuario_id AND m.curso_id = ii.curso_id AND v.segundos_vistos > 0
+                       ORDER BY v.actualizado_en DESC, cl.posicion DESC LIMIT 1) AS clase_vista,
+                     (SELECT MAX(v.actualizado_en) FROM vistas_video v JOIN clases cl ON cl.id = v.clase_id JOIN modulos m ON m.id = cl.modulo_id
+                       WHERE v.usuario_id = ii.usuario_id AND m.curso_id = ii.curso_id AND v.segundos_vistos > 0) AS vis_en,
                      -- Miniatura de la tarjeta: el video de la primera clase del curso.
                      (SELECT cl.video_youtube_id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
                        WHERE m.curso_id = ii.curso_id ORDER BY cl.posicion LIMIT 1) AS miniatura
@@ -693,6 +723,8 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
        LEFT JOIN evaluaciones e ON e.curso_id = c.id AND e.modulo_id IS NULL
        LEFT JOIN clases uc ON uc.id = i.clase_mostrada
        LEFT JOIN clases sc ON sc.id = i.clase_siguiente
+       LEFT JOIN clases cc ON cc.id = i.clase_completada
+       LEFT JOIN clases vc ON vc.id = i.clase_vista
       WHERE ${VISIBLE}
       ORDER BY ultimo_acceso DESC, i.id DESC`,
     cursoId === undefined ? [usuarioId] : [usuarioId, cursoId],
@@ -721,6 +753,12 @@ async function avancesDe(usuarioId: number, cursoId?: number): Promise<MiCurso[]
         moduloPendiente: !aprobado && pendiente ? { id: pendiente.id, numero: pendiente.numero } : null,
         ultimaClase: { id: f.id, codigo: f.codigo, titulo: f.clase_titulo, duracionMin: f.duracion_min },
         siguienteClase: f.sig_id === null ? null : { id: f.sig_id, codigo: f.sig_codigo, titulo: f.sig_titulo, duracionMin: f.sig_duracion },
+        ultimaVista:
+          f.vis_id !== null && (f.comp_id === null || new Date(f.vis_en).getTime() > new Date(f.comp_en).getTime())
+            ? { id: f.vis_id, codigo: f.vis_codigo, titulo: f.vis_titulo, duracionMin: f.vis_duracion }
+            : f.comp_id !== null
+              ? { id: f.comp_id, codigo: f.comp_codigo, titulo: f.comp_titulo, duracionMin: f.comp_duracion }
+              : null,
         ultimoAcceso: f.ultimo_acceso,
         ...tituloLocal({ titulo: f.titulo, titulo_qu: f.titulo_qu, titulo_en: f.titulo_en }),
         categoria: f.categoria,
@@ -736,9 +774,12 @@ export function claseContinuar(a: Avance): Clase {
   return a.siguienteClase ?? a.ultimaClase;
 }
 
-/** "Repasar" (acción secundaria): la última clase que abrió, si no es la misma a la que lleva "Continuar". */
+/** "Repasar" (acción secundaria): la última clase que de verdad vio (ultimaVista), si la acción principal lleva a
+ *  otra parte. Sin clases vistas no hay nada que repasar. */
 export function claseRepasar(a: Avance): Clase | null {
-  return a.siguienteClase && a.ultimaClase.id !== a.siguienteClase.id ? a.ultimaClase : null;
+  if (!a.ultimaVista) return null;
+  const accion = accionDeCurso(a);
+  return accion.href === `/clase/${a.ultimaVista.id}` ? null : a.ultimaVista;
 }
 
 // A dónde lleva la acción principal de un curso inscrito (Mis cursos y la tarjeta del Detalle del curso):
@@ -750,21 +791,33 @@ export interface AccionCurso {
   href: string;
   /** 'repasar' | 'resultado' | 'modulo' | 'final' | 'clase': para elegir el icono o el texto de apoyo. */
   tipo: 'repasar' | 'resultado' | 'modulo' | 'final' | 'clase';
+  /** Con tipo 'modulo' o 'final': el nombre de lo que sigue ("Evaluación del módulo 1", "Evaluación final"), para
+   *  que la tarjeta diga "Siguiente: Evaluación del módulo 1" y no la clase siguiente (que aún está bloqueada). */
+  paso?: string;
 }
 
 export function accionDeCurso(c: Avance, idioma: Idioma = idiomaInterfaz()): AccionCurso {
-  if (c.aprobado) return { tipo: 'repasar', texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` };
+  if (c.aprobado) return { tipo: 'repasar', texto: t(idioma, 'misCursos.repasar'), href: `/clase/${(c.ultimaVista ?? c.ultimaClase).id}` };
   if (c.sinIntentos) return { tipo: 'resultado', texto: t(idioma, 'misCursos.verResultado'), href: `/resultado/${c.cursoId}` };
   if (c.moduloPendiente) {
     return {
       tipo: 'modulo',
       texto: t(idioma, 'misCursos.rendirModulo', { n: c.moduloPendiente.numero }),
       href: `/evaluacion/${c.cursoId}?modulo=${c.moduloPendiente.id}`,
+      paso: t(idioma, 'semana.evaluacionModulo', { n: c.moduloPendiente.numero }),
     };
   }
-  if (c.evaluacionHabilitada) return { tipo: 'final', texto: t(idioma, 'misCursos.rendir'), href: `/evaluacion/${c.cursoId}` };
-  if (c.completadas >= c.total) return { tipo: 'repasar', texto: t(idioma, 'misCursos.repasar'), href: `/clase/${c.ultimaClase.id}` };
+  if (c.evaluacionHabilitada) {
+    return { tipo: 'final', texto: t(idioma, 'misCursos.rendir'), href: `/evaluacion/${c.cursoId}`, paso: t(idioma, 'semana.evaluacionFinal') };
+  }
+  if (c.completadas >= c.total) return { tipo: 'repasar', texto: t(idioma, 'misCursos.repasar'), href: `/clase/${(c.ultimaVista ?? c.ultimaClase).id}` };
   return { tipo: 'clase', texto: t(idioma, 'misCursos.continuar'), href: `/clase/${claseContinuar(c).id}` };
+}
+
+/** Vio el 100 % de las clases, pero aún no aprueba: le falta una evaluación (de módulo o la final) por aprobar.
+ *  Inicio y Mis cursos dicen entonces "100 % de clases · falta la evaluación" para que no parezca terminado. */
+export function faltaEvaluacion(a: Avance): boolean {
+  return !a.aprobado && (a.tieneEvaluacion || a.moduloPendiente !== null) && a.total > 0 && a.completadas >= a.total;
 }
 
 /** Avance del estudiante en cada curso inscrito, del último abierto al más antiguo. */
@@ -892,9 +945,12 @@ export async function inicioDeEstudiante(usuarioId: number): Promise<ResumenInic
           completadas: proximo.completadas,
           total: proximo.total,
           evaluacion: puedeRendir(proximo),
+          faltaEvaluacion: faltaEvaluacion(proximo),
         }
       : null,
-    otros: avances.slice(1, 5).map((a) => ({ titulo: a.titulo, tituloLang: a.tituloLang, slug: a.slug, porcentaje: a.porcentaje })),
+    otros: avances
+      .slice(1, 5)
+      .map((a) => ({ titulo: a.titulo, tituloLang: a.tituloLang, slug: a.slug, porcentaje: a.porcentaje, faltaEvaluacion: faltaEvaluacion(a) })),
   };
 }
 
@@ -2010,6 +2066,9 @@ export interface ResumenEvaluacion {
   /** 0 = sin límite (evaluaciones de módulo). */
   intentosMax: number;
   notaMinima: number;
+  /** Las dos reglas del curso, para que "Antes de empezar" diga cuál es cuál: final 14/20, módulos 13/20 (null = sin evaluaciones de módulo). */
+  notaMinimaFinal: number;
+  notaMinimaModulo: number | null;
   preguntas: number;
   tiempoPregunta: number;
   continuarClaseId: number | null;
@@ -2131,6 +2190,8 @@ export async function estadoEvaluacion(usuarioId: number, cursoId: number, modul
     intentosUsados: 0,
     intentosMax: 3,
     notaMinima: 14,
+    notaMinimaFinal: 14,
+    notaMinimaModulo: null as number | null,
     preguntas: 0,
     tiempoPregunta: 60,
     continuarClaseId: null,
@@ -2155,6 +2216,8 @@ export async function estadoEvaluacion(usuarioId: number, cursoId: number, modul
     total: objetivo.length,
     continuarClaseId: (toca ?? avance.ultimaClase).id,
     moduloPendiente: null as ModuloBreve | null,
+    notaMinimaFinal: curso.evaluacion.notaMinima,
+    notaMinimaModulo: curso.evaluacion.notaMinimaModulo,
   };
   if (!ev || ev.preguntas === 0) return { estado: 'sin-evaluacion', ...vacio, ...base };
   const usados = await intentosEnviados(usuarioId, ev.id);

@@ -1,7 +1,7 @@
 // GET /api/mis-cursos  →  { enCurso: MiCursoJSON[], completados: MiCursoJSON[] }   401 sin sesión.
 // En desarrollo: ?simular=vacio responde sin cursos y ?simular=error con fallo.
 import type { APIRoute } from 'astro';
-import { accionDeCurso, claseContinuar, claseRepasar, misCursos, type MiCurso } from '../../lib/repositorio';
+import { accionDeCurso, claseContinuar, claseRepasar, faltaEvaluacion, misCursos, type MiCurso } from '../../lib/repositorio';
 import { json, simulacionDe } from '../../lib/respuestas';
 import { haceCuanto, t, type Idioma } from '../../i18n';
 
@@ -13,6 +13,8 @@ const aJSON = (c: MiCurso, idioma: Idioma) => ({
   total: c.total,
   completadas: c.completadas,
   porcentaje: c.porcentaje,
+  // 100 % de clases sin aprobar: «100 % de clases · falta la evaluación» (no parece terminado).
+  faltaEvaluacion: faltaEvaluacion(c),
   nota: c.nota,
   sinIntentos: c.sinIntentos,
   moduloPendiente: c.moduloPendiente,
@@ -23,7 +25,7 @@ const aJSON = (c: MiCurso, idioma: Idioma) => ({
   // La clase que se muestra en la tarjeta: la siguiente sin completar (o la última vista si ya vio todas).
   clase: claseContinuar(c),
   siguiente: c.siguienteClase !== null,
-  // "Repasar la clase X.Y" (secundaria): la última que abrió, si no es la siguiente. Solo si aún no aprueba.
+  // "Repasar la clase X.Y" (secundaria): la última que de verdad vio, si el botón lleva a otra parte. Solo si aún no aprueba.
   repasar: c.aprobado ? null : claseRepasar(c),
   hace: haceCuanto(c.ultimoAcceso, idioma),
   // A dónde lleva el botón (accionDeCurso de repositorio.ts: la misma regla en Mis cursos, Detalle e Inicio).

@@ -40,12 +40,12 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     <div class="certificados__rejilla grid grid-cols-[400px_minmax(0,1fr)] gap-e5 items-start [&[hidden]]:hidden max-lg:grid-cols-[minmax(0,1fr)]" data-region="contenido">
       <!-- Columna izquierda -->
       <div class="listas flex flex-col gap-e5 [&_section]:flex [&_section]:flex-col [&_section]:gap-3">
-        <section aria-labelledby="obtenidos-titulo">
+        <!-- Sin certificados se oculta: el estado vacío (con su acción) es uno solo, la tarjeta grande de la derecha. -->
+        <section class="[&[hidden]]:hidden" aria-labelledby="obtenidos-titulo" data-obtenidos-seccion>
           <h2 class="listas__titulo text-ink2 text-[length:1.125rem] leading-[1.75rem] font-bold outline-none" id="obtenidos-titulo" data-obtenidos-titulo>{t('certificados.obtenidos')}</h2>
           <ul class="lista flex flex-col gap-3 m-0 p-0 list-none [&[hidden]]:hidden" data-obtenidos>
             {[0, 1].map(() => <li class="skeleton sk sk--fila h-22 rounded-tarjeta block [&[hidden]]:hidden" aria-hidden="true" />)}
           </ul>
-          <p class="lista__vacia [&[hidden]]:hidden p-e3 rounded-tarjeta bg-white text-ink2" data-obtenidos-vacio hidden>{t('certificados.sinCertificados')}</p>
         </section>
 
         <section aria-labelledby="progreso-titulo">
