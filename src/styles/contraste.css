@@ -159,8 +159,15 @@
     .categoria[aria-pressed='true'], .obtenido[aria-pressed='true'], .pestanas__pestana[aria-selected='true'],
     .pestana[aria-current='page'], .opcion:has(input:checked),
     .atajos__interruptor[aria-pressed='true']
-  ) :is(span, svg, p, kbd):not(.badge, .badge *, .opcion__letra, .opcion__atajo, .obtenido__icono, .obtenido__icono *) {
+  ) :is(span, svg, p, kbd):not(.badge, .badge *, .opcion__letra, .opcion__atajo, .obtenido__icono, .obtenido__icono *, .pestanas__contador) {
   color: #ffffff !important;
+}
+/* Contador de la pestaña (Pestanas.astro, p. ej. "En curso 3"): su fondo es --indigo-t, que aquí es blanco.
+   En la pestaña elegida (índigo sólido) va blanco con texto negro y, en las demás, con borde negro: 21:1. */
+:root[data-tema='contraste'] .pestanas__contador {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: inset 0 0 0 2px #000000;
 }
 /* Letra y número del atajo de la opción elegida: blanco con texto negro */
 :root[data-tema='contraste'] .opcion:has(input:checked) :is(.opcion__letra, .opcion__atajo) {

@@ -175,9 +175,12 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <AvisoDeshacer />
     <PanelAtajos />
     <!-- Columna flotante única, abajo a la derecha (respeta el área segura del móvil): "Instalar app" arriba
-         (oculto hasta que haga falta) y "Ayuda" abajo. Solo sus hijos reciben el puntero. -->
+         (oculto hasta que haga falta) y "Ayuda" abajo. Solo sus hijos reciben el puntero.
+         Para que nunca tape un campo ni un enlace en el móvil (< 900 px): en Iniciar sesión y Crear cuenta (.acceso)
+         deja de flotar y va al final de la página, después del formulario; y en cualquier página se vuelve invisible
+         (sin cambiar de tamaño, así nada salta) mientras un campo de texto tiene el foco (clase en-campo, flotantes.ts). -->
     <div
-      class="flotantes fixed right-e3 bottom-[calc(var(--e3)_+_env(safe-area-inset-bottom))] z-60 flex flex-col items-end gap-e2 pointer-events-none [&>*]:pointer-events-auto max-sm:right-[calc(var(--e2)_+_env(safe-area-inset-right))] max-sm:bottom-[calc(var(--e2)_+_env(safe-area-inset-bottom))]"
+      class="flotantes max-md:[html:has(.acceso)_&]:static max-md:[html:has(.acceso)_&]:mx-e3 max-md:[html:has(.acceso)_&]:mt-0 max-md:[html:has(.acceso)_&]:mb-e3 max-md:[&.en-campo]:invisible fixed right-e3 bottom-[calc(var(--e3)_+_env(safe-area-inset-bottom))] z-60 flex flex-col items-end gap-e2 pointer-events-none [&>*]:pointer-events-auto max-sm:right-[calc(var(--e2)_+_env(safe-area-inset-right))] max-sm:bottom-[calc(var(--e2)_+_env(safe-area-inset-bottom))]"
       data-flotantes
     >
       <BotonInstalar />

@@ -189,7 +189,6 @@
     "reintentarPendiente": "Retry pending ({n})"
   },
   "error404": {
-    "titulo": "Page not found",
     "h1": "This address doesn't exist",
     "texto": "We found no page at this address. The link may be mistyped or the page may no longer exist. Your account and progress were not affected.",
     "ruta": "Requested address:",
@@ -897,7 +896,6 @@
     "olvidado": "Done: this device no longer remembers your email."
   },
   "registro": {
-    "titulo": "Sign up",
     "panelTitulo": "Learn at your own pace and get certified",
     "panelTexto": "Create your free account: you'll see your lessons, what you have pending and your next certificate in one place.",
     "panelParcial": "You can still create your account; this part will appear when you reconnect.",
@@ -974,6 +972,7 @@
       "bloqueada": "Locked"
     },
     "clasesDe": "{completadas} of {total, plural, one {# lesson} other {# lessons}}",
+    "faltaEvaluacion": "Test pending",
     "anilloEtiqueta": "{porcentaje} % completed: {completadas} of {total, plural, one {# lesson} other {# lessons}} of {curso}",
     "cargando": "Loading your Home",
     "cargado": "Home loaded.",
@@ -1102,7 +1101,7 @@
     "sesionEmitir": "Your session ended. Log in again to issue your certificate.",
     "nombreCambio": "Your name changed a moment ago. Review it and confirm again.",
     "certAnulado": "This course's certificate was revoked. Write to AulaViva support to review your case.",
-    "sinAprobar": "You haven't passed this course's test yet: you need 14 out of 20.",
+    "sinAprobar": "You haven't passed this course's final test yet: you need 14 out of 20.",
     "sesionPdf": "Log in to download your certificate.",
     "pdfNoEncontrado": "We couldn't find that certificate among yours.",
     "sesionEvaluacion": "Your session ended. Log in again; your answers are saved.",
@@ -1174,15 +1173,15 @@
     "salirSinRed": "No connection: you didn't leave the course. Check your network.",
     "salirFallo": "We couldn't remove you from the course. Try again.",
     "siguienteClase": "Next lesson: {codigo} ",
-    "repasarClase": "Review lesson {codigo}"
+    "repasarClase": "Review lesson {codigo}",
+    "siguienteEvaluacion": "Next: {evaluacion}",
+    "completadoFalta": "{n}% of lessons · test pending"
   },
   "recuperar": {
-    "titulo": "Reset password",
     "h1": "Reset your password",
     "texto": "For now, support helps you get your access back. Follow these steps and we'll reply to your email.",
     "aviso": "For security, we'll never ask for your current password by email.",
     "volver": "Back to log in",
-    "iniciarSesion": "Log in",
     "pasosTitulo": "How to get your access back",
     "paso1": "Open the email account you used to sign up for AulaViva.",
     "paso2": "Press «Email support»: the message already has the subject «{asunto}».",
@@ -1192,7 +1191,6 @@
     "cuerpo": "Hi, I can't get into my AulaViva account.\nFull name: \nAccount email: "
   },
   "terminos": {
-    "titulo": "Terms and privacy",
     "h1": "Terms of use and privacy",
     "datosTitulo": "What data we keep (Law No. 29733)",
     "datosTexto": "Your name (for your certificates), your email (to log in) and your progress in the courses. Your password is stored encrypted; nobody can read it.",
@@ -1238,7 +1236,8 @@
     "incluye": "This course includes",
     "comoApruebas": "How you pass",
     "regla100": "Complete all the lessons to unlock the test.",
-    "reglaNota": "This is the minimum grade. Your best attempt counts.",
+    "reglaNota": "Minimum grade for the final test. Your best attempt counts.",
+    "reglaNotaModulos": "Module tests ask for {n}/20.",
     "reglaIntentos": "Attempts to take the final test.",
     "informacion": "Course information",
     "pestanas": {
@@ -1254,7 +1253,8 @@
     "clases": "{n} lessons",
     "min": "{n} min",
     "paso1": "Complete 100% of the lessons: that unlocks the final test.",
-    "paso2": "Take the test: you need {nota} out of 20. Your best attempt counts.",
+    "pasoModulos": "Pass each module test: you need {n} out of 20, with unlimited attempts.",
+    "paso2": "Take the final test: you need {nota} out of 20. Your best attempt counts.",
     "paso3": "You have {n, plural, one {# attempt} other {# attempts}}. Your answers are saved automatically as you go.",
     "paso4": "Confirm your name: that's how it will appear on the certificate and it can't be changed later.",
     "paso5": "Download your certificate with a unique code and QR. Anyone can verify it.",
@@ -1363,6 +1363,7 @@
     "cargada": "Test loaded.",
     "intento": "Attempt {n} of {max}",
     "notaMinima": "Minimum grade {n}/20",
+    "reglaNotas": "Final test: {final}/20 · module tests: {modulo}/20.",
     "anuncioInicio": "Test for {curso}, attempt {n} of {max}. Question {actual} of {total}.",
     "sigue": "The test still didn't load. Check your connection and try again.",
     "errorAnuncio": "We couldn't load the test. Press Try again.",
@@ -1513,7 +1514,7 @@
     "verificar": "Verify",
     "copiaManual": "Copy this link (it is selected):",
     "vacioTitulo": "You don't have certificates yet",
-    "vacioTexto": "Complete a course and pass its test (14 out of 20). Your certificate will appear here with its code and QR.",
+    "vacioTexto": "Complete a course and pass its tests (final test: 14/20; module tests: 13/20). Your certificate will appear here with its code and QR.",
     "irMisCursos": "Go to My courses",
     "errorTitulo": "We couldn't load your certificates",
     "errorTexto": "Your certificates are still valid. Check your connection and try again.",

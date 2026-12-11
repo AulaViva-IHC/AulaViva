@@ -27,7 +27,7 @@ interface ResumenInicio {
     tituloLang: string;
     clase: { id: number; etiqueta: string; titulo: string };
     /** A dónde lleva el botón: la siguiente clase o, si toca, la evaluación del módulo. */
-    accion: { texto: string; href: string; tipo: string };
+    accion: { texto: string; href: string; tipo: string; paso?: string };
     /** Color de la categoría (var(--cat-…)), icono y miniatura de YouTube de la portada mini. */
     portada: { color: string; icono: string; miniatura: string | null; categoria: string };
     ruta: { nombre: string; estado: 'completado' | 'en-curso' | 'pendiente' | 'bloqueada' }[];
@@ -40,8 +40,9 @@ interface ResumenInicio {
     completadas: number;
     total: number;
     evaluacion: boolean;
+    faltaEvaluacion: boolean;
   } | null;
-  otros: { titulo: string; tituloLang: string; slug: string; porcentaje: number }[];
+  otros: { titulo: string; tituloLang: string; slug: string; porcentaje: number; faltaEvaluacion: boolean }[];
 }
 interface Pendiente {
   tipo: 'evaluacion' | 'clase';
@@ -113,7 +114,9 @@ function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
   // Nunca solo color: la categoría también se nombra
   $<HTMLElement>('[data-categoria-nombre]').textContent = `${tx('catalogo.categoria')}: ${tx(`catalogo.categorias.${datos.portada.categoria}`)}`;
   // "Clase 4.4: " (interfaz) + el título de la clase (contenido en español)
-  $<HTMLElement>('[data-clase]').replaceChildren(`${datos.clase.etiqueta}: `, conLang(crear('span', '', datos.clase.titulo), 'es'));
+  // Si lo que sigue es una evaluación, lo mismo que el botón: "Siguiente: Evaluación del módulo 1".
+  if (datos.accion.paso) $<HTMLElement>('[data-clase]').replaceChildren(tx('misCursos.siguienteEvaluacion', { evaluacion: datos.accion.paso }));
+  else $<HTMLElement>('[data-clase]').replaceChildren(`${datos.clase.etiqueta}: `, conLang(crear('span', '', datos.clase.titulo), 'es'));
   // A dónde lleva el botón: la siguiente clase o, si toca, la evaluación del módulo (nunca una clase bloqueada).
   const continuar = $<HTMLAnchorElement>('[data-continuar]');
   continuar.href = datos.accion.href;
@@ -151,7 +154,9 @@ function pintarCertificado(datos: ResumenInicio['certificado']): void {
   sin.hidden = true;
   bloque.hidden = false;
   $<HTMLElement>('[data-porcentaje]').textContent = `${datos.porcentaje} %`;
-  $<HTMLElement>('[data-clases]').textContent = tx('inicio.clasesDe', { completadas: datos.completadas, total: datos.total });
+  // 100 % de clases sin aprobar: el anillo no debe parecer terminado → "23 de 23 clases · Falta la evaluación".
+  const clasesDe = tx('inicio.clasesDe', { completadas: datos.completadas, total: datos.total });
+  $<HTMLElement>('[data-clases]').textContent = datos.faltaEvaluacion ? `${clasesDe} · ${tx('inicio.faltaEvaluacion')}` : clasesDe;
   const certCurso = $<HTMLElement>('[data-cert-curso]');
   certCurso.textContent = datos.curso;
   certCurso.removeAttribute('lang');
@@ -162,7 +167,8 @@ function pintarCertificado(datos: ResumenInicio['certificado']): void {
   $<HTMLAnchorElement>('a', rendir).href = `/evaluacion/${datos.cursoId}`;
   $<HTMLElement>('[data-anillo]').setAttribute(
     'aria-label',
-    tx('inicio.anilloEtiqueta', { porcentaje: datos.porcentaje, completadas: datos.completadas, total: datos.total, curso: datos.curso }),
+    tx('inicio.anilloEtiqueta', { porcentaje: datos.porcentaje, completadas: datos.completadas, total: datos.total, curso: datos.curso }) +
+      (datos.faltaEvaluacion ? `. ${tx('inicio.faltaEvaluacion')}` : ''),
   );
   const avance = $<SVGCircleElement>('[data-anillo-avance]');
   const total = Number(avance.dataset.circunferencia);
@@ -181,7 +187,7 @@ function pintarOtros(otros: ResumenInicio['otros']): void {
     ...otros.map((curso) => {
       const li = crear('li', 'otro');
       const fila = crear('div', 'otro__fila');
-      fila.append(conLang(crear('span', 'otro__titulo', curso.titulo), curso.tituloLang), crear('span', 'otro__porcentaje', `${curso.porcentaje} %`));
+      fila.append(conLang(crear('span', 'otro__titulo', curso.titulo), curso.tituloLang), crear('span', 'otro__porcentaje', curso.faltaEvaluacion ? tx('misCursos.completadoFalta', { n: curso.porcentaje }) : `${curso.porcentaje} %`));
       const barra = crear('div', 'barra');
       barra.setAttribute('aria-hidden', 'true');
       const avance = crear('div', 'barra__avance');

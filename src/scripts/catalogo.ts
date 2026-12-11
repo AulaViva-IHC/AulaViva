@@ -52,7 +52,6 @@ function iniciar(raiz: HTMLElement): void {
   const simular = simulacion();
   const sufijo = simular ? `?simular=${simular}` : '';
   const conSesion = raiz.dataset.sesion !== undefined;
-  const destacadoPrincipal = raiz.dataset.destacadoPrincipal !== undefined;
 
   const rejilla = $<HTMLUListElement>('[data-rejilla]', raiz);
   const vacio = $<HTMLElement>('[data-region="vacio"]', raiz);
@@ -86,13 +85,6 @@ function iniciar(raiz: HTMLElement): void {
   if (simular === 'vacio') Object.assign(filtros, { categoria: 'diseno', nivel: 'avanzado', q: '' });
 
   let cursos: CursoResumen[] = [];
-  // Ley de Hick (§5.2): en /catalogo solo UN «Ver curso» va en amarillo, el del mismo curso destacado que
-  // muestra la portada (misma regla que cursoDestacado del repositorio: el destacado con el id más bajo; si no
-  // hay destacados, el curso con el id más bajo). Se calcula sobre la lista completa, no sobre la filtrada:
-  // si los filtros lo ocultan, la rejilla queda sin amarillo (nunca dos).
-  let principal: string | null = null;
-  const elegirPrincipal = (lista: CursoResumen[]): string | null =>
-    [...lista].sort((a, b) => Number(b.etiqueta === 'destacado') - Number(a.etiqueta === 'destacado') || a.id - b.id)[0]?.slug ?? null;
   let avance = new Map<string, Avance>();
   let cargado = false;
 
@@ -154,9 +146,6 @@ function iniciar(raiz: HTMLElement): void {
     const verTitulo = $<HTMLElement>('[data-ver-titulo]', t);
     verTitulo.textContent = `: ${c.titulo}`;
     verTitulo.lang = 'es';
-    // Ley de Hick: solo el curso principal lleva la acción amarilla (y solo en /catalogo); los demás
-    // destacados conservan la insignia «Destacado» con el botón secundario.
-    if (destacadoPrincipal && c.slug === principal) ver.classList.replace('boton--secundario', 'boton--principal');
     pintarAvance(t, c.slug);
     return t;
   }
@@ -214,7 +203,6 @@ function iniciar(raiz: HTMLElement): void {
         ponerEstado(reintentar, 'normal');
       }
       cursos = datos.cursos;
-      principal = elegirPrincipal(cursos);
       cargado = true;
       pintar(true);
       return true;

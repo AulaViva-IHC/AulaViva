@@ -50,6 +50,9 @@ interface Resumen {
   intentosUsados: number;
   intentosMax: number;
   notaMinima: number;
+  /** Reglas del curso: evaluación final y evaluaciones de módulo (null = sin evaluaciones de módulo). */
+  notaMinimaFinal: number;
+  notaMinimaModulo: number | null;
   preguntas: number;
   tiempoPregunta: number;
   continuarClaseId: number | null;
@@ -133,6 +136,10 @@ function pintarInicio(r: Resumen): void {
   $<HTMLElement>('[data-regla-tiempo]', regiones.inicio).textContent = tx('evaluacion.reglaTiempo', { n: r.tiempoPregunta });
   $<HTMLElement>('[data-regla-nota]', regiones.inicio).textContent = tx('evaluacion.notaMinima', { n: r.notaMinima });
   $<HTMLElement>('[data-regla-intentos]', regiones.inicio).textContent = textoIntentos(r);
+  // Las dos reglas del curso, para que no se confundan: "Evaluación final: 14/20 · evaluaciones de módulo: 13/20".
+  const notas = $<HTMLElement>('[data-regla-notas]', regiones.inicio);
+  notas.hidden = r.notaMinimaModulo === null || r.notaMinimaModulo === undefined;
+  if (!notas.hidden) notas.textContent = tx('evaluacion.reglaNotas', { final: r.notaMinimaFinal, modulo: r.notaMinimaModulo! });
   mostrar('inicio');
   enfocar($<HTMLElement>('[data-titulo-inicio]', regiones.inicio));
   anunciar(anuncio, tx('evaluacion.antesAnuncio', { n: r.preguntas, s: r.tiempoPregunta }));

@@ -14,9 +14,8 @@ const enlace = mailtoSoporte(ASUNTO, t('recuperar.cuerpo'));
 const pasos = [t('recuperar.paso1'), t('recuperar.paso2', { asunto: ASUNTO }), t('recuperar.paso3')];
 ---
 
-<Publico titulo={t('recuperar.titulo')}>
-  <a slot="cabecera" href="/login">{t('recuperar.iniciarSesion')}</a>
-  <main class="contenido max-w-140 my-0 mx-auto py-e6 px-e3">
+<Publico titulo={t('recuperar.h1')} seccion="ninguna">
+  <main id="contenido" tabindex="-1" class="contenido outline-none max-w-140 my-0 mx-auto py-e6 px-e3">
     <section class="tarjeta flex flex-col gap-e4 p-e5 bg-white rounded-tarjeta max-sm:p-e4" aria-labelledby="recuperar-titulo">
       <div class="flex flex-col gap-e2">
         <h1 class="h1" id="recuperar-titulo">{t('recuperar.h1')}</h1>

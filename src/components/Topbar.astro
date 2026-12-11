@@ -17,8 +17,11 @@ interface Props {
   /** Buscador "Buscar cursos": solo en Inicio, Mis cursos y Catálogo. */
   mostrarBuscador?: boolean;
   notificaciones?: boolean;
+  /** Sin la fila del título: la página ya tiene su propio h1 (Detalle del curso con sesión, que lo lleva en el
+   *  encabezado índigo). Quedan las herramientas y, a la derecha, el buscador. */
+  sinTitulo?: boolean;
 }
-const { titulo, mostrarBuscador: buscador = false, notificaciones = false } = Astro.props;
+const { titulo, mostrarBuscador: buscador = false, notificaciones = false, sinTitulo = false } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 ---
 
@@ -38,12 +41,12 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     </div>
   </div>
 
-  <div class="barra__fila flex items-end justify-between flex-wrap gap-y-e3 gap-x-e4">
-    <div class="barra__titulos flex flex-col gap-e2 min-w-0 font-normal">
+  <div class:list={['barra__fila flex items-end flex-wrap gap-y-e3 gap-x-e4', sinTitulo ? 'justify-end' : 'justify-between']}>
+    {!sinTitulo && (<div class="barra__titulos flex flex-col gap-e2 min-w-0 font-normal">
       <slot name="migas" />
       <h1 class="barra__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-lg:text-h1 max-lg:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina>{titulo}</h1>
       {Astro.slots.has('bajada') && <p class="barra__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2"><slot name="bajada" /></p>}
-    </div>
+    </div>)}
 
 
     <div class="barra__acciones flex items-center gap-e3 flex-[0_1_auto] max-md:flex-[1_1_100%] max-md:flex-wrap [&:empty]:hidden">

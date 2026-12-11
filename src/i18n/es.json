@@ -189,7 +189,6 @@
     "reintentarPendiente": "Reintentar lo pendiente ({n})"
   },
   "error404": {
-    "titulo": "Página no encontrada",
     "h1": "Esta dirección no existe",
     "texto": "No encontramos ninguna página en esta dirección. Puede que el enlace esté mal escrito o que la página ya no exista. Tu cuenta y tu avance no se afectaron.",
     "ruta": "Dirección pedida:",
@@ -897,7 +896,6 @@
     "olvidado": "Listo: este dispositivo ya no recuerda tu correo."
   },
   "registro": {
-    "titulo": "Crear cuenta",
     "panelTitulo": "Aprende a tu ritmo y certifícate",
     "panelTexto": "Crea tu cuenta gratis: verás tus clases, lo que tienes pendiente y tu próximo certificado en un solo lugar.",
     "panelParcial": "Puedes crear tu cuenta igual; esta parte aparecerá al reconectar.",
@@ -974,6 +972,7 @@
       "bloqueada": "Bloqueada"
     },
     "clasesDe": "{completadas} de {total, plural, one {# clase} other {# clases}}",
+    "faltaEvaluacion": "Falta la evaluación",
     "anilloEtiqueta": "{porcentaje} % completado: {completadas} de {total, plural, one {# clase} other {# clases}} de {curso}",
     "cargando": "Cargando tu Inicio",
     "cargado": "Inicio cargado.",
@@ -1102,7 +1101,7 @@
     "sesionEmitir": "Tu sesión terminó. Inicia sesión otra vez para emitir tu certificado.",
     "nombreCambio": "Tu nombre cambió hace un momento. Revísalo y vuelve a confirmar.",
     "certAnulado": "El certificado de este curso fue anulado. Escribe a soporte de AulaViva para revisar tu caso.",
-    "sinAprobar": "Aún no apruebas la evaluación de este curso: necesitas 14 de 20.",
+    "sinAprobar": "Aún no apruebas la evaluación final de este curso: necesitas 14 de 20.",
     "sesionPdf": "Inicia sesión para descargar tu certificado.",
     "pdfNoEncontrado": "No encontramos ese certificado entre los tuyos.",
     "sesionEvaluacion": "Tu sesión terminó. Inicia sesión otra vez; tus respuestas están guardadas.",
@@ -1174,15 +1173,15 @@
     "salirSinRed": "No hay conexión: no saliste del curso. Revisa tu red.",
     "salirFallo": "No pudimos sacarte del curso. Vuelve a intentarlo.",
     "siguienteClase": "Siguiente clase: {codigo} ",
-    "repasarClase": "Repasar la clase {codigo}"
+    "repasarClase": "Repasar la clase {codigo}",
+    "siguienteEvaluacion": "Siguiente: {evaluacion}",
+    "completadoFalta": "{n} % de clases · falta la evaluación"
   },
   "recuperar": {
-    "titulo": "Recuperar contraseña",
     "h1": "Recupera tu contraseña",
     "texto": "Por ahora el acceso se recupera con ayuda de soporte. Sigue estos pasos y te responderemos en tu correo.",
     "aviso": "Por seguridad, nunca te pediremos tu contraseña actual por correo.",
     "volver": "Volver a iniciar sesión",
-    "iniciarSesion": "Iniciar sesión",
     "pasosTitulo": "Cómo recuperar tu acceso",
     "paso1": "Abre el correo con el que creaste tu cuenta de AulaViva.",
     "paso2": "Pulsa «Escribir a soporte»: el mensaje ya lleva el asunto «{asunto}».",
@@ -1192,7 +1191,6 @@
     "cuerpo": "Hola, no puedo entrar a mi cuenta de AulaViva.\nNombre completo: \nCorreo de la cuenta: "
   },
   "terminos": {
-    "titulo": "Términos y privacidad",
     "h1": "Términos de uso y privacidad",
     "datosTitulo": "Qué datos guardamos (Ley N.° 29733)",
     "datosTexto": "Tu nombre (para tus certificados), tu correo (para iniciar sesión) y tu avance en los cursos. Tu contraseña se guarda cifrada; nadie puede leerla.",
@@ -1238,7 +1236,8 @@
     "incluye": "Este curso incluye",
     "comoApruebas": "Cómo apruebas",
     "regla100": "Completa todas las clases para habilitar la evaluación.",
-    "reglaNota": "Es la nota mínima. Vale tu mejor intento.",
+    "reglaNota": "Nota mínima de la evaluación final. Vale tu mejor intento.",
+    "reglaNotaModulos": "Las evaluaciones de módulo piden {n}/20.",
     "reglaIntentos": "Intentos para rendir la evaluación final.",
     "informacion": "Información del curso",
     "pestanas": {
@@ -1254,7 +1253,8 @@
     "clases": "{n} clases",
     "min": "{n} min",
     "paso1": "Completa el 100 % de las clases: así se habilita la evaluación final.",
-    "paso2": "Rinde la evaluación: necesitas {nota} de 20. Vale tu mejor intento.",
+    "pasoModulos": "Aprueba la evaluación de cada módulo: necesitas {n} de 20, con intentos sin límite.",
+    "paso2": "Rinde la evaluación final: necesitas {nota} de 20. Vale tu mejor intento.",
     "paso3": "Tienes {n, plural, one {# intento} other {# intentos}}. Tus respuestas se guardan solas mientras avanzas.",
     "paso4": "Confirma tu nombre: así saldrá en el certificado y no se puede cambiar después.",
     "paso5": "Descarga tu certificado con código único y QR. Cualquiera puede verificarlo.",
@@ -1363,6 +1363,7 @@
     "cargada": "Evaluación cargada.",
     "intento": "Intento {n} de {max}",
     "notaMinima": "Nota mínima {n}/20",
+    "reglaNotas": "Evaluación final: {final}/20 · evaluaciones de módulo: {modulo}/20.",
     "anuncioInicio": "Evaluación de {curso}, intento {n} de {max}. Pregunta {actual} de {total}.",
     "sigue": "La evaluación sigue sin cargar. Revisa tu conexión y vuelve a intentarlo.",
     "errorAnuncio": "No pudimos cargar la evaluación. Pulsa Reintentar.",
@@ -1513,7 +1514,7 @@
     "verificar": "Verificar",
     "copiaManual": "Copia este enlace (está seleccionado):",
     "vacioTitulo": "Aún no tienes certificados",
-    "vacioTexto": "Completa un curso y aprueba su evaluación (14 de 20). Tu certificado aparecerá aquí con su código y QR.",
+    "vacioTexto": "Completa un curso y aprueba sus evaluaciones (evaluación final: 14/20; evaluaciones de módulo: 13/20). Tu certificado aparecerá aquí con su código y QR.",
     "irMisCursos": "Ir a Mis cursos",
     "errorTitulo": "No pudimos cargar tus certificados",
     "errorTexto": "Tus certificados siguen siendo válidos. Revisa tu conexión y vuelve a intentarlo.",

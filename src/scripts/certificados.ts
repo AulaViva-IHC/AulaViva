@@ -201,7 +201,8 @@ async function cargar(reintento = false): Promise<boolean> {
     $<HTMLElement>('[data-obtenidos-titulo]').textContent = tx('certificados.obtenidosN', { n: certificados.length });
     listaObtenidos.replaceChildren(...certificados.map(filaObtenido));
     listaObtenidos.hidden = certificados.length === 0;
-    $<HTMLElement>('[data-obtenidos-vacio]').hidden = certificados.length > 0;
+    // Un solo estado vacío: sin certificados se oculta la lista "Obtenidos" y queda la tarjeta grande de la derecha.
+    $<HTMLElement>('[data-obtenidos-seccion]').hidden = certificados.length === 0;
     vistaCargando.hidden = true;
     if (certificados.length === 0) {
       vista.hidden = true;

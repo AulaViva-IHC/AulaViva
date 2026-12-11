@@ -51,11 +51,11 @@ const accesos: Acceso[] =
           { href: '/login', clave: 'error404.iniciarSesion', icono: 'usuario-mas' },
         ];
 
-const titulo = t('error404.titulo');
+const titulo = t('error404.h1'); // pestaña = h1 de la página
 const Marco = usuario ? App : Publico;
 const propsMarco = usuario
   ? { titulo, activo: '' }
-  : { titulo, activo: '', seccion: 'ninguna' as const, claveTitulo: 'error404.titulo' };
+  : { titulo, activo: '', seccion: 'ninguna' as const, claveTitulo: 'error404.h1' };
 const Principal = usuario ? 'div' : 'main';
 ---
 

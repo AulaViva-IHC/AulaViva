@@ -8,7 +8,7 @@
 // Inscribirse dos veces no duplica nada: devuelve la misma inscripción.
 // En desarrollo: GET ?simular=parcial responde con fallo (la tarjeta muestra "Reconectar").
 import type { APIRoute } from 'astro';
-import { accionDeCurso, aceptaInscripciones, avanceEnCurso, claseContinuar, claseRepasar, cursoPorSlug, inscribir, salirDelCurso } from '../../lib/repositorio';
+import { accionDeCurso, aceptaInscripciones, avanceEnCurso, claseContinuar, claseRepasar, cursoPorSlug, faltaEvaluacion, inscribir, salirDelCurso } from '../../lib/repositorio';
 import { json, leerCuerpo, simulacionDe, texto } from '../../lib/respuestas';
 import { t } from '../../i18n';
 
@@ -24,6 +24,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   return json({
     inscrito: true,
     porcentaje: avance.porcentaje,
+    faltaEvaluacion: faltaEvaluacion(avance),
     aprobado: avance.aprobado,
     continuar: claseContinuar(avance),
     accion: accionDeCurso(avance, locals.idiomaUI),

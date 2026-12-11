@@ -33,7 +33,7 @@ const Principal = usuario ? 'div' : 'main'; // App ya trae su <main>
 const propsMarco = usuario
   ? { titulo: t('verificar.titulo'), activo: 'verificar', simular }
   : {
-      titulo: t('verificar.titulo'),
+      titulo: t('verificar.h1'), // el mismo texto que su h1 (sin sesión el h1 es el del encabezado índigo)
       seccion: 'verificar' as const,
       simular,
       descripcion: t('verificar.descripcion'),

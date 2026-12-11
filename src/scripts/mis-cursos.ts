@@ -16,6 +16,8 @@ interface MiCurso {
   total: number;
   completadas: number;
   porcentaje: number;
+  /** Vio todas las clases pero falta aprobar una evaluación: «100 % de clases · falta la evaluación». */
+  faltaEvaluacion: boolean;
   nota: number | null;
   /** Token de la categoría (var(--cat-…)): fondo de la portada y franja de avance. */
   color: string;
@@ -25,10 +27,11 @@ interface MiCurso {
   /** La siguiente clase sin completar (siguiente = true) o, si ya vio todas, la última que abrió. */
   clase: { id: number; codigo: string; titulo: string };
   siguiente: boolean;
-  /** "Repasar la clase X.Y": la última que abrió, si no es la siguiente. */
+  /** "Repasar la clase X.Y": la última que de verdad vio (completada o con video visto), si el botón lleva a otra. */
   repasar: { id: number; codigo: string; titulo: string } | null;
   hace: string;
-  accion: { texto: string; href: string };
+  /** paso: con una evaluación por delante, su nombre ("Evaluación del módulo 1"). */
+  accion: { texto: string; href: string; tipo: string; paso?: string };
 }
 interface Lista {
   enCurso: MiCurso[];
@@ -56,7 +59,7 @@ function mostrar(region: 'contenido' | 'vacio' | 'error'): void {
   error.hidden = region !== 'error';
 }
 
-function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFragment {
+function fila(c: MiCurso, completado: boolean): DocumentFragment {
   const t = plantilla('mi-curso');
   const portada = $<HTMLElement>('[data-portada]', t);
   portada.style.setProperty('--portada', c.color);
@@ -71,12 +74,18 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
   const claseTitulo = document.createElement('span');
   claseTitulo.textContent = c.clase.titulo;
   if (document.documentElement.lang !== 'es') claseTitulo.lang = 'es';
-  const etiquetaClase = c.siguiente && !completado ? 'misCursos.siguienteClase' : 'misCursos.ultimaClase';
-  $<HTMLElement>('[data-clase]', t).replaceChildren(tx(etiquetaClase, { codigo: c.clase.codigo }), claseTitulo);
+  // Si lo que sigue es una evaluación (de módulo o la final), la tarjeta lo dice igual que el botón:
+  // "Siguiente: Evaluación del módulo 1" (la clase siguiente aún está bloqueada).
+  if (c.accion.paso && !completado) {
+    $<HTMLElement>('[data-clase]', t).replaceChildren(tx('misCursos.siguienteEvaluacion', { evaluacion: c.accion.paso }));
+  } else {
+    const etiquetaClase = c.siguiente && !completado ? 'misCursos.siguienteClase' : 'misCursos.ultimaClase';
+    $<HTMLElement>('[data-clase]', t).replaceChildren(tx(etiquetaClase, { codigo: c.clase.codigo }), claseTitulo);
+  }
   const barra = $<HTMLElement>('[data-barra]', t);
   barra.style.background = c.color;
   barra.dataset.ancho = `${c.porcentaje}%`; // se aplica cuando la lista ya se ve (animarBarras)
-  $<HTMLElement>('[data-porcentaje]', t).textContent = tx('misCursos.completado', { n: c.porcentaje });
+  $<HTMLElement>('[data-porcentaje]', t).textContent = tx(c.faltaEvaluacion ? 'misCursos.completadoFalta' : 'misCursos.completado', { n: c.porcentaje });
   $<HTMLElement>('[data-hace]', t).textContent = c.hace;
 
   const boton = $<HTMLAnchorElement>('[data-continuar]', t);
@@ -84,7 +93,7 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
   textoAbriendoSegunDestino(boton, tx('misCursos.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
   $<HTMLElement>('[data-continuar-texto]', t).textContent = c.accion.texto;
   $<HTMLElement>('[data-continuar-curso]', t).textContent = `: ${c.titulo}`;
-  // "Repasar la clase X.Y" (secundaria): la última que abrió, cuando "Continuar" lleva a otra.
+  // "Repasar la clase X.Y" (secundaria): la última que de verdad vio, cuando el botón lleva a otra parte.
   const repasar = $<HTMLAnchorElement>('[data-repasar]', t);
   if (c.repasar && !completado) {
     repasar.href = `/clase/${c.repasar.id}`;
@@ -102,8 +111,7 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
     $<HTMLElement>('[data-badge-texto]', aprobado).textContent = tx('misCursos.aprobadoNota', { nota: c.nota ?? '' });
     $<HTMLElement>('.mi-curso__etiquetas', t).append(aprobado);
   }
-  // Ley de Hick: una sola acción amarilla (el curso que viste último).
-  if (principal) boton.classList.replace('boton--secundario', 'boton--principal');
+  // Todas las tarjetas con el mismo estilo (menta): ninguna es más importante que otra.
   return t;
 }
 
@@ -163,8 +171,8 @@ async function cargar(reintento = false): Promise<'ok' | 'vacio' | 'error'> {
       anunciar(anuncio, tx('misCursos.vacioAnuncio'));
       return 'vacio';
     }
-    $<HTMLElement>('[data-lista="en-curso"]').replaceChildren(...datos.enCurso.map((c, i) => fila(c, false, i === 0)));
-    $<HTMLElement>('[data-lista="completados"]').replaceChildren(...datos.completados.map((c) => fila(c, true, false)));
+    $<HTMLElement>('[data-lista="en-curso"]').replaceChildren(...datos.enCurso.map((c) => fila(c, false)));
+    $<HTMLElement>('[data-lista="completados"]').replaceChildren(...datos.completados.map((c) => fila(c, true)));
     $<HTMLElement>('[data-vacio="en-curso"]').hidden = datos.enCurso.length > 0;
     $<HTMLElement>('[data-vacio="completados"]').hidden = datos.completados.length > 0;
     contador('en-curso', datos.enCurso.length);
