@@ -13,7 +13,7 @@
 // PWA: sin red, "Marcar como completada" queda en la cola del dispositivo (IndexedDB, scripts/pwa.ts), con lo
 // visto del video, y la etiqueta "Por enviar al reconectar"; el service worker la envía al volver la red.
 // Sin red, el video de YouTube se reemplaza por un mensaje (no se puede guardar en el dispositivo).
-import { ponerEstado, estaOcupado } from './boton';
+import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { tx } from './textos';
@@ -323,6 +323,7 @@ function iniciar(raiz: HTMLElement): void {
       seguir.href = '/mis-cursos';
       texto.textContent = tx('clase.volverMisCursos');
     }
+    textoAbriendoSegunDestino(seguir, tx('clase.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
     if (completarCaja) completarCaja.hidden = true;
     seguirCaja.hidden = false;
   }

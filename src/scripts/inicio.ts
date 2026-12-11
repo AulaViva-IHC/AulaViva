@@ -4,7 +4,7 @@
 //   cargando → skeleton en cada tarjeta
 //   error    → no cargó lo principal: qué pasó + "Reintentar"
 //   parcial  → lo principal cargó pero "Esta semana" (lo pendiente, de la base) no: "No se pudo cargar esta parte" + "Reconectar"
-import { ponerEstado, estaOcupado } from './boton';
+import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import {
   $,
@@ -117,6 +117,7 @@ function pintarContinuar(datos: NonNullable<ResumenInicio['continuar']>): void {
   // A dónde lleva el botón: la siguiente clase o, si toca, la evaluación del módulo (nunca una clase bloqueada).
   const continuar = $<HTMLAnchorElement>('[data-continuar]');
   continuar.href = datos.accion.href;
+  textoAbriendoSegunDestino(continuar, tx('inicio.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
   if (datos.accion.tipo !== 'clase') $<HTMLElement>('[data-continuar-texto]', continuar).textContent = datos.accion.texto;
 
   const ruta = $<HTMLOListElement>('[data-ruta]');

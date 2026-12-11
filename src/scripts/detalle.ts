@@ -5,7 +5,7 @@
 //   cerrado → el curso se deshabilitó (Act. 23): "Este curso ya no acepta inscripciones" + catálogo
 //   parcial → la inscripción no cargó: "No se pudo cargar esta parte" + "Reconectar"
 // Ningún envío doble: el botón queda ocupado desde que se pulsa hasta cambiar de página.
-import { ponerEstado, estaOcupado } from './boton';
+import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, ANCHO_MINIMO_MINIATURA, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, simulacion } from './util';
 import { abrirModal } from './modal';
@@ -81,6 +81,7 @@ function iniciar(raiz: HTMLElement): void {
     $<HTMLElement>('[data-inscripcion-porcentaje]', inscrito).textContent = tx('detalle.completado', { n: e.porcentaje });
     const continuar = $<HTMLAnchorElement>('[data-continuar]', inscrito);
     continuar.href = e.accion.href;
+    textoAbriendoSegunDestino(continuar, tx('detalle.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
     $<HTMLElement>('[data-continuar-texto]', inscrito).textContent =
       e.accion.tipo === 'clase' ? tx('detalle.continuar') : e.aprobado ? tx('detalle.repasar') : e.accion.texto;
     // "Última clase: 4.4 " (interfaz) + el título de la clase (contenido en español)

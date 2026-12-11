@@ -146,7 +146,7 @@ const src = vista ? urlEmbebidaApi(vista.video.youtubeId, Astro.url.origin) : ''
         <Tarjeta>
           <h1 class="solo-lector" lang={langEs}>{titulo}</h1>
           <EstadoVacio titulo={t('clase.bloqueadaTitulo')} texto={textoFaltan ? `${textoBloqueo} ${textoFaltan}` : textoBloqueo} icono="candado">
-            <BotonMultimodal variante="principal" href={hrefToca} modo="toque" textoCargando={t('comun.abriendo')}>
+            <BotonMultimodal variante="principal" href={hrefToca} modo="toque" textoCargando={t(bloqueada?.toca.tipo === 'clase' ? 'clase.abriendoClase' : 'comun.abriendoEvaluacion')}>
               {textoToca}
               <Icono nombre="flecha-der" tamano={18} />
             </BotonMultimodal>

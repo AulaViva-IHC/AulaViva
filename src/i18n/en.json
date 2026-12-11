@@ -723,7 +723,8 @@
     "sinRedAutomatico": "It will retry by itself when the connection is back.",
     "sinRedManual": "When the connection is back, press «Retry pending» or this button.",
     "contenidoEspanol": "Content in Spanish",
-    "obligatorio": "required"
+    "obligatorio": "required",
+    "abriendoEvaluacion": "Opening test…"
   },
   "app": {
     "menuPrincipal": "Main menu",

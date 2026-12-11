@@ -723,7 +723,8 @@
     "sinRedAutomatico": "Se reintentará sola cuando vuelva la red.",
     "sinRedManual": "Cuando vuelva la red, pulsa «Reintentar lo pendiente» o este botón.",
     "contenidoEspanol": "Contenido en español",
-    "obligatorio": "obligatorio"
+    "obligatorio": "obligatorio",
+    "abriendoEvaluacion": "Abriendo evaluación…"
   },
   "app": {
     "menuPrincipal": "Menú principal",

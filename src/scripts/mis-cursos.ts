@@ -1,7 +1,7 @@
 // Mis cursos con los 5 estados reales (ver el comentario de src/pages/mis-cursos.astro).
 // La lista (/api/mis-cursos) y el aviso del certificado (/api/certificado-listo) se piden a la vez;
 // si solo falla el aviso, el resto funciona (estado parcial).
-import { ponerEstado, estaOcupado } from './boton';
+import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { irAPestana } from './pestanas';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, ponerMiniatura, simulacion } from './util';
@@ -81,6 +81,7 @@ function fila(c: MiCurso, completado: boolean, principal: boolean): DocumentFrag
 
   const boton = $<HTMLAnchorElement>('[data-continuar]', t);
   boton.href = c.accion.href;
+  textoAbriendoSegunDestino(boton, tx('misCursos.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
   $<HTMLElement>('[data-continuar-texto]', t).textContent = c.accion.texto;
   $<HTMLElement>('[data-continuar-curso]', t).textContent = `: ${c.titulo}`;
   // "Repasar la clase X.Y" (secundaria): la última que abrió, cuando "Continuar" lleva a otra.
