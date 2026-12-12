@@ -23,10 +23,31 @@ interface Props {
 }
 const { titulo, mostrarBuscador: buscador = false, notificaciones = false, sinTitulo = false } = Astro.props;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+// Admin: "Ayuda" va aquí, en la fila de herramientas, y no flotando abajo a la derecha, donde tapaba las acciones de
+// las tablas y tarjetas (Desactivar, Deshabilitar…). Abre el mismo asistente (data-asistente-abrir).
+const ayudaEnBarra = Astro.locals.usuario?.rol === 'admin';
 ---
 
 <header class="barra flex flex-col gap-e3">
   <div class="barra__herramientas flex items-center justify-end gap-e2 min-h-11 [&_.menu-op__boton:not(:hover,_[aria-expanded=true],_[data-estado=exito])]:bg-white">
+      {
+        ayudaEnBarra && (
+          <button
+            type="button"
+            class="barra__ayuda inline-flex items-center justify-center gap-e2 flex-none min-h-11 py-0 px-e3 max-sm:w-11 max-sm:p-0 border-2 border-borde-control rounded-control bg-white text-ink font-semibold cursor-pointer [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms] motion-reduce:hover:[transform:none] motion-reduce:active:[transform:none]"
+            aria-label={t('asistente.boton')}
+            aria-haspopup="dialog"
+            aria-controls="asistente"
+            aria-keyshortcuts="Alt+P"
+            title={t('atajos.conAtajo', { accion: t('asistente.abrir'), atajo: 'Alt+P' })}
+            data-asistente-abrir
+            data-asistente-barra
+          >
+            <Icono nombre="ayuda" tamano={22} />
+            <span class="max-sm:sr-only">{t('asistente.boton')}</span>
+          </button>
+        )
+      }
       {
         notificaciones && (
           <a class="barra__campana tooltip grid place-items-center flex-none w-11 h-11 rounded-control bg-white text-ink [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms]" href="/notificaciones" aria-label={t('app.notificaciones')} data-tooltip={t('app.notificaciones')}>

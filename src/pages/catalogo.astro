@@ -14,7 +14,8 @@ const pedido = Astro.url.searchParams.get('simular') ?? '';
 const simular = import.meta.env.DEV && SIMULACIONES.includes(pedido) ? pedido : '';
 const usuario = Astro.locals.usuario;
 const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
-const BAJADA = t('catalogoPagina.bajada');
+// El admin no se inscribe: revisa el contenido (vista previa).
+const BAJADA = t(usuario?.rol === 'admin' ? 'catalogoPagina.bajadaAdmin' : 'catalogoPagina.bajada');
 const TITULO = t('catalogoPagina.titulo');
 ---
 

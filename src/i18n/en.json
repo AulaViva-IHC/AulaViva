@@ -353,8 +353,9 @@
       "colEstudiante": "Student",
       "colRegistro": "Signed up",
       "colCursos": "Courses",
-      "colAprobados": "Passed",
-      "colCertificados": "Certificates",
+      "nCursos": "{n, plural, one {# course} other {# courses}}",
+      "nAprobados": "{n} passed",
+      "nCertificados": "{n, plural, one {# certificate} other {# certificates}}",
       "colAcceso": "Last access",
       "resultados": "{n, plural, one {# student matches} other {# students match}} «{q}».",
       "resultadosUno": "1 student matches «{q}».",
@@ -573,8 +574,6 @@
       "duracion": "Duration (min)",
       "enlace": "YouTube link",
       "enlaceAyuda": "youtube.com/watch?v=…, youtu.be/… or youtube.com/embed/…. YouTube provides the captions.",
-      "documento": "Document (optional)",
-      "documentoSubir": "Upload document",
       "quitarClase": "Remove this lesson",
       "enunciado": "Question",
       "enunciadoEj": "E.g.: Which heuristic asks to always show what is happening?",
@@ -1202,6 +1201,7 @@
   "catalogoPagina": {
     "titulo": "Catalog",
     "bajada": "Choose a course and enroll for free.",
+    "bajadaAdmin": "Review the content of the courses.",
     "cursos": "Catalog courses"
   },
   "detalle": {

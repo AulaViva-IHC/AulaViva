@@ -29,7 +29,7 @@ interface Respuesta {
   paginas: number;
 }
 
-const COLUMNAS = 8;
+const COLUMNAS = 6;
 const { principal, simular } = sufijos();
 const raiz = $<HTMLElement>('[data-usuarios]');
 const contenido = $<HTMLElement>('[data-region="contenido"]', raiz);
@@ -71,9 +71,9 @@ function pintar(datos: Respuesta): void {
       $<HTMLElement>('[data-nombre]', f).textContent = u.nombre;
       $<HTMLElement>('[data-correo]', f).textContent = u.correo;
       $<HTMLElement>('[data-registro]', f).textContent = u.registrado;
-      $<HTMLElement>('[data-cursos]', f).textContent = String(u.cursos);
-      $<HTMLElement>('[data-aprobados]', f).textContent = String(u.aprobados);
-      $<HTMLElement>('[data-certificados]', f).textContent = String(u.certificados);
+      $<HTMLElement>('[data-cursos]', f).textContent = tx('usuarios.nCursos', { n: u.cursos });
+      $<HTMLElement>('[data-aprobados]', f).textContent = tx('usuarios.nAprobados', { n: u.aprobados });
+      $<HTMLElement>('[data-certificados]', f).textContent = tx('usuarios.nCertificados', { n: u.certificados });
       $<HTMLElement>('[data-acceso]', f).textContent = u.ultimoAcceso ?? tx('comun.nunca');
       pintarEstado(f, u);
       return f;

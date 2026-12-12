@@ -353,8 +353,9 @@
       "colEstudiante": "Estudiante",
       "colRegistro": "Registrado",
       "colCursos": "Cursos",
-      "colAprobados": "Aprobados",
-      "colCertificados": "Certificados",
+      "nCursos": "{n, plural, one {# curso} other {# cursos}}",
+      "nAprobados": "{n, plural, one {# aprobado} other {# aprobados}}",
+      "nCertificados": "{n, plural, one {# certificado} other {# certificados}}",
       "colAcceso": "Último acceso",
       "resultados": "{n, plural, one {# estudiante coincide} other {# estudiantes coinciden}} con «{q}».",
       "resultadosUno": "1 estudiante coincide con «{q}».",
@@ -573,8 +574,6 @@
       "duracion": "Duración (min)",
       "enlace": "Enlace de YouTube",
       "enlaceAyuda": "youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/…. Los subtítulos los da YouTube.",
-      "documento": "Documento (opcional)",
-      "documentoSubir": "Subir documento",
       "quitarClase": "Quitar esta clase",
       "enunciado": "Enunciado",
       "enunciadoEj": "Ej.: ¿Qué heurística pide mostrar siempre lo que está pasando?",
@@ -1202,6 +1201,7 @@
   "catalogoPagina": {
     "titulo": "Catálogo",
     "bajada": "Elige un curso e inscríbete gratis.",
+    "bajadaAdmin": "Revisa el contenido de los cursos.",
     "cursos": "Cursos del catálogo"
   },
   "detalle": {

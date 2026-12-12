@@ -118,7 +118,8 @@ function pintar(): void {
   );
   for (const nodo of $$<HTMLElement>('[data-contar]', raiz)) {
     const estado = nodo.dataset.contar;
-    nodo.textContent = String(cursos.filter((c) => !estado || c.estado === estado).length);
+    // Los contadores siguen la búsqueda: "Publicados 3" = publicados que coinciden con lo escrito.
+    nodo.textContent = String(cursos.filter((c) => (!estado || c.estado === estado) && coincide(c)).length);
   }
   for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.filtro === filtro));
   const cuenta = q ? tx('cursos.resultados', { n: visibles.length, q: buscar.value.trim() }) : tx('cursos.cargados', { n: visibles.length });
