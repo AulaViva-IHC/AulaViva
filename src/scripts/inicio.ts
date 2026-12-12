@@ -154,9 +154,10 @@ function pintarCertificado(datos: ResumenInicio['certificado']): void {
   sin.hidden = true;
   bloque.hidden = false;
   $<HTMLElement>('[data-porcentaje]').textContent = `${datos.porcentaje} %`;
-  // 100 % de clases sin aprobar: el anillo no debe parecer terminado → "23 de 23 clases · Falta la evaluación".
-  const clasesDe = tx('inicio.clasesDe', { completadas: datos.completadas, total: datos.total });
-  $<HTMLElement>('[data-clases]').textContent = datos.faltaEvaluacion ? `${clasesDe} · ${tx('inicio.faltaEvaluacion')}` : clasesDe;
+  // Dentro del anillo solo "100 %" y "23 de 23 clases" (no cabe más). Con 100 % de clases sin aprobar, "Falta la
+  // evaluación" va debajo del anillo, como texto aparte, para que el anillo no parezca terminado.
+  $<HTMLElement>('[data-clases]').textContent = tx('inicio.clasesDe', { completadas: datos.completadas, total: datos.total });
+  $<HTMLElement>('[data-cert-falta]').hidden = !datos.faltaEvaluacion;
   const certCurso = $<HTMLElement>('[data-cert-curso]');
   certCurso.textContent = datos.curso;
   certCurso.removeAttribute('lang');
@@ -187,7 +188,12 @@ function pintarOtros(otros: ResumenInicio['otros']): void {
     ...otros.map((curso) => {
       const li = crear('li', 'otro');
       const fila = crear('div', 'otro__fila');
-      fila.append(conLang(crear('span', 'otro__titulo', curso.titulo), curso.tituloLang), crear('span', 'otro__porcentaje', curso.faltaEvaluacion ? tx('misCursos.completadoFalta', { n: curso.porcentaje }) : `${curso.porcentaje} %`));
+      // Título y, debajo, "Falta la evaluación" en texto pequeño (si vio todas las clases sin aprobar); a la derecha
+      // solo el porcentaje. Así nada empuja la tarjeta hacia afuera.
+      const textos = crear('div', 'otro__textos');
+      textos.append(conLang(crear('span', 'otro__titulo', curso.titulo), curso.tituloLang));
+      if (curso.faltaEvaluacion) textos.append(crear('span', 'otro__nota', tx('inicio.faltaEvaluacion')));
+      fila.append(textos, crear('span', 'otro__porcentaje', `${curso.porcentaje} %`));
       const barra = crear('div', 'barra');
       barra.setAttribute('aria-hidden', 'true');
       const avance = crear('div', 'barra__avance');

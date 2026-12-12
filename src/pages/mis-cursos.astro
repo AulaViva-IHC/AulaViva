@@ -136,8 +136,9 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
         <h2 class="mi-curso__titulo [.lista_&]:text-h2 [.lista_&]:leading-[var(--lh-h2)] [.lista_&]:font-extrabold [.lista_&]:tracking-h2" data-titulo></h2>
         <p class="mi-curso__clase [.lista_&]:text-ink2" data-clase></p>
         <div class="mi-curso__avance [.lista_&]:flex [.lista_&]:items-center [.lista_&]:gap-e3 [.lista_&]:mt-e1">
-          <span class="progreso [.lista_.mi-curso\_\_avance_&]:flex-1" aria-hidden="true"><span class="progreso__avance" data-barra></span></span>
-          <span class="mi-curso__porcentaje [.lista_&]:flex-none [.lista_&]:font-bold" data-porcentaje></span>
+          <span class="progreso [.lista_.mi-curso\_\_avance_&]:flex-1 [.lista_.mi-curso\_\_avance_&]:min-w-20" aria-hidden="true"><span class="progreso__avance" data-barra></span></span>
+          <!-- "100 % de clases · falta la evaluación" puede ser largo (quechua): se encoge y parte línea, nunca empuja la tarjeta. -->
+          <span class="mi-curso__porcentaje [.lista_&]:flex-[0_1_auto] [.lista_&]:min-w-0 [.lista_&]:text-right [.lista_&]:font-bold" data-porcentaje></span>
         </div>
       </div>
       <div class="mi-curso__acciones [.lista_&]:flex [.lista_&]:flex-col [.lista_&]:items-end [.lista_&]:gap-e2 [.lista_&_.boton]:min-w-42 max-lg:[.lista_&]:col-[2] max-lg:[.lista_&]:flex-row-reverse max-lg:[.lista_&]:justify-end max-lg:[.lista_&]:items-center max-[679px]:[.lista_&]:col-[1] max-[679px]:[.lista_&]:flex-col max-[679px]:[.lista_&]:items-stretch">
