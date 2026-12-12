@@ -1,0 +1,99 @@
+---
+// Vista del certificado (Mis certificados). Mismo diseño que el PDF (src/lib/certificados.ts, DISENO):
+// A4 horizontal (842 × 595 pt) y cada medida en cqw = pt ÷ 8,42, así la vista y el PDF coinciden.
+// En < 600 px la hoja deja la proporción A4 y apila su contenido (sin cortes); el PDF no cambia.
+// El documento va siempre en español (lang="es"); lo rellena src/scripts/certificados.ts:
+//   data-c-nombre, data-c-curso, data-c-datos, data-c-fecha, data-c-codigo, data-c-qr, data-c-anulado.
+// Decoración (marco, rombos, patrón, medalla) con tokens; siempre clara (.siempre-claro) en cualquier tema.
+import { t } from '../i18n';
+
+const es = (clave: string) => t('es', `certificadoDoc.${clave}`);
+const medalla = `${es('medalla').toLocaleUpperCase('es-PE')} · `;
+const [detalle1, detalle2] = es('firmaDetalle').split(' · ');
+// Anillos del marco (pt 14 / 22 / 23,5 / 27 / 27,6): índigo, papel, amarillo, papel, línea índigo fina.
+const marco =
+  '[box-shadow:inset_0_0_0_1.663cqw_var(--indigo),inset_0_0_0_2.613cqw_var(--papel),inset_0_0_0_2.791cqw_var(--yellow),inset_0_0_0_3.207cqw_var(--papel),inset_0_0_0_3.278cqw_var(--indigo)]';
+// Patrón de rombos (líneas a ±45° cada 2 cqw = 16,84 pt) en --indigo-t: casi no se ve y no resta contraste.
+const patron =
+  'bg-[repeating-linear-gradient(45deg,var(--indigo-t)_0_0.071cqw,transparent_0.071cqw_2cqw),repeating-linear-gradient(-45deg,var(--indigo-t)_0_0.071cqw,transparent_0.071cqw_2cqw)]';
+const abs = 'absolute max-sm:static';
+const centrado = `${abs} inset-x-0 text-center leading-none`;
+---
+
+<figure class="certificado m-0 [container-type:inline-size]" data-certificado>
+  <div
+    class:list={[
+      'certificado__hoja siempre-claro relative aspect-[842/595] overflow-hidden bg-papel text-ink',
+      'max-sm:aspect-auto max-sm:flex max-sm:flex-col max-sm:items-center max-sm:gap-3 max-sm:px-[calc(3.3cqw+1rem)] max-sm:pt-[calc(3.3cqw+1.5rem)] max-sm:pb-[calc(3.3cqw+1rem)] max-sm:text-center',
+      marco,
+      patron,
+    ]}
+    lang="es"
+  >
+    <!-- Rombos amarillos en las esquinas de la línea amarilla -->
+    {['top-[2.167cqw] left-[2.167cqw]', 'top-[2.167cqw] right-[2.167cqw]', 'bottom-[2.167cqw] left-[2.167cqw]', 'bottom-[2.167cqw] right-[2.167cqw]'].map((pos) => (
+      <span class={`certificado__rombo absolute ${pos} w-[1.069cqw] h-[1.069cqw] bg-yellow [transform:rotate(45deg)] max-sm:w-2 max-sm:h-2`} aria-hidden="true" />
+    ))}
+
+    <!-- Logo -->
+    <p class={`certificado__logo ${abs} inset-x-0 top-[5.938cqw] flex justify-center items-center gap-[0.95cqw] h-[3.563cqw] text-[2.375cqw] font-extrabold tracking-h1 max-sm:h-auto max-sm:gap-2 max-sm:text-[1.125rem]`}>
+      <svg class="w-[3.563cqw] h-[3.563cqw] max-sm:w-7 max-sm:h-7" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <rect class="fill-yellow" width="40" height="40"></rect>
+        <path class="stroke-tinta" d="M12 30 20 10l8 20" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle class="fill-tinta" cx="20" cy="23" r="2.6"></circle>
+      </svg>
+      AulaViva
+    </p>
+
+    <!-- Título -->
+    <p class={`certificado__tipo ${centrado} top-[12.566cqw] text-indigo text-[3.325cqw] font-extrabold tracking-[0.297cqw] uppercase max-sm:text-[1.125rem] max-sm:leading-tight max-sm:tracking-[0.06em]`}>{es('tipo')}</p>
+    <span class={`certificado__raya ${abs} left-1/2 top-[16.983cqw] w-[6.651cqw] h-[0.356cqw] -translate-x-1/2 bg-yellow max-sm:translate-x-0 max-sm:w-12 max-sm:h-1`} aria-hidden="true"></span>
+
+    <!-- A quién y por qué -->
+    <p class={`certificado__otorga ${centrado} top-[20.994cqw] text-ink2 text-[1.544cqw] max-sm:mt-2 max-sm:text-[0.8125rem]`}>{es('otorga')}</p>
+    <p class={`certificado__nombre ${abs} left-1/2 top-[24.302cqw] w-[76.01cqw] -translate-x-1/2 text-center text-[4.038cqw] leading-none font-extrabold tracking-display whitespace-nowrap max-sm:translate-x-0 max-sm:w-auto max-sm:whitespace-normal max-sm:wrap-anywhere max-sm:text-[1.5rem]! max-sm:leading-tight`} data-c-nombre></p>
+    <span class={`certificado__nombre-raya absolute left-1/2 top-[29.572cqw] w-[42.755cqw] h-px -translate-x-1/2 bg-papel-raya max-sm:hidden`} aria-hidden="true"></span>
+    <p class={`certificado__por ${centrado} top-[31.683cqw] text-ink2 text-[1.544cqw] max-sm:text-[0.8125rem]`}>{es('por')}</p>
+    <p class={`certificado__curso ${abs} left-1/2 top-[34.797cqw] w-[80.76cqw] -translate-x-1/2 text-center text-indigo3 text-[2.613cqw] leading-none font-extrabold whitespace-nowrap max-sm:translate-x-0 max-sm:w-auto max-sm:whitespace-normal max-sm:text-[1.125rem]! max-sm:leading-snug`} data-c-curso></p>
+    <p class={`certificado__datos ${centrado} top-[38.809cqw] text-ink2 text-[1.544cqw] max-sm:text-[0.8125rem] max-sm:leading-snug`} data-c-datos></p>
+    <p class={`certificado__fecha ${centrado} top-[41.338cqw] text-ink2 text-[1.366cqw] max-sm:text-[0.75rem]`} data-c-fecha></p>
+
+    <!-- Medalla: cintas, sello amarillo, texto circular y la «A» del logo -->
+    <svg class={`certificado__medalla ${abs} left-[44.062cqw] top-[47.268cqw] w-[11.876cqw] h-[15.202cqw] max-sm:order-1 max-sm:w-22 max-sm:h-28 max-sm:mt-2`} viewBox="0 0 100 128" aria-hidden="true" focusable="false">
+      <defs><path id="certificado-circulo" d="M50 10a40 40 0 1 1-.01 0"></path></defs>
+      <path class="fill-indigo" d="M30 80 18 126l12-8 10 6 6-36Z"></path>
+      <path class="fill-indigo" d="M70 80 82 126l-12-8-10 6-6-36Z"></path>
+      <circle class="fill-yellow" cx="50" cy="50" r="50"></circle>
+      <circle class="stroke-indigo" cx="50" cy="50" r="46.5" fill="none" stroke-width="1.2"></circle>
+      <circle class="fill-indigo" cx="50" cy="50" r="33"></circle>
+      <text class="fill-indigo" font-size="7.2" font-weight="800"><textPath href="#certificado-circulo" textLength="251.2" lengthAdjust="spacing">{medalla}</textPath></text>
+      <path class="stroke-yellow" d="M42 60 50 40l8 20" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle class="fill-yellow" cx="50" cy="53" r="2.6"></circle>
+    </svg>
+
+    <!-- Firma (izquierda) -->
+    <div class={`certificado__pie-firma ${abs} left-[6.532cqw] top-[56.295cqw] w-[30.879cqw] text-center max-sm:order-2 max-sm:w-full max-sm:max-w-72`}>
+      <span class="certificado__firma block h-[0.089cqw] min-h-px bg-ink3" aria-hidden="true"></span>
+      <p class="mt-[0.713cqw] text-[1.544cqw] leading-none font-extrabold max-sm:mt-2 max-sm:text-[0.9375rem]">{es('firma')}</p>
+      <p class="mt-[0.56cqw] text-ink2 text-[1.128cqw] leading-[1.425cqw] max-sm:mt-1 max-sm:text-[0.75rem] max-sm:leading-[1.125rem]">
+        <span class="block">{detalle1}</span>
+        <span class="block">{detalle2}</span>
+      </p>
+    </div>
+
+    <!-- Código + QR (abajo a la derecha) -->
+    <div class={`certificado__codigo ${abs} right-[4.276cqw] top-[48.219cqw] flex items-end gap-[0.95cqw] max-sm:order-3 max-sm:mt-2 max-sm:gap-4`}>
+      <p class="flex flex-col items-end gap-[0.7cqw] pb-[0.35cqw] leading-none max-sm:gap-1.5 max-sm:pb-1">
+        <span class="text-ink2 text-[1.01cqw] font-bold tracking-[0.119cqw] uppercase max-sm:text-[0.6875rem] max-sm:tracking-[0.08em]">{es('codigo')}</span>
+        <span class="text-[2.019cqw] font-extrabold tracking-[0.178cqw] max-sm:text-[1.0625rem] max-sm:tracking-[0.1em]" data-c-codigo></span>
+      </p>
+      <span class="certificado__qr block w-[12.827cqw] h-[12.827cqw] p-[0.475cqw] bg-white [&_svg]:block [&_svg]:w-full [&_svg]:h-full max-sm:w-24 max-sm:h-24 max-sm:p-1" role="img" data-c-qr></span>
+    </div>
+
+    <!-- Franja inferior: cómo verificar -->
+    <p class={`certificado__franja ${abs} left-[4.751cqw] right-[4.751cqw] top-[62.945cqw] flex items-center justify-center h-[3.325cqw] px-[1cqw] bg-indigo-t text-ink text-center text-[1.188cqw] leading-none max-sm:order-4 max-sm:h-auto max-sm:w-full max-sm:mt-2 max-sm:py-2 max-sm:px-3 max-sm:text-[0.75rem] max-sm:leading-snug`}>{es('verifica')}</p>
+
+    <span class="certificado__sello-anulado [&[hidden]]:hidden absolute inset-x-0 top-1/2 flex items-center justify-center h-[7.126cqw] -translate-y-1/2 bg-red text-sobre-fuerte text-[3.325cqw] font-extrabold tracking-[0.356cqw] uppercase opacity-[0.94] max-sm:h-14 max-sm:text-[1.5rem]" data-c-anulado hidden>{es('anulado')}</span>
+  </div>
+  <figcaption class="solo-lector" data-c-descripcion></figcaption>
+</figure>

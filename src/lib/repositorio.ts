@@ -11,6 +11,7 @@ import { db } from './db';
 import { normalizarBusqueda } from './validacion';
 import { idiomaInterfaz, tituloLocal } from './contexto';
 import { t, type Idioma } from '../i18n';
+import { claveEnunciado } from './validacion-curso';
 
 /** Título localizado de un Curso ya cargado (usa sus campos qu / en). */
 export function tituloDeCurso(c: { titulo: string; qu: { titulo: string | null } | null; en: { titulo: string | null } | null }) {
@@ -2113,7 +2114,7 @@ const GRACIA_MS = 3000;
 async function evaluacionInterna(cursoId: number, moduloId: number | null): Promise<EvaluacionInterna | null> {
   const f = await fila(
     `SELECT e.id, e.curso_id, e.modulo_id, e.nota_minima, e.intentos, e.tiempo_pregunta_seg,
-            (SELECT COUNT(*) FROM preguntas p WHERE p.evaluacion_id = e.id) AS n
+            (SELECT COUNT(DISTINCT p.enunciado) FROM preguntas p WHERE p.evaluacion_id = e.id) AS n
        FROM evaluaciones e WHERE e.curso_id = ? AND ${moduloId === null ? 'e.modulo_id IS NULL' : 'e.modulo_id = ?'}`,
     moduloId === null ? [cursoId] : [cursoId, moduloId],
   );
@@ -2129,9 +2130,17 @@ async function evaluacionInterna(cursoId: number, moduloId: number | null): Prom
   };
 }
 
-/** Preguntas (con sus opciones en orden A–D y la correcta) de una evaluación. */
+/** Preguntas (con sus opciones en orden A–D y la correcta) de una evaluación. Si dos tienen el mismo
+    enunciado (claveEnunciado), queda solo la primera: un intento nunca repite una pregunta, y el total y la
+    nota se calculan sobre la misma lista. */
 async function preguntasDe(evaluacionId: number): Promise<PreguntaInterna[]> {
-  const preguntas = await filas('SELECT p.id, p.numero, p.clase_id, p.enunciado FROM preguntas p WHERE p.evaluacion_id = ? ORDER BY p.numero', [evaluacionId]);
+  const vistas = new Set<string>();
+  const preguntas = (await filas('SELECT p.id, p.numero, p.clase_id, p.enunciado FROM preguntas p WHERE p.evaluacion_id = ? ORDER BY p.numero', [evaluacionId])).filter((p) => {
+    const clave = claveEnunciado(String(p.enunciado));
+    if (vistas.has(clave)) return false;
+    vistas.add(clave);
+    return true;
+  });
   if (preguntas.length === 0) return [];
   const opciones = await filas('SELECT id, pregunta_id, texto, es_correcta FROM opciones WHERE pregunta_id IN (?) ORDER BY pregunta_id, letra', [
     preguntas.map((p) => p.id as number),
@@ -2591,12 +2600,17 @@ async function nuevoCodigo(): Promise<string> {
 }
 
 export interface CertificadoVista extends Certificado {
-  curso: { id: number; slug: string; titulo: string; horas: number; color: string; icono: IconoCurso; categoria: Categoria };
+  curso: { id: number; slug: string; titulo: string; horas: number; color: string; icono: IconoCurso; categoria: Categoria; nivel: Nivel };
+  /** Mejor nota (sobre 20) de la evaluación final del curso; null si no hay intento enviado. Sale en el certificado. */
+  notaFinal: number | null;
 }
 
 const SELECT_CERTIFICADO = `
   SELECT ce.codigo, ce.usuario_id, ce.curso_id, ce.nombre, ce.emitido_en, ce.estado, ce.motivo, ce.anulado_por, ce.anulado_en,
-         c.slug, c.titulo, c.horas, cat.slug AS categoria, c.icono
+         c.slug, c.titulo, c.horas, cat.slug AS categoria, c.icono, c.nivel,
+         (SELECT MAX(ie.nota) FROM intentos_evaluacion ie JOIN evaluaciones e ON e.id = ie.evaluacion_id
+           WHERE e.curso_id = ce.curso_id AND e.modulo_id IS NULL AND ie.usuario_id = ce.usuario_id
+             AND ie.enviado_en IS NOT NULL) AS nota_final
     FROM certificados ce JOIN cursos c ON c.id = ce.curso_id JOIN categorias cat ON cat.id = c.categoria_id`;
 
 function aCertificadoVista(f: Fila): CertificadoVista {
@@ -2610,7 +2624,8 @@ function aCertificadoVista(f: Fila): CertificadoVista {
     motivo: f.motivo,
     anuladoEn: f.anulado_en,
     anuladoPor: f.anulado_por,
-    curso: { id: f.curso_id, slug: f.slug, titulo: f.titulo, horas: f.horas, color: colorDeCategoria(f.categoria), icono: f.icono, categoria: f.categoria },
+    curso: { id: f.curso_id, slug: f.slug, titulo: f.titulo, horas: f.horas, color: colorDeCategoria(f.categoria), icono: f.icono, categoria: f.categoria, nivel: f.nivel },
+    notaFinal: f.nota_final === null || f.nota_final === undefined ? null : Number(f.nota_final),
   };
 }
 

@@ -116,7 +116,20 @@ function pintar(r: Respuesta): string {
 
 let ultimo = '';
 
-async function verificar(codigo: string, disparador: HTMLElement): Promise<void> {
+/** Lleva el resultado a la vista si quedó fuera (en el celular está debajo del formulario y del escáner).
+    Al abrir el enlace del QR además le pasa el foco al título, para que el lector lo lea primero. */
+function llevarAlResultado(conFoco: boolean): void {
+  const titulo = $<HTMLElement>('[data-veredicto-titulo]');
+  const zona = (vistas.veredicto.closest('section') as HTMLElement | null) ?? vistas.veredicto;
+  const caja = zona.getBoundingClientRect();
+  if (caja.top < 0 || caja.top > window.innerHeight * 0.6) {
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    zona.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+  }
+  if (conFoco && titulo) titulo.focus({ preventScroll: true });
+}
+
+async function verificar(codigo: string, disparador: HTMLElement, alAbrir = false): Promise<void> {
   if (estaOcupado(disparador)) return; // ningún envío doble
   const error = validarCodigo(codigo, true, idiomaUI());
   if (error) {
@@ -150,6 +163,7 @@ async function verificar(codigo: string, disparador: HTMLElement): Promise<void>
     const anuncio = pintar(datos);
     mostrar('veredicto');
     retroalimentar(disparador, datos.estado === 'valido' ? 'exito' : 'error', anuncio);
+    llevarAlResultado(alAbrir);
     if (!simular) {
       const u = new URL(window.location.href);
       u.searchParams.set('codigo', codigo);
@@ -323,7 +337,8 @@ const pedido = new URL(window.location.href).searchParams.get('codigo');
 if (pedido && simular !== 'vacio') {
   input.value = normalizarCodigo(pedido).slice(0, 14);
   actualizarCuenta();
-  void verificar(input.value, boton);
+  // El enlace del QR verifica solo, sin pulsar «Verificar», y muestra el resultado.
+  void verificar(input.value, boton, true);
 } else {
   mostrar('vacio');
 }
