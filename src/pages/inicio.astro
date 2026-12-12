@@ -110,6 +110,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
               <span class="anillo__clases text-pequeno text-ink2" data-clases></span>
             </div>
           </div>
+          <p class="certificado__falta -mt-e2 text-pequeno font-semibold text-ink2 [&[hidden]]:hidden" data-cert-falta hidden>{t('inicio.faltaEvaluacion')}</p>
           <p class="certificado__curso text-[length:1.125rem] leading-[1.75rem] font-semibold" data-cert-curso></p>
           <p class="m-0" data-cert-rendir hidden>
             <Boton variante="secundario" href="/mis-cursos" textoCargando={t('inicio.abriendoEvaluacion')}>
@@ -150,7 +151,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
         />
       </Tarjeta>
 
-      <Tarjeta class="otros [&.otros]:flex [&.otros]:flex-col [&.otros]:gap-e4 [&.otros_.otro\_\_fila]:flex [&.otros_.otro\_\_fila]:items-baseline [&.otros_.otro\_\_fila]:justify-between [&.otros_.otro\_\_fila]:gap-e3 [&.otros_.otro\_\_fila]:mb-e2 [&.otros_.otro\_\_titulo]:text-[length:1.125rem] [&.otros_.otro\_\_titulo]:leading-[1.75rem] [&.otros_.otro\_\_titulo]:font-semibold [&.otros_.otro\_\_porcentaje]:flex-none [&.otros.otros_.otro\_\_porcentaje]:font-semibold [&.otros_.barra]:h-2.5 [&.otros.otros_.barra]:rounded-[5px] [&.otros.otros_.barra]:bg-paper [&.otros_.barra]:overflow-hidden [&.otros_.barra\_\_avance]:h-full [&.otros.otros_.barra\_\_avance]:rounded-[5px] [&.otros.otros_.barra\_\_avance]:bg-indigo3 [&.otros_.barra\_\_avance]:[transition:width_700ms_cubic-bezier(0.2,0.8,0.2,1)]" aria-labelledby="otros-titulo">
+      <Tarjeta class="otros [&.otros]:flex [&.otros]:flex-col [&.otros]:gap-e4 [&.otros_.otro\_\_fila]:flex [&.otros_.otro\_\_fila]:items-baseline [&.otros_.otro\_\_fila]:justify-between [&.otros_.otro\_\_fila]:gap-e3 [&.otros_.otro\_\_fila]:mb-e2 [&.otros_.otro\_\_textos]:flex [&.otros_.otro\_\_textos]:flex-col [&.otros_.otro\_\_textos]:flex-1 [&.otros_.otro\_\_textos]:min-w-0 [&.otros_.otro\_\_titulo]:[overflow-wrap:anywhere] [&.otros_.otro\_\_nota]:text-pequeno [&.otros.otros_.otro\_\_nota]:text-ink2 [&.otros_.otro\_\_titulo]:text-[length:1.125rem] [&.otros_.otro\_\_titulo]:leading-[1.75rem] [&.otros_.otro\_\_titulo]:font-semibold [&.otros_.otro\_\_porcentaje]:flex-none [&.otros.otros_.otro\_\_porcentaje]:font-semibold [&.otros_.barra]:h-2.5 [&.otros.otros_.barra]:rounded-[5px] [&.otros.otros_.barra]:bg-paper [&.otros_.barra]:overflow-hidden [&.otros_.barra\_\_avance]:h-full [&.otros.otros_.barra\_\_avance]:rounded-[5px] [&.otros.otros_.barra\_\_avance]:bg-indigo3 [&.otros_.barra\_\_avance]:[transition:width_700ms_cubic-bezier(0.2,0.8,0.2,1)]" aria-labelledby="otros-titulo">
         <h2 class="otros__titulo text-h2 leading-[var(--lh-h2)] font-extrabold" id="otros-titulo">{t('inicio.otros')}</h2>
         <div data-esqueleto aria-hidden="true" class="esqueleto flex flex-col gap-e3 [&[hidden]]:hidden">
           <span class="skeleton sk block sk--linea w-[85%] h-4.5"></span>
