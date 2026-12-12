@@ -447,7 +447,6 @@ const inModuloTitulo = $<HTMLInputElement>('#modulo-titulo');
 const inClaseTitulo = $<HTMLInputElement>('#clase-titulo');
 const inClaseDuracion = $<HTMLInputElement>('#clase-duracion');
 const inClaseVideo = $<HTMLInputElement>('#clase-video');
-const inClaseArchivos = $$<HTMLInputElement>('[data-editor-clase] [data-archivo]');
 
 function cargarEditorModulo(): void {
   const i = curso.modulos.findIndex((m) => m.id === moduloAbierto);
@@ -468,10 +467,6 @@ function cargarEditorClase(): void {
   pintarError(inClaseDuracion, errores['c.duracionMin']);
   // El enlace se marca si está mal escrito (siempre) o si falta después de intentar avanzar.
   pintarError(inClaseVideo, clase.video?.trim() || intentado.has(2) ? erroresClase(clase, 'c')['c.video'] : undefined);
-  for (const input of inClaseArchivos) {
-    pintarSubida(input, clase.documento);
-    limpiarError(input);
-  }
   inClaseTitulo.setAttribute('aria-label', tc('tituloClaseAria', { codigo: `${i + 1}.${j + 1}` }));
 }
 
@@ -506,18 +501,6 @@ for (const [input, campo] of [
   input.addEventListener('blur', () => {
     const encontrada = buscarClase(claseAbierta);
     if (encontrada && (input.value || intentado.has(2))) pintarError(input, erroresClase(encontrada.clase, 'c')[`c.${campo}`]);
-  });
-}
-
-for (const input of inClaseArchivos) {
-  input.addEventListener('change', () => {
-    const encontrada = buscarClase(claseAbierta);
-    const nombre = leerArchivo(input);
-    if (!encontrada || nombre === undefined) return;
-    encontrada.clase.documento = nombre;
-    pintarSubida(input, nombre);
-    pintarCifras();
-    marcarSucio();
   });
 }
 

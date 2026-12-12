@@ -353,8 +353,9 @@
       "colEstudiante": "Yachaq",
       "colRegistro": "Qillqakusqan",
       "colCursos": "Yachaykuna",
-      "colAprobados": "Atipasqakuna",
-      "colCertificados": "Yachay qillqakuna",
+      "nCursos": "{n} yachay",
+      "nAprobados": "{n} atipasqa",
+      "nCertificados": "{n} yachay qillqa",
       "colAcceso": "Qipa yaykusqan",
       "resultados": "{n} yachaqmi «{q}» nisqawan tupan.",
       "resultadosUno": "1 yachaqmi «{q}» nisqawan tupan.",
@@ -573,8 +574,6 @@
       "duracion": "Hayka pacha (min)",
       "enlace": "YouTube enlace",
       "enlaceAyuda": "youtube.com/watch?v=…, youtu.be/… utaq youtube.com/embed/…. Subtitulokunataqa YouTube-mi qun.",
-      "documento": "Documento (munaspaqa)",
-      "documentoSubir": "Documentota wichachiy",
       "quitarClase": "Kay yachachikuyta qichuy",
       "enunciado": "Tapukuy",
       "enunciadoEj": "Kayhina: ¿Qué heurística pide mostrar siempre lo que está pasando?",
@@ -1202,6 +1201,7 @@
   "catalogoPagina": {
     "titulo": "Yachaykuna",
     "bajada": "Huk yachayta akllay, yanqalla qillqakuy.",
+    "bajadaAdmin": "Yachaykunapa imakunam kasqanta qawapay.",
     "cursos": "Yachaykuna listapi"
   },
   "detalle": {

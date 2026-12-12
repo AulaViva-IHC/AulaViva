@@ -40,8 +40,10 @@ export function iniciarAsistente(): void {
   if (iniciado) return;
   iniciado = true;
   const dialogo = document.querySelector<HTMLDialogElement>('[data-asistente]');
-  const abrir = document.querySelector<HTMLButtonElement>('[data-asistente-abrir]');
-  if (!dialogo || !abrir) return;
+  // Puede haber dos: el flotante y, en el admin, el de la barra superior (el flotante queda oculto por CSS).
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-asistente-abrir]')];
+  if (!dialogo || !botones.length) return;
+  let abrir = botones.find((b) => b.offsetParent !== null) ?? botones[0];
   const mensajes = dialogo.querySelector<HTMLElement>('[data-asistente-mensajes]')!;
   const sugerencias = dialogo.querySelector<HTMLElement>('[data-asistente-sugerencias]')!;
   const form = dialogo.querySelector<HTMLFormElement>('[data-asistente-form]')!;
@@ -235,7 +237,7 @@ export function iniciarAsistente(): void {
     campo.focus();
   }
 
-  abrir.addEventListener('click', abrirPanel);
+  for (const b of botones) b.addEventListener('click', () => { abrir = b; abrirPanel(); });
   document.addEventListener('atajo:asistente', abrirPanel);
   dialogo.querySelector('[data-asistente-cerrar]')?.addEventListener('click', () => {
     dialogo.close();

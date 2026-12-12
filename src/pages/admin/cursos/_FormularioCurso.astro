@@ -47,7 +47,6 @@ const ICONOS_CATEGORIA: Record<CategoriaId, NombreIcono> = {
 };
 const PASOS = [tc('paso1'), tc('paso2'), tc('paso3'), tc('paso4')];
 // El video de cada clase es un enlace de YouTube (se guarda su ID de 11 caracteres; los subtítulos los da YouTube).
-const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('documentoSubir'), accept: '.pdf,.docx,.pptx' }];
 ---
 
 <Admin titulo={tm('titulo')} activo="cursos">
@@ -368,7 +367,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
             <Campo obligatorio id="clase-titulo" etiqueta={tc('claseTitulo')} maxlength={LIMITES.tituloClase} placeholder={tc('claseTituloEj')} data-editor-campo="titulo" />
             <Campo obligatorio id="clase-duracion" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-solo="numeros" min={LIMITES.duracion[0]} max={LIMITES.duracion[1]} etiqueta={tc('duracion')} placeholder="12" data-editor-campo="duracionMin" />
           </div>
-          <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden">
+          <div class="fila fila--clase grid-cols-[minmax(0,2fr)_minmax(0,1fr)] max-[701px]:grid-cols-[minmax(0,1fr)] grid gap-e3 items-start [&[hidden]]:hidden [&.fila.fila]:grid-cols-[minmax(0,1fr)]">
             <Campo obligatorio
               id="clase-video"
               type="url"
@@ -381,28 +380,6 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
               placeholder="https://www.youtube.com/watch?v=…"
               data-editor-campo="video"
             />
-            {
-              SUBIDAS.map((s) => (
-                <div class="grupo flex flex-col gap-e2 min-w-0 m-0 p-0 border-0" data-campo>
-                  <span class="grupo__etiqueta p-0 font-semibold" id={`clase-${s.tipo}-etiqueta`}>{s.etiqueta}</span>
-                  <label class="subida flex items-center justify-center gap-e2 min-h-control py-0 px-3 border-2 border-borde-control rounded-control bg-paper text-indigo3 font-bold text-center cursor-pointer [transition:transform_var(--t-rapido)_ease-out,box-shadow_120ms_ease-out] hover:[transform:scale(1.02)] hover:shadow-2 active:[transform:scale(0.97)] active:[transition-duration:40ms] [&:has(input:focus-visible)]:border-indigo3 [&:has(input:focus-visible)]:shadow-anillo [&[data-lleno]]:bg-grn-t [&[data-lleno]]:text-grn [&_span]:overflow-hidden [&_span]:[text-overflow:ellipsis] [&_span]:whitespace-nowrap [.is-error>&]:border-red" data-subida={s.tipo}>
-                    <input
-                      type="file"
-                      id={`clase-${s.tipo}`}
-                      class="solo-lector"
-                      accept={s.accept}
-                      aria-labelledby={`clase-${s.tipo}-etiqueta clase-${s.tipo}-texto`}
-                      aria-describedby={`clase-${s.tipo}-error`}
-                      data-archivo={s.tipo}
-                      data-editor-campo={s.tipo}
-                    />
-                    <Icono nombre="subir" />
-                    <span id={`clase-${s.tipo}-texto`} data-subida-texto>{s.texto}</span>
-                  </label>
-                  <p class="error-grupo" id={`clase-${s.tipo}-error`} aria-live="polite"><Icono nombre="alerta" tamano={16} /><span data-mensaje></span></p>
-                </div>
-              ))
-            }
           </div>
           <button type="button" class="enlace enlace--quitar self-start min-h-10 text-red [.reglas\_\_resumen_&]:min-h-10 [.aviso-media_&.enlace]:min-h-10 [.aviso-media_&]:py-0 [.aviso-media_&]:px-e2 [.aviso-borrador_&.enlace.enlace]:min-h-10 [.aviso-borrador_&.enlace]:py-0 [.aviso-borrador_&.enlace]:px-e2 [.deshacer_&.enlace]:min-h-10 [.deshacer_&]:py-0 [.deshacer_&]:px-e2" data-quitar-clase>{tc('quitarClase')}</button>
         </div>
@@ -428,7 +405,7 @@ const SUBIDAS = [{ tipo: 'documento', etiqueta: tc('documento'), texto: tc('docu
       </div>
     </form>
 
-    <aside class="crear__lado sticky top-e4 flex flex-col gap-e4 max-[1100px]:static max-[1100px]:-order-1" aria-label={tc('ayudaRegion')}>
+    <aside class="crear__lado sticky top-e4 flex flex-col gap-e4 max-[1100px]:static" aria-label={tc('ayudaRegion')}>
       <Tarjeta como="div" tono="oscura" class="ayuda-paso [&.ayuda-paso]:flex [&.ayuda-paso]:flex-col [&.ayuda-paso]:gap-3">
         <Icono nombre="info" tamano={28} class="ayuda-paso__icono [.ayuda-paso_&.ayuda-paso\_\_icono]:text-yellow" />
         <h2 class="ayuda-paso__titulo text-[length:1.25rem] leading-[1.75rem] font-bold" data-ayuda-titulo>{tc('ayuda1Titulo')}</h2>
