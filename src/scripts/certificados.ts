@@ -18,9 +18,11 @@ interface Cert {
   anulado: string | null;
   emitidoUI: string;
   anuladoUI: string | null;
+  /** "Básico · Diseño · 1 hora académica · Nota final 20/20": en el documento (español) y en la pantalla. */
+  datos: string;
+  datosUI: string;
   curso: { titulo: string; horas: number; color: string; icono: string; slug: string; categoria: string };
   enlace: string;
-  enlaceCorto: string;
   qr: string;
 }
 interface EnCurso {
@@ -74,9 +76,10 @@ function elegir(c: Cert, enfocarVista = false): void {
   }
   $<HTMLElement>('[data-c-nombre]', vista).textContent = c.nombre;
   $<HTMLElement>('[data-c-curso]', vista).textContent = c.curso.titulo;
-  $<HTMLElement>('[data-c-fecha]', vista).textContent = `${c.curso.horas} horas académicas. Emitido el ${c.emitido}.`;
+  $<HTMLElement>('[data-c-datos]', vista).textContent = c.datos;
+  $<HTMLElement>('[data-c-fecha]', vista).textContent = c.emitido;
   $<HTMLElement>('[data-c-codigo]', vista).textContent = c.codigo;
-  $<HTMLElement>('[data-c-url]', vista).textContent = c.enlaceCorto;
+  ajustarHoja();
   const qr = $<HTMLElement>('[data-c-qr]', vista);
   qr.innerHTML = c.qr; // SVG generado en nuestro servidor con la librería qrcode
   qr.setAttribute('aria-label', tx('certificados.qr', { codigo: c.codigo }));
@@ -85,7 +88,7 @@ function elegir(c: Cert, enfocarVista = false): void {
   avisoAnulado.hidden = c.estado !== 'anulado';
   $<HTMLElement>('[data-vista-anulado-texto]', vista).textContent = tx('certificados.anuladoTexto', { fecha: c.anuladoUI ?? '' });
   $<HTMLElement>('[data-c-descripcion]', vista).textContent =
-    tx(c.estado === 'anulado' ? 'certificados.descripcionAnulado' : 'certificados.descripcion', { curso: c.curso.titulo, nombre: c.nombre, fecha: c.emitidoUI, codigo: c.codigo });
+    tx(c.estado === 'anulado' ? 'certificados.descripcionAnulado' : 'certificados.descripcion', { curso: c.curso.titulo, datos: c.datosUI, nombre: c.nombre, fecha: c.emitidoUI, codigo: c.codigo });
   verificar.href = `/verificar?codigo=${c.codigo}`;
   accionError.hidden = true;
   copiarManual.hidden = true;
@@ -100,6 +103,28 @@ function elegir(c: Cert, enfocarVista = false): void {
     enfocar($<HTMLElement>('#vista-titulo'));
   }
 }
+
+// Nombre y curso van en una línea, como en el PDF: si no caben, se achican (hasta un mínimo) en vez de partirse.
+// En < 600 px la hoja apila su contenido y el texto parte línea con su tamaño de móvil.
+const AJUSTES: [string, number, number][] = [
+  ['[data-c-nombre]', 4.038, 2.138], // 34 pt → 18 pt (en cqw = pt ÷ 8,42)
+  ['[data-c-curso]', 2.613, 1.544], // 22 pt → 13 pt
+];
+const movil = window.matchMedia('(max-width: 599.98px)');
+function ajustarHoja(): void {
+  for (const [selector, tam, min] of AJUSTES) {
+    const el = $<HTMLElement>(selector, vista);
+    el.style.fontSize = '';
+    if (movil.matches || vista.hidden) continue;
+    let s = tam;
+    while (s > min && el.scrollWidth > el.clientWidth + 1) {
+      s = Math.max(min, s - 0.06);
+      el.style.fontSize = `${s}cqw`;
+    }
+  }
+}
+movil.addEventListener('change', ajustarHoja);
+void document.fonts?.ready.then(ajustarHoja);
 
 function filaObtenido(c: Cert): DocumentFragment {
   const t = plantilla('obtenido');

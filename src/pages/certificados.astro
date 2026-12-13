@@ -14,6 +14,7 @@ import Tarjeta from '../components/Tarjeta.astro';
 import Boton from '../components/Boton.astro';
 import BotonMultimodal from '../components/BotonMultimodal.astro';
 import Badge from '../components/Badge.astro';
+import Certificado from '../components/Certificado.astro';
 import Icono from '../components/Icono.astro';
 import EstadoVacio from '../components/EstadoVacio.astro';
 import EstadoError from '../components/EstadoError.astro';
@@ -63,47 +64,14 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
       <!-- Columna derecha: vista del certificado -->
       <section class="vista flex flex-col gap-e3 min-w-0 max-lg:-order-1" aria-labelledby="vista-titulo">
         <h2 class="solo-lector" id="vista-titulo" tabindex="-1">{t('certificados.seleccionado')}</h2>
-        <div class="skeleton sk sk--certificado w-full aspect-[1.42_/_1] rounded-tarjeta block [&[hidden]]:hidden" data-vista-cargando aria-hidden="true"></div>
+        <div class="skeleton sk sk--certificado w-full aspect-[842/595] rounded-tarjeta block [&[hidden]]:hidden" data-vista-cargando aria-hidden="true"></div>
 
         <div class="vista__contenido flex flex-col gap-e4 [&[hidden]]:hidden [&_[hidden]]:hidden" data-vista hidden>
           <p class="aviso aviso--error" data-vista-anulado hidden>
             <Icono nombre="alerta" />
             <span data-vista-anulado-texto></span>
           </p>
-          <figure class="certificado m-0 p-4.5 rounded-tarjeta bg-indigo [container-type:inline-size] max-sm:p-2.5" data-certificado>
-            <div class="certificado__hoja relative flex flex-col items-center gap-[1.6cqw] pt-[5cqw] pr-[6cqw] pb-[4.5cqw] pl-[6cqw] rounded-[2px] bg-papel text-ink text-center overflow-hidden siempre-claro" lang="es">
-              <div class="certificado__cabeza flex items-center justify-between w-full mb-[4cqw]">
-                <span class="certificado__logo inline-flex items-center gap-[1.2cqw] text-[length:max(1rem,2.8cqw)] font-extrabold tracking-h1 [&_svg]:w-[max(28px,4.4cqw)] [&_svg]:h-[max(28px,4.4cqw)]">
-                  <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-                    <rect width="40" height="40" rx="8" fill="#FFD23F"></rect>
-                    <path d="M12 30 20 10l8 20" fill="none" stroke="#17153B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
-                    <circle cx="20" cy="23" r="2.6" fill="#17153B"></circle>
-                  </svg>
-                  AulaViva
-                </span>
-                <span class="certificado__tipo text-indigo3 text-[length:max(0.75rem,1.6cqw)] font-bold">Certificado de aprobación</span>
-              </div>
-              <p class="certificado__otorga text-ink2 text-[length:max(0.8125rem,1.9cqw)]">Se otorga el presente certificado a</p>
-              <p class="certificado__nombre text-[length:max(1.375rem,5cqw)] leading-[1.15] font-extrabold tracking-display wrap-anywhere" data-c-nombre></p>
-              <p class="certificado__por text-ink2 text-[length:max(0.8125rem,1.9cqw)]">por haber aprobado el curso</p>
-              <p class="certificado__curso text-indigo3 text-[length:max(1.0625rem,3.3cqw)] leading-[1.2] font-extrabold" data-c-curso></p>
-              <p class="certificado__fecha text-ink2 text-[length:max(0.8125rem,1.7cqw)]" data-c-fecha></p>
-              <div class="certificado__pie grid grid-cols-[1fr_auto_1fr] items-end gap-[3cqw] w-full mt-[6cqw] max-sm:grid-cols-[1fr_auto]">
-                <span class="certificado__firma justify-self-start min-w-[30%] pt-[1cqw] [box-shadow:inset_0_1px_0_var(--ink3)] text-ink2 text-[length:max(0.75rem,1.5cqw)] text-left">Dirección académica</span>
-                <span class="certificado__sello grid place-items-center w-[max(56px,11cqw)] h-[max(56px,11cqw)] rounded-[50%] bg-yellow [box-shadow:inset_0_0_0_2px_var(--ink)] text-ink max-sm:hidden" aria-hidden="true"><Icono nombre="medalla" tamano={40} /></span>
-                <span class="certificado__codigo flex justify-self-end items-end gap-[1.5cqw]">
-                  <span class="certificado__codigo-textos flex flex-col items-end">
-                    <span class="certificado__etiqueta text-ink2 text-[length:max(0.6875rem,1.4cqw)]">Código</span>
-                    <span class="certificado__valor text-[length:max(0.875rem,2.1cqw)] font-extrabold tracking-[0.12em]" data-c-codigo></span>
-                    <span class="certificado__url text-ink2 text-[length:max(0.6875rem,1.4cqw)]" data-c-url></span>
-                  </span>
-                  <span class="certificado__qr block w-[max(64px,11cqw)] h-[max(64px,11cqw)] p-1 bg-white [&_svg]:block [&_svg]:w-full [&_svg]:h-full" role="img" data-c-qr></span>
-                </span>
-              </div>
-              <span class="certificado__sello-anulado absolute left-1/2 top-1/2 py-[1cqw] px-[6cqw] rounded-control bg-red text-sobre-fuerte text-[length:max(1.25rem,5cqw)] font-extrabold tracking-[0.1em] uppercase [transform:translate(-50%,-50%)_rotate(-12deg)]" data-c-anulado hidden>Anulado</span>
-            </div>
-            <figcaption class="solo-lector" data-c-descripcion></figcaption>
-          </figure>
+          <Certificado />
 
           <div class="vista__acciones grid grid-cols-3 gap-e3 [&_.boton]:w-full [&_.boton]:min-h-14 max-sm:grid-cols-[minmax(0,1fr)]">
             <BotonMultimodal

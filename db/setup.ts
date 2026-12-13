@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import mysql, { type RowDataPacket } from 'mysql2/promise';
 import { desfaseNode, opcionesConexion } from '../src/lib/opciones-db.ts';
 
-const SCRIPTS = ['00_schema.sql', '01_cursos_clases.sql', '02_usuarios_inscripciones.sql', '03_cursos_quechua.sql', '04_titulos_quechua.sql', '05_cursos_ingles.sql', '06_evaluaciones.sql', '07_evaluaciones_modulo.sql', '08_usabilidad.sql', '09_niveles.sql', '10_catalogo.sql'];
+const SCRIPTS = ['00_schema.sql', '01_cursos_clases.sql', '02_usuarios_inscripciones.sql', '03_cursos_quechua.sql', '04_titulos_quechua.sql', '05_cursos_ingles.sql', '06_evaluaciones.sql', '07_evaluaciones_modulo.sql', '08_usabilidad.sql', '09_niveles.sql', '10_catalogo.sql', '11_preguntas_repetidas.sql'];
 const carpeta = dirname(fileURLToPath(import.meta.url));
 
 // --env <archivo> (o --env=<archivo>) elige otro archivo de variables; sin él, .env.

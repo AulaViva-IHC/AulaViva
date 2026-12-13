@@ -207,11 +207,25 @@ export function primeraClaseSinMedia(c: CursoBorrador): { i: number; j: number; 
 }
 
 // ─── Paso 3 · Evaluación ───────────────────────────────────────────
-export function erroresPregunta(p: PreguntaBorrador, ruta: string, idioma: Idioma = 'es'): Errores {
+/** Clave para comparar enunciados: sin tildes, mayúsculas, signos ni espacios de más
+    («¿Qué es Canva?» = «que es canva»). Un intento nunca muestra dos preguntas con la misma clave. */
+export function claveEnunciado(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[¿?¡!.,;:"'«»“”()]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** `otras`: enunciados de las demás preguntas de la misma evaluación (no se puede repetir uno). */
+export function erroresPregunta(p: PreguntaBorrador, ruta: string, idioma: Idioma = 'es', otras: string[] = []): Errores {
   const e: Errores = {};
   const enunciado = p.enunciado.trim();
   if (!enunciado) e[`${ruta}.enunciado`] = v(idioma, 'enunciadoFalta');
   else if (enunciado.length > LIMITES.enunciado) e[`${ruta}.enunciado`] = v(idioma, 'maximo', { n: LIMITES.enunciado });
+  else if (otras.some((o) => claveEnunciado(o) === claveEnunciado(enunciado))) e[`${ruta}.enunciado`] = v(idioma, 'enunciadoRepetido');
   p.opciones.forEach((o, k) => {
     if (!o.trim()) e[`${ruta}.opciones.${k}`] = v(idioma, 'opcionFalta', { letra: 'ABCD'[k] });
     else if (o.trim().length > LIMITES.opcion) e[`${ruta}.opciones.${k}`] = v(idioma, 'maximo', { n: LIMITES.opcion });
@@ -237,7 +251,10 @@ export function erroresEvaluacion(c: CursoBorrador, idioma: Idioma = 'es'): Erro
   if (tiempo) e['evaluacion.tiempoMin'] = tiempo;
   if (ev.preguntas.length === 0) e['evaluacion.preguntas'] = v(idioma, 'preguntasFalta');
   if (ev.preguntas.length > LIMITES.preguntas) e['evaluacion.preguntas'] = v(idioma, 'preguntasMax', { n: LIMITES.preguntas });
-  ev.preguntas.forEach((p, i) => Object.assign(e, erroresPregunta(p, `evaluacion.preguntas.${i}`, idioma)));
+  // Un enunciado repetido se marca en la segunda pregunta que lo usa.
+  ev.preguntas.forEach((p, i) =>
+    Object.assign(e, erroresPregunta(p, `evaluacion.preguntas.${i}`, idioma, ev.preguntas.slice(0, i).map((q) => q.enunciado))),
+  );
   return e;
 }
 

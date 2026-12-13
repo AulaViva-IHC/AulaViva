@@ -85,7 +85,9 @@ const erroresClase = (c: ClaseBorrador, ruta: string) => erroresClaseEs(c, ruta,
 const erroresContenido = (c: CursoBorrador) => erroresContenidoEs(c, IDIOMA);
 const erroresDatosGenerales = (c: CursoBorrador) => erroresDatosGeneralesEs(c, IDIOMA);
 const erroresEvaluacion = (c: CursoBorrador) => erroresEvaluacionEs(c, IDIOMA);
-const erroresPregunta = (p: PreguntaBorrador, ruta: string) => erroresPreguntaEs(p, ruta, IDIOMA);
+// Con los enunciados de las demás preguntas: avisa al salir del campo si uno se repite.
+const erroresPregunta = (p: PreguntaBorrador, ruta: string) =>
+  erroresPreguntaEs(p, ruta, IDIOMA, curso.evaluacion.preguntas.filter((q) => q !== p).map((q) => q.enunciado));
 const erroresPublicacion = (c: CursoBorrador, hoy: string, instructores: readonly string[]) =>
   erroresPublicacionEs(c, hoy, instructores, IDIOMA);
 const revisarArchivo = (tipo: TipoArchivo, nombre: string, bytes?: number) => revisarArchivoEs(tipo, nombre, bytes, IDIOMA);
