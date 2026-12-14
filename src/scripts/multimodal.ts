@@ -34,8 +34,19 @@ export const VIBRACION: Record<Retro, number | number[]> = {
   progreso: [8],
 };
 
+/**
+ * ¿La persona ya tocó la página (clic, tecla, toque)? Sin eso el navegador no deja vibrar (y lo registra
+ * como error en la consola) ni arrancar el audio. Pasa, p. ej., en /verificar?codigo=, que verifica solo al
+ * abrir: allí el resultado se ve y se anuncia al lector, pero no suena ni vibra. Sin la API: se intenta.
+ */
+function personaActivo(): boolean {
+  const activacion = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  return !activacion || activacion.hasBeenActive;
+}
+
 function vibrar(tipo: Retro): void {
   if (!('vibrate' in navigator)) return; // escritorio, iOS…: no pasa nada
+  if (!personaActivo()) return;
   try {
     navigator.vibrate(VIBRACION[tipo]);
   } catch {
@@ -172,6 +183,10 @@ function tocarEarcon(tipo: Earcon, porcentaje = 0): void {
     if (audio?.state === 'running') programar(audio, tipo, porcentaje);
     return;
   }
+  // Sin gesto previo no se crea el AudioContext: quedaría suspendido (no suena) y crearlo cuesta
+  // cientos de ms en un celular (Lighthouse: TBT de /verificar?codigo=). «Presionar» siempre viene de un
+  // gesto (en pantallas táctiles la activación llega al soltar, después del pointerdown): ese sí lo crea.
+  if (!audio && tipo !== 'presionar' && !personaActivo()) return;
   desbloquearAudio();
   if (!audio) return;
   if (audio.state === 'running') {

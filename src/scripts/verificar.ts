@@ -163,7 +163,8 @@ async function verificar(codigo: string, disparador: HTMLElement, alAbrir = fals
     const anuncio = pintar(datos);
     mostrar('veredicto');
     retroalimentar(disparador, datos.estado === 'valido' ? 'exito' : 'error', anuncio);
-    llevarAlResultado(alAbrir);
+    // En el cuadro siguiente: pintar el resultado y desplazarse no van en la misma tarea larga.
+    requestAnimationFrame(() => llevarAlResultado(alAbrir));
     if (!simular) {
       const u = new URL(window.location.href);
       u.searchParams.set('codigo', codigo);
@@ -337,8 +338,20 @@ const pedido = new URL(window.location.href).searchParams.get('codigo');
 if (pedido && simular !== 'vacio') {
   input.value = normalizarCodigo(pedido).slice(0, 14);
   actualizarCuenta();
-  // El enlace del QR verifica solo, sin pulsar «Verificar», y muestra el resultado.
-  void verificar(input.value, boton, true);
+  // El enlace del QR verifica solo, sin pulsar «Verificar», y muestra el resultado. Se deja para después del
+  // primer pintado y de un momento libre del hilo principal (como mucho 300 ms): la página se ve y responde
+  // antes (Lighthouse: TBT). Mientras tanto se ve «Verificando…»; si la persona pulsa «Verificar» antes,
+  // gana su pulsación (verificar() no envía dos veces).
+  mostrar('cargando');
+  resultado.setAttribute('aria-busy', 'true');
+  const codigoPedido = input.value;
+  requestAnimationFrame(() =>
+    window.setTimeout(() => {
+      const ir = () => void verificar(codigoPedido, boton, true);
+      if ('requestIdleCallback' in window) window.requestIdleCallback(ir, { timeout: 300 });
+      else ir();
+    }, 0),
+  );
 } else {
   mostrar('vacio');
 }

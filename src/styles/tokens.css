@@ -63,7 +63,9 @@
 
 :root {
   /* Tipografía: tamaño / alto de línea */
-  --fuente: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* 'Inter Fallback' (base.css) = Arial con las medidas de Inter: mientras llega la fuente el texto ocupa
+     lo mismo y, al cambiar, nada se mueve (CLS de Mis cursos y Mis certificados). */
+  --fuente: 'Inter Variable', 'Inter Fallback', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --t-display: 3.5rem;   --lh-display: 4rem;     /* 56/64 */
   --t-h1: 2rem;          --lh-h1: 2.5rem;        /* 32/40 */
   --t-h2: 1.5rem;        --lh-h2: 2rem;          /* 24/32 */

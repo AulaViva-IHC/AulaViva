@@ -60,15 +60,10 @@ async function atender(context: APIContext, next: MiddlewareNext): Promise<Respo
     return new Response('No encontrado', { status: 404 });
   }
 
-  let usuario = await usuarioDeCookie(context.cookies);
-  // En desarrollo, ?simular=… sin sesión de estudiante usa el estudiante de prueba.
-  if (simulando && SIMULABLES.some((p) => empiezaCon(pathname, p)) && usuario?.rol !== 'estudiante') {
-    usuario = await buscarUsuarioPorId(1);
-  }
-  if (simulando && SIMULABLES_ADMIN.some((p) => empiezaCon(pathname, p)) && usuario?.rol !== 'admin') {
-    usuario = await buscarUsuarioPorId(2);
-  }
-  context.locals.usuario = usuario;
+  // Primero lo que no necesita la base (idioma, estrés y tema salen de cookies y de la URL), y un usuario
+  // vacío: si la base falla al leer la sesión, 500.astro se pinta igual con el idioma y el tema de la persona
+  // (sin esto, Publico y PiePublico recibían el idioma indefinido y la página de error también se caía).
+  context.locals.usuario = null;
 
   // Act. 17: idioma de la interfaz desde la cookie (la guarda el selector de la cabecera).
   // Así el servidor pinta la página ya traducida y no hay parpadeo al cargar.
@@ -84,6 +79,17 @@ async function atender(context: APIContext, next: MiddlewareNext): Promise<Respo
   // Tema (Claro / Oscuro / Alto contraste) desde la cookie que guarda el menú "Tema". Así el servidor pinta
   // <html data-tema> y no hay parpadeo. Sin cookie decide el sistema (script en línea de Publico.astro).
   context.locals.tema = temaDeCookies(context.cookies.get(COOKIE_TEMA)?.value, context.cookies.get('contraste')?.value);
+
+  // Ahora sí, la sesión (consulta a la base).
+  let usuario = await usuarioDeCookie(context.cookies);
+  // En desarrollo, ?simular=… sin sesión de estudiante usa el estudiante de prueba.
+  if (simulando && SIMULABLES.some((p) => empiezaCon(pathname, p)) && usuario?.rol !== 'estudiante') {
+    usuario = await buscarUsuarioPorId(1);
+  }
+  if (simulando && SIMULABLES_ADMIN.some((p) => empiezaCon(pathname, p)) && usuario?.rol !== 'admin') {
+    usuario = await buscarUsuarioPorId(2);
+  }
+  context.locals.usuario = usuario;
 
   if (SOLO_SIN_SESION.includes(pathname) && usuario && !simulando) {
     return context.redirect(destinoPorRol(usuario));
