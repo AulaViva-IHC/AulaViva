@@ -8,6 +8,7 @@ import Publico from '../layouts/Publico.astro';
 import Topbar from '../components/Topbar.astro';
 import CatalogoCursos from '../components/CatalogoCursos.astro';
 import { traductor } from '../i18n';
+import { miniaturaPrimeraTarjeta } from '../lib/repositorio';
 
 const SIMULACIONES = ['ideal', 'vacio', 'cargando', 'error', 'parcial'];
 const pedido = Astro.url.searchParams.get('simular') ?? '';
@@ -17,6 +18,19 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
 // El admin no se inscribe: revisa el contenido (vista previa).
 const BAJADA = t(usuario?.rol === 'admin' ? 'catalogoPagina.bajadaAdmin' : 'catalogoPagina.bajada');
 const TITULO = t('catalogoPagina.titulo');
+
+// LCP en el celular = miniatura de la primera tarjeta. Sin filtros en la URL (la primera es la del curso
+// destacado) se precarga desde el HTML, sin esperar a /api/cursos ni al script. Es solo una mejora: si la
+// consulta falla, la página sigue igual y la imagen se pide como siempre.
+const filtrado = ['categoria', 'nivel', 'q'].some((p) => Astro.url.searchParams.get(p));
+let precargar: string | null = null;
+if (!filtrado && !simular) {
+  try {
+    precargar = await miniaturaPrimeraTarjeta();
+  } catch {
+    precargar = null;
+  }
+}
 ---
 
 {
@@ -25,7 +39,7 @@ const TITULO = t('catalogoPagina.titulo');
       <Topbar titulo={TITULO} mostrarBuscador notificaciones>
         <Fragment slot="bajada">{BAJADA}</Fragment>
       </Topbar>
-      <CatalogoCursos conSesion={usuario.rol === 'estudiante'} destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} />
+      <CatalogoCursos conSesion={usuario.rol === 'estudiante'} destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} prioridadPrimera precargarMiniatura={precargar} />
       <span class="solo-lector" id="titulo-catalogo">{t('catalogoPagina.cursos')}</span>
     </App>
   ) : (
@@ -35,7 +49,7 @@ const TITULO = t('catalogoPagina.titulo');
           <h1 class="catalogo-publico__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display" id="titulo-catalogo">{TITULO}</h1>
           <p class="catalogo-publico__bajada text-[length:1.125rem] leading-[1.75rem] text-ink2">{BAJADA}</p>
         </header>
-        <CatalogoCursos destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} />
+        <CatalogoCursos destacadoPrincipal etiquetadoPor="titulo-catalogo" nivelTitulo={2} prioridadPrimera precargarMiniatura={precargar} />
       </main>
     </Publico>
   )

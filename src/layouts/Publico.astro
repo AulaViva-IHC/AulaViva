@@ -3,6 +3,9 @@
 // El login no usa cabecera (tiene su propio panel índigo).
 // Con `seccion` usa la cabecera pública completa (Cursos · Cómo funciona · Verificar) y el pie.
 import '@fontsource-variable/inter';
+// El mismo archivo que pide el CSS de @fontsource para el alfabeto latino: se precarga en el <head> para que
+// llegue junto al CSS y no después (si llega tarde, el texto cambia de fuente con la página ya pintada).
+import interLatino from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css'; // Tailwind + tokens + base + animaciones + menús + alto contraste
 import Logo from '../components/Logo.astro';
 import RegionesVivas from '../components/RegionesVivas.astro';
@@ -69,6 +72,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={descripcionFinal} />
     <meta name="theme-color" content="#1B1750" />
+    <link rel="preload" href={interLatino} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- PWA: manifiesto (src/pages/manifest.webmanifest.ts) e ícono de iOS; el service worker lo registra scripts/pwa.ts -->
     <link rel="manifest" href="/manifest.webmanifest" />

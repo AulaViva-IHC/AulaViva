@@ -610,6 +610,19 @@ async function idDestacado(): Promise<number | null> {
   return f ? (f.id as number) : null;
 }
 
+/**
+ * ID de YouTube de la miniatura de la PRIMERA tarjeta del catálogo sin filtros (la del curso de idDestacado,
+ * que listarCursos pone primero). /catalogo la precarga desde el HTML: es el LCP en el celular. null si no hay.
+ */
+export async function miniaturaPrimeraTarjeta(): Promise<string | null> {
+  const f = await fila(
+    `SELECT (SELECT cl.video_youtube_id FROM clases cl JOIN modulos m ON m.id = cl.modulo_id
+              WHERE m.curso_id = c.id ORDER BY cl.posicion LIMIT 1) AS miniatura
+       FROM cursos c WHERE ${EN_CATALOGO} ORDER BY c.etiqueta = 'destacado' DESC, c.id LIMIT 1`,
+  );
+  return (f?.miniatura as string | null | undefined) ?? null;
+}
+
 /** El curso de la portada pública: el primer destacado (o el primero del catálogo). Es el único con «Destacado». */
 export async function cursoDestacado(): Promise<Curso | null> {
   const id = await idDestacado();

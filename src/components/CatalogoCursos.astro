@@ -34,8 +34,23 @@ interface Props {
   nivelTitulo?: 2 | 3;
   /** Act. 17: interfaz traducida con el idioma de la página. */
   i18n?: boolean;
+  /**
+   * /catalogo: la miniatura de la primera tarjeta es el LCP en el celular. Se pide sin lazy y con
+   * fetchpriority="high" (catalogo.ts) y, si el servidor ya sabe cuál es, se precarga desde el HTML.
+   */
+  prioridadPrimera?: boolean;
+  /** ID de YouTube de la primera tarjeta (catálogo sin filtros): <link rel="preload"> de su miniatura. */
+  precargarMiniatura?: string | null;
 }
-const { conSesion = false, destacadoPrincipal = false, etiquetadoPor, nivelTitulo = 3, i18n = false } = Astro.props;
+const {
+  conSesion = false,
+  destacadoPrincipal = false,
+  etiquetadoPor,
+  nivelTitulo = 3,
+  i18n = false,
+  prioridadPrimera = false,
+  precargarMiniatura = null,
+} = Astro.props;
 const TituloCurso = nivelTitulo === 2 ? 'h2' : 'h3';
 
 const ICONOS: IconoCurso[] = ['pluma', 'codigo', 'grafico', 'red', 'chat', 'chispa'];
@@ -48,9 +63,22 @@ const k = (clave: string) => (i18n ? clave : undefined);
 
 <!-- Miniaturas de YouTube de las tarjetas: abre la conexión antes (rel=preconnect vale en el body) -->
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+{
+  /* Misma URL y mismo crossorigin que la <img> de la tarjeta (PortadaCurso): el navegador reutiliza la descarga. */
+  precargarMiniatura && (
+    <link
+      rel="preload"
+      as="image"
+      href={`https://i.ytimg.com/vi/${encodeURIComponent(precargarMiniatura)}/mqdefault.jpg`}
+      fetchpriority="high"
+      crossorigin="anonymous"
+    />
+  )
+}
 <div
   class="catalogo flex flex-col gap-e4"
   data-catalogo
+  data-prioridad-primera={prioridadPrimera ? '' : undefined}
   data-sesion={conSesion ? '' : undefined}
   data-destacado-principal={destacadoPrincipal ? '' : undefined}
   data-i18n-catalogo={i18n ? '' : undefined}

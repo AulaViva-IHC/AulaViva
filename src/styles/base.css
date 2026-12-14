@@ -2,6 +2,19 @@
    Reinicio mínimo, estilos de los elementos y las pocas clases del sistema de diseño que se repiten en todas
    las pantallas (títulos, avisos, skeleton, barra de progreso). Todo con @apply de los tokens: cualquier
    utilidad del marcado las corrige, porque la capa utilities va después. */
+
+/* Respaldo de Inter mientras se descarga (font-display: swap de @fontsource): una fuente del sistema con las
+   métricas de Inter (2048 unidades, ascendente 1984, descendente 494; ancho medio ≈ 107,4 % de Arial). Con
+   las mismas medidas, el cambio a Inter no mueve el contenido (CLS). Ya cargada Inter, no se usa. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+
 *,
 *::before,
 *::after {

@@ -52,6 +52,9 @@ function iniciar(raiz: HTMLElement): void {
   const simular = simulacion();
   const sufijo = simular ? `?simular=${simular}` : '';
   const conSesion = raiz.dataset.sesion !== undefined;
+  // /catalogo: la miniatura de la primera tarjeta es el LCP en el celular → se pide sin lazy y con prioridad alta.
+  // En la portada "/" no: allí el LCP es el encabezado y la rejilla queda más abajo.
+  const prioridadPrimera = raiz.dataset.prioridadPrimera !== undefined;
 
   const rejilla = $<HTMLUListElement>('[data-rejilla]', raiz);
   const vacio = $<HTMLElement>('[data-region="vacio"]', raiz);
@@ -116,7 +119,7 @@ function iniciar(raiz: HTMLElement): void {
   }
 
   // ─── Pintar ───────────────────────────────────────────────────────
-  function tarjeta(c: CursoResumen): DocumentFragment {
+  function tarjeta(c: CursoResumen, primera = false): DocumentFragment {
     const t = plantilla('curso', raiz);
     const portada = $<HTMLElement>('[data-portada]', t);
     portada.style.setProperty('--portada', c.color);
@@ -130,7 +133,7 @@ function iniciar(raiz: HTMLElement): void {
       el.lang = otro ? idiomaCursos : 'es';
     }
     // Miniatura del primer video (alt = título en el idioma mostrado); si falla queda el color de la categoría.
-    ponerMiniatura(portada, c.miniatura, traduccion?.titulo || c.titulo, traduccion?.titulo ? idiomaCursos : 'es');
+    ponerMiniatura(portada, c.miniatura, traduccion?.titulo || c.titulo, traduccion?.titulo ? idiomaCursos : 'es', primera && prioridadPrimera);
     $<HTMLElement>('[data-categoria-nombre]', t).textContent = `${tx('catalogo.categoria')}: ${tx(`catalogo.categorias.${c.categoria}`)}`;
     $<HTMLElement>('[data-clases]', t).textContent = tx('catalogo.clases', { n: c.clases });
     $<HTMLElement>('[data-horas]', t).textContent = tx('catalogo.horas', { n: c.horas });
@@ -181,7 +184,7 @@ function iniciar(raiz: HTMLElement): void {
       if (anunciarCambio) anunciar(anuncio, tx('catalogo.ningunoAnuncio'));
       return;
     }
-    rejilla.replaceChildren(...lista.map(tarjeta));
+    rejilla.replaceChildren(...lista.map((c, i) => tarjeta(c, i === 0)));
     mostrar('rejilla');
     if (anunciarCambio) anunciar(anuncio, tx(lista.length === 1 ? 'catalogo.cursoUno' : 'catalogo.cursos', { n: lista.length }));
   }

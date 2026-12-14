@@ -78,9 +78,19 @@ export const ANCHO_MINIMO_MINIATURA = 200;
  * Sin ID, si la imagen falla (sin red, bloqueada) o si es la imagen gris de "no existe", la quita: queda el
  * fondo con el color de la categoría y su icono. `titulo` es el texto alternativo (con su lang si lo tiene).
  */
-export function ponerMiniatura(portada: ParentNode, id: string | null | undefined, titulo: string, lang?: string): void {
+export function ponerMiniatura(
+  portada: ParentNode,
+  id: string | null | undefined,
+  titulo: string,
+  lang?: string,
+  /** La primera tarjeta de /catalogo (LCP en el celular): sin lazy y con prioridad alta. Las demás, lazy. */
+  prioridad = false,
+): void {
   const img = portada.querySelector<HTMLImageElement>('[data-portada-miniatura]');
   if (!img) return;
+  img.loading = prioridad ? 'eager' : 'lazy';
+  if (prioridad) img.setAttribute('fetchpriority', 'high');
+  else img.removeAttribute('fetchpriority');
   if (!id) {
     img.remove();
     return;
