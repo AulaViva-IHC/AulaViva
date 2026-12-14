@@ -1,0 +1,72 @@
+---
+// Act. 26 (Think-Aloud): una usuaria recorrió las 4 pestañas del detalle durante 2,5 min sin encontrar
+// «Inscribirme gratis» (estaba en la tarjeta lateral). Este bloque repite la inscripción al final de cada pestaña.
+// En menta (secundario): la acción principal amarilla sigue siendo una sola, la de la tarjeta (§5.2, Ley de Hick).
+//   publico    → «Inscribirme gratis» lleva a /login?curso=… (igual que la tarjeta sin sesión)
+//   estudiante → refleja la tarjeta (src/scripts/detalle.ts): skeleton mientras carga, «Inscribirme gratis» con el
+//                mismo manejador y estados (Inscribiendo… → ¡Inscrito! o error con su mensaje) o, si ya está
+//                inscrito, «Continuar» con el mismo texto y destino que el de arriba. Si el curso está cerrado o la
+//                inscripción no cargó, el bloque se oculta (lo explica la tarjeta).
+import BotonMultimodal from './BotonMultimodal.astro';
+import Icono from './Icono.astro';
+import { traductor } from '../i18n';
+
+interface Props {
+  slug: string;
+  modo: 'publico' | 'estudiante';
+  /** id de la pestaña, para que los id de cada copia no se repitan. */
+  pestana: string;
+}
+const { slug, modo, pestana } = Astro.props;
+const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
+const idMensaje = `inscripcion-${pestana}-mensaje`;
+---
+
+<div
+  class="inscripcion-pestana flex flex-wrap items-center justify-between gap-e3 mt-e3 p-e4 rounded-tarjeta bg-white max-sm:p-e3 [&[hidden]]:hidden [&_[hidden]]:hidden"
+  data-inscripcion-copia={modo}
+  aria-busy={modo === 'estudiante' ? 'true' : undefined}
+>
+  {
+    modo === 'publico' ? (
+      <>
+        <p class="flex-[1_1_16rem] text-ink2">{t('detalle.pediremos')}</p>
+        <BotonMultimodal variante="secundario" href={`/login?curso=${slug}`} modo="toque" textoCargando={t('comun.abriendo')} class="max-sm:w-full">
+          {t('detalle.inscribirme')}
+        </BotonMultimodal>
+      </>
+    ) : (
+      <>
+        <span class="skeleton sk block h-12 w-full" aria-hidden="true" data-copia="cargando" />
+
+        <div class="flex flex-wrap items-center justify-between gap-e3 w-full" data-copia="nueva" hidden>
+          <p class="flex-[1_1_16rem] text-ink2">{t('detalle.esGratis')}</p>
+          <BotonMultimodal
+            variante="secundario"
+            modo="completo"
+            textoCargando={t('detalle.inscribiendo')}
+            textoExito={t('detalle.inscritoExito')}
+            anuncioExito={t('detalle.inscrito')}
+            aria-describedby={idMensaje}
+            class="max-sm:w-full"
+            data-inscribirme-copia
+          >
+            {t('detalle.inscribirme')}
+          </BotonMultimodal>
+          <p class="aviso aviso--error w-full" role="alert" id={idMensaje} data-copia-mensaje hidden>
+            <Icono nombre="alerta" />
+            <span data-copia-mensaje-texto />
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-e3 w-full" data-copia="inscrito" hidden>
+          <p class="flex-[1_1_16rem] text-ink2" data-copia-nota />
+          <BotonMultimodal variante="secundario" href="#" modo="toque" textoCargando={t('detalle.abriendoClase')} class="max-sm:w-full" data-continuar-copia>
+            <Icono nombre="play" tamano={18} />
+            <span data-continuar-copia-texto>{t('detalle.continuar')}</span>
+          </BotonMultimodal>
+        </div>
+      </>
+    )
+  }
+</div>

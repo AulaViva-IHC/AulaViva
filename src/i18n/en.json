@@ -9,7 +9,12 @@
     "boton": "Language: English",
     "nombre": "English",
     "etiqueta": "Language",
-    "nombreCorto": "English"
+    "nombreCorto": "English",
+    "nombreEn": {
+      "es": "Spanish",
+      "qu": "Quechua",
+      "en": "English"
+    }
   },
   "tema": {
     "etiqueta": "Theme",
@@ -756,8 +761,8 @@
     "notificaciones": "Notifications"
   },
   "buscador": {
-    "etiqueta": "Search courses",
-    "placeholder": "Search courses",
+    "etiqueta": "Search for a course",
+    "placeholder": "E.g. public speaking, Excel, Python",
     "ayuda": "Type to see suggestions. Use the arrow keys to move and Enter to choose.",
     "lista": "Suggestions and recent searches",
     "ultima": "Your last search",
@@ -984,6 +989,7 @@
     "abriendoEvaluacion": "Opening the test…"
   },
   "clase": {
+    "certificadoTitulo": "Your certificate",
     "descripcion": "Lesson {codigo} of {curso}, from the module «{modulo}». Video by {instructor} on YouTube.",
     "titulo": "Lesson",
     "noDisponible": "Lesson not available",
@@ -1542,7 +1548,8 @@
     "pdfError": "We couldn't generate the PDF. Try again in a moment.",
     "enlaceCopiado": "Verification link copied. Paste it wherever you want to share it.",
     "noCopia": "Your browser didn't allow copying. The link is selected: copy it with Ctrl + C.",
-    "faltaModulo": "You still need to pass the module {n} test"
+    "faltaModulo": "You still need to pass the module {n} test",
+    "aprobadoClase": "You already passed this course"
   },
   "certificadoDoc": {
     "tipo": "Certificate of completion",

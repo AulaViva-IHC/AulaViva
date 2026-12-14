@@ -232,6 +232,23 @@ const src = vista ? urlEmbebidaApi(vista.video.youtubeId, Astro.url.origin) : ''
             <p class="clase__ceja text-indigo3 font-bold">{t('clase.ceja', { modulo: vista.modulo.numero, codigo: vista.clase.codigo })}</p>
             <h1 class="clase__titulo text-[length:2.5rem] leading-[3rem] font-extrabold tracking-display outline-none max-sm:text-h1 max-sm:leading-[var(--lh-h1)]" tabindex="-1" data-titulo-pagina lang={langEs}>{vista.clase.titulo}</h1>
             <p class="clase__descripcion max-w-[70ch] text-[length:1.125rem] leading-[1.75rem] text-ink2">{vista.clase.descripcion}</p>
+            {/* Act. 26: qué falta para el certificado, el mismo texto que Mis certificados («Te faltan 10 clases y la
+                evaluación»). Llega con el índice (/api/indice → certificado) y se actualiza al marcar o desmarcar. */}
+            {!vista.vistaPrevia && (
+              <div class="falta-cert flex flex-wrap items-center gap-y-e1 gap-x-e3 mt-e1 py-3 px-e3 rounded-tarjeta bg-white [&[hidden]]:hidden" data-falta-cert aria-busy="true">
+                <Icono nombre="medalla" tamano={24} class="flex-none text-indigo3" />
+                <p class="flex flex-[1_1_16rem] flex-col gap-0.5 min-w-0">
+                  <span class="text-ink2 text-pequeno">{t('clase.certificadoTitulo')}</span>
+                  <span class="font-bold" data-falta-cert-texto>
+                    <span class="skeleton sk block h-5 w-[min(100%,20rem)]" aria-hidden="true" />
+                  </span>
+                </p>
+                <a class="enlace inline-flex items-center gap-e1 min-h-11 font-semibold" href="/certificados">
+                  {t('certificados.titulo')}
+                  <Icono nombre="flecha-der" tamano={18} />
+                </a>
+              </div>
+            )}
             <AvisoContenido />
           </header>
 

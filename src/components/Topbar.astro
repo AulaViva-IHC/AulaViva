@@ -73,9 +73,11 @@ const ayudaEnBarra = Astro.locals.usuario?.rol === 'admin';
     <div class="barra__acciones flex items-center gap-e3 flex-[0_1_auto] max-md:flex-[1_1_100%] max-md:flex-wrap [&:empty]:hidden">
       {
         buscador && (
-          <div class="buscador relative w-[min(440px,100%)] [&_input]:flex-1 [&_input]:min-w-0 [&_input]:h-12 [&_input]:border-0 [&_input]:bg-transparent [&_input]:[font:inherit] [&_input]:text-ink [&_input]:outline-none [&_input::placeholder]:text-ink3 [&_input::placeholder]:opacity-[1] max-md:flex-1 max-md:w-auto" data-buscador>
+          <div class="buscador relative w-[min(440px,100%)] min-[900px]:w-[440px] [&_input]:flex-1 [&_input]:min-w-0 [&_input]:h-12 [&_input]:border-0 [&_input]:bg-transparent [&_input]:[font:inherit] [&_input]:text-ink [&_input]:outline-none [&_input::placeholder]:text-ink3 [&_input::placeholder]:opacity-[1] max-md:flex-1 max-md:w-auto" data-buscador>
+            {/* Act. 26: nadie usaba el buscador (bajaban hasta el curso). Etiqueta visible a 8 px del campo (§5.5) y un
+                ejemplo en el placeholder; mismo campo, mismo diseño. */}
+            <label for="buscar" class="buscador__etiqueta block mb-2 text-pequeno font-bold text-ink2">{t('buscador.etiqueta')}</label>
             <form class="buscador__control flex items-center gap-3 min-h-14 py-0 px-e3 border-2 border-borde-control rounded-control bg-white [transition:border-color_var(--t-rapido)_ease-out,box-shadow_var(--t-rapido)_ease-out] [&:has(input:focus)]:border-indigo3 [&:has(input:focus)]:shadow-anillo" role="search" action="/catalogo" method="get" data-buscador-form>
-              <label for="buscar" class="solo-lector">{t('buscador.etiqueta')}</label>
               <Icono nombre="buscar" class="buscador__lupa [.buscador\_\_control_&.buscador\_\_lupa]:flex-none [.buscador\_\_control_&.buscador\_\_lupa]:text-ink2" />
               <input
                 id="buscar"

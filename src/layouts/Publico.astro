@@ -57,6 +57,7 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
 <!doctype html>
 <html
   lang={idiomaUI}
+  translate="no"
   data-idioma={idioma}
   data-idioma-ui={idiomaUI}
   data-quechua={soloEspanol(Astro.url.pathname) ? undefined : ''}
@@ -70,6 +71,9 @@ const descripcionFinal = claveDescripcion ? tr(claveDescripcion) : (descripcion 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Act. 26: AulaViva tiene su propio cambio de idioma; sin esto Chrome ofrecía traducir la página al pasar a
+         English y confundía a la persona. translate="no" en <html> hace lo mismo en los demás traductores. -->
+    <meta name="google" content="notranslate" />
     <meta name="description" content={descripcionFinal} />
     <meta name="theme-color" content="#1B1750" />
     <link rel="preload" href={interLatino} as="font" type="font/woff2" crossorigin />

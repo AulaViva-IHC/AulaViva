@@ -9,7 +9,12 @@
     "boton": "Simi: Runasimi",
     "nombre": "Runasimi",
     "etiqueta": "Simi",
-    "nombreCorto": "Runasimi"
+    "nombreCorto": "Runasimi",
+    "nombreEn": {
+      "es": "Kastilla simi",
+      "qu": "Runasimi",
+      "en": "Inglis simi"
+    }
   },
   "tema": {
     "etiqueta": "Llimpi",
@@ -756,8 +761,8 @@
     "notificaciones": "Willakuykuna"
   },
   "buscador": {
-    "etiqueta": "Yachaykunata maskay",
-    "placeholder": "Yachaykunata maskay",
+    "etiqueta": "Huk yachayta maskay",
+    "placeholder": "Kayhina: rimay, Excel, Python",
     "ayuda": "Yuyaychaykunata qawanaykipaq qillqay. Flechakunawan kuyuy, Enter-wan akllay.",
     "lista": "Yuyaychaykuna, qipa maskasqakunapas",
     "ultima": "Qipa maskasqayki",
@@ -984,6 +989,7 @@
     "abriendoEvaluacion": "Tupuyta kichachkan…"
   },
   "clase": {
+    "certificadoTitulo": "Yachay qillqayki",
     "descripcion": "{curso} yachaypa {codigo} yachachikuynin, «{modulo}» rakimanta. {instructor}-pa videon YouTube-pi.",
     "titulo": "Yachachikuy",
     "noDisponible": "Yachachikuyqa manam kanchu",
@@ -1542,7 +1548,8 @@
     "pdfError": "Manam PDF-ta ruwayta atirqanchikchu. Huk ratullamanta yapamanta ruway.",
     "enlaceCopiado": "Chiqanchana enlace copiasqañam. Rakinakuyta munasqayki kitipi churay.",
     "noCopia": "Navegadorniykiqa manam copiayta saqirqachu. Enlaceqa akllasqañam: Ctrl + C-wan copiay.",
-    "faltaModulo": "{n} módulo-pa tupuynintam atipanaraqmi"
+    "faltaModulo": "{n} módulo-pa tupuynintam atipanaraqmi",
+    "aprobadoClase": "Kay yachaytaqa atipankiñam"
   },
   "certificadoDoc": {
     "tipo": "Atipasqa yachay qillqa",

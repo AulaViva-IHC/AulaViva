@@ -1514,6 +1514,9 @@ export interface IndiceCurso {
     /** Evaluaciones de módulo aún sin aprobar (la final espera a que estén todas). */
     modulosPendientes: number;
   };
+  /** Act. 26: qué falta para el certificado («Te faltan 10 clases y la evaluación»), con los mismos datos que
+   *  Mis certificados (/api/mis-cursos → avanceEnCurso). null en la vista previa del administrador. */
+  certificado: Pick<Avance, 'completadas' | 'total' | 'aprobado' | 'sinIntentos' | 'moduloPendiente'> | null;
   vistaPrevia: boolean;
 }
 
@@ -1743,6 +1746,7 @@ export async function indiceDelCurso(usuarioId: number, cursoId: number, rol: Ro
       total: curso.totalClases,
       porcentaje: 0,
       evaluacion: { existe: curso.tieneEvaluacion, habilitada: false, aprobada: false, intentosUsados: 0, intentosMax: curso.evaluacion.intentos, modulosPendientes: 0 },
+      certificado: null,
       vistaPrevia: true,
     };
   }
@@ -1779,6 +1783,13 @@ export async function indiceDelCurso(usuarioId: number, cursoId: number, rol: Ro
       intentosUsados: await intentosEnviados(usuarioId, await evaluacionFinalId(cursoId)),
       intentosMax: curso.evaluacion.intentos,
       modulosPendientes: [...a.evaluaciones.values()].filter((e) => !e.aprobado).length,
+    },
+    certificado: {
+      completadas: avance.completadas,
+      total: avance.total,
+      aprobado: avance.aprobado,
+      sinIntentos: avance.sinIntentos,
+      moduloPendiente: avance.moduloPendiente,
     },
     vistaPrevia: false,
   };
