@@ -125,6 +125,15 @@ export function iniciarSelector(grupo: HTMLElement): void {
     boton.lang = elegido;
     cambiarIdioma(elegido);
     if (!cambiaEnVivo(elegido)) return; // la página se recarga ya traducida
+    // Act. 26: «Runasimi (quechua)» → «Runasimi (Quechua)»: el paréntesis va en el idioma nuevo (con su lang).
+    for (const opcion of document.querySelectorAll<HTMLElement>('[data-selector-idioma] [data-menu-opcion]')) {
+      const en = opcion.querySelector<HTMLElement>('[data-idioma-en]');
+      const cual = opcion.dataset.menuOpcion ?? '';
+      if (!en || !esIdioma(cual)) continue;
+      en.lang = elegido;
+      en.textContent = `(${t(elegido, `idioma.nombreEn.${cual}`)})`;
+      en.hidden = cual === elegido;
+    }
     retroalimentar(boton, 'exito', t(elegido, 'idioma.boton'));
     await esperar(ESPERA_EXITO_MS);
     ponerEstado(boton, 'normal');

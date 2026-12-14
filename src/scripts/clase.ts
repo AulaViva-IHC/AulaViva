@@ -17,6 +17,7 @@ import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { $, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { tx } from './textos';
+import { faltaParaCertificado, type FaltaCertificado } from './falta-certificado';
 import { sinRed } from './conexion';
 import { ofrecerDeshacer } from './deshacer';
 import { EVENTO_SINCRONIZADO, clasesPendientes, encolarAvance } from './pwa';
@@ -45,6 +46,8 @@ interface Indice {
   total: number;
   porcentaje: number;
   evaluacion: { existe: boolean; habilitada: boolean; aprobada: boolean; intentosUsados: number; intentosMax: number; modulosPendientes: number };
+  /** Act. 26: qué falta para el certificado (IndiceCurso.certificado); null en la vista previa del admin. */
+  certificado: FaltaCertificado | null;
   vistaPrevia: boolean;
 }
 type Tramo = [number, number];
@@ -94,7 +97,21 @@ function iniciar(raiz: HTMLElement): void {
     return el;
   };
 
+  /** Act. 26: «Tu certificado: Te faltan 10 clases y la evaluación» (mismo texto que Mis certificados). */
+  const faltaCert = raiz.querySelector<HTMLElement>('[data-falta-cert]');
+  function pintarCertificado(i: Indice | null): void {
+    if (!faltaCert) return;
+    faltaCert.setAttribute('aria-busy', 'false');
+    if (!i?.certificado) {
+      faltaCert.hidden = true; // el índice no cargó (parcial): no se inventa un resumen
+      return;
+    }
+    faltaCert.hidden = false;
+    $<HTMLElement>('[data-falta-cert-texto]', faltaCert).textContent = faltaParaCertificado(i.certificado);
+  }
+
   function pintarProgreso(i: Indice): void {
+    pintarCertificado(i);
     if (!progreso) return;
     $<HTMLElement>('[data-progreso-texto]', progreso).textContent = tx('clase.progresoTexto', { completadas: i.completadas, total: i.total, porcentaje: i.porcentaje });
     const barra = $<HTMLElement>('[data-progreso-barra]', progreso);
@@ -269,6 +286,7 @@ function iniciar(raiz: HTMLElement): void {
       lista.hidden = true;
       error.hidden = false;
       indice.setAttribute('aria-busy', 'false');
+      pintarCertificado(null);
       if (progreso) {
         $<HTMLElement>('[data-progreso-texto]', progreso).textContent = tx('clase.noDisponibleCorto');
         progreso.setAttribute('aria-busy', 'false');
@@ -655,6 +673,7 @@ function iniciar(raiz: HTMLElement): void {
     if (!cambio) return;
     i.completadas += 1;
     i.porcentaje = Math.round((i.completadas / Math.max(1, i.total)) * 100);
+    if (i.certificado) i.certificado.completadas = Math.min(i.certificado.total, i.certificado.completadas + 1);
     ultimoIndice = i;
     pintarProgreso(i);
     pintarIndice(i);

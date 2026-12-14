@@ -9,7 +9,12 @@
     "boton": "Idioma: Español",
     "nombre": "Español",
     "etiqueta": "Idioma",
-    "nombreCorto": "Español"
+    "nombreCorto": "Español",
+    "nombreEn": {
+      "es": "español",
+      "qu": "quechua",
+      "en": "inglés"
+    }
   },
   "tema": {
     "etiqueta": "Tema",
@@ -756,8 +761,8 @@
     "notificaciones": "Notificaciones"
   },
   "buscador": {
-    "etiqueta": "Buscar cursos",
-    "placeholder": "Buscar cursos",
+    "etiqueta": "Buscar un curso",
+    "placeholder": "Por ejemplo: oratoria, Excel, Python",
     "ayuda": "Escribe para ver sugerencias. Usa las flechas para moverte y Enter para elegir.",
     "lista": "Sugerencias y búsquedas recientes",
     "ultima": "Tu última búsqueda",
@@ -984,6 +989,7 @@
     "abriendoEvaluacion": "Abriendo la evaluación…"
   },
   "clase": {
+    "certificadoTitulo": "Tu certificado",
     "descripcion": "Clase {codigo} de {curso}, del módulo «{modulo}». Video de {instructor} en YouTube.",
     "titulo": "Clase",
     "noDisponible": "Clase no disponible",
@@ -1542,7 +1548,8 @@
     "pdfError": "No pudimos generar el PDF. Vuelve a intentarlo en un momento.",
     "enlaceCopiado": "Enlace de verificación copiado. Pégalo donde quieras compartirlo.",
     "noCopia": "Tu navegador no dejó copiar. El enlace está seleccionado: cópialo con Ctrl + C.",
-    "faltaModulo": "Te falta aprobar la evaluación del módulo {n}"
+    "faltaModulo": "Te falta aprobar la evaluación del módulo {n}",
+    "aprobadoClase": "Ya aprobaste este curso"
   },
   "certificadoDoc": {
     "tipo": "Certificado de aprobación",

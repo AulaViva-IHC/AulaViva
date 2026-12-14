@@ -4,6 +4,8 @@
 //   inscrito → avance + "Continuar curso" a la última clase vista
 //   cerrado → el curso se deshabilitó (Act. 23): "Este curso ya no acepta inscripciones" + catálogo
 //   parcial → la inscripción no cargó: "No se pudo cargar esta parte" + "Reconectar"
+// Act. 26: la misma inscripción se repite al final de cada pestaña (InscripcionPestana.astro, menta) con este
+// mismo manejador y estados; si ya estás inscrito dice lo mismo que el "Continuar" de la tarjeta.
 // Ningún envío doble: el botón queda ocupado desde que se pulsa hasta cambiar de página.
 import { ponerEstado, estaOcupado, textoAbriendoSegunDestino } from './boton';
 import { procesar, retroalimentar } from './multimodal';
@@ -69,12 +71,31 @@ function iniciar(raiz: HTMLElement): void {
   const inscribirme = $<HTMLButtonElement>('[data-inscribirme]', nueva);
   const mensaje = $<HTMLElement>('[data-inscripcion-mensaje]', nueva);
 
+  // Act. 26: la misma inscripción al final de cada pestaña (InscripcionPestana.astro), en menta. Refleja la tarjeta.
+  const copias = [...document.querySelectorAll<HTMLElement>('[data-inscripcion-copia="estudiante"]')].map((caja) => ({
+    caja,
+    cargando: $<HTMLElement>('[data-copia="cargando"]', caja),
+    nueva: $<HTMLElement>('[data-copia="nueva"]', caja),
+    inscrito: $<HTMLElement>('[data-copia="inscrito"]', caja),
+    boton: $<HTMLButtonElement>('[data-inscribirme-copia]', caja),
+    mensaje: $<HTMLElement>('[data-copia-mensaje]', caja),
+    continuar: $<HTMLAnchorElement>('[data-continuar-copia]', caja),
+  }));
+
   function mostrar(cual: 'cargando' | 'nueva' | 'inscrito' | 'cerrada' | 'error'): void {
     cargando.hidden = cual !== 'cargando';
     cerrada.hidden = cual !== 'cerrada';
     nueva.hidden = cual !== 'nueva';
     inscrito.hidden = cual !== 'inscrito';
     error.hidden = cual !== 'error';
+    // Curso cerrado o inscripción sin cargar: lo explica la tarjeta; las copias se ocultan.
+    for (const c of copias) {
+      c.caja.hidden = cual === 'cerrada' || cual === 'error';
+      c.caja.setAttribute('aria-busy', String(cual === 'cargando'));
+      c.cargando.hidden = cual !== 'cargando';
+      c.nueva.hidden = cual !== 'nueva';
+      c.inscrito.hidden = cual !== 'inscrito';
+    }
   }
 
   function pintarInscrito(e: Extract<Estado, { inscrito: true }>): void {
@@ -102,6 +123,15 @@ function iniciar(raiz: HTMLElement): void {
     }
     // "Salir del curso" (con Deshacer): no en un curso aprobado.
     $<HTMLElement>('[data-salir-curso]', inscrito).hidden = e.aprobado;
+    // Las copias de las pestañas: mismo destino, texto y "Abriendo…" que el "Continuar" de arriba, y la misma nota.
+    const textoContinuar = $<HTMLElement>('[data-continuar-texto]', inscrito).textContent ?? '';
+    const nota = $<HTMLElement>('[data-continuar-clase]', inscrito);
+    for (const c of copias) {
+      c.continuar.href = continuar.href;
+      textoAbriendoSegunDestino(c.continuar, tx('detalle.abriendoClase'), tx('comun.abriendoEvaluacion'), tx('comun.abriendo'));
+      $<HTMLElement>('[data-continuar-copia-texto]', c.continuar).textContent = textoContinuar;
+      $<HTMLElement>('[data-copia-nota]', c.caja).replaceChildren(...[...nota.childNodes].map((n) => n.cloneNode(true)));
+    }
     mostrar('inscrito');
     // Ya visible: se calcula el ancho inicial (0) y la barra crece con transición.
     const barra = $<HTMLElement>('[data-inscripcion-barra]', inscrito);
@@ -147,8 +177,16 @@ function iniciar(raiz: HTMLElement): void {
     }
   });
 
-  inscribirme.addEventListener('click', async () => {
-    if (estaOcupado(inscribirme)) return; // ningún envío doble
+  // Un solo envío aunque se pulse la tarjeta y una pestaña (Act. 26: el manejador es el mismo para todos).
+  let enviando = false;
+  inscribirme.addEventListener('click', () => void inscribirCon(inscribirme, mensaje, $<HTMLElement>('[data-inscripcion-mensaje-texto]', mensaje)));
+  for (const c of copias) {
+    c.boton.addEventListener('click', () => void inscribirCon(c.boton, c.mensaje, $<HTMLElement>('[data-copia-mensaje-texto]', c.mensaje)));
+  }
+
+  async function inscribirCon(inscribirme: HTMLButtonElement, mensaje: HTMLElement, mensajeTexto: HTMLElement): Promise<void> {
+    if (enviando || estaOcupado(inscribirme)) return; // ningún envío doble
+    enviando = true;
     procesar(inscribirme);
     mensaje.hidden = true;
     const inicio = performance.now();
@@ -188,15 +226,17 @@ function iniciar(raiz: HTMLElement): void {
       retroalimentar(inscribirme, 'error', datos.mensaje);
       await esperar(ESPERA_EXITO_MS);
       ponerEstado(inscribirme, 'normal');
+      enviando = false;
       mostrar('cerrada');
       enfocar($<HTMLElement>('[data-inscripcion-cerrada-titulo]', cerrada));
       return;
     }
     const texto = datos.mensaje ?? tx('detalle.noPudimos');
-    $<HTMLElement>('[data-inscripcion-mensaje-texto]', mensaje).textContent = texto;
+    mensajeTexto.textContent = texto; // junto al botón que se pulsó (tarjeta o pestaña)
     mensaje.hidden = false;
     retroalimentar(inscribirme, 'error', texto);
-  });
+    enviando = false;
+  }
 
   const salir = $<HTMLButtonElement>('[data-salir-curso]', inscrito);
   salir.addEventListener('click', () => {
@@ -217,7 +257,9 @@ function iniciar(raiz: HTMLElement): void {
   // Al volver con "Atrás" desde la clase, la tarjeta se actualiza (ya estás inscrito).
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) {
+      enviando = false;
       ponerEstado(inscribirme, 'normal');
+      for (const c of copias) ponerEstado(c.boton, 'normal');
       void cargar();
     }
   });

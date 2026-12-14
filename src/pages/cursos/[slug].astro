@@ -24,6 +24,7 @@ import PortadaCurso from '../../components/PortadaCurso.astro';
 import EstadoError from '../../components/EstadoError.astro';
 import EstadoParcial from '../../components/EstadoParcial.astro';
 import Modal from '../../components/Modal.astro';
+import InscripcionPestana from '../../components/InscripcionPestana.astro';
 import { aceptaInscripciones, avanceEnCurso, cursoPorSlug, type Curso } from '../../lib/repositorio';
 import { urlEmbebida } from '../../lib/youtube';
 import { traductor } from '../../i18n';
@@ -105,6 +106,9 @@ if (curso && esEstudiante) {
 const bloquearTemario = Boolean(curso) && !(usuario && !esEstudiante) && !inscrito;
 const primera = curso?.modulos[0]?.clases[0] ?? null;
 const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
+// Act. 26: la inscripción se repite al final de cada pestaña (en menta). Sin sesión lleva al login; el estudiante
+// la ve con el mismo estado que la tarjeta (detalle.ts). Ni el admin ni un curso cerrado la tienen.
+const modoCopia: 'publico' | 'estudiante' | null = cerrado && !esEstudiante ? null : !usuario ? 'publico' : esEstudiante ? 'estudiante' : null;
 ---
 
 <Marco {...(propsMarco as any)}>
@@ -352,6 +356,7 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
                   </ul>
                 </>
               )}
+              {modoCopia && <InscripcionPestana slug={curso.slug} modo={modoCopia} pestana="descripcion" />}
             </div>
 
             <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-temario" role="tabpanel" aria-labelledby="pestana-temario" tabindex="0">
@@ -406,6 +411,7 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
                   </details>
                 ))}
               </div>
+              {modoCopia && <InscripcionPestana slug={curso.slug} modo={modoCopia} pestana="temario" />}
             </div>
 
             <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-instructor" role="tabpanel" aria-labelledby="pestana-instructor" tabindex="0" hidden>
@@ -417,6 +423,7 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
                 </div>
               </div>
               {curso.instructor.bio && <p class="panel__texto max-w-[68ch] text-[length:1.0625rem] leading-[1.75rem]">{curso.instructor.bio}</p>}
+              {modoCopia && <InscripcionPestana slug={curso.slug} modo={modoCopia} pestana="instructor" />}
             </div>
 
             <div class="panel flex flex-col gap-e3 rounded-control [&[hidden]]:hidden" id="panel-como-apruebas" role="tabpanel" aria-labelledby="pestana-como-apruebas" tabindex="0" hidden>
@@ -428,6 +435,7 @@ const conVistaPrevia = bloquearTemario && Boolean(primera && curso?.miniatura);
                 <li>{t('detalle.paso4')}</li>
                 <li>{t('detalle.paso5')}</li>
               </ol>
+              {modoCopia && <InscripcionPestana slug={curso.slug} modo={modoCopia} pestana="como-apruebas" />}
             </div>
           </div>
         </div>

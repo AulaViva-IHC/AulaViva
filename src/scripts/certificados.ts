@@ -9,6 +9,7 @@ import { ponerEstado, estaOcupado } from './boton';
 import { iniciarProgreso, procesar, retroalimentar } from './multimodal';
 import { $, $$, anunciar, completarCarga, enfocar, ESPERA_EXITO_MS, esperar, pedirJSON, plantilla, simulacion } from './util';
 import { tx } from './textos';
+import { faltaParaCertificado } from './falta-certificado';
 
 interface Cert {
   codigo: string;
@@ -143,13 +144,8 @@ function filaObtenido(c: Cert): DocumentFragment {
 }
 
 // ─── En progreso ────────────────────────────────────────────────────
-function falta(c: EnCurso): string {
-  if (c.sinIntentos) return tx('certificados.sinIntentos');
-  if (c.moduloPendiente) return tx('certificados.faltaModulo', { n: c.moduloPendiente.numero });
-  if (c.completadas >= c.total) return tx('certificados.faltaEvaluacion');
-  const n = c.total - c.completadas;
-  return n === 1 ? tx('certificados.faltaUna') : tx('certificados.faltan', { n });
-}
+// Mismo texto que la cabecera de la Clase (Act. 26): src/scripts/falta-certificado.ts.
+const falta = (c: EnCurso): string => faltaParaCertificado(c);
 
 async function cargarProgreso(reintento = false): Promise<boolean> {
   if (simular === 'cargando') return false;

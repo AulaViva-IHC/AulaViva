@@ -1,7 +1,8 @@
 ---
 // Menú de idioma (Act. 17): el botón lleva un globo y va en el idioma actual ("Idioma: Español" / "Simi: Runasimi"); en
 // pantallas angostas la etiqueta queda solo para el lector y se ve el globo + el idioma en su lengua. El menú
-// cada opción en su propia lengua ("Español" / "Runasimi (quechua)", con su lang): no cambian con el selector.
+// cada opción en su propia lengua (con su lang) y, entre paréntesis, su nombre en el idioma actual (Act. 26: los
+// usuarios no reconocían «Runasimi»): en español «Runasimi (quechua)», «English (inglés)»; en inglés «Runasimi (Quechua)».
 // Diseño y teclado compartidos con el menú de tema: mismas utilidades de Tailwind + src/scripts/menu-opciones.ts.
 // Al elegir: cookie "idioma" + traducción al instante (src/scripts/idioma.ts).
 import Icono from './Icono.astro';
@@ -35,7 +36,14 @@ const { idioma } = Astro.locals;
       IDIOMAS.map((i) => (
         <li class="menu-op__opcion flex items-center gap-1.5 min-h-11 py-0 px-3 rounded-control text-ink2 text-pequeno font-bold whitespace-nowrap cursor-pointer [transition:background-color_var(--t-rapido)_ease-out,color_var(--t-rapido)_ease-out] hover:bg-paper hover:text-ink focus:bg-paper focus:text-ink focus-visible:[outline-offset:-3px] [&[aria-checked=true]]:bg-indigo-t [&[aria-checked=true]]:text-indigo3" role="menuitemradio" tabindex="-1" lang={i} aria-checked={i === idioma ? 'true' : 'false'} data-menu-opcion={i}>
           <span class="menu-op__check inline-grid invisible [.menu-op\_\_opcion[aria-checked=true]_&]:visible" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
-          {tBase(i, 'idioma.nombre')}
+          <span>
+            {tBase(i, 'idioma.nombre')}
+            {/* Act. 26: «Runasimi (quechua)»: el nombre propio (lang de la opción) + entre paréntesis el nombre en el
+                idioma actual, con su lang. La opción del idioma actual no lleva paréntesis. */}
+            <span class="font-semibold [&[hidden]]:hidden" lang={idioma} data-idioma-en hidden={i === idioma}>
+              ({tBase(idioma, `idioma.nombreEn.${i}`)})
+            </span>
+          </span>
         </li>
       ))
     }
