@@ -1,7 +1,7 @@
 // Login en el navegador: correo recordado (solo si la persona marca «Recordar mi correo»; nunca el de un admin;
 // al cerrar sesión se ofrece olvidarlo), validación al salir del campo,
 // mostrar contraseña, Bloq Mayús, envío con bucle perceptual y bloqueo con
-// cuenta regresiva. "AulaViva hoy" (cifras del panel) vive en src/scripts/cifras-acceso.ts.
+// cuenta regresiva. "AulaViva hoy" (cifras del panel) es una isla de Preact (client:visible) en src/components/islas/CifrasAcceso.tsx.
 import { ponerEstado, estaOcupado } from './boton';
 import { procesar, retroalimentar } from './multimodal';
 import { mostrarError, limpiarError, tieneError } from './campo';
