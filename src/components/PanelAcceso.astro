@@ -1,12 +1,13 @@
 ---
 // Panel índigo de las pantallas de acceso (login y registro), referencia 03-iniciar-sesion:
 // logo, mensaje, ruta ilustrada (decorativa, recuperada tras la Act. 18) y la tarjeta "AulaViva hoy" con cifras
-// reales de la base (cursos, clases y certificados: /api/aulaviva). Se carga aparte (src/scripts/cifras-acceso.ts): si falla, solo esa parte
+// reales de la base (cursos, clases y certificados: /api/aulaviva). Se carga aparte (isla client:visible, islas/CifrasAcceso.tsx): si falla, solo esa parte
 // muestra "No se pudo cargar esta parte" (estado parcial) y el formulario sigue funcionando.
 // En móvil (< 900 px) el panel se reduce a una franja con el logo.
 import Logo from './Logo.astro';
 import EstadoParcial from './EstadoParcial.astro';
-import { traductor } from '../i18n';
+import CifrasAcceso from './islas/CifrasAcceso';
+import { LOCALE, traductor } from '../i18n';
 
 interface Props {
   titulo: string;
@@ -52,36 +53,14 @@ const t = traductor(Astro.locals.idiomaUI, Astro.locals.estres);
     </svg>
   </div>
 
-  <section class="semana flex flex-col gap-e3 p-e4 rounded-tarjeta bg-indigo2 max-md:hidden" aria-labelledby="cifras-titulo" aria-busy="true" data-cifras>
-    <h3 id="cifras-titulo" class="semana__titulo text-cuerpo font-bold">{t('semana.cifrasTitulo')}</h3>
-
-    <ul class="semana__lista flex flex-col gap-e2 m-0 p-0 list-none [&[hidden]]:hidden" data-cifras-cargando aria-hidden="true">
-      {
-        [0, 1, 2].map(() => (
-          <li class="semana__fila flex items-center justify-between gap-e3 min-h-10">
-            <span class="skeleton semana__sk-texto w-[60%] h-4" />
-            <span class="skeleton semana__sk-badge w-12 h-6 rounded-control" />
-          </li>
-        ))
-      }
-    </ul>
-
-    <ul class="semana__lista flex flex-col gap-e2 m-0 p-0 list-none [&[hidden]]:hidden" data-cifras-lista hidden>
-      {
-        (['cursos', 'clases', 'certificados'] as const).map((clave) => (
-          <li class="semana__fila flex items-center justify-between gap-e3 min-h-10">
-            <span class="[color:rgb(255_255_255_/_0.9)]">{t(`semana.cifras.${clave}`)}</span>
-            <strong class="text-h2 font-extrabold text-blanco" data-cifra={clave}></strong>
-          </li>
-        ))
-      }
-    </ul>
-
-    <EstadoParcial tono="oscuro" texto={textoParcial} data-cifras-error hidden />
-  </section>
+  <!-- Isla de Preact con client:visible (src/components/islas/CifrasAcceso.tsx): se hidrata al entrar en pantalla.
+       En móvil la tarjeta está oculta (max-md:hidden): nunca se descarga su JS ni se pide /api/aulaviva. -->
+  <CifrasAcceso
+    client:visible
+    locale={LOCALE[Astro.locals.idiomaUI]}
+    textos={{ titulo: t('semana.cifrasTitulo'), cursos: t('semana.cifras.cursos'), clases: t('semana.cifras.clases'), certificados: t('semana.cifras.certificados') }}
+  >
+    <Fragment slot="parcial"><EstadoParcial tono="oscuro" texto={textoParcial} data-cifras-error hidden /></Fragment>
+  </CifrasAcceso>
 </aside>
 
-<script>
-  import { iniciarCifras } from '../scripts/cifras-acceso';
-  iniciarCifras();
-</script>

@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
+import preact from '@astrojs/preact';
 import pwa from './src/pwa/integracion.mjs';
 
 // URL pública de producción: SITE_URL (dominio propio) o RENDER_EXTERNAL_URL (Render la define al construir y al
@@ -24,6 +25,7 @@ export default defineConfig({
   server: { port: 4321 },
   // Tailwind CSS v4 con su plugin oficial de Vite; la entrada es src/styles/global.css (importada en Publico.astro).
   vite: { plugins: [tailwindcss()] },
-  // PWA: escribe dist/client/sw.js al terminar el build (src/pwa/sw.js + versión + app shell).
-  integrations: [pwa()],
+  // Islas con hidratación selectiva (client:idle / client:visible): solo Preact y solo en src/components/islas/.
+  // PWA: escribe dist/client/sw.js al terminar el build (src/pwa/sw.js + versión + app shell, con el JS de las islas).
+  integrations: [preact({ include: ['**/components/islas/*.tsx'] }), pwa()],
 });

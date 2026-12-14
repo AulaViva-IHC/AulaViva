@@ -32,7 +32,7 @@ export function simulacion(): string {
 }
 
 /** Dentro de /estados (iframes) no robamos el foco de la página principal. */
-export const enIframe = window.self !== window.top;
+export const enIframe = typeof window !== 'undefined' && window.self !== window.top;
 export function enfocar(el: HTMLElement | null | undefined): void {
   if (el && !enIframe) el.focus();
 }
