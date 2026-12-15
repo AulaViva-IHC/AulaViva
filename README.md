@@ -22,6 +22,20 @@ npm run db:setup   # crea la base local en MySQL 8 (copia .env.example a .env an
 npm run dev
 ```
 
+## Instalación con XAMPP
+
+1. En el **XAMPP Control Panel**, pulsa **Start** en **Apache** y en **MySQL**.
+2. Carga la base (crea `aulaviva` con todos los datos):
+
+   ```bat
+   C:\xampp\mysql\bin\mysql -u root < db\xampp\aulaviva_xampp.sql
+   ```
+
+3. Copia `.env.example` a `.env` con `DB_USER=root`, `DB_PASSWORD=` (vacío) y `DB_SSL=false`, y completa `SESSION_SECRET`.
+4. `npm install` y `npm run dev`.
+
+> Con XAMPP **no** se usa `npm run db:setup`: sus scripts usan funciones de MySQL 8 que MariaDB no tiene. El archivo `db/xampp/aulaviva_xampp.sql` ya está adaptado a MariaDB.
+
 ## Demo en línea
 
 **https://aulaviva-7jtv.onrender.com**
