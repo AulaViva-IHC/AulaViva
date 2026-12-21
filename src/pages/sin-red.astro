@@ -50,10 +50,20 @@ const t = traductor('es', false);
 <script>
   import { aplicarIdioma } from '../scripts/idioma';
   import { marcarOpcion } from '../scripts/menu-opciones';
-  import { COOKIE_IDIOMA, esIdioma, t } from '../i18n';
+  import { cargarDiccionario, COOKIE_IDIOMA, esIdioma, t } from '../i18n';
 
   // Idioma elegido (cookie): la página se generó en español.
   const cookie = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_IDIOMA}=([a-z]+)`))?.[1];
+  // La página se generó en español: solo trae es.json. Sin el diccionario de la cookie, t() cae al español al
+  // recargar. El chunk de qu.json / en.json está en el app shell (/_astro), así que también carga sin red.
+  // Si no carga, la página queda en español y el resto del script ("Reintentar") sigue funcionando.
+  if (esIdioma(cookie) && cookie !== 'es') {
+    try {
+      await cargarDiccionario(cookie);
+    } catch {
+      /* queda en español */
+    }
+  }
   if (esIdioma(cookie) && cookie !== 'es') {
     const html = document.documentElement;
     html.lang = cookie;
