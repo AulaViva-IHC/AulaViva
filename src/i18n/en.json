@@ -185,7 +185,7 @@
     "navegacion": "Footer"
   },
   "conexion": {
-    "sinRedTitulo": "No connection",
+    "sinRedTitulo": "No internet",
     "sinRedTexto": "Your progress will be saved and sent when you reconnect.",
     "recuperadaTitulo": "Connection restored",
     "recuperadaTexto": "You can keep going. We reloaded what had failed.",
@@ -1705,9 +1705,9 @@
     "clasesMinimo": "A course needs at least {n} lessons (it has {total})."
   },
   "pwa": {
-    "sinRedTitulo": "No connection",
-    "sinRedH1": "This page isn’t saved on this device",
-    "sinRedTexto": "There’s no internet connection and you hadn’t opened this page yet. The ones you already visited, like My courses and your lessons, can be viewed offline. Your progress is saved and sent when you reconnect.",
+    "sinRedTitulo": "No internet",
+    "sinRedH1": "No internet",
+    "sinRedTexto": "Pages you already visited still work. Your progress is sent when you’re back online.",
     "sinRedReintentar": "Try again",
     "sinRedMisCursos": "My courses",
     "sinRedPortada": "Go to the home page",

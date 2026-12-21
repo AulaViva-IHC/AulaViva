@@ -185,7 +185,7 @@
     "navegacion": "Pie de página"
   },
   "conexion": {
-    "sinRedTitulo": "Sin conexión",
+    "sinRedTitulo": "Sin internet",
     "sinRedTexto": "Tus avances se guardarán y se enviarán al reconectar.",
     "recuperadaTitulo": "Conexión restablecida",
     "recuperadaTexto": "Ya puedes seguir. Volvimos a cargar lo que había fallado.",
@@ -1705,9 +1705,9 @@
     "clasesMinimo": "Un curso necesita al menos {n} clases (tiene {total})."
   },
   "pwa": {
-    "sinRedTitulo": "Sin conexión",
-    "sinRedH1": "Esta página no está guardada en este dispositivo",
-    "sinRedTexto": "No hay conexión a internet y todavía no habías abierto esta página. Las que ya visitaste, como Mis cursos y tus clases, sí se pueden ver sin red. Tus avances se guardan y se envían al reconectar.",
+    "sinRedTitulo": "Sin internet",
+    "sinRedH1": "Sin internet",
+    "sinRedTexto": "Las páginas que ya visitaste se pueden ver. Tu avance se envía al volver la conexión.",
     "sinRedReintentar": "Reintentar",
     "sinRedMisCursos": "Mis cursos",
     "sinRedPortada": "Ir a la portada",
